@@ -46,6 +46,18 @@ INTERNET is only used for WebDAV sync. Calendar, task, location, activity
 recognition and Health Connect permissions are asked for when you turn the
 matching feature on, and never before.
 
+## Install and updates
+
+Install with [Obtainium](https://github.com/ImranR98/Obtainium) from
+`https://github.com/ZeroCodeJustVibes/its-mAI-life`:
+
+- **Stable**: full releases (`v0.2.0` and so on), made by hand.
+- **Dev**: every push builds a signed pre-release `v<version>-dev.<build>`.
+  Turn on "Include prereleases" in Obtainium to follow them. Only the newest
+  few dev builds are kept.
+
+Most phones need the `arm64-v8a` APK.
+
 ## Building
 
 ```bash

@@ -3,7 +3,7 @@ description: "its mAI life: a private habit and life tracker. Based on Streak by
 
 publish_to: 'none'
 
-version: 2.12.0+23
+version: 0.1.0+1
 
 environment:
   sdk: ^3.9.2
