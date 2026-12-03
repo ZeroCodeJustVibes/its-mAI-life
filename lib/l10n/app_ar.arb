@@ -1,0 +1,2293 @@
+{
+  "share_friends_sub": "أرسل التطبيق إليهم",
+  "currency_hint": "رمز أو كود العملة",
+  "current": "الحالي",
+  "wipe_data_sub": "العادات، والملاحظات، وجلسات التركيز، والإعدادات",
+  "message_copied": "تم نسخ الرسالة",
+  "report_issue_sub": "أخبرني عن خلل أو اطلب ميزة جديدة",
+  "freq_per_month_short": "{n}×/الشهر",
+  "@freq_per_month_short": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "wipe_data_sure": "هل تريد حقاً مسح كل شيء؟",
+  "day_start_hour": "{hour}:00 صباحاً",
+  "@day_start_hour": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "remove_photo": "إزالة الصورة",
+  "clear_progress": "مسح التقدم",
+  "accent_color": "اللون المميز",
+  "clear_progress_done": "تم مسح التقدم",
+  "style_classic": "كلاسيكي",
+  "your_name": "اسمك",
+  "about_sub": "الإصدار، والكود المصدري، والدعم",
+  "total_logs": "إجمالي التسجيلات",
+  "style_classic_desc": "قائمة العادات، والشريط السفلي، وجميع الإعدادات في شاشة واحدة.",
+  "completion_time": "وقت الإنجاز",
+  "streak_unit_month": "{count} شهر",
+  "@streak_unit_month": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "active_habits": "عادات نشطة",
+  "day_start_midnight": "منتصف الليل",
+  "best": "الأفضل",
+  "clear_progress_warning": "سيؤدي هذا إلى مسح جميع الأيام المُسجّلة، والملاحظات، وجلسات التركيز، ولكنه سيحافظ على عاداتك وجداولها وإعداداتك. لا يمكن التراجع عن هذا الإجراء إلا إذا كان لديك ملف نسخة احتياطية لاستيراده لاحقاً.",
+  "share_stats_short": "الإحصائيات",
+  "activity": "النشاط",
+  "app_style_sub": "اختر الشكل العام للتطبيق وأسلوبه.",
+  "freq_per_week_short": "{n}×/الأسبوع",
+  "@freq_per_week_short": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "app_lock_sub": "طلب بصمتك أو وجهك لفتح تطبيق Streak",
+  "preferences_sub": "اللغة، والأسبوع، والترتيب",
+  "refresh_now_sub": "احضار ما تركته أجهزتك الأخرى في المجلد",
+  "share_photo": "صورة",
+  "default_user": "إنلكس",
+  "report_issue": "بلغ عن خلل",
+  "circle": "دائرة",
+  "wipe_data_confirm": "مسح كل شيء",
+  "share_blur": "تشويش",
+  "app_icon": "أيقونة التطبيق",
+  "icon_neutral": "أخضر",
+  "square": "مربع",
+  "icon_default": "الافتراضي",
+  "permission_required": "يُرجى منح إذن الإشعارات",
+  "clear_progress_sub": "السجل، الملاحظات وجلسات التركيز",
+  "delete_habit": "حذف عادة",
+  "github_star_sub": "امنح المشروع نجمة ليظهر لأشخاص أكثر",
+  "emoji_own": "اكتب او الصق أي رمز تعبيري",
+  "notif_greeting": "أهلا{name}، ",
+  "@notif_greeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "log_relapse_body": "سيؤدي هذا إلى كسر السلسلة لليوم لـ \"{name}\". يمكنك التراجع عن ذلك بالنقر مرة أخرى.",
+  "@log_relapse_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wipe_data": "احذف كل البيانات",
+  "app_style": "مظهر التطبيق",
+  "wipe_data_done": "تم مسح جميع البيانات",
+  "delete_habit_body": "هل تريد حذف \"{name}\"؟ لا يمكن التراجع عن هذا الإجراء.",
+  "@delete_habit_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "day_start": "اليوم يبدأ",
+  "current_streak": "السلسلة الحالية",
+  "share_friends_message": "حافظ على استمرارية سلسلتي باستخدام Streak - وهو تطبيق صغير ومجاني لتتبع العادات بدون إنترنت، بدون حسابات وبدون إعلانات. تعال وابدأ سلسلتك الخاصة: https://inlitx.github.io/streak/",
+  "undo": "تراجع",
+  "see_more": "عرض المزيد",
+  "support_sub": "بلغ عن خطأ أو اطلب ميزة جديدة",
+  "wipe_data_warning": "سيؤدي هذا إلى مسح كل عادة وملاحظة وجلسة تركيز وإعداد على هذا الهاتف. لا يمكن التراجع عن هذا الإجراء إلا إذا كان لديك ملف نسخة احتياطية لاستيراده لاحقاً.",
+  "auto_backup_where": "عندما تفتح التطبيق، ستريك يحفظ نسخة إحتياطية كاملة : بصيغة .zip تضم كل شيء الصور, والموسيقى وأيضا ملف .json. و أيضا يكتب نسخة مقروءة يمكنك فتحها في أي معدل نصوص. آخر بضع نسخة إحتياطية سوف تحفظ (لن تخذف).",
+  "streaks": "السلاسل",
+  "advanced_options": "الخيارات المتقدمة",
+  "reorder": "إعادة تنظيم",
+  "notes_hint": "افتح عادة واضغط مطولاً على أي يوم في التقويم الخاص بها لعرض الملاحظات أو إضافتها",
+  "yesterday": "البارحة",
+  "quant_logged_days": "الأيام المسجلة",
+  "import_from_app_done": "تم استيراد {habits} عادات ({days}أيام) من {source}",
+  "@import_from_app_done": {
+    "placeholders": {
+      "habits": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "app_lock_delay_seconds": "{value} ثواني",
+  "@app_lock_delay_seconds": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "see_less": "عرض أقل",
+  "log_relapse_confirm": "نعم، سجل ذلك",
+  "icons_tab": "الأيقونات",
+  "uncategorized": "غير مصنفة",
+  "github_star_row": "عرض المصدر ومنح نجمة",
+  "habit_archived": "تم أرشفة العادة",
+  "reorder_hint": "اسحب العادات لإعادة تنظيمها",
+  "edit_name": "تعديل الإسم",
+  "share_friends": "مشاركة مع صديق",
+  "quant_best_day": "أفضل يوم",
+  "quant_stats_empty": "سجّل أي مقدار وسيتراكم هنا، حتى في الأيام التي تقصر فيها عن تحقيق الهدف.",
+  "quant_goal_days": "تم الوصول للهدف",
+  "icon_accent": "ثلاثي اللون",
+  "repeat_weekly": "أيام محددة",
+  "style_minimal": "مبسّط",
+  "more_icons": "أيقونات أكثر",
+  "day_start_sub": "الوقت المتأخر من الليل يُحسب لليوم السابق",
+  "archive_habit": "أرشفة عادة",
+  "check_style": "نمط خانة الاختيار",
+  "style_minimal_desc": "شبكة العادات والإعدادات مجموعة في أربعة أقسام.",
+  "clear_progress_confirm": "امسح التقدم",
+  "data_sub": "النسخ الاحتياطية والأرشيف والاستيراد",
+  "wipe_data_sure_body": "الفرصة الأخيرة. بدون نسخة احتياطية، ستضيع هذه البيانات إلى الأبد.",
+  "archive": "الأرشيف",
+  "completions": "الإنجازات",
+  "colors_tab": "ألوان",
+  "every_n_hours": "كل {n} ساعة",
+  "@every_n_hours": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "less_icons": "أيقونات أقل",
+  "app_lock_delay": "اقفل التطبيق بعد",
+  "copy_message": "انسخ الرسالة",
+  "every_n_days": "كل {n} أيام",
+  "@every_n_days": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "log_relapse_title": "تسجيل انتكاسة؟",
+  "custom": "مخصص",
+  "emojis_tab": "الرموز التعبيرية",
+  "change_photo": "تغيير الصورة",
+  "appearance_sub": "السمة، اللون المميز، والخلفية",
+  "done": "تم",
+  "about_app": "عن التطبيق",
+  "description_hint": "مُلاحظة إختيارية",
+  "money_saved": "المال المحفوظ",
+  "times_per_month": "{n} مرات في الشهر",
+  "@times_per_month": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "app_lock_delay_instant": "حالاً",
+  "onb2_body": "أهداف يومية، اسبوعية أو شهرية مع تنبيهات ذكية لكي لا يفوتك شيء.",
+  "month": "الشهر",
+  "auto_backup_run_now": "إنسخ الآن",
+  "your_habits": "عاداتك",
+  "completion_rate_short": "الإستمرارية",
+  "my_heatmap": "خريطتي",
+  "onb1_body": "سجل العادة بضغطة واحدة وشاهد عزيمتك تنمو يوماً بعد يوم.",
+  "kind_negative_hint": "يُحتسب كل يوم تلقائيًا كيوم نظيف، ويستمر سجلّك في التقدّم دون تدخل منك. اضغط على العلامة فقط عند حدوث انتكاسة، وسيتحوّل اليوم إلى اللون الأحمر، مع إمكانية التراجع عن هذا التغيير.",
+  "clean_days": "الأيام النظيفة",
+  "cost_per_day": "التكلفة اليومية",
+  "currency": "العملة",
+  "every_day": "كل يوم",
+  "onb2_title": "إستمر في الطريق",
+  "backup_saved": "تم حفظ النسخة الاحتياطية",
+  "last_30_days": "آخر ٣٠ يوم",
+  "stats_empty": "أضف عادات لترى إحصائياتك",
+  "new_reminder": "تذكير جديد",
+  "relapses": "الإنتكاسات",
+  "total": "الكلي",
+  "icon": "أيقونة",
+  "import_backup": "إستورد نسخة إحتياطية",
+  "days": "الأيام",
+  "refresh_brought": "عاداتك مُحدَّثة",
+  "auto_backup_no_permission": "إذن التخزين مرفوض",
+  "quant_unit_hint": "الوحدة (مثال: مل، صفحات، عدات)",
+  "year": "السنة",
+  "import_backup_sub": "إسترجع عادات من ملف",
+  "quant_average": "المتوسط اليومي",
+  "about_app_sub": "الإصدار،المساهمون و الكود المصدري",
+  "strength": "القوة",
+  "description": "الوصف",
+  "name": "الإسم",
+  "save_reminder": "حفظ التذكير",
+  "export_backup_sub": "حفظ كل العادات إلى ملف",
+  "import_failed": "فشل إستيراد هذا الملف",
+  "category_mindfulness": "الوعي",
+  "select_one_day": "إختر يوماً واحداٍ على الأقل",
+  "times_per_week": "{n} مرات في الأسبوع",
+  "@times_per_week": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "best_streak": "أفضل سلسلة إنجازات",
+  "edit_reminder": "تعديل التذكير",
+  "auto_backup_folder_failed": "هذا المجلد لا يمكن الكتابة إليه",
+  "app_lock_unlock": "إفتح",
+  "week_starts_on": "بداية الإسبوع",
+  "about": "حَول",
+  "last_7_days": "آخر ٧ أيام",
+  "habits_imported": "تم إستيراد العادات",
+  "mon": "الإثنين",
+  "quant_unit_ml": "مل",
+  "export_cancelled": "تم إلغاء التصدير",
+  "kind_locked_hint": "لا يمكن تغيير النوع بعد إنشاء العادة.",
+  "repeat_hours": "تكرار خلال اليوم",
+  "import_from_app": "إستورد من تطبيق آخر",
+  "name_hint": "مثال: جولة صباحية",
+  "app_lock_title": "البرنامج مقفل",
+  "quant_tap_amount": "كمية كل ضغطة",
+  "import_from_app_sub": "loop Habit Tracker, HabitKit…",
+  "onb3_title": "تابع تقدمك",
+  "currency_custom": "تخصيص",
+  "no_days": "لا أبام",
+  "auto_backup_off": "إلغِ",
+  "sat": "السبت",
+  "auto_backup_sub": "إلغِ",
+  "quant_per_day": "كمية كل يوم",
+  "app_lock_failed": "لم يتم التعرف على المستخدم",
+  "week": "الإسبوع",
+  "onb3_body": "إحصائيات هادفة و شبكة سنوية تُظهِر مدى تقدمك.",
+  "auto_backup": "نسخ إحتياطي تلقائي",
+  "app_lock_unavailable": "لم يتم إعداد بصمة أو قفل وجه على هذا الهاتف",
+  "auto_backup_folder_set": "تم حفظ المجلد",
+  "completion_rate": "معدل الإكتمال",
+  "category": "الفئة",
+  "deleted_forever": "تم حذف العادة",
+  "sun": "الأحد",
+  "time": "الزمن",
+  "color": "اللون",
+  "cost_note": "إختياري. إتركه فارغاً إذا كانت هذه العادة لا تكلف مالاً.",
+  "sched_interval": "الفترة",
+  "profile": "الملف الشخصي",
+  "refresh_nothing": "لاشئ جديد في المجلد",
+  "note_photos": "صور",
+  "quant_preset_reading": "القراءة",
+  "save": "حفظ",
+  "monthly": "شهريا",
+  "get_started": "هيا لنبدأ",
+  "good_evening": "مساء الخير",
+  "edit_habit": "تعديل العادة",
+  "good_afternoon": "نهارك سعيد",
+  "add_reminder": "أضف تذكير",
+  "refresh_now": "تحديث",
+  "next": "التالي",
+  "category_fitness": "اللياقة",
+  "quant_daily_goal": "الهدف اليومي",
+  "all": "الجميع",
+  "add_habit": "سجل عادة",
+  "auto_backup_daily": "يوميا",
+  "quant_preset_water": "الماء",
+  "theme": "السمة",
+  "appearance": "المظهر",
+  "empty_title": "ابدأ أول سلسلة ليك",
+  "sched_days": "ايام",
+  "light": "فاتح",
+  "kind_negative": "تجنب",
+  "habit_kind": "نوع العادة",
+  "category_health": "الصحة",
+  "category_learning": "التعلم",
+  "delete": "حذف",
+  "data": "البيانات",
+  "auto_backup_weekly": "أسبوعيا",
+  "onb1_title": "ابني همم حقيقية",
+  "frequency": "التكرار",
+  "no_habits_yet": "لا توجد عادات بعد",
+  "new_label": "جديد",
+  "empty_body": "أنشئ عادة واضغط على يوم لتسجلها. خطوات صغيرة، كل يوم.",
+  "new_habit": "عادة جديدة",
+  "note_take_photo": "كاميرا",
+  "skip": "تخطي",
+  "auto_backup_folder_default": "داخل التطبيق (سيحذف إذا حذف التطبيق)",
+  "kind_quantitative": "الكمية",
+  "journey": "رحلة",
+  "daily": "يوميا",
+  "app_tagline": "متتبع العادات",
+  "quant_edit_title": "كمية اليوم",
+  "stats": "إحصائيات",
+  "dark": "مظلم",
+  "cancel": "إلغاء",
+  "good_morning": "صباح الخير",
+  "export_backup": "تصدير نسخة إحتياطية",
+  "category_finance": "التمويل",
+  "statistics": "إحصائيات",
+  "language": "اللغة",
+  "auto_backup_folder": "المجلد",
+  "weekly": "اسبوعيا",
+  "all_done_today": "تم إنجاز كل شيء اليوم!",
+  "kind_positive": "عادي",
+  "note_pick_photo": "المعرض",
+  "settings": "الإعدادات",
+  "quant_preset_generic": "مخصص",
+  "x_of_y_completed": "أنجزت {done} من {total}",
+  "@x_of_y_completed": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "app_lock": "قفل التطبيق",
+  "category_productivity": "الإنتاجية",
+  "system": "النظام",
+  "quant_unit_pages": "صفحات",
+  "done_today": "تم إنجازه اليوم",
+  "today": "اليوم",
+  "reminders": "تذكيرات",
+  "onb_kicker": "مرحبا الى",
+  "onb_blurb": "متابعة يومية بسيطة تتحول الى عادات تستمر معك.",
+  "onb_free_title": "مجانا، للأبد",
+  "onb_free_body": "لا إعلانات، لا إشتراكات، لا مميزات مقفلة.",
+  "onb_private_title": "خاص بك وبلا انترنت",
+  "onb_private_body": "كل شيء يبقى في جهازك. لا تحتاج لعمل حساب.",
+  "onb_yours_title": "بياناتك هي ملك لك",
+  "onb_yours_body": "احتفظ بها أو خذها أينما تريد.",
+  "onb_step": "خطوة {step} من {total}",
+  "@onb_step": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "every_n_weeks": "{n, plural, =1{كل أسبوع} other{كل {n} أسابيع}}",
+  "@every_n_weeks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "every_n_months": "{n, plural, =1{كل شهر} other{كل {n} أشهر}}",
+  "@every_n_months": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sched_unit_days": "أيام",
+  "sched_unit_weeks": "أسابيع",
+  "sched_unit_months": "أشهر",
+  "todo_tags": "التصنيفات",
+  "todo_projects": "المشاريع",
+  "todo_project": "المشروع",
+  "todo_project_new": "مشروع جديد",
+  "todo_project_name": "اسم المشروع",
+  "todo_project_edit": "تعديل المشروع",
+  "todo_project_arrange": "إعادة ترتيب",
+  "todo_project_arrange_hint": "اسحب المجلدات إلى المكان الذي تريده.",
+  "todo_project_pick": "اختر مشروعاً",
+  "todo_project_none": "لا يوجد مشروع",
+  "todo_project_delete_body": "يذهب المشروع، وتبقى المهام.",
+  "todo_tag": "تصنيف",
+  "todo_tag_new": "تصنيف جديد",
+  "todo_tag_name": "اسم التصنيف",
+  "todo_tag_edit": "تعديل التصنيف",
+  "todo_tag_delete_body": "يذهب التصنيف. وتبقى المهام.",
+  "todo_tag_none": "بلا تصنيف",
+  "todo_tag_all": "الكل",
+  "todo_tag_manage": "إدارة التصنيفات",
+  "todo_tag_empty_title": "لا توجد تصنيفات بعد",
+  "todo_tag_empty_body": "اجمع المهام حسب المشروع، أو المكان، أو ما تحب.",
+  "todo_tag_folders": "المجلدات",
+  "todo_tag_list": "قائمة",
+  "todo_tag_count": "{n} مفتوح",
+  "@todo_tag_count": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_tag_icon": "أيقونة",
+  "todo_tag_pick": "اختر تصنيفات",
+  "todo_tag_filtered": "فترة بـ {name}",
+  "@todo_tag_filtered": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "category_order_empty": "قم بتعيين فئة لعادة ما، وستظهر هنا",
+  "data_folder": "ملف البيانات",
+  "data_folder_documents": "المستندات",
+  "data_folder_app": "بجانب للتطبيق",
+  "data_folder_pick": "إختر مجلد",
+  "data_folder_inside": "إختر مجلد خارج المجلد الحالي.",
+  "data_folder_taken": "هذا المجلد يحتوي بالفعل على بيانات ستريك بداخله.",
+  "data_folder_denied": "ستريك لا يستطيع الكتابة على هذا المجلد.",
+  "data_folder_move_title": "نقل بياناتك",
+  "data_folder_move_body": "ستريك سيغلق وستنقل بياناتك إلى {path}. إفتحه مجددا عندما يغلق. تذكر إذا حدث أي مكروه سوف تبقى بياناتك مكانها.",
+  "@data_folder_move_body": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "data_folder_move_confirm": "نقل وإغلاق",
+  "count_days": "{count, plural, =1{يوم} other{{count}أيام}}",
+  "@count_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "count_weeks": "{count, plural, =1{إسبوع} other{{count}أسابيع}}",
+  "@count_weeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "count_months": "{count, plural, =1{شهر} other{{count} شهور}}",
+  "@count_months": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streak_unit_week": "{count}س",
+  "@streak_unit_week": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pick_one_day": "إختر يوم واحد كحد أدنى",
+  "reminder_habit_days": "في يوم العادة",
+  "reminder_habit_days_hint": "سيرن في الأيام التي بها العادة.",
+  "focus_label": "علامة",
+  "focus_label_none": "لا علامات",
+  "focus_label_new": "علامة جديدة",
+  "focus_label_hint": "رياضيات, قراءة, عمل...",
+  "focus_label_remove": "إزالة العلامة",
+  "focus_label_remove_body": "{label} غادرة القائمة. احتفظ بجلستك السابقة.",
+  "@focus_label_remove_body": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_label_remove_confirm": "إزالة",
+  "by_label": "حسب العلامة",
+  "tracking_hide": "إخفاء التتتبع فقط",
+  "tracking_show": "إظهار التتتبع فقط({count})",
+  "@tracking_show": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "journey_sub": "{count, plural, =1{صورة} other{{count}صور}}",
+  "@journey_sub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "journey_empty": "لا صور بعد",
+  "journey_empty_sub": "أضف صورة إلى الملاحظة وسوف تظهر هنا.",
+  "discard_changes": "تجاهُل التغييرات؟",
+  "discard_changes_body": "ستُفقد التغييرات التي أجريتها على هذه العادة.",
+  "discard": "تجاهل",
+  "keep_editing": "متابعة التعديل",
+  "tracking_hide_sub": "العادة التي تتابعها فقط لا تظهر في هذه القائمة",
+  "reminders_ready_title": "التذكيرات مفعّلة",
+  "reminders_ready_body": "سيُذكّرك Streak هنا.",
+  "archive_habit_body": "نقل \"{name}\" إلى الأرشيف؟ سيُحتفظ بسجله ويمكنك استعادته من الإعدادات.",
+  "@archive_habit_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "archived_habits": "العادات المؤرشفة",
+  "archived_habits_sub": "استعدها أو احذفها نهائيًا",
+  "archived_empty": "لا يوجد شيء مؤرشف",
+  "archived_empty_sub": "العادات التي تحذفها تنتقل هنا مع سجلها الكامل.",
+  "restore": "استعادة",
+  "restored": "تمت استعادة العادة",
+  "delete_forever": "حذف نهائي",
+  "delete_forever_body": "حذف \"{name}\" وجميع تاريخة؟ هذا لا يمكن التراجع عنه .",
+  "@delete_forever_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicate_habit": "عادة مكررة",
+  "habit_duplicated": "أضيفت {name}",
+  "@habit_duplicated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "repeat_until": "حتى",
+  "end_of_day": "نهاية اليوم",
+  "repeat_interval": "كل N يوم",
+  "days_active": "الأيام النشطة",
+  "completions_per_month": "مرات الإكمال شهريًا",
+  "overview": "نظرة عامة",
+  "preferences": "التفضيلات",
+  "support": "دعم",
+  "my_heatmap_sub": "إفتح شبكة الأنشطة السنوية",
+  "rate_github": "نجمة على جيتهاب",
+  "rate_github_sub": "إدعم المشروع بنجمة",
+  "buy_coffee": "إشتر لي قهوة",
+  "buy_coffee_sub": "ساعد في إبقاء هذا التطبيق مجاني",
+  "view_source": "إطلع على المصدر في جيتهاب",
+  "about_title": "صنع من أجلك. مجاني، للأبد.",
+  "about_footer": "صنع بـ☕ والكثير من وقت الفراغ.",
+  "about_body": "ستريك ولد من فكرة بسيطة: لماذا أدفع لتتبع عاداتك؟\n\nهذا التطبيق مفتوح المصدر بالكامل. أي أحد يمكنه رؤية كيف يعمل بالضبط، إقتراح تحسين، أو حتى بناء نسخته الخاصة، لا أسرار، لا مفاجآت.\n\nخصوصيتك تامة — كل شيء يبقى في هاتفك. لا حسابات، لا خوادم، لا إعلانات، ولا حتى بايت واحد يغادر جهازك.\n\nلا حدود. أنشأ العدد الذي تريده من العادات. لا إشتراكات، لا \"نسخة إحترافية\"، لا نوافذ منبثقة تسألك لكي تدفع. أبدًا.\n\nإذا أفادك التطبيق، تستطيع إن تدعمه بنجمة أو بشراء كوب قهوة لي. لكن هذا إختياري تمامًا — التطبيق ملكك في كل الأحوال.",
+  "close": "أغلق",
+  "no_data_yet": "لا توجد بيانات بعد",
+  "import_question_body": "إستبدل جميع عاداتك الحالية بالنسخة الإحتياطية، أو إدمجعا معًا؟",
+  "import_replace": "إستبدل الكل",
+  "import_merge": "دمج",
+  "go": "إذهب",
+  "quote_1": "خطوة صغيرة، كل يوم.",
+  "quote_2": "قليلٌ دائم خيرٌ من كثيرٍ منقطع.",
+  "quote_3": "إلتزم بما وعدت به نفسك.",
+  "quote_4": "يومًا بيوم.",
+  "quote_5": "التقم لا الكمال.",
+  "quote_6": "الإنجاز خيرٌ من الكمال.",
+  "quote_7": "لا تدع سلسلتك تنقطع.",
+  "quote_8": "عادات صغيرة، تغييرات كبيرة.",
+  "quote_9": "ثق في التقدم.",
+  "quote_10": "ابدأ يومك بإنتصار.",
+  "quote_11": "الإنضباط طريق الحرية.",
+  "quote_12": "اليوم يحسب.",
+  "just_tracking_option": "عرض التتبع فقط",
+  "just_tracking_option_sub": "يضيف مفتاح التبديل عند إنشاء عادة",
+  "just_tracking": "اتتبع فقط",
+  "todo_discard_body": "التغيرات التي سوف تطبقها لهذه مهمه سوف يفقد.",
+  "just_tracking_sub": "أبقي تخطها وأرقامها الخاصة، لكن لا تضمنها مع التقدم وعداد الأيام",
+  "no_goal": "لا أهداف يومية",
+  "no_goal_sub": "فقط سجل القيمة، مثل وزنك، أي علامة في يومك.",
+  "any_amount": "أي قيمة تحسب",
+  "any_amount_sub": "يعد تسجيل أي قيمة بمثابة إتمام اليوم، حتى وإن كانت أقل من الهدف.",
+  "any_step": "أنهي ببضع خطوات",
+  "any_step_sub": "إتمام خطوة واحدة تسجل اليوم بأكمل أنه إنتهى، بدون فعلهم جميعا.",
+  "steps_needed_sub": "اليوم يحسب بـ{needed} من {total} خطوة.",
+  "@steps_needed_sub": {
+    "placeholders": {
+      "needed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sched_start": "يبدأ في",
+  "from_last_done": "إبدء من المرة الأخيره",
+  "reminder_sound": "الصوت",
+  "reminder_sound_default": "التفاصيل",
+  "reminder_sound_hint": "إضغط على الصوت لسماعه. هذا التنبيه سوف يستعمله.",
+  "month_weekday": "نفس يوم الإسبوع كل شهر",
+  "nth_weekday": "{n, select, first{أولاً} second{ثانياً} third{ثالثاً} fourth{رابعاً} other{الأخير}} {day}",
+  "@nth_weekday": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "from_last_done_sub": "كل مرة تفعلها، الإنتظار يبدء من جديد. لا يزال يكسر سلسلة الإنجازات.",
+  "quotes": "إقتبس",
+  "quotes_which": "أي إقتباس",
+  "quotes_app": "من التطبيق",
+  "quotes_mine": "لي",
+  "quotes_both": "كلاهما",
+  "quotes_off": "مطفئ",
+  "month_weekday_sub": "يقع في يوم {when} من الشهر، ليس تاريخ محدد.",
+  "@month_weekday_sub": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "quotes_my_list": "إقتباساتي",
+  "quotes_add": "أضف إقتباس",
+  "quotes_edit": "عدِّل إقتباس",
+  "quotes_hint": "إكتب إقتباسك",
+  "quotes_empty": "لا إقتباسات من إنشائك",
+  "quotes_empty_sub": "إكتب إقتباسك الخاص وسوف تظهر هنا اليوم.",
+  "motiv_start": "إبدأ اليوم أقوى 💪",
+  "motiv_progress": "﴿وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ﴾ [النجم: ٣٩]",
+  "motiv_almost": "من سار على الدرب وصل",
+  "motiv_perfect": "يوم مثالي! 🔥",
+  "app_background": "الخلفية",
+  "widgets": "تطبيق مصغر",
+  "customize_widgets": "تخصيص التطبيق المصغر",
+  "customize_widgets_sub": "الخلفية، عتامة، الحد",
+  "widget_background": "لون الخلفية",
+  "widget_opacity": "العتامة",
+  "widget_border": "الحد",
+  "widget_preview": "معاينة",
+  "bg_solid": "صلب",
+  "bg_gradient": "تدرُّج",
+  "bg_dots": "نقاط",
+  "bg_oled": "OLED",
+  "weekdays": "أيام الإسبوع",
+  "weekends": "عطلات نهاية الأسبوع",
+  "reminder_message": "رسالة (إختياري)",
+  "reminder_message_hint": "إتركه فارغًا لإقتباس تحفيزي",
+  "new_category": "فئة جديدة",
+  "edit_category": "تعديل الفئة",
+  "add_category": "جديد",
+  "delete_category": "حذف الفئة",
+  "edit": "تعديل",
+  "cover_image": "صورة الغلاف",
+  "book_cover": "غلاف الكتاب",
+  "add_image": "أضف صورة",
+  "when_best": "متى تكون أكثر إلتزامًا؟",
+  "streak_evolution": "تطور سلسلة الإنجازات",
+  "consistency": "الإستمارية",
+  "consistency_trend": "منحنى الإستمرارية",
+  "by_habit": "بالعادة",
+  "ranking": "التقييم",
+  "active_days": "أيام النشاط",
+  "perfect_days": "أيام مثالية",
+  "per_week": "إسبوعيا",
+  "best_month": "أفضل شهر",
+  "streak_on": "🔥 {n} أيام متتالية. لا تكسرها!",
+  "@streak_on": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "streak_off": "💪 اليوم يمكنك بدأ سلسلة إنجازات جديدة",
+  "not_enough_data": "البيانات لا تكفي بعد",
+  "about_inline": "ستريك هو تطبيق مفتوح المصدر لِتَتبع عاداتك. لا حساب، لاحدود، لا دفع. كل شيء يبقى في هاتفك.\n\nأي شخص يمكنه رؤية الإطلاع على الشيفرة البرمجية، وتحسينها، أو إستخدامه بحرية.",
+  "about_subtitle": "للأيام اللتيأنت إخترت إظهارها.",
+  "about_story": "ذا التطبيق ولد بسبب الإحباط التي تسببه تطبيقات تتبع العادات هناك. فمعضمها تضع حد لعدد العادات التي يمكنك إنشاؤها، وإخفاء ميزات رئيسية وبسيطة خلف جدران الدفع، تتبعك ولا تعلم ماذا يفعل ببياناتك، أو تقصفك بإعلانات لا مفر منها، لذا قررت أن أبني ستريك: مجاني بالكامل، لا إعلانات، لا دفع، لاتتبع. كل شيء يعمل محليا — بياناتك ملكٌ لك. مفتوح المصدر، لا فخوخ أو شيء مخفي.",
+  "made_by": "صنع بكل ❤️ بواسطة @InlitX",
+  "share": "مشاركة",
+  "share_progress": "مشاركت تقدمك",
+  "share_failed": "لم يستطع إنشاء الصورة",
+  "share_swipe_hint": "إسحب البطاقة لتّنقل عبر الزمن",
+  "share_background": "خلفية",
+  "share_size": "حجم",
+  "share_size_large": "طول",
+  "share_size_small": "مربع",
+  "share_show_stats": "أظهر الإحصائيات",
+  "share_save": "حفظ",
+  "share_saved": "حُفِظ في المعرض",
+  "share_save_failed": "لم يستطع حفظ الصورة",
+  "about_developer": "المطور",
+  "about_legal": "© InlitX. تطبيق ستريك هو برنامج حر بموجب رخصة GNU GPLv3، مع الشروط الإضافية في قسمه 7، ويأتي بدون أي ضمان، إضغط لقراءة الرخصة.",
+  "about_credits": "الحقوق",
+  "about_credits_body": "طور بإستخدام Flutter. الأيقونات بواسطة Lucide. الرسوم البيانية بواسطة fl_chart. الخطوط المستخدمة هي Figtree وPlayfair.",
+  "dev_handle": "@InlitX",
+  "dev_role": "مطور مستقل · ستريك",
+  "notes": "ملحوظات",
+  "todo_style_sub": "قائمة بسيطة، أم مجلدات تضم أوراق مثل Google Keep .",
+  "todos_enable_sub": "قائمة سريعة بجانب عاداتك",
+  "todo_new": "مهمة جديدة",
+  "notes_enable_sub": "أرفق ملاحظة بأي يوم من أيام العادة",
+  "add_note": "أضف ملاحظة",
+  "edit_note": "تعديل ملاحظة",
+  "view_notes": "أظهر الملاحظات",
+  "edit_entry": "عدل مدخله",
+  "note_type": "إكتب",
+  "note_kind_note": "ملاحظة",
+  "note_kind_planned": "مخطط له",
+  "note_kind_completed": "إكتمل",
+  "note_hint": "إكتب ملاحظتك…",
+  "note_time_optional": "وقت (إختياري)",
+  "save_note": "إحفظ الملاحظة",
+  "notes_empty": "لا توجد ملاحظات لهذا اليوم بعد",
+  "delete_note": "إحذف ملاحظة",
+  "legend_note_added": "تمت إضافة ملاحظة",
+  "tomorrow": "غدًا",
+  "notes_count": "{count, plural, =1{1 ملاحظة} other{{count}ملاحظات}}",
+  "@notes_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todos": "مهمة",
+  "todo_view_list": "بسيط",
+  "todo_view_papers": "مجلدات",
+  "todo_delete_title": "{count, plural, =1{هل تود حذف هذه المهمة؟} other{حذف {count} المهام ؟}}",
+  "@todo_delete_title": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_delete_body": "لديك بضع ثواني لإلغائه.",
+  "month_fixed_day_hint": "للتكرار في التاريخ نفسه من كل شهر، اختر «الفاصل الزمني» واضبطه على «كل شهر واحد»",
+  "export_habit": "تصدير هذه العادة",
+  "habit_links": "روابط الأتمتة",
+  "habit_links_off": "اسمح لتطبيقات مثل Tasker، أو اختصار، أو علامة NFC بتسجيل عاداتك عن طريق فتح رابط. تظل الميزة معطلة حتى تقوم بتشغيلها.",
+  "habit_links_on": "يمكن لأي تطبيق على هذا الهاتف فتح هذه الروابط لجميع عاداتك. اضغط على أحدها لنسخه.",
+  "habit_link_done": "تحديد كمكتمل",
+  "habit_link_add": "إضافة {amount}",
+  "@habit_link_add": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "habit_link_relapse": "تسجيل انتكاسة",
+  "habit_link_focus": "بدء جلسة تركيز",
+  "habit_link_open": "فتح العادة",
+  "habit_link_day": "ليوم آخر، أضف day=2026-10-31& في النهاية.",
+  "at_most": "على الأكثر",
+  "at_most_sub": "الهدف هو حد أقصى. يكتمل اليوم عندما تسجل شيئاً وتظل عنده أو أدنى منه.",
+  "todo_style": "نمط قائمة المهام",
+  "todo_hint": "ما الذي يجب إنجازه؟",
+  "todo_subtasks": "المهام الفرعية",
+  "todo_subtask_hint": "مهمة فرعية",
+  "todo_empty_title": "لا يوجد شيء في القائمة",
+  "todo_empty_body": "دوّن ما تريد إنجازه خلال الأيام القليلة القادمة.",
+  "todo_date": "التاريخ",
+  "todo_no_date": "بدون تاريخ",
+  "todo_time": "الوقت",
+  "todo_repeat": "تكرار",
+  "todo_repeat_never": "عدم التكرار",
+  "todo_repeat_workdays": "من الاثنين إلى الجمعة",
+  "todo_repeat_days": "{count, plural, =1{كل يوم} other{كل{count}يوم}}",
+  "@todo_repeat_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_repeat_months": "{count, plural, =1{كل شهر} other{كل{count} شهر}}",
+  "@todo_repeat_months": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_repeat_custom": "مخصص",
+  "todo_repeat_starts": "يبدأ في",
+  "todo_repeat_unit_days": "الأيام",
+  "todo_repeat_unit_weeks": "الأسابيع",
+  "todo_repeat_unit_months": "الأشهر",
+  "todo_repeat_unit_years": "السنوات",
+  "todo_repeat_on_day": "في اليوم {day}",
+  "@todo_repeat_on_day": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_repeat_on_weekday": "في {weekday} {nth, select, 1{الأول} 2{الثاني} 3{الثالث} 4{الرابع} other{الأخير}}",
+  "@todo_repeat_on_weekday": {
+    "placeholders": {
+      "nth": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "todo_repeat_from_done": "بدء الحساب عند الإنجاز",
+  "todo_repeat_skip": "تخطي هذا",
+  "todo_estimate": "المدة",
+  "todo_estimate_none": "بدون مدة",
+  "todo_priority": "الأولوية",
+  "todo_paper": "اللون",
+  "todo_add": "إضافة",
+  "todo_list_item": "عنصر القائمة",
+  "todo_title_hint": "العنوان",
+  "todo_body_hint": "ملاحظة",
+  "todo_sort": "ترتيب المهام",
+  "todo_sort_high_first": "الأولوية الأعلى أولاً",
+  "todo_sort_low_first": "الأولوية الأدنى أولاً",
+  "todo_project_empty": "لا شيء في هذا المجلد بعد",
+  "todo_background": "الخلفية",
+  "todo_background_pick": "اختر صورة",
+  "todo_deleted": "تم حذف المهمة",
+  "todo_mark_done": "تحديد كمكتمل",
+  "todo_mark_open": "تحديد كغير مكتمل",
+  "todo_pin": "تثبيت",
+  "todo_unpin": "إلغاء التثبيت",
+  "todo_select": "تحديد",
+  "todo_selected": "{count, plural, =1{تم اختيار عنصر واحد} other{مُختار{count}}}",
+  "@todo_selected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_deleted_many": "{count, plural, =1{تم حذف المهمة} other{{count}تم حذف المهمة}}",
+  "@todo_deleted_many": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "priority_none": "بدون أولوية",
+  "priority_low": "منخفضة",
+  "priority_medium": "متوسطة",
+  "priority_high": "عالية",
+  "todo_overdue": "متأخرة",
+  "todo_upcoming": "القادمة",
+  "todo_someday": "يوماً ما",
+  "habit_link_undo": "مسح اليوم",
+  "pick_a_date": "اختر تاريخاً",
+  "todo_left": "{count, plural, =0{الكل مكتمل} =1{مهمة واحدة متبقية} other{{count} مهام متبقية}}",
+  "@todo_left": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_completed_count": "{count, plural, =1{المكتملة (1)} other{المكتملة ({count})}}",
+  "@todo_completed_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_search": "البحث في المهام",
+  "todo_search_empty": "لا توجد نتائج مطابقة لذلك",
+  "todo_clear_completed": "اكتمل المسح",
+  "todo_clear_completed_body": "{count, plural, =1{سيؤدي هذا إلى حذف المهمة المكتملة.} other{سيؤدي هذا إلى حذف المهام المكتملة الـ {count}.}}",
+  "@todo_clear_completed_body": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prefs_general": "عام",
+  "prefs_cards": "البطاقات والتقويم",
+  "prefs_habits": "العادات",
+  "prefs_features": "الميزات",
+  "prefs_privacy": "الخصوصية",
+  "collapse_cards": "طي البطاقات",
+  "expand_cards": "توسيع البطاقات",
+  "view_switcher": "تبديل العرض",
+  "view_switcher_sub": "إظهار أزرار الأسبوع / الشهر / السنة في عرض \"اليوم\". عند إيقافها، تنتقل إلى قائمة التصفية",
+  "view_switcher_needs": "تفعيل النشاط على البطاقات لاستخدامها",
+  "focus": "التركيز",
+  "focus_enable_sub": "مؤقت للعادات التي تحتاج إلى ذلك",
+  "focus_free_session": "جلسة حرة",
+  "focus_duration": "المدة",
+  "focus_start": "بدأ جلسة",
+  "focus_style": "نمط المؤقت",
+  "focus_style_digital": "دائرة",
+  "focus_style_flip": "قلب",
+  "focus_style_dots": "نقاط",
+  "focus_countdown": "عد تنازلي 3 ثواني",
+  "focus_skip_break": "تخطي الراحة",
+  "focus_continue": "إستمرار",
+  "focus_alert": "تنبيه نهاية الجولة",
+  "focus_alert_chime": "رنين",
+  "focus_alert_custom": "اختر نغمة رنين",
+  "focus_alert_none": "صامت",
+  "focus_hold": "انتظر حتى أقوم بإيقافه",
+  "focus_hold_sub": "الاستراحة تنتظر أيضاً حتى تنقر على \"متابعة\". بعد الاستراحة، ينتظر وضع التركيز دائماً.",
+  "focus_long_break": "استراحة طويلة",
+  "focus_long_break_sub": "استراحة طويلة بعد كل 4 جولات.",
+  "focus_whole_rounds": "احتساب الجولات الكاملة فقط",
+  "focus_whole_rounds_sub": "الجولة التي تنتهي مبكراً لا يتم حفظها.",
+  "focus_auto_next": "الاستمرار تلقائياً",
+  "focus_auto_next_sub": "عند انتهاء الاستراحة، تبدأ الجولة التالية دون انتظار.",
+  "focus_end_drop": "إذا أنهيت الآن، فلن يتم حفظ هذه الجولة.",
+  "focus_restart": "إعادة البدء",
+  "focus_restart_title": "إعادة تشغيل هذه الجولة؟",
+  "focus_restart_body": "سيُفقد الوقت الذي ركّزته في هذه الجولة.",
+  "focus_saved": "تم تسجيل {time}",
+  "@focus_saved": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_total": "وقت التركيز",
+  "focus_sessions": "الجلسات",
+  "focus_stop_title": "إنهاء الجلسة؟",
+  "focus_end": "إنهاء",
+  "focus_stop_body": "يتم حفظ دقائقك في كلتا الحالتين. لا تُعتبر العادة مكتملة إلا إذا وصلت إلى الهدف.",
+  "focus_pick_habit": "على ماذا تركز؟",
+  "focus_scene_custom": "صورتك",
+  "unit_hours": "الساعات",
+  "unit_minutes": "الدقائق",
+  "unit_seconds": "الثواني",
+  "focus_target_reached": "تم بلوغ الهدف",
+  "focus_pause": "إيقاف مؤقت",
+  "focus_resume": "استئناف",
+  "focus_sound": "نغمة",
+  "focus_options": "خيارات",
+  "focus_fullscreen": "ملء الشاشة",
+  "focus_exit_fullscreen": "الخروج من ملء الشاشة",
+  "focus_custom_duration": "مخصص",
+  "focus_end_short": "ينقصك {time} للوصول إلى الهدف.",
+  "@focus_end_short": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_end_tasks": "تبقت {count} مهمة غير معلنة.",
+  "@focus_end_tasks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "focus_end_reached": "تم بلوغ الهدف. سيتم تسجيل العادة كمنجزة.",
+  "focus_end_reached_free": "تم بلوغ الهدف.",
+  "focus_end_keep": "إستمر",
+  "focus_end_anyway": "توقف على أي حال",
+  "focus_end_complete": "تحديد كمنجز",
+  "focus_end_add_time": "إضافة وقت مركز",
+  "focus_amount_added": "تمت إضافة {amount} إلى {habit}",
+  "@focus_amount_added": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_personalize": "مخصص",
+  "focus_track_brown": "ضوضاء بنية",
+  "focus_track_fire": "نار",
+  "focus_track_ticking": "عقارب الساعة",
+  "focus_track_pad": "وسادة دافئة",
+  "focus_resources": "الموارد",
+  "focus_simple_view": "عرض بسيط",
+  "focus_double_tap_tip": "انقر نقراً مزدوجاً على الساعة للرجوع",
+  "focus_shuffle": "خلط",
+  "focus_loop": "بالترتيب",
+  "focus_repeat_one": "تكرار واحد",
+  "focus_done_title": "اكتملت الجلسة",
+  "unit_hour_short": "س",
+  "unit_min_short": "دق",
+  "focus_notif_body": "انتهت جلسة التركيز. أحسنت العمل!",
+  "focus_notif_break": "وقت الاستراحة.",
+  "celebration_surprise": "فاجئني",
+  "focus_pomodoro": "بومودورو",
+  "focus_scene_black": "أسود",
+  "focus_break": "إستراحة",
+  "focus_break_in": "استراحة خلال {n}",
+  "@focus_break_in": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_back_in": "تركيز خلال {n}",
+  "@focus_back_in": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_built_in": "المتصمنة",
+  "focus_break_over": "انتهت الاستراحة",
+  "focus_notif_back": "العودة إلى التركيز.",
+  "celebration": "تأثير الإنجاز",
+  "celebration_confetti": "قصاصات ورقية",
+  "celebration_fireworks": "ألعاب نارية",
+  "focus_notif_channel": "جلسات التركيز",
+  "focus_notif_running": "جاري التركيز",
+  "focus_paused": "متوقف مؤقتا",
+  "focus_pomodoro_sub": "ربط جولات التركيز باستراحات قصيرة",
+  "focus_round": "الجولة {n}",
+  "@focus_round": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "focus_daily_goal": "هدف التركيز",
+  "focus_goal_today": "{done} من {goal} اليوم",
+  "@focus_goal_today": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_keep_awake": "إبقاء الشاشة مضاءة",
+  "focus_images_limit": "حتى 10 صور",
+  "select_all": "تحديد الكل",
+  "selected_count": "{count, plural, =1{تم تحديد عنصر واحد} other{تم تحديد {count} عناصر}}",
+  "@selected_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "focus_delete_sessions": "حذف الجلسات؟",
+  "focus_delete_sessions_body": "{count, plural, =1{سيتم حذف جلسة تركيز واحدة. لا يمكن التراجع عن هذا الإجراء.} other{سيتم حذف {count} جلسات تركيز. لا يمكن التراجع عن هذا الإجراء.}}",
+  "@focus_delete_sessions_body": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "focus_sessions_deleted": "{count, plural, =1{تم حذف جلسة واحدة} other{تم حذف {count} جلسات}}",
+  "@focus_sessions_deleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unscheduled_title": "اليوم غير مجدول",
+  "unscheduled_body": "هذه العادة غير مجولة في {day}. هل تريد تسجيلها على أي حال كإضافية؟",
+  "@unscheduled_body": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "unscheduled_confirm": "التسجيل على أي حال",
+  "paused_day_title": "اليوم متوقف مؤقتاً",
+  "paused_day_body": "هذه العادة متوقفة في {day}. هل تريد تسجيلها على أي حال؟",
+  "@paused_day_body": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "rest_days_none": "لا شيء",
+  "last_90_days": "آخر 90 يوماً",
+  "last_12_months": "آخر 12 شهراً",
+  "consistency_vs_previous": "{change} مقارنة بالسابق",
+  "@consistency_vs_previous": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_clear_today": "مسح جلسات اليوم",
+  "focus_defaults": "الإعدادات الافتراضية للجلسات",
+  "plan_day": "خطة اليوم والمهام الفعالة",
+  "plan_day_sub": "تحديد وقت محدد للعادات وعرضها على خط الزمن.",
+  "plan_todos": "المهام في الخطة",
+  "plan_todos_sub": "عرض المهام المجدولة لذلك اليوم أسفل العادات.",
+  "plan_show_habits": "العادات",
+  "plan_show_both": "كلاهما",
+  "plan_show_todos": "المهام",
+  "swipe_cards": "السحب على بطاقات العادات",
+  "swipe_cards_sub": "السحب لليسار لإتمام العادة ولليمين للتراجع عنها.",
+  "habit_time": "وقت اليوم",
+  "habit_time_none": "في أي وقت",
+  "habit_time_sub": "يضع العادة في الخطة في هذا الوقت. وتظل تظهر طوال اليوم في قائمة اليوم.",
+  "habit_duration": "المدة",
+  "habit_duration_none": "بلا مدة",
+  "day_timeline": "يوم",
+  "day_timeline_free": "{span} حر",
+  "@day_timeline_free": {
+    "placeholders": {
+      "span": {
+        "type": "String"
+      }
+    }
+  },
+  "day_timeline_anytime": "في أي وقت",
+  "day_timeline_empty": "لا توجد أي خطط لهذا اليوم",
+  "day_timeline_empty_sub": "قم بتحديد وقت محدد من اليوم للعادة لتظهر هنا.",
+  "day_timeline_empty_todos": "قم بتعيين تاريخ لهذه المهمة لتظهر هنا.",
+  "clear": "مسح",
+  "start_view": "يفتح قسم اليوم على",
+  "start_view_last": "آخر استخدام",
+  "focus_stats": "إحصائيات التركيز",
+  "focus_average": "متوسط الجلسة",
+  "focus_log": "تسجيل جلسة",
+  "focus_log_date": "التاريخ",
+  "focus_log_saved": "تمت إضافة الجلسة",
+  "perfect_streak": "سلسلة الأيام المثالية",
+  "focus_history": "السجل",
+  "focus_history_empty": "لا توجد جلسات بعد",
+  "focus_history_empty_sub": "تظهر هنا كل جلسة تركيز تكملها.",
+  "focus_history_day": "{count, plural, =1{جلسة واحدة} other{{count} جلسات}}",
+  "@focus_history_day": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "heatmap_path": "ربط الأيام",
+  "heatmap_path_sub": "رسم الشبكة بمسار واحد متصل",
+  "sort_completed_last": "آخر ما تم إنجازه",
+  "sort_completed_last_sub": "إرسال العناصر المكتملة إلى أسفل القائمة",
+  "today_only": "مهام اليوم فقط",
+  "today_only_sub": "إخفاء العادات غير المجدولة لهذا اليوم",
+  "hide_done": "إخفاء المكتملة",
+  "hide_done_sub": "ما تنهيه اليوم يغادر القائمة",
+  "hide_clean": "إخفاء الأيام الخالية",
+  "hide_clean_sub": "إظهار أيام الانتكاسة فقط تجنب العادات التي لا تظهر إلا في الأيام التي ترتكب فيها أخطاءً",
+  "past_first": "فتح الأيام السابقة أولاً",
+  "past_first_sub": "النقر على يوم سابق يجعله يظهر أولاً، حتى لا يتغير شيء عن طريق الخطأ",
+  "miss_reason_title": "لماذا فاتتك؟",
+  "miss_reasons": "سبب تفويتها",
+  "miss_other": "اخر",
+  "miss_other_hint": "اكتب سبب",
+  "miss_overslept": "النوم المفرط",
+  "miss_busy": "مشغول",
+  "miss_traveling": "مسافر",
+  "miss_sick": "مريض",
+  "miss_tired": "منهك",
+  "miss_forgot": "نسيت",
+  "day_not_done": "لم تُتم",
+  "day_clean": "نظيف",
+  "day_log_relapse": "تسجيل الإنتكاسة",
+  "day_amount": "{value} من {goal}",
+  "@day_amount": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "today_filter": "إظهار",
+  "import_card_body": "إجلب عاداتك و سجلك من التطبيقات الأخرى",
+  "every_n_minutes": "كل {n} دقيقة",
+  "@every_n_minutes": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "every_hours_minutes": "كل {h} س {m} دقيقة",
+  "@every_hours_minutes": {
+    "placeholders": {
+      "h": {
+        "type": "String"
+      },
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "todo_focus_only": "فقط مع حصص التركيز",
+  "focus_change_habit": "غير العادة",
+  "animations": "مؤثرات",
+  "performance": "الأداء",
+  "performance_sub": "تطبيق أخف للهواتف القديمة أو ذات المواصفات المتواضعة",
+  "glass_effects": "تأثيرات زجاجية",
+  "glass_effects_sub": "تأثير التمويه خلف الشريط وعند حواف الشاشة؛ هو العنصر الأكثر استهلاكاً للموارد",
+  "animations_sub": "عمليات الدخول، وتغييرات الصفحات، وتحريك النصوص",
+  "widgets_sub": "نمط الويدجيت للهواتف التي لا يتوفر فيها محرّر الأدوات",
+  "widgets_hint": "إذا لم تفتح الشاشة الرئيسية أداة التعديل عند إضافة عنصر واجهة المستخدم أو الضغط علي الويدجت مطولاً، فيمكنك تغيير نمطه من هنا. سيُطبق هذا التغيير على جميع عناصر واجهة المستخدم من النوع نفسه التي لم يتم تخصيصها بشكل منفصل.",
+  "widget_kind_habit": "العادات",
+  "widget_kind_today": "اليوم",
+  "widget_kind_stats": "ملخص",
+  "widget_kind_heatmap": "خريطة حرارية",
+  "widget_kind_todos": "قائمة المهام",
+  "widget_kind_focus": "تركيز",
+  "today_view": "عرض",
+  "avoid_track_spent": "سجّل ما تنفقه",
+  "avoid_track_spent_sub": "عندما تنتكس، لاحظ مقدار ما كلفك ذلك. أما التكلفة اليومية فقد تم احتسابها وتعبئتها لك مسبقاً",
+  "clean_goal": "هدف الأيام النظيفة",
+  "clean_goal_sub": "حدد عدد الأيام المتتالية التي تود الصمود خلالها",
+  "clean_goal_reached": "تم تحقيق الهدف",
+  "clean_goal_again": "سلسلتك مستمرة. واصل على هذا المنوال",
+  "clean_goal_of": "لـ {goal}",
+  "@clean_goal_of": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "relapse_spent": "أُنفِقَ في هذه الانتكاسة",
+  "money_spent": "المال المُنفَق",
+  "avoid_month": "ملخص الشهر",
+  "avoid_by_month": "حالات الانتكاس حسب الشهر",
+  "avoid_balance": "توازن",
+  "total_goal": "إجمالي الأهداف",
+  "total_goal_sub": "هدفٌ للعادة بأكملها، مثل قراءة 1000 صفحة أو التكرار 50 مرة",
+  "keep_reminding": "استمر في التذكير",
+  "keep_reminding_sub": "تستمر التذكيرات في الورود اليوم، حتى بعد انتهائها",
+  "todo_link": "مقدار المهام",
+  "todo_link_sub": "يُحتسب إنجاز مهمة ضمن مشروع أو وسمٍ ما كخطوةٍ في هذه العادة.",
+  "todo_link_more": "أضف",
+  "total_goal_of": "لـ {amount}",
+  "@total_goal_of": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "book": "كتاب",
+  "book_pages": "صفحات في الكتاب",
+  "book_pages_sub": "إحصائيات اليوم. في الصفحة الأخيرة، يُضاف عدد مرات القراءة ثم تبدأ العملية من جديد",
+  "book_new": "كتاب جديد",
+  "book_at_page": "الصفحة التي أنا فيها",
+  "book_read_before": "عدد مرات القراءة",
+  "focus_change_timer": "تغيير المؤقت",
+  "focus_retime_hint": "يتم الاحتفاظ بالوقت الذي ركّزت فيه بالفعل.",
+  "focus_retime_apply": "موافق",
+  "widget_focus_today": "ركّز اليوم",
+  "focus_streak": "سلسلة التركيز",
+  "focus_by_hour": "عندما تركز",
+  "focus_by_weekday": "تركيز حسب اليوم",
+  "focus_heatmap": "نشاط التركيز",
+  "focus_plan_vs_real": "المخطط مقابل الواقع",
+  "focus_avg_on_plan": "في المتوسط، تماماً وفقاً للخطة",
+  "focus_session_on_plan": "تماماً حسب الخطة",
+  "focus_pauses_avg": "عدد فترات التوقف في الجلسة الواحدة",
+  "focus_plan_hint": "يتم الاحتساب من البداية إلى النهاية، مع تضمين فترات التوقف. يشمل ذلك الجلسات التي تبدأ من الآن فصاعداً فقط.",
+  "notif_quote_1": "اليوم يوم رائع لمواصلة سلسلة الإنجازات! 🔥",
+  "notif_quote_2": "يومٌ آخر، وخطوةٌ أقرب نحو مَن تطمح أن تكونه.",
+  "notif_quote_3": "ستشكرك ذاتك المستقبلية.",
+  "notif_quote_4": "خطوات صغيرة، تغييرات كبيرة. لننطلق!",
+  "notif_quote_5": "الاستمرارية تتفوق على الموهبة.",
+  "notif_quote_6": "لا يشترط أن يكون الأمر مثالياً، يكفي فقط أن يحدث.",
+  "notif_quote_7": "دقيقتان الآن أفضل من ساعة غداً.",
+  "notif_quote_8": "تُبنى سلاسل الإنجازات يوماً تلو الآخر.",
+  "notif_quote_9": "افعل ذلك من أجل نفسك. فأنت تستحق ذلك.",
+  "notif_quote_10": "اللحظة المثالية هي الآن.",
+  "notif_quote_12": "انضباط اليوم هو حرية الغد.",
+  "notif_quote_13": "واظب على الحضور. ففي ذلك يكمن السحر.",
+  "notif_quote_14": "الجزء الصعب هو ما يجعله يستحق العناء.",
+  "notif_quote_15": "عادةً تلو الأخرى، هكذا تتغير الحياة.",
+  "app_lock_biometric_sub": "بصمة الإصبع أو الوجه أو القفل الذي تستخدمه بالفعل على هذا الهاتف",
+  "todo_repeat_last_day": "في اليوم الأخير",
+  "todo_sort_time": "حسب التاريخ والوقت",
+  "todo_sort_name": "من الألف إلى الياء",
+  "reminder_after_miss": "فقط بعد يومٍ فائت",
+  "reminder_after_miss_desc": "يصدر تنبيهاً في اليوم التالي لموعد الالتزام، وذلك فقط في حال تعذّر إتمام المهمة في المرة السابقة. أما إذا كنت قد أنجزت المهمة بالفعل في ذلك اليوم، فلن يصدر أي تنبيه.",
+  "reminder_after_miss_hint": "اتركه فارغاً لكتابة بضع كلمات لطيفة",
+  "reminder_after_miss_short": "بعد يومٍ فائت",
+  "notif_comeback": "لم يحدث الأمر في المرة السابقة، ولا بأس في ذلك. فقيامك به اليوم يعيدك مباشرةً إلى المسار الصحيح.",
+  "notif_comeback_chance": "الفرصة الثانية منحتك استمرار سلسلة إنجازاتك. اليوم له أهميته.",
+  "notif_comeback_hard": "كان الأمر صعباً في الآونة الأخيرة. حتى الهدف الأصغر يظل مهماً، ويمكنك تغييره في أي وقت.",
+  "notif_comeback_avoid": "زلة واحدة لا تمحو تقدمك. اليوم هو بداية جديدة.",
+  "quant_preset_scale": "المقدار",
+  "quant_unit_scale": "5 أوجه",
+  "scale_pick_title": "كيف كان الأمر اليوم؟",
+  "scale_per_day": "يوماً بعد يوم",
+  "scale_1": "مروع",
+  "scale_2": "سيء",
+  "scale_3": "حسناً",
+  "scale_4": "جيد",
+  "scale_5": "عظيم",
+  "scale_average": "متوسط",
+  "scale_by_weekday": "حسب يوم الأسبوع",
+  "todo_switch_view": "تغيير العرض",
+  "support_thanks_title": "شكراً لوجودك هنا 🤍",
+  "support_thanks_body": "تطبيق Streak مجاني وسيظل كذلك دائمًا، دون إعلانات أو أي خفايا.\n\nإذا ساعدك التطبيق في بناء عاداتك، فإن تقديم \"قهوة\" لي سيُسعدني كثيرًا ☕\nوإذا لم تستطع، فلا بأس؛ فمجرد وضع نجمة (Star) على GitHub يفي بالغرض أيضًا ⭐",
+  "avoid_since": "منذ",
+  "smart_titles": "تواريخ ذكية في العناوين",
+  "smart_titles_sub": "اكتب \"غداً الساعة 6 مساءً\" أو \"كل يوم اثنين\" في عنوان المهمة، ثم اضغط على الاقتراح.",
+  "smart_apply": "استخدم التاريخ الوارد في العنوان",
+  "smart_today": "اليوم",
+  "@smart_today": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_at": "في،@",
+  "@smart_at": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_on": "على، التالي، هذا",
+  "@smart_on": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_of": "لـ",
+  "@smart_of": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_day": "يوم، أيام",
+  "@smart_day": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_week": "أسبوع، أسابيع",
+  "@smart_week": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_month": "شهر، أشهر",
+  "@smart_month": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_year": "سنة، سنوات",
+  "@smart_year": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_daily": "يوميًا",
+  "@smart_daily": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_weekly": "أسبوعي",
+  "@smart_weekly": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_monthly": "شهريا",
+  "@smart_monthly": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_yearly": "سنوي",
+  "@smart_yearly": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "todo_remind_before": "ذكّرني قبل ذلك",
+  "todo_remind_at_time": "في ذلك الوقت فقط",
+  "todo_repeat_spaced": "المراجعة المتباعدة",
+  "todo_repeat_spaced_sub": "لأغراض الدراسة. في كل مرة تنتهي فيها من مراجعة المادة، ستظهر لك مجددًا بعد فترات زمنية محددة: 1، 2، 4، 7، 15، 30، و60 يومًا. وبعد ذلك، تكون قد انتهيت منها.",
+  "todo_repeat_spaced_stage": "مراجعة {done} من {total}",
+  "@todo_repeat_spaced_stage": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_focus_only_body": "يتم إكمال \"{name}\" من خلال إنهاء {minutes} جلسة تركيز مدتها دقيقة واحدة.",
+  "@todo_focus_only_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "todo_pinned": "مُثبَّت",
+  "todo_completed": "مكتمل",
+  "habits_search": "عادات البحث",
+  "focus_busy_title": "توجد جلسة قيد التشغيل بالفعل",
+  "focus_busy_body": "هناك جلسة تركيز قيد التشغيل تحت اسم \"{name} \". افتحها للمتابعة أو قم بإنهاؤها أولاً.",
+  "@focus_busy_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_busy_open": "إفتح جلسة",
+  "focus_goal_reached": "{habit}: تم تحقيق الهدف",
+  "@focus_goal_reached": {
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "today_week_strip": "شريط الأسبوع",
+  "today_week_strip_sub": "تظهر أيام الأسبوع السبعة في الجزء العلوي من شاشة \"اليوم\". اضغط على أي يوم للاطلاع على عاداتك فيه، واسحب الشاشة لعرض الأسابيع السابقة.",
+  "shortcuts_title": "اختصارات لوحة المفاتيح",
+  "shortcuts_sub": "جميع الاختصارات في لمحة سريعة",
+  "desk_island": "جزيرة سطح المكتب",
+  "desk_island_sub": "قرص في أعلى الشاشة يحتوي على التركيز وعادات اليوم والمهام الخاصة بك",
+  "desk_island_open": "إفتح Streak",
+  "tray_minimize": "تصغير إلى شريط المهام",
+  "tray_minimize_sub": "يؤدي زر التصغير إلى وضع \"تطبيق ستريك\" (Streak) بجوار الساعة، بينما يظل زر \"X\" مخصصاً لإغلاقه.",
+  "tray_quit": "غادر",
+  "shortcuts_hint": "افتح هذه القائمة في أي وقت باستخدام {keys}",
+  "@shortcuts_hint": {
+    "placeholders": {
+      "keys": {
+        "type": "String"
+      }
+    }
+  },
+  "shortcuts_group_nav": "تَنَقَّل",
+  "shortcuts_group_create": "إنشاء وتعديل",
+  "shortcuts_group_focus": "تركيز",
+  "shortcuts_go_tab": "انتقل إلى علامة التبويب من 1 إلى 5",
+  "shortcuts_next_tab": "علامة التبويب التالية",
+  "shortcuts_prev_tab": "علامة التبويب السابقة",
+  "shortcuts_settings": "افتح الإعدادات",
+  "shortcuts_back": "إرجع أو أغلق",
+  "shortcuts_help": "اعرض هذه القائمة",
+  "shortcuts_new": "عادة جديدة أو مهمة جديدة",
+  "shortcuts_new_project": "مشروع جديد",
+  "shortcuts_search": "البحث في المهام",
+  "shortcuts_save": "حفظ",
+  "shortcuts_toggle": "بدء المؤقت أو إيقافه مؤقتاً",
+  "shortcuts_start": "إبدأ الجلسة",
+  "focus_pick_audio": "اختر مقطعاً صوتياً من هاتفك",
+  "focus_no_sound": "لم يتم اختيار أي مسار",
+  "focus_tasks": "إدراج مهمة فرعية",
+  "focus_add_track": "إضافة مسار",
+  "focus_track_too_long": "يجب أن تكون المقطوعات أقل من 20 دقيقة",
+  "focus_track_limit": "ما يصل إلى 30 مقطعاً",
+  "focus_volume": "مقدار الصوت",
+  "focus_your_tracks": "مقطوعاتك",
+  "habit_time_more": "أضف وقتاً آخر",
+  "habit_time_again": "مرة أخرى",
+  "check_flame": "لهب",
+  "edit_profile": "تعديل الملف الشخصي",
+  "relapse_reason_title": "لماذا تركت ؟",
+  "relapse_reasons": "لماذا تعثرت",
+  "relapse_stress": "ضغط",
+  "relapse_bored": "شعرت بالملل",
+  "relapse_craving": "رغبة منك",
+  "relapse_social": "مع الآخرين",
+  "relapse_mood": "مزاج سيئ",
+  "today_fold_done": "تم ({count})",
+  "@today_fold_done": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "today_fold_other": "أيامٌ أخرى ({count})",
+  "@today_fold_other": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "today_fold_hidden": "مخبئ ({count})",
+  "@today_fold_hidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "card_activity": "نشاط قيد الإعداد",
+  "card_activity_sub": "يُظهر الأيام الأخيرة على البطاقة، بانتظار انقضائها",
+  "readable_copy": "نسخة قابلة للقراءة",
+  "readable_copy_sub": "كما يقوم بتدوين عاداتك في ملفات بصيغة Markdown",
+  "auto_sync": "حافظ على مزامنة الأجهزة",
+  "auto_sync_sub": "يحفظ التغييرات بعد كل تعديل، ويتحقق من المجلد كل بضع دقائق",
+  "sync_guide": "كيفية مزامنة جهازين",
+  "theme_sub": "فاتح، داكن، أو حسب النظام",
+  "accent_color_sub": "يُستخدم في الأزرار والعناصر البارزة",
+  "color_theme": "نسق الألوان",
+  "color_theme_sub": "لوحات ألوان كاملة مثل كاتبوتشين أو نورد",
+  "color_theme_default": "ستريك",
+  "color_theme_hint": "يأتي كل سمة بخلفية ونصوص ولون تمييز خاص بها، كما أنها تدعم وضعي الإضاءة الفاتح والداكن.",
+  "color_theme_custom": "ألوانك",
+  "color_part_background": "خلفية",
+  "color_part_card": "بطاقات",
+  "color_part_text": "نص",
+  "color_part_accent": "لهجة",
+  "color_part_success": "تم",
+  "color_part_warning": "تحذير",
+  "color_part_danger": "خطأ",
+  "color_part_info": "معلومات",
+  "app_background_sub": "ماذا تشاهد خلف البطاقات",
+  "check_style_sub": "علامات مربعة, أو مستديرة أو على شكل لهب",
+  "app_icon_sub": "علامات مربعة أو مستديرة أو على شكل لهب",
+  "language_sub": "لغة التطبيق بالكامل",
+  "week_start_sub": "العمود الأول من كل شبكة",
+  "celebration_sub": "ما تراه عند تحديد إتمام عادةٍ ما",
+  "check_sound": "صوت عند الإنتهاء",
+  "check_sound_sub": "نغمة رقيقة عند إتمام عادة أو مهمة من قائمة مهامك. وتختفي النغمة عندما يكون هاتفك في وضع الصامت.",
+  "start_view_sub": "يفتح عرض اليوم في",
+  "quotes_sub": "ما الاقتباسات التي تظهر في اليوم",
+  "focus_daily_goal_sub": "دقائق التركيز التي تهدف إليها كل يوم",
+  "app_lock_delay_sub": "كيف ما يعاودُ السؤالَ مجددا بعدَ رحيلِك",
+  "focus_only": "فقط من خلال جلسة تركيز",
+  "focus_only_hint": "يتم وضع علامة على العادة عند إنهاء جلسة ما، وليس عن طريق النقر عليها.",
+  "focus_time_habit_hint": "تُضاف دقائق كل جلسة تركيز إلى اليوم الذي أُنجزت فيه.",
+  "focus_edit_session": "تحرير الجلسة",
+  "focus_session_updated": "تم تحديث الجلسة",
+  "focus_only_title": "يحتاج إلى جلسة تركيز",
+  "focus_only_body": "{name} يُكتمل ذلك بإنهاء جلسة تركيز.",
+  "@focus_only_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_only_past": "{name} لا يكتمل الأمر إلا من خلال جلسة تركيز، لذا لا يمكن التحقق من الأيام الماضية.",
+  "@focus_only_past": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_only_clear_title": "هل تود إلغاء هذا التحديد ؟",
+  "focus_only_clear_body": "لا يمكن التحقق إلا من خلال جلسة التركيز {name} مجددا.",
+  "@focus_only_clear_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_only_start": "بدء الجلسة",
+  "focus_flowtime": "وقت التدفق",
+  "focus_flowtime_hint": "لا يوجد هدف ولا منبه. تبدأ الساعة بالعدّ التصاعدي، وتتوقف أنت عندما تشعر بأنك قد انتهيت.",
+  "focus_mode_timer": "مؤقت",
+  "focus_ends_at": "ينتهي عند {time}",
+  "@focus_ends_at": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_no_limit": "لا يوجد حد زمني",
+  "focus_style_plain": "بسيط",
+  "focus_label_sub": "رَتِّب جلساتك، حسب الموضوع مثلاً. اضغط مطولاً على إحدى الجلسات لإزالتها.",
+  "focus_label_icon": "أيقونة (اختياري)",
+  "focus_save_timer": "حفظ المؤقت",
+  "focus_remove_timer": "هل تود حذف هذا المؤقت المحفوظ؟",
+  "focus_end_flow": "لقد ركّزتَ لـ {time}.",
+  "@focus_end_flow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "on": "على",
+  "off": "ايقاف",
+  "checklist": "قائمة تحقق",
+  "checklist_hint": "قسِّم العادة إلى خطوات. ولا تُعتبر العادة مُنجزة إلا عند إتمام كل خطوة من هذه الخطوات.",
+  "add_step": "أضف خطوة",
+  "step_hint": "اسم الخطوة",
+  "todays_checklist": "قائمة مهام اليوم",
+  "steps_done": "{done}/{total} خطوات",
+  "@steps_done": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "vacation_all": "أوقف كل عادة",
+  "vacation_all_sub": "لا شيء يُعتبر فائتاً طالما أنه قيد التشغيل",
+  "vacation_mode": "وضع الإجازة",
+  "vacation_on_desc": "متوقف مؤقتاً — لن تُحتسب هذه الأيام ضمن الأيام الفائتة أو المكتملة.",
+  "vacation_off_desc": "أوقف هذه العادة مؤقتاً. الأيام التي تتخطاها لن تكسر سلسلة تقدمك.",
+  "paused": "متوقف مؤقتا",
+  "start_vacation": "بدء الإجازة",
+  "end_vacation": "إنهاء الإجازة",
+  "vacation_day_on": "تحديد كيوم إجازة",
+  "vacation_day_off": "حذف يوم إجازة",
+  "rest_days": "أيام الراحة",
+  "rest_days_desc": "أوقف التفعيل في هذه الأيام من كل أسبوع. لا يزال بإمكانك تسجيلها، وسيتم احتسابها.",
+  "widget_no_habits": "لا توجد عادات بعد\nاضغط للفتح Streak",
+  "widget_no_data": "لا توجد بيانات بعد\nافتح تطبيق Streak للمزامنة",
+  "widget_open_to_sync": "افتح Streak للمزامنة",
+  "widget_activity": "نشاط",
+  "widget_today_progress": "اليوم  {done}/{total}",
+  "@widget_today_progress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "widget_today_done": "{done} من {total} المكتمل",
+  "@widget_today_done": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "widget_todos_open": "قائمة المهام  {count}",
+  "@widget_todos_open": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "widget_todos_empty": "لم يتبقَّ شيء لهذا اليوم",
+  "widget_done_today": "أُنجِزَ اليوم",
+  "widget_streak_days": "سلسلة الأيام",
+  "widget_this_week": "هذا الاسبوع",
+  "widget_last_days": "آخر{count} من الأيام",
+  "@widget_last_days": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "widget_cfg_days": "الأيام المعروضة",
+  "widget_week_done": "{done} من{total}",
+  "@widget_week_done": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "widget_best_streak": "🔥{streak} أفضل سلسلة",
+  "@widget_best_streak": {
+    "placeholders": {
+      "streak": {
+        "type": "String"
+      }
+    }
+  },
+  "widget_cfg_title": "تخصيص الويدجت",
+  "widget_cfg_content": "محتوى",
+  "widget_cfg_background": "خلفية",
+  "widget_cfg_color": "لون",
+  "widget_cfg_image": "الصورة",
+  "widget_cfg_choose_image": "اختر الصورة",
+  "widget_cfg_change_image": "تغيير صورة",
+  "widget_cfg_custom_color": "لون مخصص",
+  "widget_cfg_follow_system": "اتبع سمة النظام",
+  "widget_cfg_dark_color": "السمة الداكنة",
+  "widget_cfg_light_color": "السمة الفاتحة",
+  "widget_cfg_opacity": "العتامة  {value} %",
+  "@widget_cfg_opacity": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "widget_cfg_border": "حدود",
+  "widget_cfg_thickness": "سماكة  {value}  dp",
+  "@widget_cfg_thickness": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "widget_cfg_todos_all": "اعرض كل المهام",
+  "widget_cfg_todos_hint": "إيقاف: المهام المتأخرة وغير المؤرخة الخاصة باليوم فقط",
+  "widget_cfg_show_art": "اعرض الرسم التوضيحي",
+  "widget_cfg_blur": "اجعل الخلفية ضبابية",
+  "widget_cfg_blur_sub": "يُضفي تأثيراً ضبابياً على خلفية الشاشة الموجودة خلف الأداة. قلّل درجة التعتيم لرؤية الخلفية.",
+  "widget_cfg_show_header": "ترويسة",
+  "widget_cfg_show_icons": "أيقونات العادات",
+  "widget_cfg_show_cards": "الخلفية الكامنة وراء كل عادة",
+  "widget_cfg_show_details": "سلسلة تحت اسم",
+  "widget_cfg_buttons": "أزرار",
+  "widget_cfg_buttons_round": "جولة",
+  "widget_cfg_buttons_square": "مربع",
+  "widget_cfg_buttons_flower": "زهرة",
+  "widget_cfg_tick": "علامة اختيار",
+  "widget_cfg_tick_hint": "إيقاف: أزرار \"تم\" تكون مملوءة باللون فقط",
+  "widget_cfg_hide_done": "إخفاء المكتملة",
+  "widget_cfg_compact": "مدمج",
+  "widget_cfg_compact_hint": "صفوف أصغر، علامة بجانب الاسم",
+  "widget_cfg_compact_todos_hint": "صفوف أصغر، الوقت بجانب المهمة",
+  "widget_cfg_arrows": "التمرير باستخدام الأزرار",
+  "widget_cfg_arrows_hint": "أسهم بدلاً من التمرير عبر القائمة",
+  "widget_cfg_today_band": "تسليط الضوء علي اليوم",
+  "widget_cfg_habit_colors": "ألوان العادات",
+  "widget_cfg_habit_colors_hint": "يوضح كل شريط وقت كل عادةٍ باللون الخاص بها",
+  "widget_cfg_show_activity": "عرض نشاط لـ",
+  "widget_cfg_dot_color": "لون النقطة",
+  "widget_cfg_style": "اسلوب",
+  "widget_cfg_style_classic": "كلاسيكي",
+  "widget_cfg_style_card": "بطاقة",
+  "widget_cfg_all_habits": "كل العادات",
+  "widget_cfg_show_habits": "عادات المُراد إظهارها",
+  "widget_cfg_show_habits_hint": "اختر واحداً أو أكثر. في حال اختيار عادة واحدة، يوضح الملخص سلسلة تكرارها.",
+  "widget_cfg_save": "حفظ",
+  "widget_cfg_add": "إضافة ويدجت",
+  "widget_cfg_reset": "إعادة الضبط إلى الافتراضي",
+  "widget_cfg_hue": "درجة اللون",
+  "widget_cfg_saturation": "التشبع",
+  "widget_cfg_brightness": "سطوع",
+  "widget_demo_read": "يقرأ",
+  "widget_demo_run": "شغل",
+  "widget_demo_water": "ماء",
+  "notif_streak": "🔥 {streak} سلسلة اليوم",
+  "@notif_streak": {
+    "placeholders": {
+      "streak": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_streak_week": "🔥 {streak} سلسلة الإسبوع",
+  "@notif_streak_week": {
+    "placeholders": {
+      "streak": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_streak_month": "🔥 {streak} سلسلة الشهر",
+  "@notif_streak_month": {
+    "placeholders": {
+      "streak": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_action_done": "اكتمل",
+  "notif_action_snooze": "غفوة",
+  "notif_action_add": "أضف مبلغاً",
+  "notif_action_add_hint": "كم ثمن؟",
+  "snooze_duration": "تأجيل لـ",
+  "snooze_custom": "مخصص",
+  "snooze_custom_hint": "دقائق",
+  "minutes_short": "{value} دقيقة",
+  "@minutes_short": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "a11y_mark_done": "علم {name} كمُنتهي",
+  "@a11y_mark_done": {
+    "description": "Screen reader label for the button that logs a habit",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "a11y_mark_not_done": "علم {name} على أنه لم يُنجز",
+  "@a11y_mark_not_done": {
+    "description": "Screen reader label for the button that undoes a habit",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "a11y_add_amount": "اضف إلي {name}",
+  "@a11y_add_amount": {
+    "description": "Screen reader label for the button that adds progress to a quantitative habit",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "a11y_log_relapse": "سجِّل انتكاسةً لـ{name}",
+  "@a11y_log_relapse": {
+    "description": "Screen reader label for the button that logs a relapse on a habit to avoid",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "a11y_clear_relapse": "تخلص من انتكاسة اليوم من أجل {name}",
+  "@a11y_clear_relapse": {
+    "description": "Screen reader label for the button that removes today's relapse",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "a11y_not_done": "لم يكتمل",
+  "@a11y_not_done": {
+    "description": "Screen reader state of a day that has not been logged"
+  },
+  "a11y_previous_week": "الأسبوع السابق",
+  "a11y_next_week": "الأسبوع المقبل",
+  "a11y_previous_month": "الشهر السابق",
+  "a11y_next_month": "الشهر المقبل",
+  "plan_show_month": "اعرض الشهر بأكمله",
+  "plan_show_week": "اعرض أسبوعاً واحداً",
+  "a11y_increase": "نمو",
+  "@a11y_increase": {
+    "description": "Screen reader label for the plus button of a number stepper"
+  },
+  "a11y_decrease": "نقص",
+  "@a11y_decrease": {
+    "description": "Screen reader label for the minus button of a number stepper"
+  },
+  "a11y_pick_color": "اختر لوناً",
+  "@a11y_pick_color": {
+    "description": "Screen reader label for a colour swatch in the picker"
+  },
+  "period_this_week": "هذا الاسبوع",
+  "tracked_week": "{n} هذا الاسبوع",
+  "@tracked_week": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tracked_month": "{n} هذا الشهر",
+  "@tracked_month": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tracked_year": "{n}هذا العام",
+  "@tracked_year": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "period_last_week": "الأسبوع الماضي",
+  "period_this_month": "هذا الشهر",
+  "period_last_month": "الشهر الماضي",
+  "period_this_year": "هذا العام",
+  "period_all_time": "كل الوقت",
+  "times_completed": "عدد مرات الإكمال",
+  "period_last_year": "العام الماضي",
+  "period_week_of": "أسبوع {date}",
+  "@period_week_of": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notes_all": "جميع الملاحظات",
+  "notes_search": "البحث في الملاحظات",
+  "notes_empty_all": "لا توجد ملاحظات بعد",
+  "quant_preset_time": "وقت",
+  "style_express": "يعبر",
+  "style_express_desc": "أشكال مستديرة، وحركة مرنة، ونمط خط أكثر عرضاً.",
+  "celebration_none": "لا شئ",
+  "quant_mode_add": "أضف",
+  "quant_mode_replace": "إستبدل",
+  "quant_add_title": "أضف مبلغاً",
+  "pane_hint": "افتح عنصراً من القائمة لعرضه هنا",
+  "average_short": "المتوسط",
+  "island": "جزيرة",
+  "island_enable_sub": "حوّل عاداتك إلى أرخبيلٍ متوسطيٍّ تبنيه قطعةً تلو الأخرى",
+  "island_how_check": "10 عن كل عادة تضع علامة عليها",
+  "island_how_focus": "1 لكل دقيقة تركيز",
+  "island_how_perfect": "25 شيئاً إضافياً ليوم مثالي",
+  "island_how_note": "تأتي العملات من سجلّك، لذا فإن إجراء نسخة احتياطية يستعيدها.",
+  "island_how_todo": "4 مقابل كل مهمة تنجزها",
+  "island_how_streak": "مكافأة عند وصول العادة إلى 7، 30، 100، و365 يوماً",
+  "gamification": "التلعيب",
+  "gamification_beta": "Gamification (نسخة تجريبية)",
+  "last_check": "آخر تسجيل دخول",
+  "check_history": "تحقق من السجل",
+  "check_history_sub": "{count}أيام تم تحديدها",
+  "@check_history_sub": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "check_never": "مطلقا",
+  "check_no_time": "لم يتم توفير أي وقت",
+  "heatmap_rolling": "الأشهر الاثنا عشر الماضية",
+  "heatmap_rolling_sub": "ينتهي الجدول السنوي اليوم، بدلاً من 31 ديسمبر",
+  "check_marks": "{count}علامات",
+  "@check_marks": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "today_progress_option": "إنجازات اليوم",
+  "today_progress_option_sub": "حلقة اليوم وشريط القوة الخاص بكل عادة",
+  "quiet_when_done": "هادئٌ بمجرد الانتهاء",
+  "quiet_when_done_sub": "لن تتلقى المزيد من التذكيرات بمجرد إتمام العادة لهذا اليوم، أو لهذا الأسبوع أو الشهر، حسب النطاق الزمني المحدد لها",
+  "confirm_undo": "اسأل قبل إلغاء التحديد",
+  "confirm_undo_sub": "هكذا، لن تؤدي لمسةٌ عابرة إلى إلغاء عادةٍ أو مهمةٍ كنتَ قد أنجزتَها بالفعل",
+  "confirm_undo_title": "هل تُلغي تحديدها؟",
+  "confirm_undo_body": "\"{name}\" تم بالفعل. هل تريد التراجع عن ذلك؟",
+  "@confirm_undo_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "plan_tab": "خطة",
+  "difficulty": "صعوبة",
+  "difficulty_hint": "العادات الأكثر صعوبة لها وزن أكبر في تقدمك خلال اليوم",
+  "difficulty_easy": "سهل",
+  "difficulty_medium": "متوسطة",
+  "difficulty_hard": "صعب",
+  "pin_lock": "رمز التعريف الشخصي (PIN)",
+  "pin_lock_sub": "رمزك الخاص، منفصل عن قفل الهاتف",
+  "pin_choose": "اختر رمز تعريف شخصي (PIN)",
+  "pin_choose_sub": "من 4 إلى 8 أرقام",
+  "pin_repeat": "أدخله مجدداً",
+  "pin_mismatch": "إنهما غير متطابقين. ابدأ من جديد.",
+  "pin_enter": "أدخل رمز التعريف الشخصي (PIN) الخاص بك",
+  "pin_wrong": "رمز PIN خاطئ",
+  "pin_wait": "عدد كبير جداً من المحاولات. يرجى الانتظار.{seconds} ثانية",
+  "@pin_wait": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "pin_recovery_title": "رمز الاسترداد الخاص بك",
+  "pin_recovery_body": "إذا نسيت رمز التعريف الشخصي (PIN)، فإن هذا الرمز يفتح تطبيق Streak ويُعطّل القفل. احتفظ به في مكان آمن؛ فلن يظهر مجددًا.",
+  "pin_copy": "نسخ الرمز",
+  "pin_copied": "تم نسخ الرمز",
+  "pin_forgot": "هل نسيت رقم التعريف الشخصي (PIN) الخاص بك؟",
+  "pin_recovery_hint": "رمز الاسترداد",
+  "pin_recovery_wrong": "هذا الرمز ليس صحيحاً",
+  "pin_recovered": "تم إيقاف القفل. يمكنك تعيين رمز PIN جديد من خلال الإعدادات.",
+  "pin_change": "تغيير رمز PIN",
+  "pin_remove": "إزالة رمز التعريف الشخصي (PIN)",
+  "pin_fingerprint": "استخدم بصمة الإصبع",
+  "app_lock_method": "افتح باستخدام",
+  "app_lock_biometric": "بصمة الإصبع أو الوجه",
+  "difficulty_option": "صعوبة العادة",
+  "difficulty_option_sub": "اجعل العادات الأكثر صعوبة ذات وزنٍ أكبر في تقدمك خلال اليوم",
+  "second_chances": "فرص ثانية",
+  "second_chances_sub": "تحصل على فرصة واحدة كل 30 يوماً متتالياً، بحد أقصى 3 فرص. إذا فاتك يوم، تُستهلك إحدى الفرص، لكن سلسلة أيامك المتتالية تستمر",
+  "chance_used": "تم حفظ السلسلة في {date}",
+  "@chance_used": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chance_used_notice": "فرصة ثانية أبقت على {habit} سلسلة مستمرة",
+  "@chance_used_notice": {
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "chances_info": "قد تطرأ ظروف غير متوقعة في حياتك. مقابل كل 30 يوماً متتالياً، تحصل على \"فرصة ثانية\"، ويمكنك الاحتفاظ بما يصل إلى 3 فرص منها. إذا فاتك يوم واحد، تُستخدم إحدى هذه الفرص وتستمر سلسلة أيامك دون انقطاع. أما إذا فاتك يومان متتاليان، فستنقطع السلسلة. تظل إحصائياتك دقيقة وشفافة؛ إذ يُحتسب اليوم الذي فاتك كـ \"يوم فائت\" فعلياً.",
+  "chances_ok": "فهمتها",
+  "todo_save_another": "حفظ وإضافة عنصر آخر",
+  "todo_add_subtask": "إضافة مهمة فرعية",
+  "pin_paste": "ألصق الكود",
+  "quant_preset_steps": "خطوات",
+  "health_steps_denied": "لا يمكن لـ Streak قراءة خطواتك دون الحصول على إذن",
+  "health_permission": "إذن",
+  "health_unit_steps": "خطوات",
+  "health_intro": "يقرأ تطبيق Streak عدد خطواتك فقط، وبذلك تُسجَّل عاداتك المتعلقة بالمشي تلقائيًا.",
+  "health_point_read": "هو يقرأ الخطوات فقط. ولا يقرأ أي شيء آخر، كما أنه لا يكتب أي بيانات في \"Health Connect\".",
+  "health_point_local": "تبقى خطواتك على هاتفك. لا يتصل تطبيق Streak بالإنترنت مطلقاً.",
+  "health_point_off": "يمكنك إيقاف تشغيله في أي وقت، سواء من خلال ميزة \"العادات\" (Habit) أو عبر تطبيق \"Health Connect\".",
+  "health_manage": "إدارة الأذونات",
+  "clean_goal_left": "{count, plural, =1{بقي يوم واحد} other{{count}الأيام المتبقية}}",
+  "@clean_goal_left": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "total_goal_left": "{amount} المتبقي",
+  "@total_goal_left": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "book_reads": "{count, plural, =0{القراءة الأولى} =1{اقرأ مرة واحدة} other{أوقات {count}القراءة}}",
+  "@book_reads": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "book_read_number": "إقرأ {number}",
+  "@book_read_number": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "book_since": "منذ {day}",
+  "@book_since": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "book_reading_now": "قراءة",
+  "book_page": "صفحة {page} من {pages}",
+  "@book_page": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "day_marked": "مُحدَّد {date}",
+  "@day_marked": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "day_unmarked": "غير مُدوَّن {date}",
+  "@day_unmarked": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "smart_tomorrow": "غداً، القادم ، بُكرة",
+  "@smart_tomorrow": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_every": "كل، كلٌّ من، تكرار",
+  "@smart_every": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "todo_remind_label": "{time} سابق",
+  "@todo_remind_label": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "todo_due_in": "في {time}",
+  "@todo_due_in": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "color_theme_custom_hint": "{mode, select, dark{هذه هي ألوان الوضع الداكن. انتقل إلى الوضع الفاتح لتعديلها.} other{هذه هي ألوان الوضع الفاتح. انتقل إلى الوضع الداكن لتعديلها.}}",
+  "@color_theme_custom_hint": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_avg_shorter": "في المتوسط , أقصر مما كان مخططاً له بنسبة {pct}",
+  "@focus_avg_shorter": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_session_longer": "أطول مما كان مخططاً له بنسبة {pct}",
+  "@focus_session_longer": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_session_shorter": "أقصر مما كان مخططاً له بنسبة {pct}",
+  "@focus_session_shorter": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_vs_previous": "{change}مقارنةً بالفترة السابقة",
+  "@focus_vs_previous": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_busiest": "أكثر درجات التركيز خلال {hour}",
+  "@focus_busiest": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_quote_11": "كل خطوة لها قيمتها. أضف واحدة أخرى.",
+  "scale_by_face": "التعرف من خلال الوجه",
+  "focus_avg_longer": "في المتوسط، أطول مما كان مخططاً له بنسبة {pct}",
+  "@focus_avg_longer": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "scale_days": "{count, plural, =1{يوك} other{يوم}}",
+  "@scale_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_repeat_weeks": "{count, plural, =1{كل إسبوع} other{ إسبوع {count}كل }}",
+  "@todo_repeat_weeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_repeat_years": "{count, plural, =1{كل سنة} other{سنة {count} كل}}",
+  "@todo_repeat_years": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "day_relapses": "{count, plural, =1{1 انتكاسة} other{{count} انتكاسات}}",
+  "@day_relapses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "focus_days_row": "{count, plural, =0{0 أيام على التوالي} =1{يوم واحد على التوالي} =2{يومان على التوالي} few{{count} أيام على التوالي} many{{count} يوماً على التوالي} other{{count} يوم على التوالي}}",
+  "@focus_days_row": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "focus_period_sessions": "{count, plural, =0{لا توجد جلسات} =1{جلسة واحدة} other{{count} جلسات}}",
+  "@focus_period_sessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chances_left": "{count, plural, =1{تم إنقاذ فرصة واحدة} other{{count}فرص تم التصدي لها}}",
+  "@chances_left": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chances_next": "{days, plural, =1{يوم إضافي واحد للحصول على فرصة} other{{days} المزيد من الأيام لكسب فرصة}}",
+  "@chances_next": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "count_times": "{count, plural, =1{مرة واحدة} other{{count}مرات}}",
+  "@count_times": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "focus_pause_count": "{count, plural, =0{لا توجد فترات توقف} =1{فترة توقف واحدة} =2{فترتا توقف} few{{count} فترات توقف} many{{count} فترة توقف} other{{count} فترة توقف}}",
+  "@focus_pause_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

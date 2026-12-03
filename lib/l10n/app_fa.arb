@@ -1,0 +1,176 @@
+{
+  "app_tagline": "پیگیری عادت‌ها",
+  "today": "امروز",
+  "stats": "آمار",
+  "settings": "تنظیمات",
+  "new_label": "جدید",
+  "save": "ذخیره",
+  "cancel": "لغو",
+  "discard_changes": "از تغییرات صرف‌نظر میکنید؟",
+  "discard_changes_body": "تغییراتی که در این عادت ایجاد کرده‌اید از بین خواهد رفت.",
+  "discard": "صرف‌نظر کردن",
+  "todo_discard_body": "تغییراتی که در این کار ایجاد کرده‌اید از بین خواهد رفت.",
+  "todo_delete_title": "{count, plural, =1{این کار حذف شود؟} other{{count} کار حذف شوند؟}}",
+  "@todo_delete_title": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_delete_body": "چند ثانیه فرصت دارید تا آن را برگردانید.",
+  "keep_editing": "ادامه ویرایش",
+  "delete": "حذف",
+  "good_morning": "صبح بخیر",
+  "good_afternoon": "بعدازظهر بخیر",
+  "good_evening": "عصر بخیر",
+  "no_habits_yet": "هنوز عادتی ثبت نشده است",
+  "all_done_today": "امروز همه کارها انجام شد!",
+  "x_of_y_completed": "{done} از {total} مورد تکمیل شده",
+  "@x_of_y_completed": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "empty_title": "اولین زنجیره تداومت را شروع کن",
+  "empty_body": "یک عادت بساز و برای ثبت آن، روی یک روز ضربه بزن. هر روز، یک قدم کوچیک.",
+  "add_habit": "افزودن عادت",
+  "all": "همه",
+  "onb1_title": "زنجیره‌های تداوم واقعی بساز",
+  "onb1_body": "عادت‌هایت را تنها با یک ضربه ثبت کن و ببین چطور روز‌به‌روز پیشرفت می‌کنی.",
+  "onb2_title": "در مسیرت ثابت‌قدم بمان",
+  "onb2_body": "با هدف‌های روزانه، هفتگی یا ماهانه و یادآورهای هوشمند، هیچ کاری را از قلم نینداز.",
+  "onb3_title": "پیشرفتت را ببین",
+  "onb3_body": "آمار دقیق و نمای سالانه نشان می‌دهند که تا چه اندازه پیشرفت کرده‌ای.",
+  "skip": "رد کردن",
+  "next": "بعدی",
+  "get_started": "شروع کنید",
+  "onb_kicker": "خوش آمدید به",
+  "onb_blurb": "پیگیری‌های کوتاه روزانه که به عادت‌هایی ماندگار تبدیل می‌شوند.",
+  "onb_free_title": "رایگان، برای همیشه",
+  "onb_free_body": "بدون تبلیغات، اشتراک یا قابلیت‌های قفل‌شده.",
+  "onb_private_title": "خصوصی و آفلاین",
+  "onb_private_body": "همه‌چیز روی دستگاه خودت باقی می‌ماند. نیازی به ساخت حساب کاربری نیست.",
+  "onb_yours_title": "اطلاعاتت متعلق به خودت است",
+  "onb_yours_body": "هر زمان که بخواهی، از اطلاعاتت نسخه پشتیبان بگیر یا آن‌ها را به دستگاه دیگری منتقل کن.",
+  "onb_step": "مرحله {step} از {total}",
+  "@onb_step": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "statistics": "آمار",
+  "done_today": "انجام‌شده امروز",
+  "best_streak": "طولانی‌ترین زنجیره تداوم",
+  "active_habits": "عادت‌های فعال",
+  "total_logs": "مجموع دفعات ثبت‌شده",
+  "last_7_days": "۷ روز گذشته",
+  "last_30_days": "۳۰ روز گذشته",
+  "your_habits": "عادت‌های شما",
+  "stats_empty": "برای مشاهده آمار، عادت‌هایی اضافه کنید",
+  "completion_rate_short": "پشتکار",
+  "completion_rate": "نرخ تکمیل",
+  "appearance": "ظاهر",
+  "theme": "پوسته",
+  "system": "سیستم",
+  "light": "روشن",
+  "dark": "تیره",
+  "week_starts_on": "شروع هفته",
+  "mon": "دوشنبه",
+  "sat": "شنبه",
+  "sun": "یکشنبه",
+  "language": "زبان",
+  "data": "داده‌ها",
+  "export_backup": "خروجی گرفتن از نسخه پشتیبان",
+  "export_backup_sub": "ذخیره همه عادت‌ها در یک فایل",
+  "auto_backup": "پشتیبان‌گیری خودکار",
+  "auto_backup_sub": "خاموش",
+  "auto_backup_off": "خاموش",
+  "auto_backup_daily": "هر روز",
+  "auto_backup_weekly": "هر هفته",
+  "auto_backup_where": "هر بار که برنامه Streak را باز می‌کنید، یک نسخه پشتیبان کامل ذخیره می‌شود: یک فایل .zip شامل همه‌چیز، از جمله عکس‌ها و موسیقی، و یک فایل .json. همچنین یک نسخه قابل‌خواندن ذخیره می‌شود که می‌توانید آن را با هر ویرایشگری باز کنید. آخرین نسخه‌های پشتیبان نیز نگهداری می‌شوند.",
+  "auto_backup_folder": "پوشه",
+  "auto_backup_folder_default": "داخل برنامه (با حذف برنامه پاک می‌شود)",
+  "auto_backup_folder_set": "پوشه ذخیره شده",
+  "auto_backup_folder_failed": "امکان ذخیره فایل در این پوشه وجود ندارد",
+  "auto_backup_no_permission": "دسترسی به حافظه رد شده است",
+  "auto_backup_run_now": "اکنون نسخه پشتیبان تهیه کن",
+  "refresh_now": "تازه‌سازی",
+  "refresh_now_sub": "وارد کردن اطلاعاتی که دستگاه‌های دیگرت در پوشه قرار داده‌اند",
+  "data_folder": "پوشه داده‌ها",
+  "data_folder_documents": "اسناد",
+  "data_folder_app": "در کنار برنامه",
+  "data_folder_pick": "انتخاب پوشه",
+  "data_folder_inside": "پوشه‌ای خارج از پوشه فعلی انتخاب کنید.",
+  "data_folder_taken": "این پوشه از قبل حاوی داده‌های Streak است.",
+  "data_folder_denied": "Streak نمی‌تواند در این پوشه فایلی ذخیره کند.",
+  "data_folder_move_title": "انتقال داده‌ها",
+  "data_folder_move_body": "برنامه Streak بسته می‌شود و داده‌هایتان را به مسیر {path} منتقل می‌کند. پس از بسته شدن برنامه، دوباره آن را باز کنید. اگر مشکلی پیش بیاید، داده‌ها در محل فعلی باقی می‌مانند.",
+  "@data_folder_move_body": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "data_folder_move_confirm": "انتقال و بستن",
+  "refresh_brought": "عادت‌هایتان به‌روز هستند",
+  "refresh_nothing": "مورد جدیدی در پوشه وجود ندارد",
+  "import_backup": "وارد کردن نسخه پشتیبان",
+  "import_backup_sub": "بازیابی عادت‌ها از یک فایل",
+  "import_from_app": "وارد کردن از برنامه‌ای دیگر",
+  "import_from_app_sub": "برنامه‌های Loop Habit Tracker، HabitKit و …",
+  "import_card_body": "عادت‌ها و سوابق خود را از برنامه‌های دیگر منتقل کنید",
+  "import_from_app_done": "{habits} عادت ({days} روز) از {source} وارد شدند",
+  "@import_from_app_done": {
+    "placeholders": {
+      "habits": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "import_failed": "امکان وارد کردن این فایل وجود نداشت",
+  "about": "درباره برنامه",
+  "backup_saved": "نسخه پشتیبان ذخیره شد",
+  "export_cancelled": "خروجی گرفتن لغو شد",
+  "habits_imported": "عادت‌ها وارد شدند",
+  "new_habit": "عادت جدید",
+  "edit_habit": "ویرایش عادت",
+  "name": "نام",
+  "name_hint": "مثلاً دویدن صبحگاهی",
+  "description": "توضیحات",
+  "description_hint": "یادداشت اختیاری",
+  "icon": "نماد",
+  "color": "رنگ",
+  "category": "دسته‌بندی",
+  "category_health": "سلامتی",
+  "category_fitness": "تناسب اندام",
+  "category_mindfulness": "ذهن‌آگاهی",
+  "category_productivity": "بهره‌وری",
+  "category_learning": "یادگیری",
+  "category_finance": "مالی",
+  "count_days": "{count, plural, =1{۱ روز} other{{count} روز}}",
+  "@count_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

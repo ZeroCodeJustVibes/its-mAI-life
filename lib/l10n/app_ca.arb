@@ -1,0 +1,2292 @@
+{
+  "app_tagline": "Seguiment dels hàbits",
+  "today": "Avui",
+  "stats": "Estadístiques",
+  "settings": "Configuració",
+  "new_label": "Nou",
+  "save": "Desa",
+  "cancel": "Cancel·la",
+  "discard_changes": "Voleu descartar els canvis?",
+  "discard_changes_body": "Els canvis que has fet en aquest hàbit es perdran.",
+  "discard": "Descarta",
+  "keep_editing": "Segueix editant",
+  "delete": "Elimina",
+  "good_morning": "Bon dia",
+  "good_afternoon": "Bona tarda",
+  "good_evening": "Bona nit",
+  "no_habits_yet": "Encara no hi ha hàbits",
+  "all_done_today": "Ja hem acabat per avui!",
+  "x_of_y_completed": "{done} de {total} completats",
+  "@x_of_y_completed": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "empty_title": "Comença la teva primera ratxa",
+  "empty_body": "Crea un hàbit i toca un dia per registrar-lo. Petits passos, cada dia.",
+  "add_habit": "Afegeix un hàbit",
+  "all": "Tot",
+  "onb1_title": "Construeix ratxes reals",
+  "onb1_body": "Registra un hàbit amb un sol toc i observa com la teva inèrcia creix dia rere dia.",
+  "onb2_title": "Mantén el rumb",
+  "onb2_body": "Objectius diaris, setmanals o mensuals amb recordatoris intel·ligents perquè no se t'escapi res.",
+  "onb3_title": "Consulta el teu progrés",
+  "onb3_body": "Unes estadístiques detallades i una graella anual revelen exactament fins on has arribat.",
+  "skip": "Ometre",
+  "next": "Següent",
+  "get_started": "Comença",
+  "onb_kicker": "Et donem la benvinguda a",
+  "onb_blurb": "Petits seguiments diaris que esdevenen hàbits que mantens.",
+  "onb_free_title": "Lliure i gratuït, per sempre",
+  "onb_free_body": "Sense anuncis, sense subscripcions, sense funcionalitats bloquejades.",
+  "onb_private_title": "Privat i fora d'internet",
+  "onb_private_body": "Tot es queda al teu dispositiu. No cal cap compte.",
+  "onb_yours_title": "Les teves dades són teves",
+  "onb_yours_body": "Fes-ne una còpia de seguretat o emporta-te-ho sempre que vulguis.",
+  "onb_step": "Pas {step} de {total}",
+  "@onb_step": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "statistics": "Estadística",
+  "done_today": "Fet avui",
+  "best_streak": "Millor ratxa",
+  "active_habits": "Hàbits actius",
+  "total_logs": "Registres totals",
+  "about_body": "Streak va néixer d'una idea senzilla: per què pagar per fer seguiment dels teus propis hàbits?\n\nAquesta aplicació és completament de codi obert. Qualsevol pot veure exactament com funciona, suggerir millores o fins i tot crear la seva pròpia versió. Res de «caixes negres». Res de sorpreses.\n\nLa teva privadesa és total: tot es queda al teu telèfon. Sense comptes, sense servidors, sense anuncis. Ni un sol byte surt del teu dispositiu.\n\nSense límits. Crea tants hàbits com vulguis. Sense subscripcions, sense «versió pro», sense finestres emergents que et demanin diners. Mai.\n\nSi l'aplicació t'és útil, pots donar-hi suport posant una estrella a GitHub o convidant-me a un cafè. Però és totalment opcional; l'aplicació és teva, passi el que passi.",
+  "auto_backup_where": "En obrir l'app se'n guarda una còpia completa: un .zip amb tot, fotos i música incloses, i un .json. També s'escriu una còpia llegible que podeu obrir amb qualsevol editor. Es conserven les darreres còpies.",
+  "widgets_hint": "Si la pantalla d'inici no obre l'editor quan afegeixes un giny o el mantens premut, canvia'n l'estil aquí. Això s'aplica a tots els ginys d'aquest tipus que no s'hagin personalitzat individualment.",
+  "about_inline": "Streak és una aplicació de codi obert per fer seguiment dels teus hàbits. Sense comptes, sense límits, sense pagaments. Tot es queda al teu telèfon.\n\nQualsevol persona pot consultar el codi, millorar-lo o utilitzar-lo lliurement.",
+  "kind_negative_hint": "Per defecte, cada dia compta com a dia net: la teva ratxa augmenta sola. Toca la marca de verificació només si tens una recaiguda; aquell dia es posarà de color vermell i podràs desfer l'acció.",
+  "data_folder_move_body": "Streak es tancarà i mourà les teves dades a {path}. Torna a obrir-lo un cop s'hagi tancat. Si alguna cosa falla, les teves dades romandran on són.",
+  "@data_folder_move_body": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "share_friends_message": "Mantinc les meues ratxes actives amb Streak: una aplicació senzilla, gratuïta i que funciona sense connexió per fer seguiment d'hàbits, sense comptes ni anuncis. Vine a crear la teua: https://inlitx.github.io/streak/",
+  "pin_recovery_body": "Si oblides el PIN, aquest codi obre Streak i desactiva el bloqueig. Guarda'l en un lloc segur: no es tornarà a mostrar.",
+  "focus_delete_sessions_body": "{count, plural, =1{S'eliminarà 1 sessió de concentració. Aquesta acció no es pot desfer.} other{S'eliminaran {count} sessions de concentració. Aquesta acció no es pot desfer.}}",
+  "@focus_delete_sessions_body": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quant_stats_empty": "Registra una quantitat i s'hi anirà acumulant, fins i tot els dies que no arribis a l'objectiu.",
+  "view_switcher_sub": "Mostra els botons Setmana / Mes / Any a la vista «Avui». Si estan desactivats, es mouen al menú de filtres",
+  "last_7_days": "Darrers 7 dies",
+  "last_30_days": "Darrers 30 dies",
+  "your_habits": "Els teus hàbits",
+  "stats_empty": "Afegeix hàbits per veure les teves estadístiques",
+  "completion_rate_short": "Consistència",
+  "completion_rate": "Taxa de finalització",
+  "appearance": "Aspecte",
+  "theme": "Tema",
+  "system": "Sistema",
+  "light": "Clar",
+  "dark": "Fosc",
+  "week_starts_on": "Comença la setmana",
+  "mon": "Dl",
+  "sat": "Ds",
+  "sun": "Dg",
+  "language": "Idioma",
+  "data": "Dades",
+  "export_backup": "Exporta una còpia de seguretat",
+  "export_backup_sub": "Desa tots els hàbits en un fitxer",
+  "auto_backup": "Còpia de seguretat automàtica",
+  "auto_backup_sub": "Desactivat",
+  "auto_backup_off": "Desactivat",
+  "auto_backup_daily": "Cada dia",
+  "auto_backup_weekly": "Cada setmana",
+  "auto_backup_folder": "Carpeta",
+  "auto_backup_folder_default": "Dins l'aplicació (s'esborra si la desinstal·les)",
+  "auto_backup_folder_set": "Carpeta desada",
+  "auto_backup_folder_failed": "No es pot escriure en aquesta carpeta",
+  "auto_backup_no_permission": "Permís d'emmagatzematge denegat",
+  "auto_backup_run_now": "Fes una còpia de seguretat ara",
+  "refresh_now": "Refresca",
+  "refresh_now_sub": "Incorpora el que els teus altres dispositius han deixat a la carpeta",
+  "data_folder": "Carpeta de dades",
+  "data_folder_documents": "Documents",
+  "data_folder_app": "Junt amb l'aplicació",
+  "data_folder_pick": "Tria una carpeta",
+  "data_folder_inside": "Tria una carpeta fora de l'actual.",
+  "data_folder_taken": "Aquesta carpeta ja conté dades de Streak.",
+  "data_folder_denied": "Streak no pot escriure en aquesta carpeta.",
+  "data_folder_move_title": "Mou les teves dades",
+  "data_folder_move_confirm": "Mou i tanca",
+  "refresh_brought": "Els teus hàbits estan al dia",
+  "refresh_nothing": "Res de nou a la carpeta",
+  "import_backup": "Importa una còpia de seguretat",
+  "import_backup_sub": "Restaura els hàbits des d'un fitxer",
+  "import_from_app": "Importa des d'una altra aplicació",
+  "import_from_app_sub": "Loop Habit Tracker, HabitKit…",
+  "import_from_app_done": "Importat {habits} habits ({days} dies) de {source}",
+  "@import_from_app_done": {
+    "placeholders": {
+      "habits": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "import_failed": "No s'ha pogut importar aquest fitxer",
+  "about": "Quant a",
+  "backup_saved": "Còpia de seguretat desada",
+  "export_cancelled": "Exportació cancel·lada",
+  "habits_imported": "Hàbits importats",
+  "new_habit": "Nou hàbit",
+  "edit_habit": "Edita l'hàbit",
+  "name": "Nom",
+  "name_hint": "p. ex. Córrer al matí",
+  "description": "Descripció",
+  "description_hint": "Nota opcional",
+  "icon": "Icona",
+  "color": "Color",
+  "category": "Categoria",
+  "category_health": "Salut",
+  "category_fitness": "Exercici",
+  "category_mindfulness": "Benestar",
+  "category_productivity": "Productivitat",
+  "category_learning": "Aprenentatge",
+  "category_finance": "Finances",
+  "count_days": "{count, plural, =1{1 dia} other{{count} dies}}",
+  "@count_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "count_weeks": "{count, plural, =1{1 setmana} other{{count} setmanes}}",
+  "@count_weeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streak_unit_week": "{count}set",
+  "@streak_unit_week": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "streak_unit_month": "{count}mes",
+  "@streak_unit_month": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "habit_kind": "Tipus d'hàbit",
+  "kind_positive": "Normal",
+  "kind_negative": "Evita",
+  "kind_quantitative": "Quantitat",
+  "kind_locked_hint": "El tipus no es pot canviar un cop creat l'hàbit.",
+  "cost_per_day": "Cost per dia",
+  "cost_note": "Opcional. Deixa-ho en blanc si aquest hàbit no costa diners.",
+  "currency": "Moneda",
+  "currency_custom": "Personalitzat",
+  "currency_hint": "Símbol o codi",
+  "money_saved": "Diners estalviats",
+  "clean_days": "Dies buits",
+  "quant_preset_water": "Aigua",
+  "quant_preset_reading": "Llegint",
+  "quant_preset_generic": "Personalitzat",
+  "quant_unit_hint": "Unitat (p. ex. ml, pàgines, repeticions)",
+  "quant_unit_ml": "ml",
+  "quant_unit_pages": "pàgines",
+  "quant_edit_title": "Realitzat avui",
+  "quant_daily_goal": "Objectiu diari",
+  "quant_tap_amount": "Quantitat per pulsació",
+  "quant_per_day": "Quantitat per dia",
+  "quant_average": "Mitjana diària",
+  "quant_logged_days": "Dies registrats",
+  "quant_best_day": "El millor dia",
+  "quant_goal_days": "Objectiu assolit",
+  "frequency": "Freqüència",
+  "pick_one_day": "Tria almenys un dia",
+  "reminder_habit_days": "En els dies de l'hàbit",
+  "reminder_habit_days_hint": "Sona els dies que toca dur a terme l'hàbit.",
+  "focus_label": "Etiqueta",
+  "focus_label_none": "Cap etiqueta",
+  "focus_label_new": "Nova etiqueta",
+  "focus_label_hint": "Matemàtiques, lectura, feina...",
+  "focus_label_remove": "Elimina l'etiqueta",
+  "focus_label_remove_body": "{label} abandona la llista. Les vostres sessions anteriors la conserven.",
+  "@focus_label_remove_body": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_label_remove_confirm": "Elimina-ho",
+  "by_label": "Per etiqueta",
+  "tracking_hide": "Amaga només el seguiment",
+  "tracking_hide_sub": "Els hàbits que només registres queden fora d'aquesta llista",
+  "tracking_show": "Mostra només el seguiment ({count})",
+  "@tracking_show": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daily": "Diari",
+  "weekly": "Setmanal",
+  "monthly": "Mensual",
+  "sched_days": "Dies",
+  "sched_interval": "Intèrval",
+  "times_per_week": "{n} vegades per setmana",
+  "@times_per_week": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "times_per_month": "{n} vegades al mes",
+  "@times_per_month": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "freq_per_week_short": "{n}×/setmana",
+  "@freq_per_week_short": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "freq_per_month_short": "{n}×/mes",
+  "@freq_per_month_short": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "reminders": "Recordatoris",
+  "reminders_ready_title": "Els recordatoris estan activats",
+  "reminders_ready_body": "Streak t'ho recordarà aquí.",
+  "add_reminder": "Afegeix un recordatori",
+  "delete_habit": "Elimina l'hàbit",
+  "archive_habit": "Arxiva l'hàbit",
+  "archive": "Arxiva",
+  "share_friends": "Comparteix amb una amistat",
+  "share_friends_sub": "Envia l'aplicació",
+  "copy_message": "Copia el missatge",
+  "message_copied": "Missatge copiat",
+  "app_lock": "Bloqueig de l'aplicació",
+  "app_lock_sub": "Demana la teva empremta digital o la teva cara per obrir Streak",
+  "app_lock_unavailable": "Aquest telèfon no té configurats sistemes biomètrics",
+  "app_lock_failed": "No s'ha pogut verificar que fossis tu",
+  "app_lock_title": "Streak està bloquejat",
+  "app_lock_unlock": "Desbloqueja",
+  "app_lock_delay": "Desbloqueja després de",
+  "app_lock_delay_instant": "Immediatament",
+  "app_lock_delay_seconds": "{value} segons",
+  "@app_lock_delay_seconds": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "note_photos": "Fotos",
+  "note_take_photo": "Càmera",
+  "note_pick_photo": "Galeria",
+  "journey": "Jornada",
+  "journey_sub": "{count, plural, =1{1 foto} other{{count} fotos}}",
+  "@journey_sub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "journey_empty": "Encara no hi ha fotos",
+  "archive_habit_body": "Vols moure «{name}» a l'arxiu? Se'n conserva l'historial i el pots restaurar des de la configuració.",
+  "@archive_habit_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "journey_empty_sub": "Afegeix una foto a una nota i apareixerà aquí.",
+  "archived_habits": "Hàbits arxivats",
+  "archived_habits_sub": "Restaura'ls o elimina'ls definitivament",
+  "archived_empty": "Res arxivat",
+  "archived_empty_sub": "Els hàbits que elimines van a parar aquí, amb tot el seu historial.",
+  "restore": "Restaura",
+  "restored": "Hàbit restablert",
+  "count_months": "{count, plural, =1{1 mes} other{{count} mesos}}",
+  "@count_months": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "delete_forever": "Suprimeix definitivament",
+  "delete_forever_body": "Voleu suprimir «{name}» i tot el seu historial? Aquesta acció no es pot desfer.",
+  "@delete_forever_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleted_forever": "Hàbit eliminat",
+  "clear_progress": "Progrés clar",
+  "clear_progress_sub": "Historial, notes i sessions d'enfocament",
+  "clear_progress_warning": "Això esborra tots els dies, notes i sessions de concentració registrades, però conserva els teus hàbits, els horaris i la configuració. No es pot desfer tret que tinguis un fitxer de còpia de seguretat per importar-lo posteriorment.",
+  "clear_progress_confirm": "Buida el progrés",
+  "clear_progress_done": "Progrés eliminat",
+  "wipe_data": "Esborra totes les dades",
+  "wipe_data_sub": "Hàbits, notes, sessions de concentració i configuració",
+  "wipe_data_warning": "Això esborra tots els hàbits, notes, sessions de concentració i configuracions d'aquest telèfon. No es pot desfer, llevat que tinguis un fitxer de còpia de seguretat per importar-lo posteriorment.",
+  "wipe_data_sure": "De debò ho vols esborrar tot?",
+  "wipe_data_sure_body": "Última oportunitat. Sense una còpia de seguretat, aquestes dades es perdran per sempre.",
+  "wipe_data_confirm": "Esborra-ho tot",
+  "wipe_data_done": "Totes les dades esborrades",
+  "day_start": "Comença el dia",
+  "day_start_sub": "Les hores de la matinada encara compten com a part del dia anterior",
+  "day_start_midnight": "Mitjanit",
+  "day_start_hour": "{hour}:00 AM",
+  "@day_start_hour": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "share_photo": "Foto",
+  "share_stats_short": "Estadístiques",
+  "undo": "Desfés",
+  "habit_archived": "Hàbit arxivat",
+  "duplicate_habit": "Hàbit duplicat",
+  "habit_duplicated": "{name} afegit",
+  "@habit_duplicated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "share_blur": "Desenfocament",
+  "delete_habit_body": "Voleu suprimir «{name}»? Aquesta acció no es pot desfer.",
+  "@delete_habit_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "log_relapse_title": "Registrar una recaiguda?",
+  "log_relapse_body": "Això trenca la ratxa neta d'avui de «{name}». Pots desfer-ho tocant de nou.",
+  "@log_relapse_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "log_relapse_confirm": "Sí, registra-ho",
+  "permission_required": "Cal permís per a les notificacions",
+  "streaks": "Ratxes",
+  "activity": "Activitat",
+  "current": "Actualment",
+  "best": "Millor",
+  "total": "Total",
+  "relapses": "Recaigudes",
+  "strength": "Força",
+  "week": "Setmana",
+  "month": "Mes",
+  "year": "Any",
+  "new_reminder": "Nou recordatori",
+  "edit_reminder": "Afegeix recordatori",
+  "days": "Dies",
+  "time": "Hora",
+  "save_reminder": "Desa el recordatori",
+  "select_one_day": "Selecciona almenys un dia",
+  "no_days": "Cap dia",
+  "repeat_hours": "Repetiu durant el dia",
+  "repeat_until": "Fins a",
+  "end_of_day": "Final del dia",
+  "every_n_hours": "Cada {n} h",
+  "@every_n_hours": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "repeat_weekly": "Dies concrets",
+  "repeat_interval": "Cada N dies",
+  "every_n_days": "Cada {n} dies",
+  "@every_n_days": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "every_n_weeks": "{n, plural, =1{Every setmana} other{Every {n} setmanes}}",
+  "@every_n_weeks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "every_n_months": "{n, plural, =1{Cada mes} other{Cada {n} mesos}}",
+  "@every_n_months": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sched_unit_days": "Dies",
+  "sched_unit_weeks": "Setmanes",
+  "sched_unit_months": "Mesos",
+  "todo_tags": "Etiquetes",
+  "todo_projects": "Projectes",
+  "todo_project": "Projecte",
+  "todo_project_new": "Nou projecte",
+  "todo_project_name": "Nom del projecte",
+  "todo_project_edit": "Edita el projecte",
+  "todo_project_arrange": "Reordena",
+  "todo_project_arrange_hint": "Arrossega les carpetes on vulguis.",
+  "todo_project_pick": "Tria un projecte",
+  "todo_project_none": "Cap projecte",
+  "todo_project_delete_body": "El projecte desapareix. Les tasques romanen.",
+  "todo_tag": "Etiqueta",
+  "todo_tag_new": "Nova etiqueta",
+  "todo_tag_name": "Nom de l'etiqueta",
+  "todo_tag_edit": "Edita l'etiqueta",
+  "todo_tag_delete_body": "L'etiqueta desapareix. Les tasques es queden.",
+  "todo_tag_none": "Sense etiqueta",
+  "todo_tag_all": "Tot",
+  "todo_tag_manage": "Gestiona les etiquetes",
+  "todo_tag_empty_title": "Cap etiqueta encara",
+  "todo_tag_empty_body": "Agrupa les tasques per projecte, lloc o el que vulguis.",
+  "todo_tag_folders": "Carpetes",
+  "todo_tag_list": "Llista",
+  "todo_tag_count": "{n} obert",
+  "@todo_tag_count": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_tag_icon": "Icona",
+  "todo_tag_pick": "Selecciona etiquetes",
+  "todo_tag_filtered": "Filtrat per {name}",
+  "@todo_tag_filtered": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "about_story": "Aquesta aplicació va néixer de la frustració amb els seguidors d'hàbits existents. La majoria limiten el nombre d'hàbits que pots crear, amaguen funcionalitats bàsiques darrere d'un mur de pagament, et rastregen o t'omplen de publicitat. Per això vaig decidir crear Streak: totalment gratuïta, sense anuncis, sense pagaments i sense rastreig. Tot funciona localment; les teves dades són teves. És de codi obert, sense trucs.",
+  "about_legal": "© InlitX. Streak és programari lliure sota la llicència GNU GPLv3, amb els termes addicionals de la seva secció 7, i es distribueix sense cap mena de garantia. Toca per llegir la llicència.",
+  "focus_flowtime_hint": "Sense objectiu ni alarma. El rellotge avança i t'atures quan sents que has acabat.",
+  "focus_stop_body": "Els teus minuts es guarden en qualsevol cas. L'hàbit només es dona per completat si assoleixes l'objectiu.",
+  "from_last_done_sub": "Cada vegada que ho fas, l'espera torna a començar. Un dia perdut trenca la ratxa.",
+  "just_tracking_sub": "Manteniu la seva pròpia graella i els seus números, però excloeu-lo de Progrés i del recompte del dia",
+  "habit_time_sub": "Situa l'hàbit a Planificar en aquest moment. Continua apareixent a Avui durant tot el dia.",
+  "notes_hint": "Obre un hàbit i mantén premut un dia al seu calendari per veure o afegir notes",
+  "rest_days_desc": "Posa-ho en pausa cada setmana aquests dies. Encara pots registrar-los, i comptaran.",
+  "about_credits_body": "Creat amb Flutter. Icones de Lucide. Gràfics de fl_chart. Tipografia: Figtree i Playfair Display.",
+  "focus_only_past": "«{name}» només es completa mitjançant una sessió de concentració; per tant, no es poden marcar els dies anteriors.",
+  "@focus_only_past": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_hold_sub": "La pausa també espera fins que toqueu Continua. Després d'una pausa, el mode Enfocament sempre espera.",
+  "glass_effects_sub": "Desenfocament darrere la barra i a les vores de la pantalla. És el que més pesa",
+  "todo_empty_body": "Anota allò que vols fer durant els propers dies.",
+  "day_timeline_empty_sub": "Assigna un moment del dia a un hàbit i apareixerà aquí.",
+  "focus_only_hint": "L'hàbit es marca en finalitzar una sessió, no tocant-lo.",
+  "todo_clear_completed_body": "{count, plural, =1{Això elimina la tasca pendent completada.} other{Això elimina les {count} tasques pendents completades.}}",
+  "@todo_clear_completed_body": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checklist_hint": "Divideix l'hàbit en passos. Només es dona per completat quan s'ha marcat cada pas.",
+  "unscheduled_body": "Aquest hàbit no està programat per al {day}. Vols registrar-lo igualment com a extra?",
+  "@unscheduled_body": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "island_how_streak": "Una bonificació quan un hàbit assoleix els 7, 30, 100 i 365 dies",
+  "past_first_sub": "Tocar un dia passat fa que es mostri en primer lloc, de manera que no es produeixi cap canvi per error",
+  "no_goal_sub": "Simplement registra el valor, com ara el teu pes. Qualsevol quantitat serveix per marcar el dia.",
+  "plan_day_sub": "Assigna una hora del dia als hàbits i visualitza'ls en una línia temporal.",
+  "month_weekday_sub": "Cau el {when} del mes, no en una data fixa.",
+  "@month_weekday_sub": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "island_enable_sub": "Converteix els teus hàbits en un arxipèlag mediterrani que construeixes peça a peça",
+  "focus_label_sub": "Organitza les teves sessions, per exemple per assignatura. Mantén-ne una premuda per eliminar-la.",
+  "import_question_body": "Substituir tots els teus hàbits actuals per la còpia de seguretat, o fusionar-los?",
+  "widget_cfg_show_habits_hint": "Tria'n un o més. Amb un hàbit, el resum en mostra la ratxa.",
+  "any_step_sub": "Marcar un pas indica que el dia està completat, sense haver-los fet tots.",
+  "any_amount_sub": "Registrar qualsevol quantitat marca el dia com a completat, fins i tot si és per sota de l'objectiu.",
+  "focus_days_row": "{count, plural, =1{1 dia seguit} other{{count} dies seguits}}",
+  "@focus_days_row": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "focus_restart_body": "El temps que has dedicat en aquesta ronda es perdrà.",
+  "swipe_cards_sub": "Fes lliscar cap a l'esquerra per completar un hàbit i cap a la dreta per desfer-lo.",
+  "auto_sync_sub": "Desa després de cada canvi i comprova la carpeta cada pocs minuts",
+  "category_order_empty": "Assigna una categoria a un hàbit i apareixerà aquí",
+  "pin_recovered": "Bloqueig desactivat. Pots establir un nou PIN a la configuració.",
+  "island_how_note": "Les monedes provenen del teu historial, per la qual cosa una còpia de seguretat les recupera.",
+  "day_timeline_empty_todos": "Assigna una tasca a aquesta data i apareixerà aquí.",
+  "github_star_sub": "Posa una estrella al projecte perquè més gent el trobi",
+  "today_progress_option_sub": "L'anell del dia i la barra de força a cada hàbit",
+  "steps_needed_sub": "El dia es considera completat amb {needed} de {total} passos.",
+  "@steps_needed_sub": {
+    "placeholders": {
+      "needed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "heatmap_rolling_sub": "La graella anual acaba avui, en lloc del 31 de desembre",
+  "card_activity_sub": "Mostra els últims dies a la targeta, a punt per marcar",
+  "difficulty_option_sub": "Fes que els hàbits més difícils tinguin més pes en el progrés del dia",
+  "sort_completed_last_sub": "Envia al final de la llista allò que acabes",
+  "every_day": "Cada dia",
+  "uncategorized": "Sense categoria",
+  "more_icons": "Més icones",
+  "less_icons": "Menys icones",
+  "completions": "Finalitzacions",
+  "completion_time": "Temps de finalització",
+  "current_streak": "Ratxa actual",
+  "days_active": "Dies actius",
+  "completions_per_month": "Finalitzacions / mes",
+  "overview": "Visió general",
+  "preferences": "Preferències",
+  "support": "Suport",
+  "profile": "Perfil",
+  "about_app": "Sobre aquesta aplicació",
+  "about_app_sub": "Versió, crèdits i codi font",
+  "my_heatmap": "El meu mapa de calor",
+  "my_heatmap_sub": "Obre la graella d'activitats anual",
+  "rate_github": "Afegeix una estrella a GitHub",
+  "rate_github_sub": "Dóna suport al projecte amb una estrella",
+  "buy_coffee": "Convida'm a un cafè",
+  "buy_coffee_sub": "Ajuda a mantenir l'aplicació gratuïta",
+  "view_source": "Veure el codi font a GitHub",
+  "about_title": "Fet per a tu. Gratuït, per sempre.",
+  "about_footer": "Fet amb ☕ i molt de temps lliure.",
+  "close": "Tanca",
+  "no_data_yet": "Encara no hi ha dades",
+  "import_replace": "Substitueix-ho tot",
+  "import_merge": "Fusiona",
+  "go": "Anar a",
+  "quote_1": "Petits passos, cada dia.",
+  "quote_2": "La constància supera la intensitat.",
+  "quote_3": "Sigues present per a tu mateix.",
+  "quote_4": "Un dia a la vegada.",
+  "quote_5": "Progrés, no perfecció.",
+  "quote_6": "Hecho es mejor que perfecto.",
+  "quote_7": "Mantén viva la ratxa.",
+  "quote_8": "Hàbits petits, gran canvi.",
+  "quote_9": "Confia en el procés.",
+  "quote_10": "Guanya el matí.",
+  "quote_11": "La disciplina equival a la llibertat.",
+  "quote_12": "Avui compta.",
+  "just_tracking_option": "Ofereix només seguiment",
+  "just_tracking_option_sub": "Afegeix l'interruptor quan crees un hàbit",
+  "just_tracking": "Només fent seguiment",
+  "no_goal": "Sense objectiu diari",
+  "any_amount": "Qualsevol quantitat compta",
+  "any_step": "Alguns passos completats",
+  "sched_start": "Comença el",
+  "from_last_done": "Compta des de l'última vegada",
+  "month_weekday": "El mateix dia de la setmana cada mes",
+  "nth_weekday": "{n, select, first{primer} second{segon} third{tercer} fourth{quart} other{last}} {day}",
+  "@nth_weekday": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "quotes": "Cites",
+  "quotes_which": "Quines cites",
+  "quotes_app": "Des de l'aplicació",
+  "quotes_mine": "Meves",
+  "quotes_both": "Ambdós",
+  "quotes_off": "Apagades",
+  "quotes_my_list": "Les meves cites",
+  "quotes_add": "Afegeix cita",
+  "quotes_edit": "Edita la cita",
+  "quotes_hint": "Escriu la teva cita",
+  "quotes_empty": "Sense cites pròpies",
+  "quotes_empty_sub": "Escriu els teus propis i apareixeran a Avui.",
+  "motiv_start": "Comença el dia amb força 💪",
+  "motiv_progress": "Vas pel bon camí, continua així",
+  "motiv_almost": "Ja gairebé hi som! Només una mica més",
+  "motiv_perfect": "Dia perfecte! 🔥",
+  "app_background": "Fons",
+  "widgets": "Ginys",
+  "customize_widgets": "Personalitza els ginys",
+  "customize_widgets_sub": "Fons, opacitat, vora",
+  "widget_background": "Color de fons",
+  "widget_opacity": "Opacitat",
+  "widget_border": "Vora",
+  "widget_preview": "Vista prèvia",
+  "bg_solid": "Sòlid",
+  "bg_gradient": "Gradual",
+  "bg_dots": "Punts",
+  "bg_oled": "OLED",
+  "weekdays": "Dies entre setmana",
+  "weekends": "Cap de setmana",
+  "reminder_message": "Missatge (opcional",
+  "reminder_message_hint": "Deixa-ho buit per a una cita motivadora",
+  "new_category": "Nova categoria",
+  "edit_category": "Edita la categoria",
+  "add_category": "Nova",
+  "delete_category": "Elimina la categoria",
+  "edit": "Edita",
+  "cover_image": "Imatge de portada",
+  "book_cover": "Portada del llibre",
+  "add_image": "Afegeix imatge",
+  "when_best": "Quan ets més constant?",
+  "streak_evolution": "Evolució de la teva ratxa",
+  "consistency": "Consistència",
+  "consistency_trend": "Tendència de consistència",
+  "by_habit": "Per hàbit",
+  "ranking": "Rànquing",
+  "active_days": "Dies actius",
+  "perfect_days": "Dies perfectes",
+  "per_week": "Per setmana",
+  "best_month": "El millor mes",
+  "streak_on": "🔥 {n} dies seguits. No trenquis la ratxa!",
+  "@streak_on": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "streak_off": "💪 Avui pots començar una nova ratxa",
+  "not_enough_data": "Encara no hi ha prou dades",
+  "about_subtitle": "Per als dies que decideixes aparèixer.",
+  "made_by": "Fet amb ❤️ per @InlitX",
+  "share": "Comparteix",
+  "share_progress": "Comparteix el progrés",
+  "share_failed": "No s'ha pogut crear la imatge",
+  "share_swipe_hint": "Passa la targeta per desplaçar-te a través del temps",
+  "share_background": "Fons",
+  "share_size": "Mida",
+  "share_size_large": "Alt",
+  "share_size_small": "Quadrat",
+  "share_show_stats": "Mostra les estadístiques",
+  "share_save": "Desa",
+  "share_saved": "Desat a la teva galeria",
+  "share_save_failed": "No s'ha pogut desar la imatge",
+  "about_developer": "El desenvolupador",
+  "about_credits": "Crèdits",
+  "dev_handle": "@InlitX",
+  "dev_role": "Creador independent · Streak",
+  "notes": "Notes",
+  "notes_enable_sub": "Afegeix notes a qualsevol dia d'un hàbit",
+  "add_note": "Afegeix una nota",
+  "edit_note": "Edita nota",
+  "view_notes": "Visualitza nota",
+  "edit_entry": "Edita el registre",
+  "note_type": "Tipus",
+  "note_kind_note": "Nota",
+  "note_kind_planned": "Planejat",
+  "note_kind_completed": "Completat",
+  "note_hint": "Escriu una nota...",
+  "note_time_optional": "Temps (opcional)",
+  "save_note": "Desa nota",
+  "notes_empty": "Encara no hi ha notes per a aquest dia",
+  "delete_note": "Elimina nota",
+  "legend_note_added": "Nota afegida",
+  "tomorrow": "Demà",
+  "notes_count": "{count, plural, =1{1 nota} other{{count} notes}}",
+  "@notes_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todos": "Tasques pendents",
+  "todo_view_list": "Simple",
+  "todo_view_papers": "Carpetes",
+  "todo_style": "Estil de llista de tasques",
+  "todo_style_sub": "Una llista senzilla, o carpetes de notes, com a Google Keep.",
+  "todos_enable_sub": "Una llista ràpida al costat dels teus hàbits",
+  "todo_new": "Nova tasca",
+  "todo_hint": "Què cal fer?",
+  "todo_subtasks": "Subtasques",
+  "todo_subtask_hint": "Subtasca",
+  "todo_empty_title": "No res a la llista",
+  "todo_date": "Data",
+  "todo_no_date": "Cap data",
+  "todo_time": "Hora",
+  "todo_estimate": "Duració",
+  "todo_estimate_none": "Sense duració",
+  "todo_priority": "Prioritat",
+  "todo_paper": "Color",
+  "todo_add": "Afegeix",
+  "todo_list_item": "Element de la llista",
+  "todo_title_hint": "Títol",
+  "todo_body_hint": "Nota",
+  "todo_sort": "Ordena les tasques",
+  "todo_sort_high_first": "Primer, allò d'alta prioritat",
+  "todo_sort_low_first": "Primer, la prioritat baixa",
+  "todo_project_empty": "Encara no hi ha res en aquesta carpeta",
+  "todo_background": "Fons",
+  "todo_background_pick": "Tria una foto",
+  "todo_deleted": "Tasques pendents eliminades",
+  "todo_mark_done": "Marca com a relitzat",
+  "todo_mark_open": "Marca com a no realitzat",
+  "todo_pin": "Fixa",
+  "todo_unpin": "Desfixar",
+  "todo_select": "Selecciona",
+  "todo_selected": "{count, plural, =1{1 seleccionat} other{{count} seleccionats}}",
+  "@todo_selected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_deleted_many": "{count, plural, =1{Tasques pendents eliminades} other{{count} tasques pendents eliminades}}",
+  "@todo_deleted_many": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "priority_none": "Sense prioritat",
+  "priority_low": "Baix",
+  "priority_medium": "Mitjà",
+  "priority_high": "Alta",
+  "todo_overdue": "Endarrerit",
+  "todo_upcoming": "Pròximament",
+  "todo_someday": "Algun dia",
+  "pick_a_date": "Tria la data",
+  "todo_left": "{count, plural, =0{Tot fet} =1{1 pendent} other{{count} pendents}}",
+  "@todo_left": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_completed_count": "{count, plural, =1{Completat (1)} other{Completats ({count})}}",
+  "@todo_completed_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_search": "Cerca tasques",
+  "todo_search_empty": "Res no es compara amb això",
+  "todo_clear_completed": "Esborrar els completats",
+  "prefs_general": "General",
+  "prefs_cards": "Targetes i calendari",
+  "prefs_habits": "Hàbits",
+  "prefs_features": "Característiques",
+  "prefs_privacy": "Privadesa",
+  "collapse_cards": "Contraure les targetes",
+  "expand_cards": "Desplega les targetes",
+  "view_switcher": "Selector de vistes",
+  "view_switcher_needs": "Activa l'activitat a les targetes per utilitzar-la",
+  "focus": "Focus",
+  "focus_enable_sub": "Un temporitzador per a hàbits que en necessiten un",
+  "focus_free_session": "Sessió lliure",
+  "focus_duration": "Duració",
+  "focus_style": "Estil del temporitzador",
+  "focus_style_digital": "Cercle",
+  "focus_style_flip": "Fitxes",
+  "focus_style_dots": "Punts",
+  "focus_countdown": "Compte enrere de 3 segons",
+  "focus_skip_break": "Ometre la pausa",
+  "focus_continue": "Continua",
+  "focus_alert": "Avís de final de ronda",
+  "focus_alert_chime": "Campana",
+  "focus_alert_custom": "Tria un so",
+  "focus_alert_none": "Silenci",
+  "focus_hold": "Espera que ho pari",
+  "focus_long_break": "Pausa llarga",
+  "focus_long_break_sub": "Cada 4 rondes, un descans més llarg.",
+  "focus_whole_rounds": "Compta només les rondes completes",
+  "focus_whole_rounds_sub": "Una ronda que acabes abans d'hora no es desa.",
+  "focus_end_drop": "Si acabes ara, aquesta ronda no es desa.",
+  "focus_restart": "Reinicia",
+  "focus_restart_title": "Reiniciar aquesta ronda?",
+  "focus_saved": "{time} registrat",
+  "@focus_saved": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_total": "Temps de concentració",
+  "focus_sessions": "Sessions",
+  "focus_stop_title": "Finalitzar la sessió?",
+  "focus_end": "Final",
+  "focus_pick_habit": "En què et centres?",
+  "focus_scene_custom": "La teva imatge",
+  "unit_hours": "hores",
+  "unit_minutes": "minuts",
+  "unit_seconds": "segons",
+  "focus_target_reached": "Objectiu assolit",
+  "focus_pause": "Pausa",
+  "focus_resume": "Reprèn",
+  "focus_sound": "So",
+  "focus_options": "Opcions",
+  "focus_fullscreen": "Pantalla completa",
+  "focus_exit_fullscreen": "Surt de la pantalla completa",
+  "focus_pick_audio": "Tria una cançó del telèfon",
+  "focus_no_sound": "Cap pista seleccionada",
+  "focus_tasks": "Llistar subtasca",
+  "focus_custom_duration": "Personalitzat",
+  "focus_end_short": "Et falten {time} per arribar a l'objectiu.",
+  "@focus_end_short": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_end_tasks": "{count} tasques encara estan sense marcar.",
+  "@focus_end_tasks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "focus_end_reached": "Objectiu assolit. L'hàbit es marcarà com a completat.",
+  "focus_end_keep": "Continua",
+  "focus_end_anyway": "Acaba, de totes maneres",
+  "focus_end_complete": "Marca com a fet",
+  "focus_end_add_time": "Afegeix temps de concentració",
+  "focus_amount_added": "{amount} afegit a {habit}",
+  "@focus_amount_added": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_personalize": "Personalitzat",
+  "focus_track_brown": "Soroll marró",
+  "focus_track_fire": "Foc",
+  "focus_track_ticking": "Rellotge que fa tic-tac",
+  "focus_track_pad": "Fons càlid",
+  "focus_add_track": "Afegeix pista",
+  "focus_resources": "Recursos",
+  "focus_shuffle": "Aleatori",
+  "focus_loop": "En ordre",
+  "focus_repeat_one": "Repetir una vegada",
+  "focus_track_too_long": "Les pistes han de durar menys de 20 minuts",
+  "focus_track_limit": "Fins a 30 pistes",
+  "focus_volume": "Volum",
+  "focus_done_title": "Sessió finalitzada",
+  "focus_your_tracks": "Les teves pistes",
+  "focus_built_in": "Inclòs",
+  "unit_hour_short": "h",
+  "unit_min_short": "min",
+  "focus_notif_body": "La teva sessió de concentració ha acabat. Molt bé!",
+  "focus_notif_break": "S'ha acabat el descans.",
+  "focus_break_over": "S'ha acabat el descans",
+  "focus_notif_back": "Tornem a centrar-nos.",
+  "celebration": "Efecte de finalització",
+  "celebration_confetti": "Confeti",
+  "celebration_fireworks": "Focs artificials",
+  "celebration_surprise": "Sorprèn-me",
+  "focus_notif_channel": "Sessions de concentració",
+  "focus_notif_running": "Enfocament",
+  "focus_paused": "En pausa",
+  "focus_scene_black": "Negre",
+  "focus_pomodoro": "Pomodoro",
+  "focus_pomodoro_sub": "Enllaça sèries d'enfocament amb pauses breus",
+  "focus_break": "Descans",
+  "focus_break_in": "Descans en {n}",
+  "@focus_break_in": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_back_in": "Enfoca en {n}",
+  "@focus_back_in": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_round": "Ronda {n}",
+  "@focus_round": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "focus_daily_goal": "Objectiu principal",
+  "focus_goal_today": "{done} de {goal} avui",
+  "@focus_goal_today": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_keep_awake": "Mantenir la pantalla encesa",
+  "focus_images_limit": "Fins a 10 imatges",
+  "select_all": "Selecciona-ho tot",
+  "selected_count": "{count, plural, =1{1 seleccionat} other{{count} seleccionats}}",
+  "@selected_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "focus_delete_sessions": "Suprimir les sessions?",
+  "focus_sessions_deleted": "{count, plural, =1{1 sessió eliminada} other{{count} sessions eliminades}}",
+  "@focus_sessions_deleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unscheduled_title": "Dia no programat",
+  "unscheduled_confirm": "Registra't de totes maneres",
+  "rest_days_none": "Cap",
+  "last_90_days": "Darrers 90 dies",
+  "last_12_months": "Darrers 12 mesos",
+  "focus_start": "Inicia la sessió",
+  "consistency_vs_previous": "{change} respecte a l'anterior",
+  "@consistency_vs_previous": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_clear_today": "Esborra les sessions d'avui",
+  "focus_defaults": "Valors predeterminats de la sessió",
+  "plan_day": "Planifica el dia",
+  "plan_todos": "Tasques al pla",
+  "plan_todos_sub": "Mostra les tasques programades per a aquell dia a sota dels hàbits.",
+  "plan_show_habits": "Hàbits",
+  "plan_show_both": "Ambdós",
+  "plan_show_todos": "Tasques pendents",
+  "swipe_cards": "Llisca les targetes d'hàbits",
+  "habit_time": "Moment del dia",
+  "habit_time_none": "A qualsevol moment",
+  "habit_duration": "Duració",
+  "habit_duration_none": "Sense duració",
+  "day_timeline": "Dia",
+  "day_timeline_free": "{span} lliure",
+  "@day_timeline_free": {
+    "placeholders": {
+      "span": {
+        "type": "String"
+      }
+    }
+  },
+  "day_timeline_anytime": "A qualsevol moment",
+  "day_timeline_empty": "Res previst per a aquest dia",
+  "clear": "Buida",
+  "start_view": "Avui s'inicia a",
+  "start_view_last": "Últim ús",
+  "focus_stats": "Estadístiques de focus",
+  "focus_average": "Sessió mitjana",
+  "focus_log": "Registra una sessió",
+  "focus_log_date": "Data",
+  "focus_log_saved": "Sessió afegida",
+  "perfect_streak": "Ratxa de dies perfectes",
+  "focus_history": "Historial",
+  "focus_history_empty": "No hi ha sessions encara",
+  "focus_history_empty_sub": "Totes les sessions de concentració que acabes apareixen aquí.",
+  "focus_history_day": "{count, plural, =1{1 sessió} other{{count} sessions}}",
+  "@focus_history_day": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yesterday": "Ahir",
+  "app_style": "Estil de l'aplicació",
+  "app_style_sub": "Tria l'aspecte i la sensació de tota l'aplicació.",
+  "style_classic": "Clàssic",
+  "style_minimal": "Minimalista",
+  "style_classic_desc": "Llista d'hàbits, barra inferior i tota la configuració en una sola pantalla.",
+  "style_minimal_desc": "Graella d'hàbits i configuració agrupades en quatre seccions.",
+  "appearance_sub": "Tema, accent i fons",
+  "preferences_sub": "Idioma, setmana i ordenació",
+  "data_sub": "Còpies de seguretat, arxiu i importació",
+  "about_sub": "Versió, codi font i suport",
+  "support_sub": "Informa d'un error o sol·licita una funcionalitat",
+  "check_style": "Comprova l'estil",
+  "square": "Quadrat",
+  "circle": "Cercle",
+  "github_star_row": "Veure el codi font i posar una estrella",
+  "icons_tab": "Icones",
+  "emojis_tab": "Emojis",
+  "emoji_own": "Escriu o enganxa qualsevol emoji",
+  "report_issue": "Informa d'un problema",
+  "report_issue_sub": "Informa d'un error o sol·licita una funcionalitat",
+  "advanced_options": "Opcions avançades",
+  "default_user": "Inlitx",
+  "your_name": "El teu nom",
+  "edit_name": "Edita el nom",
+  "change_photo": "Canvia la foto",
+  "remove_photo": "Elimina la foto",
+  "notif_greeting": "Hola {name}, ",
+  "@notif_greeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "app_icon": "Icona de l'aplicació",
+  "icon_default": "Per defecte",
+  "icon_neutral": "Verd",
+  "icon_accent": "Tricolor",
+  "custom": "Personalitzat",
+  "see_more": "Veure més",
+  "see_less": "Veure menys",
+  "colors_tab": "Colors",
+  "reorder": "Ordena",
+  "reorder_hint": "Arrossega els hàbits per reordenar-los",
+  "done": "Fet",
+  "accent_color": "Color d'accent",
+  "heatmap_path": "Connecta els dies",
+  "heatmap_path_sub": "Dibuixa la graella com un únic recorregut continu",
+  "sort_completed_last": "Completat en últim lloc",
+  "today_only": "Només avui",
+  "today_only_sub": "Amaga els hàbits que no estan programats per a avui",
+  "hide_done": "Amaga els completats",
+  "hide_done_sub": "El que acabis avui surt de la llista",
+  "past_first": "Obre primer els dies passats",
+  "miss_reason_title": "Per què t'ho has perdut?",
+  "miss_reasons": "Per què t'ho has perdut",
+  "miss_other": "Altres",
+  "miss_other_hint": "Escriu un motiu",
+  "miss_overslept": "M'he llevat tard",
+  "miss_busy": "Sense temps",
+  "miss_traveling": "De viatge",
+  "miss_sick": "En malaltia",
+  "miss_tired": "En cansament",
+  "miss_forgot": "Se m'ha oblidat",
+  "day_not_done": "Sense realitzar",
+  "day_clean": "Buida",
+  "day_relapses": "{count, plural, =1{1 recaiguda} other{{count} recaigudes}}",
+  "@day_relapses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "day_log_relapse": "Registrar una recaiguda",
+  "day_amount": "{value} de {goal}",
+  "@day_amount": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "today_filter": "Mostra",
+  "today_fold_done": "Fet ({count})",
+  "@today_fold_done": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "today_fold_other": "Altres dies ({count})",
+  "@today_fold_other": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "today_fold_hidden": "Ocult ({count})",
+  "@today_fold_hidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "card_activity": "Activitat a les targetes",
+  "readable_copy": "Còpia llegible",
+  "readable_copy_sub": "També desa els teus hàbits com a fitxers Markdown",
+  "auto_sync": "Mantén els dispositius sincronitzats",
+  "sync_guide": "Com sincronitzar dos dispositius",
+  "theme_sub": "Clar, fosc o el sistema",
+  "accent_color_sub": "S'utilitza en botons i elements destacats",
+  "app_background_sub": "El que veus darrere de les cartes",
+  "check_style_sub": "Marques quadrades, rodones o en forma de flama",
+  "app_icon_sub": "La icona a la pantalla d'inici",
+  "language_sub": "L'idioma de tota l'aplicació",
+  "week_start_sub": "La primera columna de cada graella",
+  "celebration_sub": "El que veus quan marques un hàbit",
+  "start_view_sub": "La vista Avui s'obre a",
+  "quotes_sub": "Quines cites apareixen a Avui",
+  "focus_daily_goal_sub": "Minuts de concentració que et proposes cada dia",
+  "app_lock_delay_sub": "Com de ràpid torna a preguntar després que marxis",
+  "focus_only": "Només amb una sessió de concentració",
+  "focus_only_title": "Necessita una sessió de concentració",
+  "focus_only_body": "\"{name}\" es completa finalitzant una sessió de concentració.",
+  "@focus_only_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_only_clear_title": "Voleu liquidar aquest xec?",
+  "focus_only_clear_body": "Només una sessió de concentració pot tornar a comprovar \"{name}\".",
+  "@focus_only_clear_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_only_start": "Inicia la sessió",
+  "focus_flowtime": "Temps de flux",
+  "focus_mode_timer": "Temporitzador",
+  "focus_ends_at": "Acaba a les {time}",
+  "@focus_ends_at": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_no_limit": "Sense límit de temps",
+  "focus_style_plain": "Simple",
+  "focus_label_icon": "Icona (opcional)",
+  "focus_save_timer": "Desa el temporitzador",
+  "focus_remove_timer": "Vols eliminar aquest temporitzador desat?",
+  "focus_end_flow": "T'has concentrat durant {time}.",
+  "@focus_end_flow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "on": "Obert",
+  "off": "Tancat",
+  "checklist": "Llista de verificació",
+  "add_step": "Afegeix un pas",
+  "step_hint": "Nom del pas",
+  "todays_checklist": "Llista de tasques d'avui",
+  "steps_done": "{done}/{total} passos",
+  "@steps_done": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "vacation_all": "Posa en pausa tots els hàbits",
+  "vacation_all_sub": "Res compta com a perdut mentre està activat",
+  "vacation_mode": "Mode vacances",
+  "vacation_on_desc": "En pausa — aquests dies no comptaran ni com a perduts ni com a completats.",
+  "vacation_off_desc": "Fes una pausa en aquest hàbit. Els dies que te'ls saltis no trencaran la teva ratxa.",
+  "paused": "En pausa",
+  "start_vacation": "Comença les vacances",
+  "end_vacation": "Final de les vacances",
+  "vacation_day_on": "Marcar com a dia de vacances",
+  "vacation_day_off": "Elimina dia de vacances",
+  "rest_days": "Dies de descans",
+  "widget_no_habits": "Encara no hi ha hàbits\nToca per obrir la ratxa",
+  "widget_no_data": "Encara no hi ha dades\nObre Streak per sincronitzar",
+  "widget_open_to_sync": "Obre Streak per sincronitzar",
+  "widget_activity": "Activitat",
+  "widget_today_progress": "Avui {done}/{total}",
+  "@widget_today_progress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "widget_today_done": "{done} de {total} completats",
+  "@widget_today_done": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "widget_todos_open": "Tasca pendent {count}",
+  "@widget_todos_open": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "widget_todos_empty": "Ja no queda res per avui",
+  "widget_done_today": "fet avui",
+  "widget_streak_days": "Dies de ratxa",
+  "widget_this_week": "Aquesta setmana",
+  "widget_last_days": "Últims {count} dies",
+  "@widget_last_days": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "widget_cfg_days": "Dies mostrats",
+  "widget_week_done": "{done} de {total}",
+  "@widget_week_done": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "widget_best_streak": "🔥 {streak} millor ratxa",
+  "@widget_best_streak": {
+    "placeholders": {
+      "streak": {
+        "type": "String"
+      }
+    }
+  },
+  "widget_cfg_title": "Personalitza el giny",
+  "widget_cfg_content": "Contingut",
+  "widget_cfg_background": "Fons",
+  "widget_cfg_color": "Color",
+  "widget_cfg_image": "Imatge",
+  "widget_cfg_choose_image": "Tria una imatge",
+  "widget_cfg_change_image": "Canvia la imatge",
+  "widget_cfg_custom_color": "Color personalitzat",
+  "widget_cfg_follow_system": "Segueix el tema del sistema",
+  "widget_cfg_dark_color": "Tema fosc",
+  "widget_cfg_light_color": "Tema clar",
+  "widget_cfg_opacity": "Opacitat {value}%",
+  "@widget_cfg_opacity": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "widget_cfg_border": "Marge",
+  "widget_cfg_thickness": "Gruix {value}dp",
+  "@widget_cfg_thickness": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "widget_cfg_todos_all": "Mostra totes les tasques",
+  "widget_cfg_todos_hint": "Desactivat: només tasques d'avui, endarrerides i sense data",
+  "widget_cfg_show_art": "Mostra la il·lustració",
+  "widget_cfg_show_header": "Capçalera",
+  "widget_cfg_show_icons": "Icones d'hàbits",
+  "widget_cfg_show_cards": "El rerefons de cada hàbit",
+  "widget_cfg_show_details": "Ratxa sota el nom",
+  "widget_cfg_buttons": "Botons",
+  "widget_cfg_buttons_round": "Rodó",
+  "widget_cfg_buttons_square": "Quadrat",
+  "widget_cfg_hide_done": "Amaga els completats",
+  "widget_cfg_compact": "Compacte",
+  "widget_cfg_compact_hint": "Files més petites, ratlla al costat del nom",
+  "widget_cfg_compact_todos_hint": "Files més petites, temps al costat de la tasca",
+  "widget_cfg_today_band": "Destacat d'avui",
+  "widget_cfg_show_activity": "Mostra l'activitat de",
+  "widget_cfg_dot_color": "Color del punt",
+  "widget_cfg_style": "Estil",
+  "widget_cfg_style_classic": "Clàssic",
+  "widget_cfg_style_card": "Tarjeta",
+  "widget_cfg_all_habits": "Tots els hàbits",
+  "widget_cfg_show_habits": "Hàbits per mostrar",
+  "widget_cfg_save": "Desa",
+  "widget_cfg_add": "Afegeix un giny",
+  "widget_cfg_reset": "Restableix els valors predeterminats",
+  "widget_cfg_hue": "Tonalitat",
+  "widget_cfg_saturation": "Saturació",
+  "widget_cfg_brightness": "Lluminositat",
+  "widget_demo_read": "Llegeix",
+  "widget_demo_run": "Corre",
+  "widget_demo_water": "Aigua",
+  "notif_streak": "🔥 Ratxa de {streak} dies",
+  "@notif_streak": {
+    "placeholders": {
+      "streak": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_streak_week": "🔥 Ratxa de {streak} setmanes",
+  "@notif_streak_week": {
+    "placeholders": {
+      "streak": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_streak_month": "🔥 Ratxa de {streak} mesos",
+  "@notif_streak_month": {
+    "placeholders": {
+      "streak": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_action_done": "Fet",
+  "notif_action_snooze": "Posposa",
+  "notif_action_add": "Afegeix quantitat",
+  "notif_action_add_hint": "Quant?",
+  "snooze_duration": "Posposa durant",
+  "snooze_custom": "Personalitzat",
+  "snooze_custom_hint": "Minuts",
+  "minutes_short": "{value} min",
+  "@minutes_short": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "a11y_mark_done": "Marca {name} com a fet",
+  "@a11y_mark_done": {
+    "description": "Screen reader label for the button that logs a habit",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "a11y_add_amount": "Afegeix a {name}",
+  "@a11y_add_amount": {
+    "description": "Screen reader label for the button that adds progress to a quantitative habit",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "a11y_log_relapse": "Registra una recaiguda de {name}",
+  "@a11y_log_relapse": {
+    "description": "Screen reader label for the button that logs a relapse on a habit to avoid",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "a11y_clear_relapse": "Esborra la recaiguda d'avui de {name}",
+  "@a11y_clear_relapse": {
+    "description": "Screen reader label for the button that removes today's relapse",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "a11y_not_done": "no fet",
+  "@a11y_not_done": {
+    "description": "Screen reader state of a day that has not been logged"
+  },
+  "a11y_previous_week": "La setmana anterior",
+  "a11y_next_week": "La setmana vinent",
+  "a11y_previous_month": "Mes anterior",
+  "a11y_next_month": "Mes següent",
+  "plan_show_week": "Mostra una setmana",
+  "a11y_increase": "Augmenta",
+  "@a11y_increase": {
+    "description": "Screen reader label for the plus button of a number stepper"
+  },
+  "a11y_decrease": "Disminueix",
+  "@a11y_decrease": {
+    "description": "Screen reader label for the minus button of a number stepper"
+  },
+  "a11y_pick_color": "Tria un color",
+  "@a11y_pick_color": {
+    "description": "Screen reader label for a colour swatch in the picker"
+  },
+  "period_this_week": "Aquesta setmana",
+  "tracked_week": "{n} aquesta setmana",
+  "@tracked_week": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tracked_month": "{n} aquest mes",
+  "@tracked_month": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tracked_year": "{n} aquest any",
+  "@tracked_year": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "period_last_week": "La setmana passada",
+  "period_this_month": "Aquest mes",
+  "period_last_month": "El mes passat",
+  "period_this_year": "Enguany",
+  "period_all_time": "De tots els temps",
+  "times_completed": "Vegades completat",
+  "period_last_year": "L'any passat",
+  "period_week_of": "Setmana del {date}",
+  "@period_week_of": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_period_sessions": "{count, plural, =0{Cap sessió} =1{1 sessió} other{{count} sessions}}",
+  "@focus_period_sessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notes_all": "Totes les notes",
+  "notes_empty_all": "Encara no hi ha notes",
+  "quant_preset_time": "Temps",
+  "style_express": "Exprés",
+  "style_express_desc": "Formes arrodonides, moviment elàstic i una tipografia més ampla.",
+  "celebration_none": "Cap",
+  "quant_mode_add": "Afegeix",
+  "quant_mode_replace": "Reemplaça",
+  "quant_add_title": "Afegeix quantitat",
+  "pane_hint": "Obre un element de la llista per veure'l aquí",
+  "average_short": "Mitjana",
+  "island": "Illa",
+  "island_how_check": "10 per cada hàbit que marquis",
+  "island_how_focus": "1 per minut de concentració",
+  "island_how_perfect": "25 més per a un dia perfecte",
+  "a11y_mark_not_done": "Marca {name} com a no fet",
+  "@a11y_mark_not_done": {
+    "description": "Screen reader label for the button that undoes a habit",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "plan_show_month": "Mostra tot el mes",
+  "island_how_todo": "4 per cada tasca que acabis",
+  "gamification": "Gamificació",
+  "gamification_beta": "Gamificació (beta)",
+  "last_check": "Últim registre",
+  "check_history": "Consulta l'historial",
+  "check_history_sub": "{count} dies marcats",
+  "@check_history_sub": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "check_never": "Mai",
+  "check_no_time": "no s'ha estalviat temps",
+  "heatmap_rolling": "Darrers 12 mesos",
+  "check_marks": "{count} punts",
+  "@check_marks": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "today_progress_option": "Avenços avui",
+  "quiet_when_done": "Silenci un cop acabat",
+  "quiet_when_done_sub": "S'acaben els recordatoris un cop s'ha completat un hàbit per al dia, o per a la setmana o el mes, si aquest és el seu objectiu",
+  "plan_tab": "Pla",
+  "difficulty": "Dificultat",
+  "difficulty_hint": "Els hàbits més difícils tenen més pes en el progrés del dia",
+  "difficulty_easy": "Fàcil",
+  "difficulty_medium": "Mitjà",
+  "difficulty_hard": "Difícil",
+  "pin_lock": "Codi PIN",
+  "pin_lock_sub": "El teu propi codi, independent del bloqueig del telèfon",
+  "pin_choose": "Tria un PIN",
+  "pin_choose_sub": "De 4 a 8 dígits",
+  "pin_repeat": "Torna-ho a introduir",
+  "pin_mismatch": "No coincideixen. Torna a començar.",
+  "pin_enter": "Introduïu el vostre PIN",
+  "pin_wrong": "PIN incorrecte",
+  "pin_wait": "Massa intents. Espera {seconds} s",
+  "@pin_wait": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "pin_recovery_title": "El teu codi de recuperació",
+  "pin_copy": "Copia el codi",
+  "pin_copied": "Codi copiat",
+  "pin_forgot": "Has oblidat el teu PIN?",
+  "pin_recovery_hint": "Codi de recuperació",
+  "pin_recovery_wrong": "Aquest codi no és correcte",
+  "pin_change": "Canviar el PIN",
+  "pin_remove": "Elimina el PIN",
+  "pin_fingerprint": "Utilitza l'empremta digital",
+  "app_lock_method": "Desbloqueja amb",
+  "app_lock_biometric": "Empremta dactilar o rostre",
+  "difficulty_option": "Dificultat de l'hàbit",
+  "todo_save_another": "Desa i afegeix-ne un altre",
+  "todo_add_subtask": "Afegeix una subtasca",
+  "pin_paste": "Enganxa el codi",
+  "performance": "Rendiment",
+  "performance_sub": "Aplicació més lleugera per a telèfons antics o de gamma baixa",
+  "glass_effects": "Efectes de vidre",
+  "animations": "Animacions",
+  "animations_sub": "Entrades, canvis de pàgina i desplaçament de text",
+  "widgets_sub": "Estil de giny, per a telèfons sense editor de ginys",
+  "widget_kind_habit": "Hàbits",
+  "widget_kind_today": "Avui",
+  "widget_kind_stats": "Resum",
+  "widget_kind_heatmap": "Mapa de calor",
+  "widget_kind_todos": "Tasques pendents",
+  "today_view": "Visualitza",
+  "todo_discard_body": "Els changes de la vostra manera d'estar will be lost.",
+  "reminder_sound": "So",
+  "reminder_sound_default": "Per defecte",
+  "reminder_sound_hint": "Toca un so per escoltar-lo. Els recordatoris d'aquest hàbit l'utilitzaran.",
+  "todo_repeat": "Repeteix",
+  "todo_repeat_never": "No repeteixis",
+  "todo_repeat_workdays": "De dilluns a divendres",
+  "todo_repeat_days": "{count, plural, =1{Cada dia} other{Cada {count} dia}}",
+  "@todo_repeat_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_repeat_weeks": "{count, plural, =1{Cada setmana} other{Cada {count} setmanes}}",
+  "@todo_repeat_weeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_repeat_months": "{count, plural, =1{Cada mes} other{Cada {count} mesos}}",
+  "@todo_repeat_months": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_repeat_years": "{count, plural, =1{Cada any} other{Cada {count} anys}}",
+  "@todo_repeat_years": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_repeat_custom": "Personalitzat",
+  "todo_repeat_unit_days": "Dies",
+  "todo_repeat_unit_weeks": "Setmanes",
+  "todo_repeat_unit_months": "Mesos",
+  "todo_repeat_unit_years": "Anys",
+  "todo_repeat_on_day": "El dia {day}",
+  "@todo_repeat_on_day": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_repeat_on_weekday": "El {nth, select, 1{primer} 2{segon} 3{tercer} 4{quart} other{últim}} {weekday}",
+  "@todo_repeat_on_weekday": {
+    "placeholders": {
+      "nth": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "todo_repeat_from_done": "Comença a comptar des del moment en què l'acabi",
+  "todo_repeat_skip": "Salta't aquest",
+  "focus_auto_next": "Continuar pel seu compte",
+  "focus_auto_next_sub": "Quan acaba una pausa, la ronda següent comença sense esperar.",
+  "focus_end_reached_free": "Objectiu assolit.",
+  "paused_day_title": "Dia en pausa",
+  "paused_day_body": "Aquest hàbit està en pausa el {day}. Vols registrar-lo igualment?",
+  "@paused_day_body": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "color_theme": "Tema de colors",
+  "color_theme_sub": "Paletes completes com Catppuccino o Nord",
+  "color_theme_default": "Streak",
+  "color_theme_hint": "Cada tema inclou el seu propi fons, text i color d'accent. Admet els modes clar i fosc.",
+  "color_theme_custom": "Els teus colors",
+  "color_theme_custom_hint": "{mode, select, dark{Aquests són els colors per al mode fosc. Canvia al mode clar per editar-los.} other{Aquests són els colors per al mode clar. Canvia al mode fosc per editar-los.}}",
+  "@color_theme_custom_hint": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "color_part_background": "Fons",
+  "color_part_card": "Targetes",
+  "color_part_text": "Text",
+  "color_part_accent": "Accent",
+  "color_part_success": "Fet",
+  "color_part_warning": "Avís",
+  "color_part_danger": "Error",
+  "color_part_info": "Informació",
+  "focus_time_habit_hint": "Cada sessió de concentració suma els seus minuts al dia en què es va dur a terme.",
+  "focus_edit_session": "Edita la sessió",
+  "focus_session_updated": "Sessió actualitzada",
+  "widget_cfg_tick": "Marca de verificació",
+  "widget_cfg_tick_hint": "Desactivat: els botons de confirmació només estan omplerts de color",
+  "quant_preset_steps": "Passos",
+  "health_steps_denied": "Streak no pot llegir els teus passos sense permís",
+  "health_permission": "Permís",
+  "health_unit_steps": "passos",
+  "health_intro": "Streak només llegeix el teu recompte de passos, de manera que els teus hàbits de passos s'omplen sols.",
+  "health_point_read": "Només llegeix passos. No llegeix mai res més i no escriu mai a Health Connect.",
+  "health_point_local": "Els teus passos es queden al telèfon. Streak no es connecta mai a Internet.",
+  "health_point_off": "Pots desactivar-ho en qualsevol moment, a l'hàbit o a Health Connect.",
+  "health_manage": "Gestiona el permís",
+  "widget_kind_focus": "Focus",
+  "avoid_track_spent": "Registra el que gastes",
+  "avoid_track_spent_sub": "Quan tinguis una recaiguda, anota quant t'ha costat. El cost per dia ja ve indicat",
+  "clean_goal": "Objectiu de dies nets",
+  "clean_goal_sub": "Tria quants dies seguits vols aguantar",
+  "clean_goal_left": "{count, plural, =1{Falta 1 dia} other{Falten {count} dies}}",
+  "@clean_goal_left": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clean_goal_reached": "Objectiu assolit",
+  "clean_goal_again": "La teva ratxa continua. Continua així",
+  "clean_goal_of": "de {goal}",
+  "@clean_goal_of": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "relapse_spent": "Gastat en aquesta recaiguda",
+  "money_spent": "Diners gastats",
+  "avoid_month": "Resum del mes",
+  "avoid_by_month": "Recaigudes per mes",
+  "avoid_balance": "Balanç",
+  "total_goal": "Total de d'objectius",
+  "total_goal_sub": "Un objectiu per a tot l'hàbit, com ara 1000 pàgines o 50 vegades",
+  "total_goal_left": "{amount} per anar",
+  "@total_goal_left": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "total_goal_of": "de {amount}",
+  "@total_goal_of": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "book": "Llibre",
+  "book_pages": "Pàgines del llibre",
+  "book_pages_sub": "Recompte d'avui. A l'última pàgina, afegeix una lectura i torna a començar",
+  "book_new": "Llibre nou",
+  "book_reads": "{count, plural, =0{Primera lectura} =1{Llegit una vegada} other{Llegit {count} vegades}}",
+  "@book_reads": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "book_read_number": "Llegit {number}",
+  "@book_read_number": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "book_since": "Des del {day}",
+  "@book_since": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "book_reading_now": "Llegint",
+  "book_page": "Pàgina {page} de {pages}",
+  "@book_page": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "count_times": "{count, plural, =1{1 vegada} other{{count} vegades}}",
+  "@count_times": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "focus_change_timer": "Canviar el temporitzador",
+  "focus_retime_hint": "El temps que ja has dedicat a concentrar-te es manté.",
+  "focus_retime_apply": "Aplica",
+  "widget_focus_today": "Enfocament d'avui",
+  "focus_streak": "Ratxa de concentració",
+  "focus_by_hour": "Quan et concentres",
+  "focus_by_weekday": "Concentració durant el dia",
+  "focus_heatmap": "Activitat d'enfocament",
+  "focus_plan_vs_real": "Planificat enfront de real",
+  "focus_avg_longer": "De mitjana, {pct} més llarg del previst",
+  "@focus_avg_longer": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_avg_shorter": "De mitjana, {pct} més curt del previst",
+  "@focus_avg_shorter": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_avg_on_plan": "De mitjana, exactament segons el pla",
+  "focus_session_longer": "{pct} més llarg del previst",
+  "@focus_session_longer": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_session_shorter": "{pct} més curt del previst",
+  "@focus_session_shorter": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_session_on_plan": "Tal com estava previst",
+  "focus_pauses_avg": "Pausas per sessió",
+  "focus_pause_count": "{count, plural, =0{Cap pausa} =1{1 pausa} other{{count} pauses}}",
+  "@focus_pause_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "focus_vs_previous": "{change} respecte al període anterior",
+  "@focus_vs_previous": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_plan_hint": "Compta des del principi fins al final, pauses incloses. Només sessions iniciades a partir d'ara.",
+  "focus_busiest": "Més concentrat a les {hour}",
+  "@focus_busiest": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "todo_delete_title": "{count, plural, =1{Elimina aquest to-do?} other{Elimina {count} to-dos?}}",
+  "@todo_delete_title": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_delete_body": "Tindràs uns quants segons per desfer-ho.",
+  "month_fixed_day_hint": "Per a la mateixa data cada mes, seleccioneu «Interval» i configureu-lo a cada 1 mes",
+  "export_habit": "Exporta aquest hàbit",
+  "habit_links": "Enllaços per a automatitzacions",
+  "habit_links_off": "Deixa que aplicacions com Tasker, una drecera o una etiqueta NFC marquin els teus hàbits obrint un enllaç. Roman desactivat fins que l'actives.",
+  "habit_links_on": "Qualsevol aplicació d'aquest telèfon pot obrir aquests enllaços, per a tots els teus hàbits. Toca'n un per copiar-lo.",
+  "habit_link_done": "Marca com a fet",
+  "habit_link_undo": "Aclareix el dia",
+  "habit_link_add": "Afegeix {amount}",
+  "@habit_link_add": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "habit_link_relapse": "Registrar recaiguda",
+  "habit_link_focus": "Inicia una sessió de concentració",
+  "habit_link_open": "Obre l'hàbit",
+  "habit_link_day": "Per a un altre dia, afegeix day=2026-10-31 al final.",
+  "at_most": "Com a màxim",
+  "at_most_sub": "L'objectiu és un límit. El dia es dona per acabat quan registres alguna cosa i et mantens en aquesta xifra o per sota.",
+  "todo_repeat_starts": "Comença el",
+  "focus_simple_view": "Vista senzilla",
+  "focus_double_tap_tip": "Toca dues vegades el rellotge per tornar enrere",
+  "hide_clean": "Amaga els dies nets",
+  "hide_clean_sub": "Els hàbits d'evitar només apareixen els dies que deixes de fer-ho",
+  "check_sound": "So en completar",
+  "check_sound_sub": "Un so suau quan completes un hàbit o una tasca. Silenciós quan el telèfon està en silenci.",
+  "book_at_page": "Pàgina en què em trobo",
+  "book_read_before": "Vegades ja llegit",
+  "import_card_body": "Porta els teus hàbits i el teu historial d'altres aplicacions",
+  "every_n_minutes": "Cada {n} min",
+  "@every_n_minutes": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "every_hours_minutes": "Cada {h} h {m} min",
+  "@every_hours_minutes": {
+    "placeholders": {
+      "h": {
+        "type": "String"
+      },
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "todo_focus_only": "Només amb una sessió de concentració",
+  "todo_focus_only_body": "«{name}» es completa acabant una sessió de concentració de {minutes} minuts.",
+  "@todo_focus_only_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "habit_time_more": "Afegeix un altre moment",
+  "habit_time_again": "De nou",
+  "edit_profile": "Edita el perfil",
+  "widget_cfg_habit_colors": "Colors de l'hàbit",
+  "widget_cfg_habit_colors_hint": "Cada barra mostra el temps de cada hàbit en el seu color",
+  "notif_quote_1": "Avui és un dia fantàstic per mantenir viva la ratxa! 🔥",
+  "notif_quote_2": "Un dia més, un pas més a prop de qui vols ser.",
+  "notif_quote_3": "Un dia més i un pas més a prop de qui vols ser.",
+  "notif_quote_4": "Petits passos, grans canvis. Som-hi!",
+  "notif_quote_5": "La constància supera el talent.",
+  "notif_quote_6": "No cal que sigui perfecte, només cal que passi.",
+  "notif_quote_7": "Dos minuts ara valen més que una hora demà.",
+  "notif_quote_8": "Les ratxes es construeixen dia a dia.",
+  "notif_quote_9": "Fes-ho per a tu. T'ho mereixes.",
+  "notif_quote_10": "El moment perfecte és ara.",
+  "notif_quote_11": "Cada marca compta. Afegeix-ne una més.",
+  "notif_quote_12": "La disciplina d'avui és la llibertat de demà.",
+  "notif_quote_13": "Continua present. Aquí és on hi ha la màgia.",
+  "notif_quote_14": "La part difícil és el que fa que valgui la pena.",
+  "notif_quote_15": "Un hàbit a la vegada; així és com canvia una vida.",
+  "app_lock_biometric_sub": "L'empremta dactilar, la cara o el bloqueig que ja utilitzes en aquest telèfon",
+  "todo_repeat_last_day": "L'últim dia",
+  "todo_sort_time": "Per data i hora",
+  "todo_sort_name": "De la A a la Z",
+  "focus_change_habit": "Canviar d'hàbit",
+  "shortcuts_title": "Dreceres de teclat",
+  "shortcuts_sub": "Totes les dreceres d'un cop d'ull",
+  "shortcuts_hint": "Obre aquesta llista en qualsevol moment amb {keys}",
+  "@shortcuts_hint": {
+    "placeholders": {
+      "keys": {
+        "type": "String"
+      }
+    }
+  },
+  "shortcuts_group_nav": "Navegar",
+  "shortcuts_group_create": "Crea i edita",
+  "shortcuts_group_focus": "Focus",
+  "shortcuts_go_tab": "Vés a la pestanya 1 a la 5",
+  "shortcuts_next_tab": "Pestanya següent",
+  "shortcuts_prev_tab": "Pestanya anterior",
+  "shortcuts_settings": "Obre la configuració",
+  "shortcuts_back": "Torna enrere o tanca",
+  "shortcuts_help": "Mostra aquesta llista",
+  "shortcuts_new": "Nou hàbit o tasca pendent",
+  "shortcuts_new_project": "Nou projecte",
+  "shortcuts_search": "Cerca tasques",
+  "shortcuts_save": "Desa",
+  "shortcuts_toggle": "Inicia o posa en pausa el temporitzador",
+  "shortcuts_start": "Inicia la sessió",
+  "day_marked": "Marcat el {date}",
+  "@day_marked": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "day_unmarked": "Sense marcar {date}",
+  "@day_unmarked": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "todo_switch_view": "Canvia la vista",
+  "support_thanks_title": "Gràcies per ser aquí 🤍",
+  "support_thanks_body": "Streak és gratuït i ho serà sempre; sense anuncis ni res ocult.\n\nSi t'ajuda a crear hàbits, convidar-me a un cafè em farà molta il·lusió ☕\nI si no pots, no et preocupis: una estrella a GitHub també serveix ⭐",
+  "avoid_since": "Des de",
+  "todo_remind_before": "Recorda-m'ho abans",
+  "todo_remind_at_time": "Només en aquell moment",
+  "todo_remind_label": "{time} abans",
+  "@todo_remind_label": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "todo_due_in": "En {time}",
+  "@todo_due_in": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "todo_completed": "Completat",
+  "habits_search": "Hàbits de cerca",
+  "focus_goal_reached": "{habit}: objectiu assolit",
+  "@focus_goal_reached": {
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "today_week_strip": "Franja setmanal",
+  "today_week_strip_sub": "Els set dies de la setmana a la part superior de «Avui». Toca un dia per veure'n els hàbits; fes lliscar el dit per veure les setmanes anteriors.",
+  "widget_cfg_arrows": "Desplaçar-se amb botons",
+  "widget_cfg_arrows_hint": "Fletxes en lloc de lliscar la llista",
+  "notes_search": "Cerca notes",
+  "second_chances": "Segones oportunitats",
+  "second_chances_sub": "Per cada 30 dies consecutius, guanyes una oportunitat, fins a un màxim de 3. Si saltes un dia, aquesta es perd, però la teva ratxa continua",
+  "chances_left": "{count, plural, =1{1 oportunitat salvada} other{{count} oportunitats salvades}}",
+  "@chances_left": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chances_next": "{days, plural, =1{1 dia més per aconseguir una oportunitat} other{{days} dies més per aconseguir una oportunitat}}",
+  "@chances_next": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "chance_used": "Ratxa desada el {date}",
+  "@chance_used": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chance_used_notice": "Una segona oportunitat va mantenir el teu {habit} ratxa en marxa",
+  "@chance_used_notice": {
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "chances_info": "La vida passa. Per cada 30 dies seguits, guanyes una segona oportunitat; en pots acumular fins a 3. Si un dia no compleixes, en gastes una i la teva ratxa continua. Si falles dos dies seguits, la ratxa es trenca. Les teves estadístiques es mantenen fidels a la realitat: el dia que has fallat continua comptant com a dia perdut.",
+  "chances_ok": "Entesos",
+  "keep_reminding": "Continua recordant",
+  "keep_reminding_sub": "Avui continuen arribant recordatoris, fins i tot després que tot hagi acabat",
+  "todo_link": "Compta les tasques pendents",
+  "todo_link_sub": "Marcar una tasca d'un projecte o amb una etiqueta compta per a aquest hàbit.",
+  "reminder_after_miss": "Només després d'un dia perdut",
+  "reminder_after_miss_desc": "Sona una vegada; l'endemà toca fer-ho, però només si l'última vegada va sortir malament. Mai si ja ho has fet avui.",
+  "reminder_after_miss_hint": "Deixa-ho buit per escriure-hi unes paraules amables",
+  "reminder_after_miss_short": "Després d'un dia perdut",
+  "notif_comeback": "L'última vegada no va passar, i no passa res. Fer-ho avui et torna a posar al bon camí.",
+  "notif_comeback_chance": "Una segona oportunitat ha mantingut viva la teva ratxa. Avui compta.",
+  "notif_comeback_hard": "Darrerament ha estat complicat. Un objectiu més petit també compta, i el pots canviar en qualsevol moment.",
+  "notif_comeback_avoid": "Una relliscada no esborra el teu progrés. Avui és un nou començament.",
+  "quant_preset_scale": "Escala",
+  "quant_unit_scale": "5 cares",
+  "scale_pick_title": "Com ha anat avui?",
+  "scale_per_day": "Dia a dia",
+  "scale_1": "Horrible",
+  "scale_2": "Dolent",
+  "scale_3": "D'acord",
+  "scale_4": "Bé",
+  "scale_5": "Genial",
+  "scale_days": "{count, plural, =1{dia} other{dies}}",
+  "@scale_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scale_average": "Mitjana",
+  "scale_by_face": "De cara",
+  "scale_by_weekday": "Per dia de la setmana",
+  "smart_titles": "Dates intel·ligents als títols",
+  "smart_titles_sub": "Escriu «demà a les 18.00 h» o «cada dilluns» al títol d'una tasca i toca el suggeriment.",
+  "smart_apply": "Utilitza la data del títol",
+  "smart_today": "avui",
+  "@smart_today": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_tomorrow": "demà",
+  "@smart_tomorrow": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_every": "cada, cadascun, repetició",
+  "@smart_every": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_at": "a,@",
+  "@smart_at": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_on": "en, següent, aquest",
+  "@smart_on": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_of": "de",
+  "@smart_of": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_week": "setmana, setmanes",
+  "@smart_week": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_day": "dia, dies",
+  "@smart_day": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_month": "mes, mesos",
+  "@smart_month": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_year": "any,anys",
+  "@smart_year": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_daily": "diari",
+  "@smart_daily": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_weekly": "setmanalment",
+  "@smart_weekly": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_monthly": "mensualment",
+  "@smart_monthly": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "smart_yearly": "anualment",
+  "@smart_yearly": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
+  "todo_repeat_spaced": "Repàs espaiat",
+  "todo_repeat_spaced_sub": "Per estudiar. Cada vegada que l'acabes, torna a aparèixer més endavant: al cap d'1, 2, 4, 7, 15, 30 i 60 dies. Després, ja està.",
+  "todo_repeat_spaced_stage": "Revisió {done} de {total}",
+  "@todo_repeat_spaced_stage": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "todo_pinned": "Fixat",
+  "focus_busy_title": "Ja hi ha una sessió en curs",
+  "focus_busy_body": "Focus està en marxa per a «{name}». Obre-ho per continuar o finalitza-ho primer.",
+  "@focus_busy_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "focus_busy_open": "Sessió oberta",
+  "desk_island": "Illa d'escriptori",
+  "desk_island_sub": "Un element a la part superior de la pantalla amb el mode Enfocament, els hàbits d'avui i les tasques pendents",
+  "desk_island_open": "Obre Streak",
+  "tray_minimize": "Minimitza a la safata",
+  "tray_minimize_sub": "El botó de minimitzar col·loca Streak al costat del rellotge. La X continua servint per tancar-lo.",
+  "tray_quit": "Surt",
+  "check_flame": "Flama",
+  "relapse_reason_title": "Per què has rellissat?",
+  "relapse_reasons": "Per què has relliscat",
+  "relapse_stress": "Estrès",
+  "relapse_bored": "Aborriment",
+  "relapse_craving": "Desig intens",
+  "relapse_social": "Amb altrres",
+  "relapse_mood": "Mal humor",
+  "widget_cfg_blur": "Difumina el fons",
+  "widget_cfg_blur_sub": "Difumina el fons de pantalla darrere del giny. Redueix l'opacitat per veure'l.",
+  "confirm_undo": "Pregunta abans de desmarcar",
+  "confirm_undo_sub": "Així, un toc accidental no desfà un hàbit o una tasca que ja has completat",
+  "confirm_undo_title": "Desmarcar-ho?",
+  "confirm_undo_body": "«{name}» ja està fet. Vols desfer-ho?",
+  "@confirm_undo_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "todo_link_more": "Afegeix"
+}
