@@ -8,6 +8,7 @@ const backupJsonName = 'backup.json';
 const _files = 'files';
 
 const backupSettingKeys = {
+  'lifeProfile',
   'accentColor',
   'appBackground',
   'appStyle',

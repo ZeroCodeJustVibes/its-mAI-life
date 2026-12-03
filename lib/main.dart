@@ -26,6 +26,7 @@ import 'package:its_mai_life/features/habits/state/categories_controller.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/habits/widgets/day_actions_sheet.dart';
 import 'package:its_mai_life/features/habits/state/notes_controller.dart';
+import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 import 'package:its_mai_life/features/statistics/pages/statistics_page.dart';
 import 'package:its_mai_life/features/todos/pages/todos_page.dart';
@@ -187,6 +188,7 @@ void _run() {
           },
         ),
         ChangeNotifierProvider(create: (_) => FocusController()),
+        ChangeNotifierProvider(create: (_) => ProfileController()),
         ChangeNotifierProvider(
           create: (context) {
             final controller = HabitsController();

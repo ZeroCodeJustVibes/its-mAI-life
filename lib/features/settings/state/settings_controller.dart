@@ -74,7 +74,7 @@ class SettingsController extends ChangeNotifier {
     _heatmapRolling = LocalStore.setting('heatmapRolling', false);
     _consistencyPeriod = LocalStore.setting('consistencyPeriod', 2);
     _startView = LocalStore.setting('startView', 0);
-    _planningEnabled = LocalStore.setting('planningEnabled', true);
+    _planningEnabled = LocalStore.setting('planningEnabled', false);
     _planContent = LocalStore.setting(
       'planContent',
       LocalStore.setting('planTodos', false) ? 1 : 0,

@@ -8,7 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 
-typedef ClassicNavItem = ({IconData icon, String label});
+typedef ClassicNavItem = ({IconData icon, String label, bool iconOnly});
 
 class ClassicNavBar extends StatefulWidget {
   const ClassicNavBar({
@@ -299,7 +299,12 @@ class _Item extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(item.icon, size: lerpDouble(21, 22, fold), color: tint),
+              Icon(
+                item.icon,
+                size: item.iconOnly ? 24 : lerpDouble(21, 22, fold),
+                color: tint,
+              ),
+              if (!item.iconOnly)
               ClipRect(
                 child: Align(
                   alignment: Alignment.topCenter,

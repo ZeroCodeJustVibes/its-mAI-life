@@ -250,7 +250,11 @@ class _HomeShellState extends State<HomeShell>
       return ExpressNavRail(
         items: [
           for (final tab in tabs)
-            ExpressNavItem(icon: _iconOf(tab), label: _labelOf(context, tab)),
+            ExpressNavItem(
+                            icon: _iconOf(tab),
+                            label: _labelOf(context, tab),
+                            iconOnly: tab == _Tab.settings,
+                          ),
         ],
         index: index,
         onSelect: (i) => _select(tabs, tabs[i]),
@@ -359,9 +363,9 @@ class _HomeShellState extends State<HomeShell>
     final express = settings.isExpressStyle;
     final tabs = [
       _Tab.today,
+      _Tab.stats,
       if (settings.todosEnabled) _Tab.todos,
       if (settings.planningEnabled) _Tab.plan,
-      _Tab.stats,
       _Tab.settings,
     ];
     final current = tabs.contains(_tab) ? _tab : _Tab.today;
@@ -444,6 +448,7 @@ class _HomeShellState extends State<HomeShell>
                           ExpressNavItem(
                             icon: _iconOf(tab),
                             label: _labelOf(context, tab),
+                            iconOnly: tab == _Tab.settings,
                           ),
                       ],
                       index: tabs.indexOf(current),
@@ -452,7 +457,11 @@ class _HomeShellState extends State<HomeShell>
                   : ClassicNavBar(
                       items: [
                         for (final tab in tabs)
-                          (icon: _iconOf(tab), label: _labelOf(context, tab)),
+                          (
+                            icon: _iconOf(tab),
+                            label: _labelOf(context, tab),
+                            iconOnly: tab == _Tab.settings,
+                          ),
                       ],
                       index: tabs.indexOf(current),
                       onSelect: (i) => _select(tabs, tabs[i]),

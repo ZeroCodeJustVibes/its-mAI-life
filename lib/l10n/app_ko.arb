@@ -345,11 +345,7 @@
   "my_heatmap_sub": "연간 활동 표 열기",
   "rate_github": "GitHub 별 주기",
   "rate_github_sub": "별표로 프로젝트 지원하기",
-  "buy_coffee": "커피 사기",
-  "buy_coffee_sub": "앱이 무료일 수 있도록 돕기",
   "view_source": "GitHub에서 소스 보기",
-  "about_footer": "☕와 수많은 여가 시간을 들여 만듦.",
-  "about_title": "당신을 위해 제작. 무료, 영원히.",
   "close": "닫기",
   "no_data_yet": "아직 데이터가 없어요",
   "import_question_body": "백업한 습관을 현재 습관으로 교체하실래요, 아니면 함께 합치실래요?",
@@ -406,7 +402,6 @@
   "share_failed": "사진을 만들 수 없었어요",
   "about_developer": "개발자",
   "about_credits": "크레디트",
-  "dev_handle": "@InlitX",
   "about_credits_body": "Flutter로 빌드. Lucide에서 아이콘 제공. fl_chart에서 차트 제공. Figtree & Playfair Display에서 글꼴 제공.",
   "add_note": "노트 추가",
   "edit_note": "노트 편집",
@@ -445,7 +440,6 @@
   "quant_goal_days": "목표 달성",
   "quant_stats_empty": "양을 기록하면 목표 달성에 실패했더라도, 여기에 누적돼요.",
   "ranking": "순위",
-  "made_by": "@InlitX가 ❤️을 담아 만듦",
   "not_enough_data": "아직 데이터가 충분하지 않아요",
   "streak_on": "🔥 {n}일 연속 달성했어요. 계속하세요!",
   "@streak_on": {
@@ -1045,7 +1039,6 @@
       }
     }
   },
-  "about_subtitle": "노력하기로 결심한 나날들을 위하여.",
   "refresh_now": "새로고침",
   "quotes_off": "끔",
   "github_star_sub": "더 많은 사람들이 찾을 수 있도록 프로젝트에 별 주기",

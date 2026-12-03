@@ -19,6 +19,7 @@ import 'package:its_mai_life/features/settings/pages/app_style_page.dart';
 import 'package:its_mai_life/features/settings/pages/archived_habits_page.dart';
 import 'package:its_mai_life/features/settings/settings_actions.dart';
 import 'package:its_mai_life/features/settings/widgets/support_thanks.dart';
+import 'package:its_mai_life/features/settings/life/life_settings_entries.dart';
 import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 import 'package:its_mai_life/features/settings/widgets/import_apps_card.dart';
 import 'package:its_mai_life/features/settings/widgets/minimal_settings_widgets.dart';
@@ -86,6 +87,18 @@ class MinimalSettingsPage extends StatelessWidget {
                 subtitle: context.l10n.support_sub,
                 onTap: () => AppNavigator.push(const _SupportPage()),
               ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SoftCard(
+            children: [
+              for (final entry in lifeSettingsEntries(context))
+                SoftRow(
+                  icon: entry.icon,
+                  title: entry.title,
+                  subtitle: entry.subtitle,
+                  onTap: () => AppNavigator.push(entry.page()),
+                ),
             ],
           ),
           const SizedBox(height: 14),

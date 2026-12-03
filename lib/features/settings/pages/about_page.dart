@@ -17,9 +17,9 @@ import 'package:its_mai_life/core/express/express_surface.dart';
 import 'package:its_mai_life/core/express/express_type.dart';
 import 'package:its_mai_life/core/minimal/minimal_type.dart';
 
-const _kGitHubUrl = 'https://github.com/InlitX/streak';
+const _kGitHubUrl = 'https://github.com/ZeroCodeJustVibes/its-mAI-life';
+const _kUpstreamUrl = 'https://github.com/InlitX/streak';
 const _kProfileUrl = 'https://github.com/InlitX';
-const _kCoffeeUrl = 'https://ko-fi.com/inlitx';
 const _base = Duration(milliseconds: 340);
 
 class AboutPage extends StatefulWidget {
@@ -200,16 +200,38 @@ class _AboutPageState extends State<AboutPage> {
                 const SizedBox(width: Express.groupGap),
                 Expanded(
                   child: _LinkButton(
-                    icon: LucideIcons.coffee,
-                    label: context.l10n.buy_coffee,
-                    onTap: () => _open(_kCoffeeUrl),
+                    icon: LucideIcons.gitFork,
+                    label: context.l10n.about_upstream,
+                    onTap: () => _open(_kUpstreamUrl),
                   ),
                 ),
               ],
             ),
           ),
 
-          const SizedBox(height: 40),
+          const SizedBox(height: 28),
+          Entrance(
+            index: 5,
+            delay: _base,
+            child: Text(
+              context.l10n.about_credits_title,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: muted,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Entrance(
+            index: 5,
+            delay: _base,
+            child: Text(
+              context.l10n.about_credits_body,
+              style: TextStyle(fontSize: 13, height: 1.45, color: muted),
+            ),
+          ),
+          const SizedBox(height: 32),
           Entrance(
             index: 5,
             delay: _base,

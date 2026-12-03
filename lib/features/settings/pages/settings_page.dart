@@ -22,6 +22,7 @@ import 'package:its_mai_life/features/settings/pages/express_settings_page.dart'
 import 'package:its_mai_life/features/settings/pages/minimal_settings_page.dart';
 import 'package:its_mai_life/features/settings/pages/quotes_page.dart';
 import 'package:its_mai_life/features/settings/settings_actions.dart';
+import 'package:its_mai_life/features/settings/life/life_settings_entries.dart';
 import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 import 'package:its_mai_life/features/settings/widgets/settings_rows.dart';
 import 'package:its_mai_life/features/settings/widgets/import_apps_card.dart';
@@ -123,6 +124,29 @@ class ClassicSettingsPage extends StatelessWidget {
           const SizedBox(height: 24),
           Entrance(
             index: 3,
+            child: SectionLabel(context.l10n.life_settings_group),
+          ),
+          Entrance(
+            index: 3,
+            child: Card(
+              child: Column(
+                children: [
+                  for (final (i, entry) in lifeSettingsEntries(context).indexed) ...[
+                    if (i > 0) settingsDivider(context),
+                    NavRow(
+                      icon: entry.icon,
+                      title: entry.title,
+                      subtitle: entry.subtitle,
+                      onTap: () => AppNavigator.push(entry.page()),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Entrance(
+            index: 4,
             child: Card(
               child: NavRow(
                 icon: LucideIcons.info,

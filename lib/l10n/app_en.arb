@@ -617,13 +617,13 @@
   "my_heatmap_sub": "Open the yearly activity grid",
   "rate_github": "Star on GitHub",
   "rate_github_sub": "Support the project with a star",
-  "buy_coffee": "Buy me a coffee",
-  "buy_coffee_sub": "Help keep the app free",
+  "buy_coffee": "Support the original Streak",
+  "buy_coffee_sub": "Buy InlitX, the author of Streak, a coffee",
   "support_thanks_title": "Thanks for being here 🤍",
   "support_thanks_body": "its mAI life is built on Streak by InlitX. If the app helps you, consider supporting the original Streak project too.",
   "view_source": "View source on GitHub",
   "about_title": "Built for you. Free, forever.",
-  "about_footer": "Made with ☕ and a lot of free time.",
+  "about_footer": "Built on Streak by InlitX.",
   "about_body": "its mAI life is a private habit and life tracker. It is free software: anyone can read the code, change it and share it.\n\nEverything stays on your phone. Sync with your own server (WebDAV) is optional and off until you turn it on. No accounts, no ads, no tracking.\n\nIt is built on Streak by InlitX, a free and open source habit tracker, and takes ideas from Frequent Habits by FrequeNCy144.",
   "close": "Close",
   "no_data_yet": "No data yet",
@@ -751,9 +751,9 @@
   "streak_off": "💪 Today you can start a new streak",
   "not_enough_data": "Not enough data yet",
   "about_inline": "its mAI life is an open source app for your habits, tasks and health. No accounts, no ads. Your data stays on your phone unless you turn on sync.\n\nBased on Streak by InlitX.",
-  "about_subtitle": "For the days you choose to show up.",
+  "about_subtitle": "Habits, tasks and health, in one private place.",
   "about_story": "its mAI life brings habits, tasks, calendar and health data together in one private app. It started as a fork of Streak by InlitX and adds the motivation and planning features its author wanted.",
-  "made_by": "Made with ❤️ by @InlitX",
+  "made_by": "Based on Streak by InlitX",
   "share": "Share",
   "share_progress": "Share progress",
   "share_failed": "Couldn't create the image",
@@ -769,8 +769,8 @@
   "about_developer": "The developer",
   "about_legal": "its mAI life is free software under the GNU GPL version 3 only, with the additional terms of its section 7, and comes with no warranty. Based on Streak by InlitX. Tap to read the license.",
   "about_credits": "Credits",
-  "about_credits_body": "Built with Flutter. Icons by Lucide. Charts by fl_chart. Set in Figtree & Playfair Display.",
-  "dev_handle": "@InlitX",
+  "about_credits_body": "its mAI life is a fork of Streak by InlitX (GPL-3.0-only); the Streak code is used under its license and the attribution term in ADDITIONAL_TERMS.md.\n\nSome features were inspired by Frequent Habits by FrequeNCy144: badges and rewards, earned rest days, minimum goals, habit stacking, the discipline score and WebDAV sync. No Frequent Habits code is used.",
+  "dev_handle": "InlitX",
   "dev_role": "Based on Streak by InlitX",
   "notes": "Notes",
   "notes_enable_sub": "Attach notes to any day of a habit",
@@ -2527,5 +2527,69 @@
       }
     }
   },
-  "room_photo": "Photo"
+  "room_photo": "Photo",
+  "profile_title": "About you",
+  "profile_sub": "Personal data and daily goals the trackers use",
+  "profile_section_you": "You",
+  "profile_section_goals": "Daily goals",
+  "profile_section_focus": "What matters to you",
+  "profile_not_set": "Not set",
+  "profile_birth_date": "Birth date",
+  "profile_age": "{age} years",
+  "@profile_age": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "profile_sex": "Sex",
+  "profile_sex_female": "Female",
+  "profile_sex_male": "Male",
+  "profile_sex_other": "Other",
+  "profile_height": "Height",
+  "profile_weight": "Weight",
+  "profile_bmi": "BMI {value}",
+  "@profile_bmi": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "profile_resting_hr": "Resting heart rate",
+  "profile_max_hr": "Estimated max heart rate: {bpm} bpm",
+  "@profile_max_hr": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "profile_activity": "Activity level",
+  "activity_sedentary": "Mostly sitting",
+  "activity_light": "Lightly active",
+  "activity_moderate": "Moderately active",
+  "activity_active": "Very active",
+  "activity_athlete": "Athlete",
+  "profile_sleep_goal": "Sleep per night",
+  "profile_bedtime": "Bedtime",
+  "profile_wake_time": "Wake-up time",
+  "profile_step_goal": "Steps per day",
+  "profile_water_goal": "Water per day",
+  "profile_weekly_workouts": "Workouts per week",
+  "profile_about": "About me",
+  "profile_about_hint": "What matters to you, what you want to change. Stays on your phone.",
+  "profile_privacy": "Everything here stays on your phone. It is used to pre-fill habit goals, estimate calories and set sensible defaults.",
+  "area_health": "Health",
+  "area_fitness": "Fitness",
+  "area_sleep": "Sleep",
+  "area_mind": "Mind",
+  "area_work": "Work",
+  "area_learning": "Learning",
+  "area_social": "Social",
+  "area_finance": "Finance",
+  "life_settings_group": "Your life",
+  "about_upstream": "Original Streak",
+  "about_credits_title": "Credits"
 }

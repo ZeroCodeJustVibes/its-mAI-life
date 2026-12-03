@@ -50,7 +50,7 @@ void main() {
     await shell(tester);
     expect(find.byType(HomePage), findsOneWidget);
 
-    await chord(tester, LogicalKeyboardKey.digit2);
+    await chord(tester, LogicalKeyboardKey.digit3);
     expect(find.byType(TodosPage), findsOneWidget);
 
     await chord(tester, LogicalKeyboardKey.digit1);
@@ -78,7 +78,7 @@ void main() {
   testWidgets('a tab number that does not exist is ignored', (tester) async {
     await shell(tester);
     await chord(tester, LogicalKeyboardKey.digit5);
-    await chord(tester, LogicalKeyboardKey.digit4);
+    await chord(tester, LogicalKeyboardKey.digit2);
     expect(find.byType(StatisticsPage), findsOneWidget);
   });
 
@@ -107,7 +107,7 @@ void main() {
   testWidgets('new in the to-do tab opens the editor, save keeps the to-do',
       (tester) async {
     await shell(tester);
-    await chord(tester, LogicalKeyboardKey.digit2);
+    await chord(tester, LogicalKeyboardKey.digit3);
 
     await chord(tester, LogicalKeyboardKey.keyN);
     expect(find.byType(TodoEditorPage), findsOneWidget);
@@ -126,7 +126,7 @@ void main() {
 
   testWidgets('escape closes an open editor', (tester) async {
     await shell(tester);
-    await chord(tester, LogicalKeyboardKey.digit2);
+    await chord(tester, LogicalKeyboardKey.digit3);
     await chord(tester, LogicalKeyboardKey.keyN);
     expect(find.byType(TodoEditorPage), findsOneWidget);
 
@@ -137,7 +137,7 @@ void main() {
   testWidgets('find opens the to-do search and escape closes it again',
       (tester) async {
     await shell(tester);
-    await chord(tester, LogicalKeyboardKey.digit2);
+    await chord(tester, LogicalKeyboardKey.digit3);
 
     await chord(tester, LogicalKeyboardKey.keyF);
     expect(find.byType(TextField), findsOneWidget);
@@ -154,7 +154,7 @@ void main() {
     await chord(tester, LogicalKeyboardKey.f1, control: false);
     expect(find.text('Keyboard shortcuts'), findsOneWidget);
 
-    await chord(tester, LogicalKeyboardKey.digit2);
+    await chord(tester, LogicalKeyboardKey.digit3);
     expect(find.byType(TodosPage), findsNothing);
 
     await chord(tester, LogicalKeyboardKey.f1, control: false);
@@ -170,7 +170,7 @@ void main() {
       (tester) async {
     await shell(tester);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
-    await tester.sendKeyEvent(LogicalKeyboardKey.digit2);
+    await tester.sendKeyEvent(LogicalKeyboardKey.digit3);
     await tester.pumpAndSettle();
     expect(find.byType(HabitFormPage), findsNothing);
     expect(find.byType(TodosPage), findsNothing);
