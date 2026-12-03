@@ -33,22 +33,7 @@ class TodayAgenda extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final muted = TextStyle(fontSize: 12, color: context.tokens.muted);
 
-    Widget badge(String text, Color color) => Container(
-      margin: const EdgeInsets.only(left: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 10.5,
-          fontWeight: FontWeight.w700,
-          color: color,
-        ),
-      ),
-    );
+    Widget badge(String text, Color color) => agendaBadge(text, color);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -77,7 +62,7 @@ class TodayAgenda extends StatelessWidget {
               ),
             for (final e in events) _EventRow(event: e),
             for (final t in tasks)
-              _TaskRow(
+              AgendaTaskRow(
                 title: t.title,
                 subtitle: t.due == null
                     ? null
@@ -101,7 +86,7 @@ class TodayAgenda extends StatelessWidget {
                 ),
               ),
             for (final t in local)
-              _TaskRow(
+              AgendaTaskRow(
                 title: t.title,
                 subtitle: t.time == null
                     ? null
@@ -181,8 +166,9 @@ class _EventRow extends StatelessWidget {
   }
 }
 
-class _TaskRow extends StatelessWidget {
-  const _TaskRow({
+class AgendaTaskRow extends StatelessWidget {
+  const AgendaTaskRow({
+    super.key,
     required this.title,
     required this.done,
     required this.onChanged,
@@ -243,3 +229,16 @@ class _TaskRow extends StatelessWidget {
     );
   }
 }
+
+Widget agendaBadge(String text, Color color) => Container(
+  margin: const EdgeInsets.only(left: 6),
+  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+  decoration: BoxDecoration(
+    color: color.withValues(alpha: 0.14),
+    borderRadius: BorderRadius.circular(8),
+  ),
+  child: Text(
+    text,
+    style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: color),
+  ),
+);

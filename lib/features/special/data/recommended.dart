@@ -153,6 +153,9 @@ class RecommendedHabit {
   ];
 
   /// Recommendations sorted by the user's focus areas, smart ones first.
+  static RecommendedHabit byKey(String key) =>
+      all.firstWhere((r) => r.key == key);
+
   static List<RecommendedHabit> forProfile(UserProfile profile) {
     int score(RecommendedHabit r) =>
         (r.preselected ? 4 : 0) +

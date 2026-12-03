@@ -7,6 +7,8 @@ import 'package:its_mai_life/features/motivation/pages/motivation_page.dart';
 import 'package:its_mai_life/features/today/day_cards_page.dart';
 import 'package:its_mai_life/features/profile/pages/health_page.dart';
 import 'package:its_mai_life/features/profile/pages/profile_page.dart';
+import 'package:its_mai_life/features/special/pages/workouts_page.dart';
+import 'package:its_mai_life/features/special/widgets/recommended_sheet.dart';
 import 'package:its_mai_life/features/sync/pages/webdav_page.dart';
 
 /// One row of the "Your life" settings group. Each app style (Classic,
@@ -32,6 +34,18 @@ List<LifeSettingsEntry> lifeSettingsEntries(BuildContext context) {
       title: l.health_title,
       subtitle: l.health_sub,
       page: () => const HealthPage(),
+    ),
+    (
+      icon: LucideIcons.layoutTemplate,
+      title: l.templates_title,
+      subtitle: l.templates_sub,
+      page: () => const TemplatesPage(),
+    ),
+    (
+      icon: LucideIcons.dumbbell,
+      title: l.workouts_title,
+      subtitle: l.workouts_sub,
+      page: () => const WorkoutsPage(),
     ),
     (
       icon: LucideIcons.calendarCheck,

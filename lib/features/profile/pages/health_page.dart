@@ -7,9 +7,15 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/widgets/app_confirm_dialog.dart';
 import 'package:its_mai_life/core/widgets/life_dialogs.dart';
 import 'package:its_mai_life/core/widgets/section_label.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_goal_cards.dart';
+import 'package:its_mai_life/features/profile/state/profile_controller.dart';
+import 'package:its_mai_life/features/special/data/recommended.dart';
+import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/settings/widgets/settings_rows.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/services/health_connect.dart';
@@ -53,7 +59,7 @@ class _HealthPageState extends State<HealthPage> {
     if (_access[HealthKind.exercise] == HealthAccess.granted) {
       _workouts =
           await HealthConnect.exercise(today.addDays(-6), DateTime.now()) ??
-              const [];
+          const [];
     }
     if (mounted) setState(() {});
   }
@@ -70,26 +76,27 @@ class _HealthPageState extends State<HealthPage> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final unsupported = _access.isNotEmpty &&
+    final unsupported =
+        _access.isNotEmpty &&
         _access.values.every((a) => a == HealthAccess.unsupported);
     String title(HealthKind k) => switch (k) {
-          HealthKind.steps => l.health_kind_steps,
-          HealthKind.sleep => l.health_kind_sleep,
-          HealthKind.heart => l.health_kind_heart,
-          HealthKind.exercise => l.health_kind_exercise,
-        };
+      HealthKind.steps => l.health_kind_steps,
+      HealthKind.sleep => l.health_kind_sleep,
+      HealthKind.heart => l.health_kind_heart,
+      HealthKind.exercise => l.health_kind_exercise,
+    };
     String sub(HealthKind k) => switch (k) {
-          HealthKind.steps => l.health_kind_steps_sub,
-          HealthKind.sleep => l.health_kind_sleep_sub,
-          HealthKind.heart => l.health_kind_heart_sub,
-          HealthKind.exercise => l.health_kind_exercise_sub,
-        };
+      HealthKind.steps => l.health_kind_steps_sub,
+      HealthKind.sleep => l.health_kind_sleep_sub,
+      HealthKind.heart => l.health_kind_heart_sub,
+      HealthKind.exercise => l.health_kind_exercise_sub,
+    };
     IconData icon(HealthKind k) => switch (k) {
-          HealthKind.steps => LucideIcons.footprints,
-          HealthKind.sleep => LucideIcons.moon,
-          HealthKind.heart => LucideIcons.heartPulse,
-          HealthKind.exercise => LucideIcons.dumbbell,
-        };
+      HealthKind.steps => LucideIcons.footprints,
+      HealthKind.sleep => LucideIcons.moon,
+      HealthKind.heart => LucideIcons.heartPulse,
+      HealthKind.exercise => LucideIcons.dumbbell,
+    };
 
     return Scaffold(
       appBar: AppBar(title: Text(l.health_title)),
@@ -111,16 +118,16 @@ class _HealthPageState extends State<HealthPage> {
                     subtitle: sub(k),
                     trailing: switch (_access[k]) {
                       HealthAccess.granted => Text(
-                          l.health_allowed,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.primary,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        l.health_allowed,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.primary,
+                          fontWeight: FontWeight.w700,
                         ),
+                      ),
                       HealthAccess.denied => FilledButton.tonal(
-                          onPressed: () => _allow(k),
-                          child: Text(l.health_allow),
-                        ),
+                        onPressed: () => _allow(k),
+                        child: Text(l.health_allow),
+                      ),
                       _ => const Text('–'),
                     },
                   ),
@@ -128,6 +135,24 @@ class _HealthPageState extends State<HealthPage> {
               ],
             ),
           ),
+          if (!unsupported) ...[
+            const SizedBox(height: 16),
+            SectionLabel(l.health_links),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+              child: Text(l.health_links_sub),
+            ),
+            Card(
+              child: Column(
+                children: [
+                  for (final k in HealthKind.values) ...[
+                    if (k != HealthKind.values.first) settingsDivider(context),
+                    _LinkRow(kind: k, icon: icon(k), title: title(k)),
+                  ],
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 8),
           if (!unsupported)
             Align(
@@ -162,8 +187,8 @@ class _HealthPageState extends State<HealthPage> {
                       title: l.health_resting_today,
                       subtitle: _heart?.resting == null
                           ? (_heart?.avg == null
-                              ? l.health_none
-                              : 'Ø ${_heart!.avg} bpm')
+                                ? l.health_none
+                                : 'Ø ${_heart!.avg} bpm')
                           : '${_heart!.resting} bpm',
                       trailing: const SizedBox.shrink(),
                     ),
@@ -201,6 +226,112 @@ class _HealthPageState extends State<HealthPage> {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Which habit a kind of health data fills in.
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({required this.kind, required this.icon, required this.title});
+
+  final HealthKind kind;
+  final IconData icon;
+  final String title;
+
+  static bool linked(HealthKind kind, Habit h) => switch (kind) {
+    HealthKind.steps => h.readsSteps,
+    HealthKind.sleep => h.special == 'sleep',
+    HealthKind.heart => h.special == 'heart',
+    HealthKind.exercise => h.special == 'workout',
+  };
+
+  static bool fits(HealthKind kind, Habit h) {
+    if (h.isArchived) return false;
+    final amount = h.kind == HabitKind.quantitative && !h.isScale;
+    final free = h.special.isEmpty || linked(kind, h);
+    return free &&
+        switch (kind) {
+          HealthKind.steps => amount && !h.isTimeAmount,
+          HealthKind.sleep => amount && h.isTimeAmount,
+          HealthKind.heart => amount && !h.isTimeAmount,
+          HealthKind.exercise => h.kind == HabitKind.positive,
+        };
+  }
+
+  static String _template(HealthKind kind) => switch (kind) {
+    HealthKind.steps => 'steps',
+    HealthKind.sleep => 'sleep',
+    HealthKind.heart => 'heart',
+    HealthKind.exercise => 'workout',
+  };
+
+  Habit _link(Habit h, bool on) => switch (kind) {
+    HealthKind.steps => h.copyWith(
+      healthSteps: on,
+      quantKind: on ? QuantKind.generic : h.quantKind,
+    ),
+    HealthKind.sleep => h.copyWith(special: on ? 'sleep' : ''),
+    HealthKind.heart => h.copyWith(special: on ? 'heart' : ''),
+    HealthKind.exercise => h.copyWith(special: on ? 'workout' : ''),
+  };
+
+  Future<void> _pick(BuildContext context) async {
+    final l = context.l10n;
+    final habits = context.read<HabitsController>();
+    final workouts = context.read<WorkoutsController>();
+    final profile = context.read<ProfileController>().profile;
+    final current = habits.habits.where((h) => linked(kind, h)).firstOrNull;
+    final options = habits.habits.where((h) => fits(kind, h)).toList();
+    if (options.isEmpty) {
+      final add = await showAppConfirmDialog(
+        context,
+        title: l.health_link_create,
+        message: l.health_link_no_fit,
+        confirmLabel: l.health_link_create,
+      );
+      if (add != true || !context.mounted) return;
+      await RecommendedHabit.byKey(_template(kind)).create(
+        context,
+        habits,
+        profile,
+      );
+    } else {
+      final picked = await showHabitPickerSheet(
+        context,
+        title: l.health_link_pick,
+        none: l.health_link_none,
+        habits: options,
+        selected: current?.id ?? '',
+      );
+      if (picked == null || picked == current?.id) return;
+      if (current != null) await habits.update(_link(current, false));
+      final next = habits.byId(picked);
+      if (next != null) await habits.update(_link(next, true));
+    }
+    switch (kind) {
+      case HealthKind.steps:
+        await HealthSteps.sync(habits);
+      case HealthKind.exercise:
+        await workouts.backfill(habits);
+        await workouts.importFromHealth(habits);
+      case HealthKind.sleep || HealthKind.heart:
+        await HealthSync.sync(habits);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final current = context
+        .watch<HabitsController>()
+        .habits
+        .where((h) => linked(kind, h))
+        .firstOrNull;
+    return PickerRow(
+      icon: icon,
+      title: title,
+      value: current?.name ?? l.health_link_none,
+      onTap: () => _pick(context),
     );
   }
 }

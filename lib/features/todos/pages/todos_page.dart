@@ -15,6 +15,8 @@ import 'package:its_mai_life/core/routing/back_handlers.dart';
 import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/core/widgets/app_confirm_dialog.dart';
 import 'package:its_mai_life/core/widgets/app_empty_state.dart';
+import 'package:its_mai_life/features/agenda/state/agenda_controller.dart';
+import 'package:its_mai_life/features/agenda/widgets/dav_tasks_section.dart';
 import 'package:its_mai_life/core/widgets/app_text_field.dart';
 import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 import 'package:its_mai_life/features/settings/widgets/minimal_settings_widgets.dart';
@@ -693,6 +695,11 @@ class _TodosPageState extends State<TodosPage>
                 ),
               ),
         ),
+      if (!_filtering)
+        (
+          key: const ValueKey('dav-tasks'),
+          build: () => const DavTasksSection(),
+        ),
       for (final section in sections) ...[
         (
           key: null,
@@ -1058,7 +1065,12 @@ class _TodosPageState extends State<TodosPage>
                         closing: _closing,
                         onAdd: _compose,
                       )
-                    : sections.isEmpty && completed.isEmpty
+                    : sections.isEmpty &&
+                        completed.isEmpty &&
+                        (_filtering ||
+                            !DavTasksSection.hasTasks(
+                              context.watch<AgendaController>(),
+                            ))
                     ? (!_filtering
                         ? TodoEmptyState(onAdd: _compose)
                         : AppEmptyState(

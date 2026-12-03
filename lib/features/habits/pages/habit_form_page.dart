@@ -21,6 +21,7 @@ import 'package:its_mai_life/core/widgets/app_confirm_dialog.dart';
 import 'package:its_mai_life/core/widgets/app_text_field.dart';
 import 'package:its_mai_life/core/widgets/section_label.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/special/widgets/recommended_sheet.dart';
 import 'package:its_mai_life/features/habits/data/reminder.dart';
 import 'package:its_mai_life/features/habits/data/substep.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
@@ -268,6 +269,26 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       _substeps = [];
     }
     _opened = _snapshot();
+  }
+
+  /// A new, blank habit can start from a template instead.
+  List<Widget> _templateEntry() {
+    if (widget.isEditing || widget.template != null) return const [];
+    final l = context.l10n;
+    return [
+      HabitOptionRow(
+        icon: LucideIcons.layoutTemplate,
+        title: l.template_start,
+        subtitle: l.template_start_sub,
+        value: '',
+        color: _color,
+        onTap: () {
+          Navigator.of(context).pop();
+          AppNavigator.push(const TemplatesPage());
+        },
+      ),
+      const SizedBox(height: 18),
+    ];
   }
 
   /// "What's the goal?" plus the habit it is stacked on.
@@ -549,6 +570,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       await controller.update(
         widget.habit!.copyWith(
           name: name,
+          kind: _kind,
           icon: _icon,
           category: _category,
           description: description,
@@ -857,6 +879,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
     return [
       ExpressHeadline(title: title),
       const SizedBox(height: 20),
+      ..._templateEntry(),
       ExpressFormHero(
         icon: _icon,
         color: _color,
@@ -1159,6 +1182,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
 
   List<Widget> _minimalFields(BuildContext context) {
     return [
+      ..._templateEntry(),
       CompactPreview(icon: _icon, color: _color, name: _name.text.trim()),
       const SizedBox(height: 18),
       SectionLabel(context.l10n.name),
@@ -1628,6 +1652,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
           controller: _scroll,
           padding: context.pagePadding(16, 16, 16, 16),
           children: [
+            ..._templateEntry(),
             HabitPreview(
               icon: _icon,
               color: _color,

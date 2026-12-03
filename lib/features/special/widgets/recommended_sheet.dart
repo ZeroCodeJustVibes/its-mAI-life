@@ -19,8 +19,23 @@ Future<void> showRecommendedHabits(BuildContext context) {
   );
 }
 
+/// The same list as a page, reachable from Settings and the new-habit form.
+class TemplatesPage extends StatelessWidget {
+  const TemplatesPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(context.l10n.templates_title)),
+      body: const _RecommendedSheet(page: true),
+    );
+  }
+}
+
 class _RecommendedSheet extends StatefulWidget {
-  const _RecommendedSheet();
+  const _RecommendedSheet({this.page = false});
+
+  final bool page;
 
   @override
   State<_RecommendedSheet> createState() => _RecommendedSheetState();
@@ -61,16 +76,24 @@ class _RecommendedSheetState extends State<_RecommendedSheet> {
       messenger?.showSnackBar(SnackBar(content: Text(done)));
     }
 
+    if (list.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(l.templates_all_added, textAlign: TextAlign.center),
+      );
+    }
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+          maxHeight: widget.page
+              ? double.infinity
+              : MediaQuery.sizeOf(context).height * 0.85,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
+            if (!widget.page) Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
               child: Text(
                 l.recommended_title,
@@ -78,7 +101,7 @@ class _RecommendedSheetState extends State<_RecommendedSheet> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              padding: EdgeInsets.fromLTRB(20, widget.page ? 16 : 0, 20, 8),
               child: Text(l.recommended_sub),
             ),
             Flexible(

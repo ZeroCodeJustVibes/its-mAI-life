@@ -123,10 +123,14 @@ class HabitGoalCards extends StatelessWidget {
     );
   }
 
-  /// A saved habit can still switch between the two amount goals, but not
-  /// to another kind (its history would not make sense).
+  /// A saved habit can switch between "do it" and "quit it" (both are
+  /// yes/no days) and between the two amount goals, but not from yes/no to
+  /// an amount: its history would not make sense.
   static bool _sameKind(HabitGoal a, HabitGoal b) =>
-      kindOf(a).$1 == kindOf(b).$1;
+      _amount(a) == _amount(b);
+
+  static bool _amount(HabitGoal g) =>
+      g == HabitGoal.reachAtLeast || g == HabitGoal.stayUnder;
 }
 
 class _GoalCard extends StatelessWidget {
