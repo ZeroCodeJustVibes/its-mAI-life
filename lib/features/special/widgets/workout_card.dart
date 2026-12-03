@@ -4,7 +4,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:its_mai_life/features/profile/widgets/health_history_sync.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
@@ -17,8 +16,6 @@ import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/pages/workout_form_page.dart';
-import 'package:its_mai_life/features/special/pages/workout_settings_page.dart';
-import 'package:its_mai_life/features/special/pages/workouts_page.dart';
 import 'package:its_mai_life/features/special/state/workout_recorder.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/special/widgets/special_card.dart';
@@ -103,23 +100,6 @@ class _WorkoutCardState extends State<WorkoutCard> {
       title: widget.habit.name,
       subtitle: l.workout_week(week.length, goal),
       progress: goal <= 0 ? null : (week.length / goal).clamp(0, 1).toDouble(),
-      menu: [
-        (
-          LucideIcons.history,
-          l.workout_history,
-          () => AppNavigator.push(const WorkoutsPage()),
-        ),
-        (
-          LucideIcons.history,
-          l.health_history,
-          () => pickHealthHistory(context, what: HealthHistory.workouts),
-        ),
-        (
-          LucideIcons.slidersHorizontal,
-          l.workout_settings,
-          () => AppNavigator.push(WorkoutSettingsPage(habit: widget.habit)),
-        ),
-      ],
       child: recorder.isRecording
           ? _Recording(
               sport: recorder.sport!,

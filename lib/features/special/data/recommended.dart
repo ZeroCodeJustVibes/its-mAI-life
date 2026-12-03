@@ -98,7 +98,6 @@ class RecommendedHabit {
       icon: 'glassWater',
       color: 0xFF0A84FF,
       areas: {FocusArea.health},
-      special: 'water',
       preselected: true,
     ),
     RecommendedHabit(
@@ -106,7 +105,6 @@ class RecommendedHabit {
       icon: 'smile',
       color: 0xFFFFB300,
       areas: {FocusArea.mind, FocusArea.health},
-      special: 'mood',
     ),
     RecommendedHabit(
       key: 'outside',

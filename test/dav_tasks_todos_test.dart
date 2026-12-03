@@ -118,4 +118,30 @@ void main() {
     expect(habits.byId('t')!.amountOn(AppClock.today()), 2);
     expect(find.text('2 of 3 finished today'), findsOneWidget);
   });
+
+  testWidgets('subtasks sit under their parent task', (tester) async {
+    _fakeDav(
+      tasks: [
+        {'id': 10, 'list': 2, 'title': 'Groceries'},
+        {'id': 11, 'list': 2, 'title': 'Milk', 'parent': 10},
+        {'id': 12, 'list': 2, 'title': 'Bread', 'parent': 10},
+        {'id': 13, 'list': 2, 'title': 'Orphan', 'parent': 99},
+      ],
+    );
+    await pumpScreen(
+      tester,
+      const TodosPage(),
+      settings: {AgendaController.storeKey: _agenda},
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+    double x(String t) => tester.getTopLeft(find.text(t)).dx;
+    double y(String t) => tester.getTopLeft(find.text(t)).dy;
+    expect(x('Milk'), greaterThan(x('Groceries')));
+    expect(x('Bread'), x('Milk'));
+    expect(x('Orphan'), x('Groceries'));
+    expect(y('Milk'), greaterThan(y('Groceries')));
+  });
 }

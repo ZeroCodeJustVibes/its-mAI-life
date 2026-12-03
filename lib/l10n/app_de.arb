@@ -1384,5 +1384,9 @@
   "health_history_sub": "Ältere Schritte, Schlaf, Puls und Workouts in die verknüpften Gewohnheiten holen",
   "health_history_days": "Letzte {count} Tage",
   "health_history_running": "Wird aus Health Connect gelesen…",
-  "health_history_done": "Health-Connect-Verlauf abgeglichen"
+  "health_history_done": "Health-Connect-Verlauf abgeglichen",
+  "heart_card_today": "Ruhepuls heute: {bpm} bpm",
+  "heart_card_none": "Heute noch kein Ruhepuls",
+  "heart_card_week": "7 Tage: im Schnitt {avg} bpm · 14 Tage {lo}–{hi}",
+  "heart_card_hint": "Kommt von Uhr oder Band über Health Connect"
 }

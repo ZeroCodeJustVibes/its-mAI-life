@@ -7,8 +7,6 @@ import 'package:its_mai_life/app/home_shell.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
-import 'package:its_mai_life/core/routing/app_navigator.dart';
-import 'package:its_mai_life/features/agenda/pages/agenda_page.dart';
 import 'package:its_mai_life/features/agenda/state/agenda_controller.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/special/widgets/special_card.dart';
@@ -48,13 +46,6 @@ class TasksCard extends StatelessWidget {
       title: habit.name,
       subtitle: l.tasks_card_done(done.round(), goal.round()),
       progress: goal <= 0 ? null : (done / goal).clamp(0, 1).toDouble(),
-      menu: [
-        (
-          LucideIcons.calendarSync,
-          l.agenda_title,
-          () => AppNavigator.push(const AgendaPage()),
-        ),
-      ],
       child: Row(
         children: [
           Expanded(

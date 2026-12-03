@@ -189,6 +189,7 @@ class AgendaController extends ChangeNotifier {
             completed: done ? DateTime.now() : null,
             allDay: t.allDay,
             description: t.description,
+            parent: t.parent,
           )
         else
           t,

@@ -9,8 +9,6 @@ import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/pages/habit_details_page.dart';
 import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 
-typedef SpecialMenuEntry = (IconData icon, String label, VoidCallback onTap);
-
 /// The shell of a smart habit card (Workout, Sleep): header with the habit's
 /// colour, an optional progress bar and the card's own content.
 class SpecialCard extends StatelessWidget {
@@ -22,7 +20,6 @@ class SpecialCard extends StatelessWidget {
     required this.subtitle,
     required this.child,
     this.progress,
-    this.menu = const [],
   });
 
   final Habit habit;
@@ -30,7 +27,6 @@ class SpecialCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final double? progress;
-  final List<SpecialMenuEntry> menu;
   final Widget child;
 
   @override
@@ -48,95 +44,77 @@ class SpecialCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(12),
+            InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () =>
+                  AppNavigator.push(HabitDetailsPage(habitId: habit.id)),
+              child: Row(
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(icon, size: 19, color: color),
                   ),
-                  child: Icon(icon, size: 19, color: color),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              title,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 1,
-                            ),
-                            decoration: BoxDecoration(
-                              color: color.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              context.l10n.special_card_badge,
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: color,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Text(
-                        subtitle,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: context.tokens.muted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                PopupMenuButton<int>(
-                  icon: const Icon(LucideIcons.ellipsisVertical, size: 18),
-                  onSelected: (i) => i < menu.length
-                      ? menu[i].$3()
-                      : AppNavigator.push(HabitDetailsPage(habitId: habit.id)),
-                  itemBuilder: (context) => [
-                    for (var i = 0; i < menu.length; i++)
-                      PopupMenuItem(
-                        value: i,
-                        child: Row(
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
                           children: [
-                            Icon(menu[i].$1, size: 18),
-                            const SizedBox(width: 10),
-                            Text(menu[i].$2),
+                            Flexible(
+                              child: Text(
+                                title,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 1,
+                              ),
+                              decoration: BoxDecoration(
+                                color: color.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                context.l10n.special_card_badge,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: color,
+                                ),
+                              ),
+                            ),
                           ],
                         ),
-                      ),
-                    PopupMenuItem(
-                      value: menu.length,
-                      child: Row(
-                        children: [
-                          const Icon(LucideIcons.chartColumn, size: 18),
-                          const SizedBox(width: 10),
-                          Text(context.l10n.statistics),
-                        ],
-                      ),
+                        Text(
+                          subtitle,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: context.tokens.muted,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                  Icon(
+                    LucideIcons.chevronRight,
+                    size: 18,
+                    color: context.tokens.muted,
+                  ),
+                  const SizedBox(width: 8),
+                ],
+              ),
             ),
             if (progress != null) ...[
               const SizedBox(height: 10),

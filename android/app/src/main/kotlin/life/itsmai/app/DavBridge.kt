@@ -231,13 +231,21 @@ object DavBridge {
         val authority = provider(activity, key) ?: return null
         if (lists.isEmpty()) return emptyList()
         val placeholders = lists.joinToString(",") { "?" }
-        return activity.contentResolver.query(
+        val columns = arrayOf("_id", "list_id", "title", "status", "due", "dtstart", "priority", "completed", "is_allday", "description")
+        fun query(cols: Array<String>) = activity.contentResolver.query(
             Uri.parse("content://$authority/tasks"),
-            arrayOf("_id", "list_id", "title", "status", "due", "dtstart", "priority", "completed", "is_allday", "description"),
+            cols,
             "list_id IN ($placeholders) AND (status IS NULL OR status < 2 OR (status = 2 AND completed >= ?))",
             (lists.map { it.toString() } + doneSince.toString()).toTypedArray(),
             "due ASC",
-        ).rows { c ->
+        )
+        // Subtasks point at their parent; not every task app has the column.
+        val cursor = try {
+            query(columns + "parent_id")
+        } catch (e: Exception) {
+            query(columns)
+        }
+        return cursor.rows { c ->
             mapOf(
                 "id" to c.long("_id"),
                 "list" to c.long("list_id"),
@@ -249,6 +257,7 @@ object DavBridge {
                 "completed" to c.long("completed"),
                 "allDay" to (c.int("is_allday") == 1),
                 "description" to c.str("description"),
+                "parent" to c.long("parent_id"),
             )
         }
     }

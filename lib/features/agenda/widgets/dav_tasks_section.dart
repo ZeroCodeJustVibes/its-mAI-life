@@ -82,6 +82,36 @@ class _DavTasksSectionState extends State<DavTasksSection> {
       return parts.isEmpty ? null : parts.join(' · ');
     }
 
+    /// Parents first, each followed by its subtasks (indented). A subtask
+    /// whose parent is not open in this list shows on its own.
+    List<(DavTask, int)> nested(List<DavTask> tasks) {
+      final ids = {for (final t in tasks) t.id};
+      final children = <int, List<DavTask>>{};
+      final top = <DavTask>[];
+      for (final t in tasks) {
+        final p = t.parent;
+        if (p != null && p != t.id && ids.contains(p)) {
+          (children[p] ??= []).add(t);
+        } else {
+          top.add(t);
+        }
+      }
+      final out = <(DavTask, int)>[];
+      final seen = <int>{};
+      void add(DavTask t, int depth) {
+        if (!seen.add(t.id)) return;
+        out.add((t, depth));
+        for (final c in children[t.id] ?? const <DavTask>[]) {
+          add(c, depth + 1 > 3 ? 3 : depth + 1);
+        }
+      }
+
+      for (final t in top) {
+        add(t, 0);
+      }
+      return out;
+    }
+
     Widget list(String title, List<DavTask> tasks) {
       tasks.sort(byDue);
       final folded = _folded.contains(title);
@@ -140,23 +170,26 @@ class _DavTasksSectionState extends State<DavTasksSection> {
                   ),
                 ),
               if (!folded)
-                for (final t in tasks)
-                  AgendaTaskRow(
-                    title: t.title,
-                    subtitle: when(t),
-                    done: false,
-                    badges: [
-                      if (t.isOverdue(now))
-                        agendaBadge(l.today_overdue, scheme.error)
-                      else if (t.isDueOn(today))
-                        agendaBadge(l.dav_tasks_today, scheme.primary)
-                      else if (agenda.isUrgent(t, now))
-                        agendaBadge(l.today_urgent, Colors.orange),
-                    ],
-                    onChanged: (v) => agenda.setDone(
-                      t,
-                      v,
-                      habits: context.read<HabitsController>(),
+                for (final (t, depth) in nested(tasks))
+                  Padding(
+                    padding: EdgeInsets.only(left: 28.0 * depth),
+                    child: AgendaTaskRow(
+                      title: t.title,
+                      subtitle: when(t),
+                      done: false,
+                      badges: [
+                        if (t.isOverdue(now))
+                          agendaBadge(l.today_overdue, scheme.error)
+                        else if (t.isDueOn(today))
+                          agendaBadge(l.dav_tasks_today, scheme.primary)
+                        else if (agenda.isUrgent(t, now))
+                          agendaBadge(l.today_urgent, Colors.orange),
+                      ],
+                      onChanged: (v) => agenda.setDone(
+                        t,
+                        v,
+                        habits: context.read<HabitsController>(),
+                      ),
                     ),
                   ),
             ],

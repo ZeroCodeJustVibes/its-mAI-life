@@ -23,7 +23,7 @@ bool hasSmartCard(Habit h) =>
     ((h.special == 'workout' && h.kind == HabitKind.positive) ||
         (h.special == 'sleep' && h.kind == HabitKind.quantitative) ||
         (h.kind == HabitKind.quantitative &&
-            const {'tasks', 'water', 'mood', 'steps'}.contains(h.special)));
+            const {'tasks', 'steps', 'heart'}.contains(h.special)));
 
 class TodayLife extends StatelessWidget {
   const TodayLife({super.key});
@@ -50,9 +50,8 @@ class TodayLife extends StatelessWidget {
             switch (h.special) {
               'workout' => WorkoutCard(key: ValueKey('w-${h.id}'), habit: h),
               'tasks' => TasksCard(key: ValueKey('t-${h.id}'), habit: h),
-              'water' => DrinksCard(key: ValueKey('d-${h.id}'), habit: h),
-              'mood' => MoodCard(key: ValueKey('m-${h.id}'), habit: h),
               'steps' => StepsCard(key: ValueKey('p-${h.id}'), habit: h),
+              'heart' => HeartCard(key: ValueKey('h-${h.id}'), habit: h),
               _ => SleepCard(key: ValueKey('s-${h.id}'), habit: h),
             },
           if (suggest) const RecommendedPrompt(),

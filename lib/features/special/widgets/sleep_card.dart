@@ -3,19 +3,16 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:its_mai_life/features/profile/widgets/health_history_sync.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
-import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/core/widgets/life_dialogs.dart';
 import 'package:its_mai_life/core/widgets/number_keypad_dialog.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
-import 'package:its_mai_life/features/special/pages/sleep_settings_page.dart';
 import 'package:its_mai_life/features/special/widgets/special_card.dart';
 import 'package:its_mai_life/services/health_connect.dart';
 import 'package:its_mai_life/services/health_steps.dart';
@@ -115,18 +112,6 @@ class _SleepCardState extends State<SleepCard> {
             )
           : l.sleep_not_logged,
       progress: goal <= 0 ? null : (minutes / goal).clamp(0, 1).toDouble(),
-      menu: [
-        (
-          LucideIcons.history,
-          l.health_history,
-          () => pickHealthHistory(context, what: HealthHistory.sleep),
-        ),
-        (
-          LucideIcons.slidersHorizontal,
-          l.sleep_settings,
-          () => AppNavigator.push(SleepSettingsPage(habit: habit)),
-        ),
-      ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

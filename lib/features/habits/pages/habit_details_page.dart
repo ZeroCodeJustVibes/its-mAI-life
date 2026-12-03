@@ -33,6 +33,7 @@ import 'package:its_mai_life/features/habits/pages/quant_stats_page.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/habits/state/notes_controller.dart';
 import 'package:its_mai_life/features/habits/widgets/binary_week_chart.dart';
+import 'package:its_mai_life/features/special/widgets/smart_actions.dart';
 import 'package:its_mai_life/features/habits/widgets/scale_faces.dart';
 import 'package:its_mai_life/features/habits/widgets/activity_calendar.dart';
 import 'package:its_mai_life/features/habits/widgets/day_actions_sheet.dart';
@@ -273,6 +274,26 @@ class _HabitDetailsPageState extends State<HabitDetailsPage> {
                       fontSize: 15,
                       color: context.tokens.muted,
                       height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
+                if (smartActions(context, habit) case final actions
+                    when actions.isNotEmpty) ...[
+                  Card(
+                    child: Column(
+                      children: [
+                        for (final a in actions)
+                          ListTile(
+                            leading: Icon(a.icon, color: habit.color),
+                            title: Text(a.label),
+                            trailing: const Icon(
+                              LucideIcons.chevronRight,
+                              size: 18,
+                            ),
+                            onTap: a.onTap,
+                          ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 20),

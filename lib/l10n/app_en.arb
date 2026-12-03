@@ -3412,5 +3412,29 @@
     }
   },
   "health_history_running": "Reading from Health Connect…",
-  "health_history_done": "Health Connect history synced"
+  "health_history_done": "Health Connect history synced",
+  "heart_card_today": "Resting today: {bpm} bpm",
+  "@heart_card_today": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "heart_card_none": "No resting heart rate yet today",
+  "heart_card_week": "7 days: {avg} bpm on average · 14 days {lo}–{hi}",
+  "@heart_card_week": {
+    "placeholders": {
+      "avg": {
+        "type": "int"
+      },
+      "lo": {
+        "type": "int"
+      },
+      "hi": {
+        "type": "int"
+      }
+    }
+  },
+  "heart_card_hint": "Comes from your watch or band via Health Connect"
 }

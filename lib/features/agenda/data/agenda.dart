@@ -121,10 +121,14 @@ class DavTask {
     this.completed,
     this.allDay = false,
     this.description = '',
+    this.parent,
   });
 
   final int id;
   final int list;
+
+  /// The task this one is a subtask of.
+  final int? parent;
   final String title;
   final DateTime? due;
 
@@ -176,6 +180,7 @@ class DavTask {
       completed: status == 2 ? (completed ?? DateTime.now()) : null,
       allDay: allDay,
       description: '${map['description'] ?? ''}',
+      parent: (map['parent'] as num?)?.toInt(),
     );
   }
 }
