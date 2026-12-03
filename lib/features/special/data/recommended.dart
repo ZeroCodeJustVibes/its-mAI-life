@@ -1,0 +1,289 @@
+// its mAI life: habits almost everyone benefits from, tuned with the
+// profile (sleep goal, step goal, water goal, workouts per week).
+// SPDX-License-Identifier: GPL-3.0-only
+import 'package:flutter/material.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/profile/data/user_profile.dart';
+
+class RecommendedHabit {
+  const RecommendedHabit({
+    required this.key,
+    required this.icon,
+    required this.color,
+    required this.areas,
+    this.special = '',
+    this.preselected = false,
+  });
+
+  final String key;
+  final String icon;
+  final int color;
+  final Set<FocusArea> areas;
+
+  /// Smart habits get their own card on Today.
+  final String special;
+  final bool preselected;
+
+  String title(BuildContext context) {
+    final l = context.l10n;
+    return switch (key) {
+      'sleep' => l.rec_sleep,
+      'workout' => l.rec_workout,
+      'steps' => l.rec_steps,
+      'water' => l.rec_water,
+      'outside' => l.rec_outside,
+      'stretch' => l.rec_stretch,
+      'read' => l.rec_read,
+      'meditate' => l.rec_meditate,
+      'veggies' => l.rec_veggies,
+      'screen_bed' => l.rec_screen_bed,
+      'journal' => l.rec_journal,
+      'heart' => l.rec_heart,
+      _ => l.rec_tidy,
+    };
+  }
+
+  String subtitle(BuildContext context) {
+    final l = context.l10n;
+    return switch (key) {
+      'sleep' => l.rec_sleep_sub,
+      'workout' => l.rec_workout_sub,
+      'steps' => l.rec_steps_sub,
+      'water' => l.rec_water_sub,
+      'outside' => l.rec_outside_sub,
+      'stretch' => l.rec_stretch_sub,
+      'read' => l.rec_read_sub,
+      'meditate' => l.rec_meditate_sub,
+      'veggies' => l.rec_veggies_sub,
+      'screen_bed' => l.rec_screen_bed_sub,
+      'journal' => l.rec_journal_sub,
+      'heart' => l.rec_heart_sub,
+      _ => l.rec_tidy_sub,
+    };
+  }
+
+  static const all = [
+    RecommendedHabit(
+      key: 'sleep',
+      icon: 'moon',
+      color: 0xFF5E5CE6,
+      areas: {FocusArea.sleep, FocusArea.health},
+      special: 'sleep',
+      preselected: true,
+    ),
+    RecommendedHabit(
+      key: 'workout',
+      icon: 'dumbbell',
+      color: 0xFFFF6D00,
+      areas: {FocusArea.fitness, FocusArea.health},
+      special: 'workout',
+      preselected: true,
+    ),
+    RecommendedHabit(
+      key: 'steps',
+      icon: 'footprints',
+      color: 0xFF30D158,
+      areas: {FocusArea.fitness, FocusArea.health},
+      preselected: true,
+    ),
+    RecommendedHabit(
+      key: 'water',
+      icon: 'glassWater',
+      color: 0xFF0A84FF,
+      areas: {FocusArea.health},
+      preselected: true,
+    ),
+    RecommendedHabit(
+      key: 'outside',
+      icon: 'sun',
+      color: 0xFFFFCC00,
+      areas: {FocusArea.health, FocusArea.mind},
+    ),
+    RecommendedHabit(
+      key: 'stretch',
+      icon: 'stretch',
+      color: 0xFF7ED321,
+      areas: {FocusArea.fitness},
+    ),
+    RecommendedHabit(
+      key: 'read',
+      icon: 'bookOpen',
+      color: 0xFFE67E22,
+      areas: {FocusArea.learning, FocusArea.mind},
+    ),
+    RecommendedHabit(
+      key: 'meditate',
+      icon: 'brain',
+      color: 0xFFBF5AF2,
+      areas: {FocusArea.mind},
+    ),
+    RecommendedHabit(
+      key: 'veggies',
+      icon: 'salad',
+      color: 0xFF34C759,
+      areas: {FocusArea.health},
+    ),
+    RecommendedHabit(
+      key: 'screen_bed',
+      icon: 'smartphone',
+      color: 0xFFFF375F,
+      areas: {FocusArea.sleep, FocusArea.mind},
+    ),
+    RecommendedHabit(
+      key: 'journal',
+      icon: 'notebookPen',
+      color: 0xFFFF9500,
+      areas: {FocusArea.mind, FocusArea.work},
+    ),
+    RecommendedHabit(
+      key: 'heart',
+      icon: 'heartPulse',
+      color: 0xFFFF3B30,
+      areas: {FocusArea.fitness, FocusArea.health},
+      special: 'heart',
+    ),
+    RecommendedHabit(
+      key: 'tidy',
+      icon: 'house',
+      color: 0xFF64D2FF,
+      areas: {FocusArea.work},
+    ),
+  ];
+
+  /// Recommendations sorted by the user's focus areas, smart ones first.
+  static List<RecommendedHabit> forProfile(UserProfile profile) {
+    int score(RecommendedHabit r) =>
+        (r.preselected ? 4 : 0) +
+        r.areas.where(profile.focusAreas.contains).length * 2 +
+        (r.special.isNotEmpty ? 1 : 0);
+    final list = [...all];
+    list.sort((a, b) => score(b).compareTo(score(a)));
+    return list;
+  }
+
+  /// Already in the list (by smart type or by name).
+  bool existsIn(List<Habit> habits, BuildContext context) {
+    final name = title(context).toLowerCase();
+    return habits.any(
+      (h) =>
+          (special.isNotEmpty && h.special == special) ||
+          h.name.toLowerCase() == name,
+    );
+  }
+
+  Future<void> create(
+    BuildContext context,
+    HabitsController habits,
+    UserProfile profile,
+  ) {
+    final l = context.l10n;
+    final name = title(context);
+    final description = subtitle(context);
+    Future<void> make({
+      HabitKind kind = HabitKind.positive,
+      HabitInterval interval = HabitInterval.daily,
+      int frequency = 1,
+      double target = 1,
+      String unit = '',
+      double increment = 1,
+      QuantKind quant = QuantKind.generic,
+      bool tracking = false,
+      bool healthSteps = false,
+      bool anyAmount = false,
+      double minimum = 0,
+      int startMinute = -1,
+    }) => habits.create(
+      name: name,
+      icon: icon,
+      category: '',
+      description: description,
+      color: color,
+      interval: interval,
+      targetFrequency: frequency,
+      reminders: const [],
+      kind: kind,
+      perDayTarget: target,
+      unitLabel: unit,
+      incrementAmount: increment,
+      quantKind: quant,
+      tracking: tracking,
+      healthSteps: healthSteps,
+      anyAmount: anyAmount,
+      minimumAmount: minimum,
+      startMinute: startMinute,
+      special: special,
+    );
+    return switch (key) {
+      'sleep' => make(
+        kind: HabitKind.quantitative,
+        quant: QuantKind.time,
+        target: profile.sleepGoalMinutes.toDouble(),
+        unit: l.unit_min_short,
+        increment: 30,
+        minimum: (profile.sleepGoalMinutes - 90).clamp(240, 600).toDouble(),
+      ),
+      'workout' => make(
+        interval: HabitInterval.weekly,
+        frequency: profile.weeklyWorkouts.clamp(1, 7),
+      ),
+      'steps' => make(
+        kind: HabitKind.quantitative,
+        target: profile.stepGoal.toDouble(),
+        unit: l.health_unit_steps,
+        increment: 1000,
+        healthSteps: true,
+        minimum: (profile.stepGoal / 2).roundToDouble(),
+      ),
+      'water' => make(
+        kind: HabitKind.quantitative,
+        quant: QuantKind.water,
+        target: profile.waterGoalMl.toDouble(),
+        unit: 'ml',
+        increment: 250,
+      ),
+      'outside' => make(
+        kind: HabitKind.quantitative,
+        quant: QuantKind.time,
+        target: 15,
+        unit: l.unit_min_short,
+        increment: 5,
+      ),
+      'stretch' => make(
+        kind: HabitKind.quantitative,
+        quant: QuantKind.time,
+        target: 10,
+        unit: l.unit_min_short,
+        increment: 5,
+        minimum: 3,
+      ),
+      'read' => make(
+        kind: HabitKind.quantitative,
+        target: 10,
+        unit: l.quant_unit_pages,
+        increment: 1,
+        minimum: 2,
+      ),
+      'meditate' => make(
+        kind: HabitKind.quantitative,
+        quant: QuantKind.time,
+        target: 10,
+        unit: l.unit_min_short,
+        increment: 5,
+        minimum: 2,
+      ),
+      'screen_bed' => make(kind: HabitKind.negative),
+      'heart' => make(
+        kind: HabitKind.quantitative,
+        unit: 'bpm',
+        target: 0,
+        tracking: true,
+      ),
+      'tidy' => make(
+        startMinute: 20 * 60,
+      ),
+      _ => make(),
+    };
+  }
+}

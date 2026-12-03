@@ -1,0 +1,131 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/icons/habit_icons.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/profile/state/profile_controller.dart';
+import 'package:its_mai_life/features/special/data/recommended.dart';
+import 'package:its_mai_life/features/special/state/workouts_controller.dart';
+import 'package:its_mai_life/services/health_sync.dart';
+
+/// Lets the user pick a few recommended habits and adds them in one go.
+Future<void> showRecommendedHabits(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => const _RecommendedSheet(),
+  );
+}
+
+class _RecommendedSheet extends StatefulWidget {
+  const _RecommendedSheet();
+
+  @override
+  State<_RecommendedSheet> createState() => _RecommendedSheetState();
+}
+
+class _RecommendedSheetState extends State<_RecommendedSheet> {
+  Set<String>? _picked;
+  bool _busy = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final habits = context.watch<HabitsController>();
+    final profile = context.watch<ProfileController>().profile;
+    final list = [
+      for (final r in RecommendedHabit.forProfile(profile))
+        if (!r.existsIn(habits.habits, context)) r,
+    ];
+    final picked = _picked ??= {
+      for (final r in list)
+        if (r.preselected) r.key,
+    };
+
+    Future<void> add() async {
+      setState(() => _busy = true);
+      final navigator = Navigator.of(context);
+      final messenger = ScaffoldMessenger.maybeOf(context);
+      final workouts = context.read<WorkoutsController>();
+      final done = l.recommended_added(picked.length);
+      for (final r in list) {
+        if (!picked.contains(r.key)) continue;
+        if (!context.mounted) return;
+        await r.create(context, habits, profile);
+      }
+      await workouts.backfill(habits);
+      await HealthSync.sync(habits);
+      navigator.pop();
+      messenger?.showSnackBar(SnackBar(content: Text(done)));
+    }
+
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+              child: Text(
+                l.recommended_title,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(l.recommended_sub),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final r in list)
+                    CheckboxListTile(
+                      value: picked.contains(r.key),
+                      onChanged: (on) => setState(() {
+                        on == true ? picked.add(r.key) : picked.remove(r.key);
+                      }),
+                      secondary: CircleAvatar(
+                        backgroundColor: Color(r.color).withValues(alpha: 0.16),
+                        child: Icon(
+                          HabitIcons.resolve(r.icon),
+                          color: Color(r.color),
+                          size: 20,
+                        ),
+                      ),
+                      title: Row(
+                        children: [
+                          Flexible(child: Text(r.title(context))),
+                          if (r.special.isNotEmpty) ...[
+                            const SizedBox(width: 6),
+                            Text(
+                              '✦',
+                              style: TextStyle(color: Color(r.color)),
+                            ),
+                          ],
+                        ],
+                      ),
+                      subtitle: Text(r.subtitle(context)),
+                    ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: FilledButton(
+                onPressed: _busy || picked.isEmpty ? null : add,
+                child: Text(l.recommended_add(picked.length)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

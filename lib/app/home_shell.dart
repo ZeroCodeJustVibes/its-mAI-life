@@ -41,6 +41,8 @@ import 'package:its_mai_life/features/todos/state/todos_controller.dart';
 import 'package:its_mai_life/services/auto_sync.dart';
 import 'package:its_mai_life/services/health_steps.dart';
 import 'package:its_mai_life/services/health_sync.dart';
+import 'package:its_mai_life/features/special/state/workouts_controller.dart';
+import 'package:its_mai_life/features/agenda/state/agenda_controller.dart';
 import 'package:its_mai_life/services/home_widget_service.dart';
 import 'package:its_mai_life/services/widget_action_service.dart';
 
@@ -141,6 +143,8 @@ class _HomeShellState extends State<HomeShell>
     WidgetsBinding.instance.addPostFrameCallback((_) => _announceChances());
     unawaited(HealthSteps.sync(habits));
     unawaited(HealthSync.sync(habits));
+    unawaited(context.read<WorkoutsController>().importFromHealth(habits));
+    unawaited(context.read<AgendaController>().refresh(habits: habits));
     final settings = context.read<SettingsController>();
     AutoSync.start(
       enabled: () => settings.syncsFolder,
@@ -320,11 +324,15 @@ class _HomeShellState extends State<HomeShell>
         if (!_replayDue) TodayIntro.replay();
       }
       final habits = context.read<HabitsController>();
+      final workouts = context.read<WorkoutsController>();
+      final agenda = context.read<AgendaController>();
       if (Platform.isIOS) _applyWidgetActions(habits);
       habits.refresh().then((_) {
         _announceChances();
         HomeWidgetService.sync(habits.asMap);
         unawaited(HealthSync.sync(habits));
+        unawaited(workouts.importFromHealth(habits));
+        unawaited(agenda.refresh(habits: habits));
         return HealthSteps.sync(habits);
       });
       context.read<TodosController>().refresh();

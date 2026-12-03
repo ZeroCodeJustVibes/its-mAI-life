@@ -2,7 +2,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/features/agenda/pages/agenda_page.dart';
 import 'package:its_mai_life/features/motivation/pages/motivation_page.dart';
+import 'package:its_mai_life/features/today/day_cards_page.dart';
 import 'package:its_mai_life/features/profile/pages/health_page.dart';
 import 'package:its_mai_life/features/profile/pages/profile_page.dart';
 import 'package:its_mai_life/features/sync/pages/webdav_page.dart';
@@ -30,6 +32,18 @@ List<LifeSettingsEntry> lifeSettingsEntries(BuildContext context) {
       title: l.health_title,
       subtitle: l.health_sub,
       page: () => const HealthPage(),
+    ),
+    (
+      icon: LucideIcons.calendarCheck,
+      title: l.agenda_title,
+      subtitle: l.agenda_sub,
+      page: () => const AgendaPage(),
+    ),
+    (
+      icon: LucideIcons.sunrise,
+      title: l.day_cards_title,
+      subtitle: l.day_cards_sub,
+      page: () => const DayCardsPage(),
     ),
     (
       icon: LucideIcons.trophy,

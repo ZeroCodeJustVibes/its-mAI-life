@@ -10,6 +10,10 @@ const _files = 'files';
 const backupSettingKeys = {
   'lifeProfile',
   'lifeMotivation',
+  'lifeWorkouts',
+  'lifeWorkoutPrefs',
+  'lifeAgenda',
+  'lifeDayCards',
   'accentColor',
   'appBackground',
   'appStyle',

@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:its_mai_life/core/shortcuts/app_shortcuts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import 'package:its_mai_life/features/special/widgets/recommended_sheet.dart';
+import 'package:its_mai_life/features/today/today_life.dart';
 import 'package:its_mai_life/features/motivation/state/motivation_controller.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/express/express_surface.dart';
@@ -713,9 +715,13 @@ class _HomePageState extends State<HomePage> with ShortcutHost {
                           h.kind != HabitKind.negative || h.isRelapseOn(today))
                       .toList()
                   : tracked;
-              final inCategory = _category == null
+              // Smart habits (Workout, Sleep) have their own card above.
+              final carded = _reordering
                   ? listed
-                  : listed.where((h) => h.category == _category).toList();
+                  : listed.where((h) => !hasSmartCard(h)).toList();
+              final inCategory = _category == null
+                  ? carded
+                  : carded.where((h) => h.category == _category).toList();
               final needle = _search.trim().toLowerCase();
               final filtered = needle.isEmpty
                   ? inCategory
@@ -875,12 +881,14 @@ class _HomePageState extends State<HomePage> with ShortcutHost {
                       ),
                     )
                   : null;
-              final headed = strip == null
-                  ? header
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [strip, header],
-                    );
+              final headed = Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (strip != null) strip,
+                  header,
+                  if (!_reordering) const TodayLife(),
+                ],
+              );
 
               final ValueChanged<Habit>? swipe = settings.swipeCards
                   ? (habit) => _toggle(habit, today)
@@ -1411,16 +1419,27 @@ class _EmptyState extends StatelessWidget {
       icon: LucideIcons.sprout,
       title: context.l10n.empty_title,
       message: context.l10n.empty_body,
-      action: FilledButton.icon(
-        onPressed: _openNewHabit,
-        icon: const Icon(LucideIcons.plus, size: 18),
-        label: Text(context.l10n.add_habit),
-        style: FilledButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+      action: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FilledButton.icon(
+            onPressed: _openNewHabit,
+            icon: const Icon(LucideIcons.plus, size: 18),
+            label: Text(context.l10n.add_habit),
+            style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
           ),
-        ),
+          const SizedBox(height: 10),
+          TextButton.icon(
+            onPressed: () => showRecommendedHabits(context),
+            icon: const Icon(LucideIcons.sparkles, size: 18),
+            label: Text(context.l10n.recommended_open),
+          ),
+        ],
       ),
     );
   }

@@ -20,6 +20,10 @@ import 'package:its_mai_life/features/habits/state/categories_controller.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/motivation/state/motivation_controller.dart';
+import 'package:its_mai_life/features/special/state/workout_recorder.dart';
+import 'package:its_mai_life/features/agenda/state/agenda_controller.dart';
+import 'package:its_mai_life/features/today/day_cards.dart';
+import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/habits/state/notes_controller.dart';
 import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 import 'package:its_mai_life/features/todos/data/todo.dart';
@@ -199,6 +203,13 @@ Future<void> pumpScreen(
         ChangeNotifierProvider(create: (_) => FocusController()),
         ChangeNotifierProvider(create: (_) => ProfileController()),
         ChangeNotifierProvider(create: (_) => MotivationController()),
+        ChangeNotifierProvider(create: (_) => WorkoutsController()),
+        ChangeNotifierProvider(create: (_) => WorkoutRecorder()),
+        ChangeNotifierProvider(
+          create: (context) => AgendaController()
+            ..onCredits = context.read<MotivationController>().setExternalTasks,
+        ),
+        ChangeNotifierProvider(create: (_) => DayCardsController()),
         ChangeNotifierProvider(create: (_) => HabitsController()),
       ],
       child: MaterialApp(

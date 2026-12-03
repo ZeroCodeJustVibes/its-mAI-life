@@ -1,0 +1,211 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import 'package:flutter/foundation.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/special/data/sport.dart';
+import 'package:its_mai_life/features/special/data/workout.dart';
+import 'package:its_mai_life/services/health_connect.dart';
+import 'package:its_mai_life/services/health_steps.dart';
+
+/// Workouts and the Workout card's options. A logged workout checks off
+/// every Workout habit on that day.
+class WorkoutsController extends ChangeNotifier {
+  WorkoutsController() {
+    reload();
+  }
+
+  static const storeKey = 'lifeWorkouts';
+  static const prefsKey = 'lifeWorkoutPrefs';
+  static const _importDays = 14;
+
+  List<Workout> _workouts = const [];
+  WorkoutPrefs _prefs = const WorkoutPrefs();
+
+  /// Newest first.
+  List<Workout> get workouts => _workouts;
+  WorkoutPrefs get prefs => _prefs;
+
+  void reload() {
+    final list =
+        LocalStore.settingMap(storeKey)['workouts'] as List? ?? const [];
+    _workouts = [
+      for (final m in list)
+        if (m is Map) Workout.fromMap(m),
+    ]..sort((a, b) => b.start.compareTo(a.start));
+    _prefs = WorkoutPrefs.fromMap(LocalStore.settingMap(prefsKey));
+    notifyListeners();
+  }
+
+  static bool isWorkoutHabit(Habit h) =>
+      h.special == 'workout' && h.kind == HabitKind.positive && !h.isArchived;
+
+  Map<Sport, int> get usage {
+    final counts = <Sport, int>{};
+    for (final w in _workouts) {
+      counts[w.sport] = (counts[w.sport] ?? 0) + 1;
+    }
+    return counts;
+  }
+
+  /// Sports for the quick picker: most used first, hidden ones left out.
+  List<Sport> get quickSports => [
+    for (final s in Sport.byUse(usage))
+      if (!_prefs.hidden.contains(s)) s,
+  ];
+
+  List<Workout> on(DateTime day) => [
+    for (final w in _workouts)
+      if (_dayOf(w).isSameDay(day)) w,
+  ];
+
+  /// Workouts in the week that contains [day].
+  List<Workout> weekOf(DateTime day) {
+    final start = day.atMidnight.addDays(
+      -((day.weekday - Habit.weekStart) % 7),
+    );
+    final end = start.addDays(7);
+    return [
+      for (final w in _workouts)
+        if (!_dayOf(w).isBefore(start) && _dayOf(w).isBefore(end)) w,
+    ];
+  }
+
+  static DateTime _dayOf(Workout w) =>
+      w.start.subtract(Duration(hours: AppClock.cutoffHour)).atMidnight;
+
+  Future<void> setPrefs(WorkoutPrefs prefs) async {
+    _prefs = prefs;
+    notifyListeners();
+    await LocalStore.writeSetting(prefsKey, prefs.toMap());
+  }
+
+  Future<void> save(Workout workout, HabitsController habits) async {
+    final before = [
+      for (final w in _workouts)
+        if (w.id == workout.id) w,
+    ];
+    _workouts = [
+      for (final w in _workouts)
+        if (w.id != workout.id) w,
+      workout.fitted(),
+    ]..sort((a, b) => b.start.compareTo(a.start));
+    if (_prefs.lastSport != workout.sport) {
+      _prefs = _prefs.copyWith(lastSport: workout.sport);
+      await LocalStore.writeSetting(prefsKey, _prefs.toMap());
+    }
+    await _write();
+    for (final old in before) {
+      await _uncheck(habits, _dayOf(old));
+    }
+    await _check(habits, _dayOf(workout));
+  }
+
+  Future<void> remove(String id, HabitsController habits) async {
+    final gone = [
+      for (final w in _workouts)
+        if (w.id == id) w,
+    ];
+    if (gone.isEmpty) return;
+    _workouts = [
+      for (final w in _workouts)
+        if (w.id != id) w,
+    ];
+    await _write();
+    await _uncheck(habits, _dayOf(gone.single));
+  }
+
+  Future<void> _check(HabitsController habits, DateTime day) async {
+    for (final h in habits.habits.where(isWorkoutHabit)) {
+      if (day.isBefore(h.createdAt.atMidnight)) continue;
+      if (!h.completions.containsKey(day.dayKey)) {
+        await habits.toggle(h.id, day);
+      }
+    }
+  }
+
+  Future<void> _uncheck(HabitsController habits, DateTime day) async {
+    if (on(day).isNotEmpty) return;
+    for (final h in habits.habits.where(isWorkoutHabit)) {
+      if (h.completions.containsKey(day.dayKey)) {
+        await habits.toggle(h.id, day);
+      }
+    }
+  }
+
+  /// Checks off Workout habits on days that already have workouts (for a
+  /// habit created after the workouts were logged).
+  Future<void> backfill(HabitsController habits) async {
+    final days = {for (final w in _workouts) _dayOf(w)};
+    for (final day in days) {
+      await _check(habits, day);
+    }
+  }
+
+  Future<void> _write() async {
+    notifyListeners();
+    await LocalStore.writeSetting(storeKey, {
+      'workouts': [for (final w in _workouts) w.toMap()],
+    });
+  }
+
+  Future<void>? _importing;
+
+  /// Brings in new workouts from Health Connect.
+  Future<int> importFromHealth(HabitsController habits) =>
+      (_importing ??= _import(
+        habits,
+      ).whenComplete(() => _importing = null)).then((_) => _lastImported);
+
+  int _lastImported = 0;
+
+  Future<void> _import(HabitsController habits) async {
+    _lastImported = 0;
+    if (!_prefs.autoImport) return;
+    if (!habits.habits.any(isWorkoutHabit)) return;
+    if (await HealthConnect.access([HealthKind.exercise]) !=
+        HealthAccess.granted) {
+      return;
+    }
+    final now = DateTime.now();
+    final sessions = await HealthConnect.exercise(
+      AppClock.today().addDays(-_importDays),
+      now,
+    );
+    if (sessions == null) return;
+    final known = {for (final w in _workouts) w.healthId};
+    for (final s in sessions) {
+      if (s.id.isEmpty || known.contains(s.id)) continue;
+      if (_overlapsOwn(s)) continue;
+      final sport = Sport.fromHealthType(s.type);
+      await save(
+        Workout(
+          id: 'hc-${s.id}',
+          sport: sport,
+          start: s.start,
+          duration: s.duration,
+          source: WorkoutSource.health,
+          healthId: s.id,
+          title: s.title,
+          meters: s.meters != null && s.meters! > 0 ? s.meters : null,
+          steps: s.steps != null && s.steps! > 0 ? s.steps : null,
+          kcal: s.kcal != null && s.kcal! > 0 ? s.kcal : null,
+          avgHr: s.avgHr,
+          maxHr: s.maxHr,
+        ),
+        habits,
+      );
+      _lastImported++;
+    }
+  }
+
+  /// A workout recorded in the app that the watch also recorded: keep ours.
+  bool _overlapsOwn(ExerciseSession s) => _workouts.any(
+    (w) =>
+        w.source != WorkoutSource.health &&
+        w.start.isBefore(s.end) &&
+        s.start.isBefore(w.end) &&
+        Sport.fromHealthType(s.type) == w.sport,
+  );
+}

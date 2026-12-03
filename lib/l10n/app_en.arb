@@ -2852,5 +2852,237 @@
   "sport_racket": "Racket sport",
   "sport_martial_arts": "Martial arts / boxing",
   "sport_dancing": "Dancing",
-  "sport_other": "Other workout"
+  "sport_other": "Other workout",
+  "workout_card_title": "Workout",
+  "workout_week": "{done} of {goal} this week",
+  "@workout_week": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "workout_start": "Start",
+  "workout_stop": "Finish",
+  "workout_log_past": "Log a workout",
+  "workout_history": "History",
+  "workout_settings": "Workout settings",
+  "workout_recording": "Recording",
+  "workout_gps_waiting": "Waiting for GPS…",
+  "workout_last": "Last: {what}",
+  "@workout_last": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "workout_none_yet": "No workouts yet",
+  "workout_discard": "Discard",
+  "workout_discard_body": "Throw this recording away?",
+  "workout_new": "New workout",
+  "workout_edit": "Edit workout",
+  "workout_sport": "Sport",
+  "workout_when": "Started",
+  "workout_duration": "Duration",
+  "workout_distance": "Distance",
+  "workout_pace": "Pace",
+  "workout_speed": "Speed",
+  "workout_steps": "Steps",
+  "workout_elevation": "Elevation gain",
+  "workout_laps": "Laps",
+  "workout_routes": "Routes / problems",
+  "workout_grade": "Hardest grade",
+  "workout_grade_hint": "e.g. 6b+ or V4",
+  "workout_sets": "Sets",
+  "workout_reps": "Reps per set",
+  "workout_avg_hr": "Average heart rate",
+  "workout_max_hr": "Max heart rate",
+  "workout_kcal": "Energy",
+  "workout_kcal_estimate": "about {kcal} kcal (estimated from your weight)",
+  "@workout_kcal_estimate": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "workout_notes": "Notes",
+  "workout_title_field": "Title",
+  "workout_delete": "Delete workout",
+  "workout_source_health": "From Health Connect",
+  "workout_source_recorded": "Recorded",
+  "workout_source_manual": "Logged",
+  "workout_imported": "{count} workouts imported from Health Connect",
+  "@workout_imported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workout_set_auto_import": "Import from Health Connect",
+  "workout_set_auto_import_sub": "Workouts from your watch or band (Gadgetbridge, Garmin, Fitbit…) are added and check off the habit",
+  "workout_set_gps": "Use GPS for outdoor sports",
+  "workout_set_gps_sub": "Distance, pace and elevation while recording",
+  "workout_set_steps": "Count steps with the phone",
+  "workout_set_steps_sub": "For running, walking and hiking",
+  "workout_set_screen": "Keep the screen on while recording",
+  "workout_set_weekly": "Workouts per week",
+  "workout_set_sports": "Sports in the quick picker",
+  "workout_set_sports_sub": "Most used sports are listed first",
+  "workout_permission_denied": "Location permission is needed for GPS. Recording continues without it.",
+  "sleep_card_title": "Sleep",
+  "sleep_last_night": "{asleep} of {goal}",
+  "@sleep_last_night": {
+    "placeholders": {
+      "asleep": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "sleep_not_logged": "Not logged yet",
+  "sleep_window": "Bed {bed} · up {wake}",
+  "@sleep_window": {
+    "placeholders": {
+      "bed": {
+        "type": "String"
+      },
+      "wake": {
+        "type": "String"
+      }
+    }
+  },
+  "sleep_log": "Log sleep",
+  "sleep_connect": "Read from Health Connect",
+  "sleep_settings": "Sleep settings",
+  "sleep_bedtime_reminder": "Bedtime reminder",
+  "sleep_bedtime_reminder_sub": "A reminder 30 minutes before your bedtime",
+  "sleep_import": "Import sleep from Health Connect",
+  "sleep_import_sub": "Time asleep from your watch or band fills the habit",
+  "special_card_badge": "Smart habit",
+  "recommended_title": "Recommended habits",
+  "recommended_sub": "Things almost everyone benefits from. Pick a few; you can change everything later.",
+  "recommended_add": "Add {count}",
+  "@recommended_add": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recommended_open": "Recommended habits",
+  "recommended_added": "{count} habits added",
+  "@recommended_added": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rec_sleep": "Sleep",
+  "rec_sleep_sub": "Hours asleep, filled from your watch",
+  "rec_workout": "Workout",
+  "rec_workout_sub": "Record or log workouts, any sport",
+  "rec_steps": "Steps",
+  "rec_steps_sub": "Daily steps from Health Connect",
+  "rec_water": "Drink water",
+  "rec_water_sub": "Stay hydrated through the day",
+  "rec_outside": "Go outside",
+  "rec_outside_sub": "Daylight and fresh air, at least 15 minutes",
+  "rec_stretch": "Stretch",
+  "rec_stretch_sub": "A few minutes keep you mobile",
+  "rec_read": "Read",
+  "rec_read_sub": "A few pages a day",
+  "rec_meditate": "Meditate",
+  "rec_meditate_sub": "Ten quiet minutes",
+  "rec_veggies": "Eat vegetables",
+  "rec_veggies_sub": "Some with every main meal",
+  "rec_screen_bed": "No phone in bed",
+  "rec_screen_bed_sub": "Avoid: better sleep, calmer evenings",
+  "rec_journal": "Journal",
+  "rec_journal_sub": "Write down three lines about your day",
+  "rec_heart": "Resting heart rate",
+  "rec_heart_sub": "Just tracking: a simple fitness signal from your watch",
+  "rec_tidy": "Tidy up",
+  "rec_tidy_sub": "Ten minutes, every evening",
+  "agenda_title": "Tasks & calendar",
+  "agenda_sub": "Show tasks and events synced by DAVx5 on Today",
+  "agenda_intro": "DAVx5 syncs your server's calendars into Android and your task lists into OpenTasks or Tasks.org. Pick what Today should show. Ticking a task off here marks it done in the task app, and DAVx5 syncs it back.",
+  "agenda_unsupported": "Only available on Android.",
+  "agenda_calendars": "Calendars",
+  "agenda_calendars_none": "No calendars picked",
+  "agenda_calendar_access": "Allow calendar access",
+  "agenda_task_app": "Task app",
+  "agenda_task_app_none": "None",
+  "agenda_task_missing": "Not installed",
+  "agenda_task_lists": "Task lists",
+  "agenda_task_lists_none": "No lists picked",
+  "agenda_task_access": "Allow task access",
+  "agenda_urgent_window": "Urgent when due within",
+  "agenda_urgent_window_sub": "Overdue and high-priority tasks are always highlighted",
+  "agenda_hours": "{hours} h",
+  "@agenda_hours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "agenda_task_habit": "Task habit",
+  "agenda_task_habit_sub": "Adds a habit that counts finished tasks per day",
+  "agenda_task_habit_name": "Finish tasks",
+  "agenda_task_habit_added": "Task habit added",
+  "agenda_refresh": "Refresh",
+  "agenda_points_hint": "Finished tasks earn motivation points; urgent ones count more.",
+  "today_agenda": "Today",
+  "today_events": "Events",
+  "today_tasks": "Tasks",
+  "today_all_day": "All day",
+  "today_overdue": "Overdue",
+  "today_urgent": "Urgent",
+  "today_nothing": "Nothing due today",
+  "day_start_title": "Good morning",
+  "day_start_body": "{events} events · {tasks} tasks · {habits} habits today",
+  "@day_start_body": {
+    "placeholders": {
+      "events": {
+        "type": "int"
+      },
+      "tasks": {
+        "type": "int"
+      },
+      "habits": {
+        "type": "int"
+      }
+    }
+  },
+  "day_start_first": "First up: {what}",
+  "@day_start_first": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "day_start_ok": "Start my day",
+  "day_end_title": "Wrapping up the day",
+  "day_end_open": "Still open today",
+  "day_end_all_done": "Every habit with a reminder is done. Nice.",
+  "day_end_tomorrow": "Tomorrow",
+  "day_end_tomorrow_none": "Nothing planned yet",
+  "day_end_ok": "Done for today",
+  "day_cards_title": "Start and end of day",
+  "day_cards_sub": "Cards pinned on Today until you tick them off",
+  "day_cards_start": "Start-of-day card",
+  "day_cards_start_sub": "From your wake-up time: what today holds",
+  "day_cards_end": "End-of-day card",
+  "day_cards_end_sub": "Asks about habits with reminders and shows tomorrow",
+  "day_cards_end_time": "End-of-day card from"
 }

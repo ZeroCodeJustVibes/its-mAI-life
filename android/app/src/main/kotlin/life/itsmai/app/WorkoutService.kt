@@ -1,0 +1,210 @@
+// its mAI life: keeps a workout recording alive with the screen off.
+// SPDX-License-Identifier: GPL-3.0-only
+package life.itsmai.app
+
+import android.annotation.SuppressLint
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.Build
+import android.os.IBinder
+import android.os.Looper
+import android.os.SystemClock
+import androidx.core.app.NotificationCompat
+
+/// Distance from GPS and steps from the phone's step counter while a
+/// workout is recorded. The numbers live here, so they keep counting while
+/// the app is in the background; the app reads them with WorkoutBridge.
+class WorkoutService : Service(), LocationListener, SensorEventListener {
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            finish()
+            return START_NOT_STICKY
+        }
+        val title = intent?.getStringExtra(EXTRA_TITLE) ?: "Workout"
+        useGps = intent?.getBooleanExtra(EXTRA_GPS, false) == true && hasLocation()
+        useSteps = intent?.getBooleanExtra(EXTRA_STEPS, false) == true
+        ensureChannel()
+        val open = packageManager.getLaunchIntentForPackage(packageName)?.let {
+            PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        }
+        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_notify)
+            .setContentTitle(title)
+            .setUsesChronometer(true)
+            .setWhen(System.currentTimeMillis() - (SystemClock.elapsedRealtime() - startedAt).coerceAtLeast(0))
+            .setOngoing(true)
+            .setSilent(true)
+            .setContentIntent(open)
+            .build()
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(
+                    NOTIFICATION_ID,
+                    notification,
+                    if (useGps) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+                    else ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
+                )
+            } else if (useGps && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
+        } catch (e: Exception) {
+            useGps = false
+            try { startForeground(NOTIFICATION_ID, notification) } catch (_: Exception) {}
+        }
+        listen()
+        return START_STICKY
+    }
+
+    private fun hasLocation() =
+        checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    @SuppressLint("MissingPermission")
+    private fun listen() {
+        if (useGps && !listeningGps) {
+            val manager = getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+            try {
+                manager?.requestLocationUpdates(LocationManager.GPS_PROVIDER, 2000L, 3f, this, Looper.getMainLooper())
+                listeningGps = manager != null
+            } catch (e: Exception) {
+                listeningGps = false
+            }
+        }
+        if (useSteps && !listeningSteps) {
+            val sensors = getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+            val counter = sensors?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
+            if (sensors != null && counter != null) {
+                listeningSteps = sensors.registerListener(this, counter, SensorManager.SENSOR_DELAY_NORMAL)
+            }
+        }
+    }
+
+    private fun finish() {
+        try {
+            (getSystemService(Context.LOCATION_SERVICE) as? LocationManager)?.removeUpdates(this)
+        } catch (_: Exception) {}
+        (getSystemService(Context.SENSOR_SERVICE) as? SensorManager)?.unregisterListener(this)
+        listeningGps = false
+        listeningSteps = false
+        running = false
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    override fun onDestroy() {
+        try {
+            (getSystemService(Context.LOCATION_SERVICE) as? LocationManager)?.removeUpdates(this)
+        } catch (_: Exception) {}
+        (getSystemService(Context.SENSOR_SERVICE) as? SensorManager)?.unregisterListener(this)
+        listeningGps = false
+        listeningSteps = false
+        super.onDestroy()
+    }
+
+    override fun onLocationChanged(location: Location) {
+        fix = true
+        accuracy = location.accuracy.toDouble()
+        // Ignore poor fixes; they add zig-zag distance.
+        if (location.hasAccuracy() && location.accuracy > 25f) return
+        val previous = last
+        if (previous != null) {
+            val step = previous.distanceTo(location)
+            if (step >= 2f) {
+                meters += step
+                if (location.hasAltitude() && previous.hasAltitude()) {
+                    val rise = location.altitude - previous.altitude
+                    if (rise > 0) elevation += rise
+                }
+                last = location
+            }
+        } else {
+            last = location
+        }
+        synchronized(points) {
+            points.add(doubleArrayOf(location.latitude, location.longitude))
+            if (points.size > MAX_POINTS) points.removeAt(0)
+        }
+    }
+
+    // Older Android versions have no default implementations for these.
+    override fun onProviderEnabled(provider: String) {}
+
+    override fun onProviderDisabled(provider: String) {}
+
+    @Deprecated("Deprecated in Android")
+    override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) {}
+
+    override fun onSensorChanged(event: SensorEvent) {
+        val total = event.values.firstOrNull()?.toLong() ?: return
+        if (stepBase < 0) stepBase = total
+        steps = total - stepBase
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+
+    private fun ensureChannel() {
+        val manager = getSystemService(NotificationManager::class.java) ?: return
+        if (manager.getNotificationChannel(CHANNEL_ID) != null) return
+        val channel = NotificationChannel(CHANNEL_ID, "Workout", NotificationManager.IMPORTANCE_LOW)
+        channel.setShowBadge(false)
+        channel.setSound(null, null)
+        manager.createNotificationChannel(channel)
+    }
+
+    companion object {
+        private const val CHANNEL_ID = "workout_recording"
+        private const val NOTIFICATION_ID = 7342
+        private const val MAX_POINTS = 5000
+        const val ACTION_STOP = "life.itsmai.app.workout.STOP"
+        const val EXTRA_TITLE = "title"
+        const val EXTRA_GPS = "gps"
+        const val EXTRA_STEPS = "steps"
+
+        @Volatile var running = false
+        @Volatile var startedAt = 0L
+        @Volatile var startedWall = 0L
+        @Volatile var meters = 0.0
+        @Volatile var elevation = 0.0
+        @Volatile var steps = 0L
+        @Volatile var stepBase = -1L
+        @Volatile var accuracy = 0.0
+        @Volatile var fix = false
+        @Volatile var useGps = false
+        @Volatile var useSteps = false
+        private var listeningGps = false
+        private var listeningSteps = false
+        private var last: Location? = null
+        val points = ArrayList<DoubleArray>()
+
+        fun reset() {
+            running = true
+            startedAt = SystemClock.elapsedRealtime()
+            startedWall = System.currentTimeMillis()
+            meters = 0.0
+            elevation = 0.0
+            steps = 0L
+            stepBase = -1L
+            accuracy = 0.0
+            fix = false
+            last = null
+            synchronized(points) { points.clear() }
+        }
+    }
+}

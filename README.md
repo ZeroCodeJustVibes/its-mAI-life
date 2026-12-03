@@ -16,6 +16,36 @@ in [`docs/COMPARISON.md`](docs/COMPARISON.md).
 Android is the main target. The desktop code (Linux, Windows, macOS) is kept so
 it still compiles, but desktop builds are not shipped for now.
 
+## Features
+
+- **Habits** from Streak, with four goal cards (Do it, Avoid it, Reach an
+  amount, Stay under), a minimum for bad days, a long-press amount, habit
+  stacking ("do after") and editable past days.
+- **Today** shows pinned start-of-day and end-of-day cards (they stay until
+  you tick them off), today's calendar events and due tasks, special cards for
+  workouts and sleep, and recommended habits for a fresh start.
+- **Tasks and calendar** through [DAVx5](https://www.davx5.com/): pick task
+  lists (OpenTasks or Tasks.org) and calendars by title. Urgent and overdue
+  tasks are highlighted, finished tasks earn points, and a "task habit"
+  counts the tasks done per day. jtx Board is not supported.
+- **Health Connect**: steps, sleep, heart rate and exercise sessions. Watches
+  and bands work through their app, and Gadgetbridge works if your version
+  writes to Health Connect.
+- **Workouts**: record with the phone (GPS distance and elevation, steps,
+  run as a foreground service so it survives the screen turning off) or
+  enter one afterwards. Metrics follow the sport, so a bike ride has no steps.
+- **Motivation**: points, levels, achievements, a discipline score, a story
+  journey and rewards you set yourself. It can be turned off.
+- **Sync**: a shared folder (as in Streak) or WebDAV, both opt-in. The WebDAV
+  password stays on the device and is never put in a backup.
+- **Four app styles**: Classic, Minimal, Express and Neon.
+
+### Permissions
+
+INTERNET is only used for WebDAV sync. Calendar, task, location, activity
+recognition and Health Connect permissions are asked for when you turn the
+matching feature on, and never before.
+
 ## Building
 
 ```bash
@@ -25,7 +55,7 @@ flutter test
 flutter build apk --release --split-per-abi
 ```
 
-The pinned Flutter version is in `.github/workflows/build-apk.yml`.
+The pinned Flutter version is in `.github/workflows/android.yml`.
 
 ## License and credits
 
