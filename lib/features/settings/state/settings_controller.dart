@@ -1008,6 +1008,12 @@ class SettingsController extends ChangeNotifier {
   bool get isMinimalStyle => _appStyle == 1;
   bool get isExpressStyle => _appStyle == 2;
 
+  /// Neon uses the classic layouts with its own glowing dark theme.
+  bool get isNeonStyle => _appStyle == 3;
+
+  /// Classic and Neon share every layout.
+  bool get isClassicLayout => _appStyle == 0 || _appStyle == 3;
+
   Future<void> setAppStyle(int value) async {
     _appStyle = value;
     await LocalStore.writeSetting('appStyle', value);

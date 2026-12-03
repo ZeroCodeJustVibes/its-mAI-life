@@ -31,6 +31,7 @@ class AppStylePicker extends StatelessWidget {
       (context.l10n.style_classic, const _ClassicSkeleton()),
       (context.l10n.style_minimal, const _MinimalSkeleton()),
       (context.l10n.style_express, const _ExpressSkeleton()),
+      (context.l10n.style_neon, const _NeonSkeleton()),
     ];
 
     return Row(
@@ -38,7 +39,7 @@ class AppStylePicker extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (var i = 0; i < options.length; i++) ...[
-          if (i > 0) const SizedBox(width: 16),
+          if (i > 0) const SizedBox(width: 12),
           SizedBox(
             width: width,
             child: _StyleOption(
@@ -169,6 +170,7 @@ class AppStyleLegend extends StatelessWidget {
       (context.l10n.style_classic, context.l10n.style_classic_desc),
       (context.l10n.style_minimal, context.l10n.style_minimal_desc),
       (context.l10n.style_express, context.l10n.style_express_desc),
+      (context.l10n.style_neon, context.l10n.style_neon_desc),
     ];
 
     return Column(
@@ -618,6 +620,90 @@ class _ExpressSkeleton extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Preview for the Neon style: classic layout on near-black, with glowing
+/// card edges and a neon progress bar.
+class _NeonSkeleton extends StatelessWidget {
+  const _NeonSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    const bg = Color(0xFF0B0A12);
+    const card = Color(0xFF17151F);
+    const green = Color(0xFF22D39A);
+    final accent = context.colors.primary;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final s = constraints.maxWidth / 86;
+        Widget glowCard(double h, Widget child, {Color? edge}) => Container(
+              height: h,
+              padding: EdgeInsets.symmetric(horizontal: 5 * s),
+              decoration: BoxDecoration(
+                color: card,
+                borderRadius: BorderRadius.circular(7 * s),
+                border: Border.all(
+                  color: (edge ?? accent).withValues(alpha: 0.75),
+                  width: 0.8 * s,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: (edge ?? accent).withValues(alpha: 0.45),
+                    blurRadius: 6 * s,
+                  ),
+                ],
+              ),
+              child: child,
+            );
+        Widget row(Color tick) => Row(
+              children: [
+                _block(12 * s, 12 * s, tick.withValues(alpha: 0.25),
+                    radius: 4 * s),
+                SizedBox(width: 5 * s),
+                _block(26 * s, 3.2 * s, Colors.white54, radius: 2 * s),
+                const Spacer(),
+                _block(10 * s, 10 * s, tick, radius: 5 * s),
+              ],
+            );
+        return ColoredBox(
+          color: bg,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(5 * s, 7 * s, 5 * s, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    _block(22 * s, 6 * s, Colors.white70, radius: 2 * s),
+                    const Spacer(),
+                    _block(19 * s, 9 * s, accent, radius: 4 * s),
+                  ],
+                ),
+                SizedBox(height: 7 * s),
+                glowCard(
+                  15 * s,
+                  Center(
+                    child: Stack(
+                      children: [
+                        _block(70 * s, 4 * s, Colors.white12, radius: 2 * s),
+                        _block(42 * s, 4 * s, green, radius: 2 * s),
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(height: 6 * s),
+                glowCard(21 * s, row(green), edge: green),
+                SizedBox(height: 6 * s),
+                glowCard(21 * s, row(accent)),
+                SizedBox(height: 6 * s),
+                glowCard(21 * s, row(accent)),
+              ],
+            ),
           ),
         );
       },

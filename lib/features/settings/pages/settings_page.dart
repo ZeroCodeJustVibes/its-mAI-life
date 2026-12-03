@@ -75,6 +75,7 @@ class ClassicSettingsPage extends StatelessWidget {
                 value: switch (settings.appStyle) {
                   1 => context.l10n.style_minimal,
                   2 => context.l10n.style_express,
+                  3 => context.l10n.style_neon,
                   _ => context.l10n.style_classic,
                 },
                 onTap: () => AppNavigator.push(const AppStylePage()),

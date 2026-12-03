@@ -78,8 +78,9 @@ class ProfilePage extends StatelessWidget {
                       firstDate: DateTime(1900),
                       lastDate: today,
                     );
-                    if (picked != null)
+                    if (picked != null) {
                       await save(p.copyWith(birthDate: picked));
+                    }
                   },
                 ),
                 settingsDivider(context),
@@ -111,8 +112,9 @@ class ProfilePage extends StatelessWidget {
                       p.heightCm > 0 ? p.heightCm : 170,
                       unit: 'cm',
                     );
-                    if (v != null)
+                    if (v != null) {
                       await save(p.copyWith(heightCm: v.toDouble()));
+                    }
                   },
                 ),
                 settingsDivider(context),
@@ -240,8 +242,9 @@ class ProfilePage extends StatelessWidget {
                       p.waterGoalMl,
                       unit: 'ml',
                     );
-                    if (v != null && v > 0)
+                    if (v != null && v > 0) {
                       await save(p.copyWith(waterGoalMl: v));
+                    }
                   },
                 ),
                 settingsDivider(context),

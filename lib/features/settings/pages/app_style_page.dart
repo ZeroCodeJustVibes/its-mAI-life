@@ -19,7 +19,7 @@ class AppStylePage extends StatelessWidget {
         children: [
           LayoutBuilder(
             builder: (context, constraints) => AppStylePicker(
-              width: ((constraints.maxWidth - 32) / 3).clamp(80.0, 150.0),
+              width: ((constraints.maxWidth - 36) / 4).clamp(64.0, 140.0),
             ),
           ),
           const SizedBox(height: 28),
@@ -32,7 +32,7 @@ class AppStylePage extends StatelessWidget {
       body: LayoutBuilder(
         builder: (context, constraints) {
           final width =
-              ((constraints.maxWidth - 44 - 32) / 3).clamp(80.0, 150.0);
+              ((constraints.maxWidth - 44 - 36) / 4).clamp(64.0, 140.0);
           return ListView(
             padding: context.pagePadding(22, 0, 22, 40),
             children: [

@@ -68,9 +68,18 @@ class HabitCard extends StatelessWidget {
       scale: 0.98,
       child: Card(
       clipBehavior: Clip.antiAlias,
+      shadowColor: settings.isNeonStyle
+          ? (doneToday ? AppTheme.neonGreen : habit.color).withValues(alpha: 0.5)
+          : null,
       shape: RoundedRectangleBorder(
         borderRadius: corners,
-        side: AppTheme.cardEdge(Theme.of(context).brightness == Brightness.dark),
+        side: settings.isNeonStyle
+            ? BorderSide(
+                color: (doneToday ? AppTheme.neonGreen : habit.color)
+                    .withValues(alpha: doneToday ? 0.75 : 0.45),
+                width: doneToday ? 1.6 : 1.1,
+              )
+            : AppTheme.cardEdge(Theme.of(context).brightness == Brightness.dark),
       ),
       child: Semantics(
         button: true,

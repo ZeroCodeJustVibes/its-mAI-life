@@ -2591,5 +2591,7 @@
   "area_finance": "Finance",
   "life_settings_group": "Your life",
   "about_upstream": "Original Streak",
-  "about_credits_title": "Credits"
+  "about_credits_title": "Credits",
+  "style_neon": "Neon",
+  "style_neon_desc": "The classic layout on near-black, with glowing cards and bright accents."
 }

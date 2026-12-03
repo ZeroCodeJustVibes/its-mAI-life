@@ -215,6 +215,26 @@ class AppTheme {
     );
   }
 
+  static const _neonCardDark = Color(0xFF15131D);
+  static const neonGreen = Color(0xFF22D39A);
+
+  /// Near-black surfaces with a violet cast, and neon green as the
+  /// secondary color for progress and success.
+  static ColorScheme _neonScheme(ColorScheme base, bool isDark) => base.copyWith(
+        secondary: neonGreen,
+        onSecondary: const Color(0xFF04140D),
+        tertiary: const Color(0xFF38BDF8),
+        surface: isDark ? const Color(0xFF09080F) : const Color(0xFFF7F5FF),
+        surfaceContainer:
+            isDark ? const Color(0xFF13111B) : const Color(0xFFEFEBFF),
+        surfaceContainerHigh:
+            isDark ? const Color(0xFF1A1724) : const Color(0xFFE7E1FF),
+        surfaceContainerHighest:
+            isDark ? const Color(0xFF221E2E) : const Color(0xFFDDD5FF),
+        outlineVariant:
+            isDark ? const Color(0xFF2D2840) : const Color(0xFFD3CBF5),
+      );
+
   static ThemeData _build(
     Brightness brightness,
     Color seed,
@@ -225,6 +245,7 @@ class AppTheme {
     if (style == 2) return _express(brightness, seed, colors);
     final isDark = brightness == Brightness.dark;
     final minimal = style == 1;
+    final neon = style == 3;
     final accent = colors?.accent ?? adaptAccent(seed, isDark);
     final font = AppFont.of(minimal ? _fontFamily : classicFont);
 
@@ -250,10 +271,13 @@ class AppTheme {
           ? (minimal ? const Color(0xFF272727) : AppPalette.darkBorder)
           : (minimal ? const Color(0xFFE4E4E8) : const Color(0xFFD9D9E0)),
     );
-    final scheme = colors == null ? base : _paint(base, colors);
+    final painted = colors == null ? base : _paint(base, colors);
+    final scheme = neon && colors == null ? _neonScheme(painted, isDark) : painted;
 
     final cardColor = colors?.card ??
-        (isDark
+        (neon
+            ? (isDark ? _neonCardDark : Colors.white)
+            : isDark
             ? (minimal ? AppPalette.paperDarkCard : AppPalette.darkCard)
             : (minimal ? const Color(0xFFF6F6F8) : Colors.white));
 
@@ -283,14 +307,23 @@ class AppTheme {
       ),
       cardTheme: CardThemeData(
         color: cardColor,
-        elevation: minimal || isDark ? 0 : 1,
-        shadowColor: Colors.black.withValues(alpha: 0.35),
+        elevation: neon ? 6 : (minimal || isDark ? 0 : 1),
+        shadowColor: neon
+            ? accent.withValues(alpha: isDark ? 0.55 : 0.35)
+            : Colors.black.withValues(alpha: 0.35),
         surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: minimal ? BorderSide.none : cardEdge(isDark),
+          borderRadius: BorderRadius.circular(neon ? 20 : 24),
+          side: neon
+              ? BorderSide(
+                  color: accent.withValues(alpha: isDark ? 0.55 : 0.4),
+                  width: 1.2,
+                )
+              : minimal
+              ? BorderSide.none
+              : cardEdge(isDark),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(

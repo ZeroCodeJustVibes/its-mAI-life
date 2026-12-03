@@ -337,7 +337,7 @@ class MiniStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final classic = context.watch<SettingsController>().appStyle == 0;
+    final classic = context.watch<SettingsController>().isClassicLayout;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final badge = classic
         ? Container(
