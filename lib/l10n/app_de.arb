@@ -1355,5 +1355,10 @@
   "steps_card_detail": "Etwa {km} km · 7-Tage-Schnitt {avg}",
   "steps_card_sync": "Abgleichen",
   "rec_mood": "Stimmung",
-  "rec_mood_sub": "Ein Tipp pro Tag auf ein Gesicht, sieh wie deine Wochen laufen"
+  "rec_mood_sub": "Ein Tipp pro Tag auf ein Gesicht, sieh wie deine Wochen laufen",
+  "binary_chart_title": "Pro Woche",
+  "binary_chart_done": "{count} Tage erledigt in 12 Wochen · Ziel in {rate}% der Wochen erreicht",
+  "binary_chart_slips": "{count} Ausrutscher in 12 Wochen · {rate}% der Wochen innerhalb der Regel",
+  "binary_chart_legend": "Linie = Ziel pro Woche",
+  "this_week_short": "Diese Woche"
 }

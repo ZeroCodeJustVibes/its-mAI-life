@@ -3315,5 +3315,30 @@
   },
   "steps_card_sync": "Sync",
   "rec_mood": "Mood check-in",
-  "rec_mood_sub": "One tap a day on a face, see how your weeks go"
+  "rec_mood_sub": "One tap a day on a face, see how your weeks go",
+  "binary_chart_title": "Per week",
+  "binary_chart_done": "{count} days done in 12 weeks · goal met in {rate}% of weeks",
+  "@binary_chart_done": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
+  "binary_chart_slips": "{count} slips in 12 weeks · {rate}% of weeks within the rule",
+  "@binary_chart_slips": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
+  "binary_chart_legend": "Line = goal per week",
+  "this_week_short": "This week"
 }
