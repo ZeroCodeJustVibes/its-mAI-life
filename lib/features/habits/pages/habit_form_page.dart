@@ -413,6 +413,35 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
     ];
   }
 
+  /// Weekly/monthly "do it" habits: calendar periods or a rolling window
+  /// (the streak then counts days while the last 7/30 days hold enough).
+  List<Widget> _frequencyWindow() {
+    if (_interval != HabitInterval.weekly &&
+        _interval != HabitInterval.monthly) {
+      return const [];
+    }
+    final l = context.l10n;
+    final window = _interval == HabitInterval.weekly
+        ? [l.goal_window_fixed_week, l.goal_window_rolling_week]
+        : [l.goal_window_fixed_month, l.goal_window_rolling_month];
+    return [
+      const SizedBox(height: 10),
+      HabitOptionRow(
+        icon: LucideIcons.moveHorizontal,
+        title: l.goal_window,
+        subtitle: _rolling ? l.goal_window_sub_rolling : l.goal_window_sub_fixed,
+        value: window[_rolling ? 1 : 0],
+        color: _color,
+        onTap: () => _pickOption(
+          l.goal_window,
+          window,
+          _rolling ? 1 : 0,
+          (i) => _rolling = i == 1,
+        ),
+      ),
+    ];
+  }
+
   /// A scale's target period (its goal is an average), where the habit sits
   /// on Today and how an unanswered day counts.
   List<Widget> _trackingOptions() {
@@ -1281,6 +1310,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
           start: _startShown,
           onStartChanged: (day) => setState(() => _scheduleStart = day),
         ),
+        ..._frequencyWindow(),
         if (_interval == HabitInterval.everyXDays) ...[
           const SizedBox(height: 8),
           FlagGroup(children: [
@@ -1637,6 +1667,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
             onChanged: (v) => setState(() => _frequency = v.round()),
           ),
           if (_interval == HabitInterval.monthly) const MonthFixedDayHint(),
+          ..._frequencyWindow(),
         ] else if (_interval == HabitInterval.everyXDays) ...[
           const SizedBox(height: 10),
           ScheduleUnitRow(selected: _scheduleUnit, onChanged: _pickUnit),
@@ -2066,6 +2097,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
                 start: _startShown,
                 onStartChanged: (day) => setState(() => _scheduleStart = day),
               ),
+              ..._frequencyWindow(),
               if (_interval == HabitInterval.everyXDays) ...[
                 const SizedBox(height: 8),
                 FlagGroup(children: [

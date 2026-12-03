@@ -29,6 +29,8 @@ String trackedLabel(BuildContext context, Habit habit, HeatmapMode mode) {
 
 String streakLabel(BuildContext context, Habit habit) {
   final value = '${habit.currentStreak}';
+  // Period goals and rolling windows count days.
+  if (habit.streakInDays) return value;
   // A fixed weekly/monthly goal counts good weeks or months.
   if (habit.hasPeriodGoal && !habit.rollingWindow && !habit.isScale) {
     return habit.goalPeriod == GoalPeriod.week

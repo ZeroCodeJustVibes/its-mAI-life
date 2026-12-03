@@ -65,8 +65,8 @@ void main() {
     // The day it went over is red, the days before are fine.
     expect(h.isCompletedOn(AppClock.today().addDays(-ago(2, 1))), isTrue);
     expect(h.isCompletedOn(AppClock.today().addDays(-ago(2, 2))), isFalse);
-    // This week (nothing logged) and last week hold, two weeks ago broke.
-    expect(h.currentStreak, 2);
+    // The streak counts the days since the day that went over.
+    expect(h.currentStreak, ago(2, 2));
   });
 
   test('a weekly target counts weeks that reached it', () {
@@ -76,9 +76,10 @@ void main() {
     );
     final lastWeek = AppClock.today().addDays(-ago(1, 7));
     expect(h.goalMetOn(lastWeek, whole: true), isTrue);
-    // This week is still open, so it does not break the streak.
-    expect(h.currentStreak, 1);
-    expect(h.longestStreak, 1);
+    // Two weeks ago missed the target, so the streak starts again on the
+    // first day logged after it and counts days. This week is still open.
+    expect(h.currentStreak, ago(1, 2) + 1);
+    expect(h.longestStreak, ago(1, 2) + 1);
   });
 
   test('a quit habit with one slip a month', () {
@@ -109,8 +110,9 @@ void main() {
     expect(h.goalWindow(today).$1, today.addDays(-6));
     expect(h.goalValue(today), 2);
     expect(h.goalMetOn(today.addDays(-9)), isFalse);
-    // The 5 nine days ago spoils every window up to three days ago.
-    expect(h.currentStreak, 3);
+    // The day that went over was nine days ago; the streak counts from the
+    // day after it.
+    expect(h.currentStreak, 9);
   });
 
   test('a scale goal looks at the average', () {
@@ -191,5 +193,47 @@ void main() {
     expect(h.isFailDayOn(day(ago(1, 3))), isTrue);
     expect(h.isFailDayOn(day(ago(1, 4))), isFalse);
     expect(h.isFailDayOn(day(ago(1, 5))), isTrue);
+  });
+
+  test('a quit streak counts the days since the slip that broke it', () {
+    final h = _habit(
+      kind: HabitKind.negative,
+      period: GoalPeriod.month,
+      rolling: true,
+      allowance: 1,
+      daysOld: 120,
+      logged: {61: 1, 60: 1},
+    );
+    expect(h.isFailDayOn(AppClock.today().addDays(-60)), isTrue);
+    expect(h.currentStreak, 60);
+    expect(h.longestStreak, 60);
+  });
+
+  Habit doIt(List<int> doneAgo) {
+    final today = AppClock.today();
+    return testHabit(id: 'd', name: 'D', daysOld: 80).copyWith(
+      interval: HabitInterval.monthly,
+      targetFrequency: 4,
+      rollingWindow: true,
+      completions: {
+        for (final ago in doneAgo)
+          today.addDays(-ago).dayKey: Completion(
+            date: today.addDays(-ago).dayKey,
+            count: 1,
+          ),
+      },
+    );
+  }
+
+  test('a rolling frequency keeps a day streak while the window holds', () {
+    final h = doIt([50, 45, 40, 35, 25, 20, 15, 10, 5]);
+    expect(h.streakInDays, isTrue);
+    expect(h.currentStreak, 51);
+  });
+
+  test('a broken rolling frequency restarts on the next done day', () {
+    final h = doIt([50, 45, 20, 15, 10, 5]);
+    expect(h.currentStreak, 21);
+    expect(h.longestStreak, 29);
   });
 }

@@ -687,6 +687,99 @@ class Habit {
       completions.containsKey(date.dayKey) &&
       !isFailDayOn(date);
 
+  /// Streaks counted in days for period goals and rolling frequencies.
+  /// A limit counts the days since the last day that broke it (the day
+  /// after a slip is day 1 again). A target starts on the first day it was
+  /// done and keeps going while every full window since then held enough.
+  bool get _countsDays =>
+      (hasPeriodGoal && !isScale) ||
+      (!hasPeriodGoal &&
+          kind != HabitKind.negative &&
+          rollingWindow &&
+          (interval == HabitInterval.weekly ||
+              interval == HabitInterval.monthly));
+
+  /// Whether the streak label shows days rather than weeks or months.
+  bool get streakInDays => _countsDays;
+
+  late final ({int current, int best}) _dayRun = _computeDayRun();
+
+  ({int current, int best}) _computeDayRun() {
+    final today = AppClock.today();
+    var best = 0;
+    if (hasPeriodGoal && _periodIsLimit) {
+      var start = startedAt;
+      for (var d = startedAt; !d.isAfter(today); d = d.addDays(1)) {
+        if (!isFailDayOn(d)) continue;
+        best = math.max(best, d.epochDay - start.epochDay);
+        start = d.addDays(1);
+      }
+      final current = math.max(0, today.epochDay - start.epochDay + 1);
+      return (current: current, best: math.max(best, current));
+    }
+    final period = hasPeriodGoal
+        ? goalPeriod
+        : (interval == HabitInterval.weekly
+              ? GoalPeriod.week
+              : GoalPeriod.month);
+    final span = period == GoalPeriod.week ? 7 : 30;
+    bool done(DateTime d) => hasPeriodGoal
+        ? (amountOn(d) ?? 0) > 0
+        : isCompletedOn(d);
+    bool held(DateTime d) {
+      if (hasPeriodGoal) return goalMetOn(d, whole: true);
+      final start = rollingWindow
+          ? d.addDays(1 - span)
+          : (period == GoalPeriod.week
+                ? d.startOfWeek(weekStart)
+                : DateTime(d.year, d.month, 1));
+      return _countInRange(start, d) >= targetFrequency;
+    }
+
+    DateTime? start;
+    for (var d = startedAt; !d.isAfter(today); d = d.addDays(1)) {
+      final isDone = done(d);
+      if (start == null) {
+        if (isDone) start = d;
+        continue;
+      }
+      bool breaks;
+      if (rollingWindow) {
+        // Checked once a full window lies inside the run; today still has
+        // time unless it is already done.
+        breaks = d.epochDay - start.epochDay + 1 >= span &&
+            !(d == today && !isDone) &&
+            !held(d);
+      } else {
+        // A calendar period is checked when it ends, if it began inside
+        // the run.
+        final (pStart, pEnd) = _calendarPeriod(d, period);
+        breaks = d == pEnd &&
+            d != today &&
+            !pStart.isBefore(start) &&
+            !held(d);
+      }
+      if (breaks) {
+        best = math.max(best, d.epochDay - start.epochDay);
+        start = rollingWindow && isDone ? d : null;
+      }
+    }
+    final current =
+        start == null ? 0 : today.epochDay - start.epochDay + 1;
+    return (current: current, best: math.max(best, current));
+  }
+
+  (DateTime, DateTime) _calendarPeriod(DateTime day, GoalPeriod period) {
+    if (period == GoalPeriod.week) {
+      final start = day.startOfWeek(weekStart);
+      return (start, start.addDays(6));
+    }
+    return (
+      DateTime(day.year, day.month, 1),
+      DateTime(day.year, day.month + 1, 0),
+    );
+  }
+
   int _periodCurrentStreak() {
     final today = AppClock.today();
     var streak = 0;
@@ -1206,6 +1299,7 @@ class Habit {
   late final int currentStreak = _currentStreak();
 
   int _currentStreak() {
+    if (_countsDays) return _dayRun.current;
     if (hasPeriodGoal) return _periodCurrentStreak();
     if (_chances case final chances?) return chances.current;
     final floor = startedAt;
@@ -1361,6 +1455,7 @@ class Habit {
   }
 
   int _longestStreak() {
+    if (_countsDays) return _dayRun.best;
     if (hasPeriodGoal) return _periodLongestStreak();
     if (_chances case final chances?) return chances.best;
     if (kind == HabitKind.negative) return _dailyBest();
