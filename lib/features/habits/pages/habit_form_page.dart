@@ -29,6 +29,8 @@ import 'package:its_mai_life/features/habits/widgets/habit_form_basics.dart';
 import 'package:its_mai_life/features/focus/widgets/focus_duration_fields.dart';
 import 'package:its_mai_life/features/habits/widgets/flag_group.dart';
 import 'package:its_mai_life/features/habits/widgets/habit_form_kind.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_goal_cards.dart';
+import 'package:its_mai_life/core/widgets/number_keypad_dialog.dart';
 import 'package:its_mai_life/features/habits/widgets/habit_form_schedule.dart';
 import 'package:its_mai_life/features/habits/widgets/habit_time_fields.dart';
 import 'package:its_mai_life/features/habits/widgets/quant_preset_grid.dart';
@@ -110,6 +112,9 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
   bool _tracking = false;
   bool _anyAmount = false;
   bool _atMost = false;
+  double _minimumAmount = 0;
+  double _holdAmount = 0;
+  String _stackAfter = '';
   bool _healthSteps = false;
   String _todoLink = '';
   bool _keepReminding = false;
@@ -239,6 +244,9 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       _tracking = habit.tracking;
       _anyAmount = habit.anyAmount;
       _atMost = habit.atMost;
+      _minimumAmount = habit.minimumAmount;
+      _holdAmount = habit.holdAmount;
+      _stackAfter = _copying ? '' : habit.stackAfter;
       _healthSteps = habit.readsSteps;
       _todoLink = habit.todoLink;
       _keepReminding = habit.keepReminding;
@@ -260,6 +268,111 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       _substeps = [];
     }
     _opened = _snapshot();
+  }
+
+  /// "What's the goal?" plus the habit it is stacked on.
+  Widget _goalCards() {
+    final l = context.l10n;
+    final others = [
+      for (final h in context.read<HabitsController>().habits)
+        if (h.id != widget.habit?.id && h.kind != HabitKind.negative) h,
+    ];
+    Habit? after;
+    for (final h in others) {
+      if (h.id == _stackAfter) after = h;
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        HabitGoalCards(
+          kind: _kind,
+          atMost: _atMost,
+          locked: _kindLocked,
+          color: _color,
+          target: _quantTarget,
+          minimum: _minimumAmount,
+          unit: _quantUnit,
+          noGoal: _noGoal || _scale,
+          onChanged: (kind, most) => setState(() {
+            _kind = kind;
+            _atMost = most;
+            if (most) _anyAmount = false;
+          }),
+        ),
+        if (_kind != HabitKind.negative && others.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          HabitOptionRow(
+            icon: LucideIcons.link,
+            title: l.stack_after,
+            subtitle: after == null ? l.stack_after_sub : l.stack_after_hint(after.name),
+            value: after?.name ?? l.stack_after_none,
+            color: _color,
+            onTap: () async {
+              final picked = await showHabitPickerSheet(
+                context,
+                title: l.stack_after,
+                none: l.stack_after_none,
+                habits: others,
+                selected: _stackAfter,
+              );
+              if (picked != null) setState(() => _stackAfter = picked);
+            },
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// Minimum on bad days and the long-press amount for amount habits.
+  List<Widget> _amountExtras() {
+    if (_kind != HabitKind.quantitative || _scale) return const [];
+    final l = context.l10n;
+    String amount(double v) =>
+        _quantUnit.isEmpty ? formatAmount(v) : '${formatAmount(v)} $_quantUnit';
+    Future<double?> ask(String title, double value) => showNumberKeypadDialog(
+          context,
+          title: title,
+          value: value,
+          unit: _quantUnit,
+          decimals: true,
+          clock: _quantKind == QuantKind.time,
+          accent: _color,
+        );
+    final showMinimum = !_atMost && !_noGoal && !_anyAmount;
+    return [
+      const SizedBox(height: 10),
+      if (showMinimum) ...[
+        HabitOptionRow(
+          icon: LucideIcons.batteryLow,
+          title: l.minimum_amount,
+          subtitle: l.minimum_amount_sub,
+          value: _minimumAmount > 0 && _minimumAmount < _quantTarget
+              ? amount(_minimumAmount)
+              : l.off,
+          color: _color,
+          onTap: () async {
+            final v = await ask(l.minimum_amount,
+                _minimumAmount > 0 ? _minimumAmount : _quantTarget / 2);
+            if (v != null) {
+              setState(() => _minimumAmount = v >= _quantTarget ? 0 : v);
+            }
+          },
+        ),
+        const SizedBox(height: 8),
+      ],
+      HabitOptionRow(
+        icon: LucideIcons.pointer,
+        title: l.hold_amount,
+        subtitle: _holdAmount > 0 ? null : l.hold_amount_sub,
+        value: _holdAmount > 0 ? '+${amount(_holdAmount)}' : l.off,
+        color: _color,
+        onTap: () async {
+          final v = await ask(l.hold_amount,
+              _holdAmount > 0 ? _holdAmount : _quantIncrement * 5);
+          if (v != null) setState(() => _holdAmount = v);
+        },
+      ),
+    ];
   }
 
   String _snapshot() => jsonEncode([
@@ -294,6 +407,9 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
         _tracking,
         _anyAmount,
         _atMost,
+        _minimumAmount,
+        _holdAmount,
+        _stackAfter,
         _healthSteps,
         _todoLink,
         _keepReminding,
@@ -469,6 +585,9 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
           keepReminding: _keepsReminding && _keepReminding,
           anyAmount: quantitative && _anyAmount && !_atMost,
           atMost: quantitative && _atMost,
+          minimumAmount: quantitative && !_atMost && !_noGoal ? _minimumAmount : 0,
+          holdAmount: quantitative ? _holdAmount : 0,
+          stackAfter: negative ? '' : _stackAfter,
           anySteps: substeps.isNotEmpty && _anySteps,
           stepsNeeded: _stepsNeeded.clamp(1, substeps.isEmpty ? 1 : substeps.length),
           difficulty: _difficulty,
@@ -530,6 +649,10 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
         keepReminding: _keepsReminding && _keepReminding,
         anyAmount: quantitative && _anyAmount && !_atMost,
         atMost: quantitative && _atMost,
+        minimumAmount: quantitative && !_atMost && !_noGoal ? _minimumAmount : 0,
+        holdAmount: quantitative ? _holdAmount : 0,
+        stackAfter: negative ? '' : _stackAfter,
+        special: template?.special ?? '',
         anySteps: substeps.isNotEmpty && _anySteps,
         stepsNeeded: _stepsNeeded.clamp(1, substeps.isEmpty ? 1 : substeps.length),
         difficulty: _difficulty,
@@ -753,11 +876,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       ),
       const SizedBox(height: 26),
       SectionLabel(context.l10n.habit_kind),
-      ExpressKindPills(
-        kind: _kind,
-        locked: _kindLocked,
-        onChanged: (kind) => setState(() => _kind = kind),
-      ),
+      _goalCards(),
       if (_kindLocked) ...[
         const SizedBox(height: 10),
         NegativeHint(color: _color),
@@ -787,17 +906,13 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
           color: _color,
           onChanged: (v) => setState(() => _noGoal = v),
         ),
-        if (!_noGoal) AtMostToggle(
-          value: _atMost,
-          color: _color,
-          onChanged: (v) => setState(() => _atMost = v),
-        ),
         if (!_noGoal && !_atMost) AnyAmountToggle(
           value: _anyAmount,
           color: _color,
           onChanged: (v) => setState(() => _anyAmount = v),
         ),
         ]),
+        ..._amountExtras(),
         if (_quantKind == QuantKind.reading) ...[
           const SizedBox(height: 20),
           SectionLabel(context.l10n.book_cover),
@@ -1064,17 +1179,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       ),
       const SizedBox(height: 16),
       SectionLabel(context.l10n.habit_kind),
-      MinimalSegmented(
-        expand: true,
-        enabled: !_kindLocked,
-        index: HabitKind.values.indexOf(_kind),
-        options: [
-          context.l10n.kind_positive,
-          context.l10n.kind_negative,
-          context.l10n.kind_quantitative,
-        ],
-        onChanged: (i) => setState(() => _kind = HabitKind.values[i]),
-      ),
+      _goalCards(),
       if (_kindLocked) ...[
         const SizedBox(height: 8),
         FlagGroup(children: [
@@ -1139,12 +1244,6 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
           compact: true,
           onChanged: (v) => setState(() => _noGoal = v),
         ),
-        if (!_noGoal) AtMostToggle(
-          value: _atMost,
-          color: _color,
-          compact: true,
-          onChanged: (v) => setState(() => _atMost = v),
-        ),
         if (!_noGoal && !_atMost) AnyAmountToggle(
           value: _anyAmount,
           color: _color,
@@ -1152,6 +1251,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
           onChanged: (v) => setState(() => _anyAmount = v),
         ),
         ]),
+        ..._amountExtras(),
         if (_quantKind == QuantKind.reading) ...[
           const SizedBox(height: 16),
           SectionLabel(context.l10n.book_cover),
@@ -1554,11 +1654,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
             ),
             const SizedBox(height: 20),
             SectionLabel(context.l10n.habit_kind),
-            KindSelector(
-              kind: _kind,
-              locked: _kindLocked,
-              onChanged: (kind) => setState(() => _kind = kind),
-            ),
+            _goalCards(),
             if (_kind == HabitKind.quantitative) ...[
               const SizedBox(height: 12),
               QuantitativeFields(
@@ -1584,17 +1680,13 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
                 color: _color,
                 onChanged: (v) => setState(() => _noGoal = v),
               ),
-              if (!_noGoal) AtMostToggle(
-                value: _atMost,
-                color: _color,
-                onChanged: (v) => setState(() => _atMost = v),
-              ),
               if (!_noGoal && !_atMost) AnyAmountToggle(
                 value: _anyAmount,
                 color: _color,
                 onChanged: (v) => setState(() => _anyAmount = v),
               ),
               ]),
+              ..._amountExtras(),
               if (_quantKind == QuantKind.reading) ...[
                 const SizedBox(height: 20),
                 SectionLabel(context.l10n.book_cover),

@@ -87,6 +87,10 @@ class Habit {
     this.keepReminding = false,
     this.anyAmount = false,
     this.atMost = false,
+    this.minimumAmount = 0,
+    this.holdAmount = 0,
+    this.stackAfter = '',
+    this.special = '',
     this.anySteps = false,
     this.stepsNeeded = 1,
     this.difficulty = 0,
@@ -330,6 +334,25 @@ class Habit {
   final bool anyAmount;
 
   final bool atMost;
+
+  /// The smallest amount that still keeps the day (a "bad day" version of the
+  /// goal). 0 means off. Only for amount habits that count up to a goal.
+  final double minimumAmount;
+
+  /// What a long press on + adds at once. 0 keeps the repeating press.
+  final double holdAmount;
+
+  /// Id of the habit this one is stacked on ("after X, do this"). Empty when
+  /// the habit stands alone.
+  final String stackAfter;
+
+  /// A habit with its own card and setup: 'workout', 'sleep', 'steps',
+  /// 'heart'. Empty for an ordinary habit.
+  final String special;
+
+  bool get hasMinimum =>
+      kind == HabitKind.quantitative && !capsAmount && hasGoal &&
+      minimumAmount > 0 && minimumAmount < perDayTarget;
 
   final bool anySteps;
 
@@ -604,7 +627,17 @@ class Habit {
       return count > 0 && (limit <= 0 || count <= limit);
     }
     if (goal != null) return goal <= 0 ? count > 0 : count >= goal;
+    if (hasMinimum) return count >= minimumAmount;
     return acceptsAnyAmount ? count > 0 : count >= perDayTarget;
+  }
+
+  /// True when the day reached the minimum but not the full goal. Such a day
+  /// keeps the streak and counts half in the discipline score.
+  bool isPartialOn(DateTime date) {
+    if (!hasMinimum) return false;
+    final entry = completions[date.dayKey];
+    if (entry == null) return false;
+    return entry.count >= minimumAmount && entry.count < goalOn(date);
   }
 
   QuantProgress progressFor(double count, {double? goal}) {
@@ -1177,6 +1210,10 @@ class Habit {
     bool? keepReminding,
     bool? anyAmount,
     bool? atMost,
+    double? minimumAmount,
+    double? holdAmount,
+    String? stackAfter,
+    String? special,
     bool? anySteps,
     int? stepsNeeded,
     int? difficulty,
@@ -1240,6 +1277,10 @@ class Habit {
       keepReminding: keepReminding ?? this.keepReminding,
       anyAmount: anyAmount ?? this.anyAmount,
       atMost: atMost ?? this.atMost,
+      minimumAmount: minimumAmount ?? this.minimumAmount,
+      holdAmount: holdAmount ?? this.holdAmount,
+      stackAfter: stackAfter ?? this.stackAfter,
+      special: special ?? this.special,
       anySteps: anySteps ?? this.anySteps,
       stepsNeeded: stepsNeeded ?? this.stepsNeeded,
       difficulty: difficulty ?? this.difficulty,
@@ -1319,6 +1360,10 @@ class Habit {
         if (keepReminding) 'keepReminding': true,
         'anyAmount': anyAmount,
         if (atMost) 'atMost': true,
+        if (minimumAmount > 0) 'minimumAmount': minimumAmount,
+        if (holdAmount > 0) 'holdAmount': holdAmount,
+        if (stackAfter.isNotEmpty) 'stackAfter': stackAfter,
+        if (special.isNotEmpty) 'special': special,
         'anySteps': anySteps,
         'stepsNeeded': stepsNeeded,
         'difficulty': difficulty,
@@ -1410,6 +1455,10 @@ class Habit {
         keepReminding: map['keepReminding'] == true,
         anyAmount: (map['anyAmount'] ?? false) as bool,
         atMost: map['atMost'] == true,
+        minimumAmount: (map['minimumAmount'] as num?)?.toDouble() ?? 0,
+        holdAmount: (map['holdAmount'] as num?)?.toDouble() ?? 0,
+        stackAfter: (map['stackAfter'] ?? '') as String,
+        special: (map['special'] ?? '') as String,
         anySteps: (map['anySteps'] ?? false) as bool,
         stepsNeeded: (map['stepsNeeded'] as num?)?.toInt() ?? 1,
         difficulty: ((map['difficulty'] ?? 0) as num).toInt().clamp(0, 3),

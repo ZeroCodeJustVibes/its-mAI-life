@@ -395,6 +395,17 @@ class _DayStatus extends StatelessWidget {
                 ),
               ],
             ),
+            if (quantity && habit.holdAmount > 0) ...[
+              const SizedBox(height: 10),
+              Center(
+                child: _Pill(
+                  label: '+${amount(habit.holdAmount)}',
+                  color: color,
+                  filled: false,
+                  onTap: () => _set(context, habit, count + habit.holdAmount),
+                ),
+              ),
+            ],
           ],
         ],
       ),

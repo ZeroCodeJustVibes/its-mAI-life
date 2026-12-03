@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
@@ -189,6 +190,9 @@ class QuantitativeProgress extends StatelessWidget {
                   color: habit.color.shownIn(context),
                   filled: true,
                   onTap: () => add(habit.incrementAmount),
+                  onHold: habit.holdAmount > 0
+                      ? () => add(habit.holdAmount)
+                      : null,
                 ),
               ],
             ),
@@ -206,6 +210,7 @@ class _RoundActionButton extends StatefulWidget {
     required this.color,
     required this.onTap,
     this.filled = false,
+    this.onHold,
   });
 
   final IconData icon;
@@ -213,6 +218,10 @@ class _RoundActionButton extends StatefulWidget {
   final Color color;
   final VoidCallback? onTap;
   final bool filled;
+
+  /// When set, a long press adds a bigger chunk once instead of repeating
+  /// the tap.
+  final VoidCallback? onHold;
 
   @override
   State<_RoundActionButton> createState() => _RoundActionButtonState();
@@ -260,7 +269,14 @@ class _RoundActionButtonState extends State<_RoundActionButton> {
       label: widget.label,
       child: GestureDetector(
         onTap: widget.onTap,
-        onLongPressStart: disabled ? null : (_) => _startRepeat(),
+        onLongPressStart: disabled
+            ? null
+            : (_) {
+                final hold = widget.onHold;
+                if (hold == null) return _startRepeat();
+                HapticFeedback.mediumImpact();
+                hold();
+              },
         onLongPressEnd: (_) => _stop(),
         onLongPressCancel: _stop,
         child: AnimatedContainer(

@@ -80,9 +80,9 @@ void main() {
 
     final handle = tester.ensureSemantics();
     expect(
-      tester.getSemantics(find.bySemanticsLabel('Normal')),
+      tester.getSemantics(find.bySemanticsLabel('Do it')),
       matchesSemantics(
-        label: 'Normal',
+        label: 'Do it',
         isButton: true,
         hasTapAction: true,
         hasSelectedState: true,

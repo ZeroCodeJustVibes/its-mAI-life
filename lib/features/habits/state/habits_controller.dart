@@ -198,6 +198,10 @@ class HabitsController extends ChangeNotifier {
     List<Substep> substeps = const [],
     List<int> restDays = const [],
     DateTime? createdAt,
+    double minimumAmount = 0,
+    double holdAmount = 0,
+    String stackAfter = '',
+    String special = '',
   }) async {
     final id = _uuid.v4();
     final habit = Habit(
@@ -250,6 +254,10 @@ class HabitsController extends ChangeNotifier {
       substeps: substeps,
       restDays: restDays,
       createdAt: createdAt,
+      minimumAmount: minimumAmount,
+      holdAmount: holdAmount,
+      stackAfter: stackAfter,
+      special: special,
     );
     _habits[id] = habit;
     await LocalStore.writeHabit(habit);
