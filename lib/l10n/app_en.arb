@@ -3104,5 +3104,76 @@
   "health_link_none": "Not linked",
   "health_link_create": "Add a habit for this",
   "health_link_pick": "Fill in this habit",
-  "health_link_no_fit": "None of your habits fit. Sleep needs an amount habit counted in time, steps and heart rate an amount habit, workouts a yes/no habit."
+  "health_link_no_fit": "None of your habits fit. Sleep needs an amount habit counted in time, steps and heart rate an amount habit, workouts a yes/no habit.",
+  "period_last_7": "last 7 days",
+  "period_last_30": "last 30 days",
+  "period_slips": "{used} of {allowed} slips",
+  "@period_slips": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "allowed": {
+        "type": "int"
+      }
+    }
+  },
+  "goal_period": "Goal counts per",
+  "goal_period_sub_day": "Every day on its own",
+  "goal_period_sub_more": "The amount above is for the whole period, e.g. at most 3 drinks a week",
+  "goal_period_sub_quit": "How often a slip may happen and the streak still holds",
+  "goal_period_sub_scale": "The average of the logged days has to reach the goal",
+  "goal_period_day": "Day",
+  "goal_period_week": "Week",
+  "goal_period_month": "Month",
+  "goal_window": "Window",
+  "goal_window_fixed": "Calendar week or month",
+  "goal_window_rolling": "Rolling: any 7 or 30 days",
+  "goal_window_sub": "Calendar starts fresh every week or month. Rolling always looks at the last days, so there is no reset.",
+  "goal_allowance": "Slips allowed",
+  "goal_allowance_value": "{count, plural, =0{None} =1{1 per period} other{{count} per period}}",
+  "@goal_allowance_value": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "today_section": "On Today",
+  "today_section_sub": "Answered every day sits at the top. Logged when it happens goes into its own group further down.",
+  "today_section_auto": "Automatic",
+  "today_section_daily": "Answer every day",
+  "today_section_occasional": "Log when it happens",
+  "unanswered": "A day left unanswered",
+  "unanswered_sub": "How a past day without any entry counts",
+  "unanswered_missed": "Counts as missed",
+  "unanswered_skipped": "Is skipped (streak pauses)",
+  "unanswered_value": "Counts as an amount",
+  "unanswered_value_is": "Counts as {amount}",
+  "@unanswered_value_is": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "scale_goal": "Goal {value}",
+  "@scale_goal": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "scale_avg_legend": "7-day average",
+  "scale_average_value": "Average {value}",
+  "@scale_average_value": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "period_suffix_week": "this week",
+  "period_suffix_month": "this month"
 }

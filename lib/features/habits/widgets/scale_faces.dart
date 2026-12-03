@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:its_mai_life/core/utils/amount_format.dart';
 import 'package:provider/provider.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
@@ -282,6 +283,30 @@ class ScaleChart extends StatelessWidget {
       for (var i = 0; i < days; i++)
         scaleLevelOf(habit.completions[start.addDays(i).dayKey]?.count ?? 0),
     ];
+    // A 7-day moving average over the logged days.
+    final average = <double?>[
+      for (var i = 0; i < days; i++)
+        () {
+          var sum = 0;
+          var n = 0;
+          for (var j = i - 6; j <= i; j++) {
+            if (j < 0 || levels[j] == 0) continue;
+            sum += levels[j];
+            n++;
+          }
+          return n == 0 ? null : sum / n;
+        }(),
+    ];
+    final logged = [
+      for (final level in levels)
+        if (level > 0) level,
+    ];
+    final mean = logged.isEmpty
+        ? null
+        : logged.reduce((a, b) => a + b) / logged.length;
+    final goal = habit.hasGoal
+        ? habit.perDayTarget.clamp(1, scaleLevels).toDouble()
+        : null;
     final totals = List.filled(scaleLevels, 0);
     for (final entry in habit.completions.values) {
       final level = scaleLevelOf(entry.count);
@@ -307,8 +332,11 @@ class ScaleChart extends StatelessWidget {
                 child: CustomPaint(
                   painter: _ScaleLinePainter(
                     levels: levels,
+                    average: average,
+                    goal: goal,
                     grid: muted.withValues(alpha: 0.18),
-                    line: habit.color.withValues(alpha: 0.55),
+                    line: habit.color.withValues(alpha: 0.35),
+                    trend: habit.color,
                   ),
                 ),
               ),
@@ -332,6 +360,44 @@ class ScaleChart extends StatelessWidget {
             ],
           ),
         ),
+        if (mean != null) ...[
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 14,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(width: 14, height: 3, color: habit.color),
+                  const SizedBox(width: 6),
+                  Text(
+                    context.l10n.scale_avg_legend,
+                    style: TextStyle(fontSize: 12, color: muted),
+                  ),
+                ],
+              ),
+              Text(
+                context.l10n.scale_average_value(mean.toStringAsFixed(1)),
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              if (goal != null)
+                Text(
+                  context.l10n.scale_goal(formatAmount(goal)),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: mean >= goal
+                        ? context.tokens.success
+                        : context.tokens.danger,
+                  ),
+                ),
+            ],
+          ),
+        ],
         const SizedBox(height: 18),
         Row(
           children: [
@@ -366,19 +432,26 @@ class ScaleChart extends StatelessWidget {
 class _ScaleLinePainter extends CustomPainter {
   const _ScaleLinePainter({
     required this.levels,
+    required this.average,
+    required this.goal,
     required this.grid,
     required this.line,
+    required this.trend,
   });
 
   final List<int> levels;
+  final List<double?> average;
+  final double? goal;
   final Color grid;
   final Color line;
+  final Color trend;
 
   @override
   void paint(Canvas canvas, Size size) {
     const pad = 9.0;
     final height = size.height - pad * 2;
-    double y(int level) => pad + height * (scaleLevels - level) / (scaleLevels - 1);
+    double y(num level) =>
+        pad + height * (scaleLevels - level) / (scaleLevels - 1);
     const side = 5.0;
     final step = levels.length > 1 ? (size.width - side * 2) / (levels.length - 1) : 0.0;
     final gridPaint = Paint()
@@ -409,6 +482,34 @@ class _ScaleLinePainter extends CustomPainter {
       }
     }
     if (path != null) canvas.drawPath(path, stroke);
+    if (goal case final target?) {
+      final dash = Paint()
+        ..color = trend.withValues(alpha: 0.6)
+        ..strokeWidth = 1.4;
+      for (var x = 0.0; x < size.width; x += 8) {
+        canvas.drawLine(
+          Offset(x, y(target)),
+          Offset((x + 4).clamp(0, size.width), y(target)),
+          dash,
+        );
+      }
+    }
+    final trendPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..color = trend;
+    Path? smooth;
+    for (var i = 0; i < average.length; i++) {
+      final value = average[i];
+      if (value == null) continue;
+      final point = Offset(side + step * i, y(value));
+      smooth == null
+          ? smooth = (Path()..moveTo(point.dx, point.dy))
+          : smooth.lineTo(point.dx, point.dy);
+    }
+    if (smooth != null) canvas.drawPath(smooth, trendPaint);
     for (var i = 0; i < levels.length; i++) {
       final level = levels[i];
       if (level == 0) continue;
@@ -423,6 +524,9 @@ class _ScaleLinePainter extends CustomPainter {
   @override
   bool shouldRepaint(_ScaleLinePainter old) =>
       old.levels.join() != levels.join() ||
+      old.average.join() != average.join() ||
+      old.goal != goal ||
+      old.trend != trend ||
       old.grid != grid ||
       old.line != line;
 }

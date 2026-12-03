@@ -42,6 +42,18 @@ enum HabitKind { positive, negative, quantitative }
 
 enum QuantKind { generic, water, reading, time, scale }
 
+/// What an amount or quit goal is measured over.
+enum GoalPeriod { day, week, month }
+
+/// Where a habit sits on Today: [daily] habits are answered every day and
+/// come first, [occasional] ones are logged when they happen. [auto] picks
+/// from the habit's kind.
+enum HabitSection { auto, daily, occasional }
+
+/// How a past day nobody answered counts: as missed (the default), as
+/// skipped (it neither keeps nor breaks the streak), or as [Habit.unansweredValue].
+enum Unanswered { missed, skipped, value }
+
 class Habit {
   Habit({
     required this.id,
@@ -91,6 +103,12 @@ class Habit {
     this.holdAmount = 0,
     this.stackAfter = '',
     this.special = '',
+    this.goalPeriod = GoalPeriod.day,
+    this.rollingWindow = false,
+    this.allowance = 0,
+    this.section = HabitSection.auto,
+    this.unanswered = Unanswered.missed,
+    this.unansweredValue = 0,
     this.anySteps = false,
     this.stepsNeeded = 1,
     this.difficulty = 0,
@@ -350,6 +368,19 @@ class Habit {
   /// 'heart'. Empty for an ordinary habit.
   final String special;
 
+  /// Amount and quit habits can be measured per day, week or month. A week
+  /// or month is the calendar one, or with [rollingWindow] the last 7 or 30
+  /// days.
+  final GoalPeriod goalPeriod;
+  final bool rollingWindow;
+
+  /// Quit habits: how many slips the period allows (0 = none).
+  final int allowance;
+
+  final HabitSection section;
+  final Unanswered unanswered;
+  final double unansweredValue;
+
   bool get hasMinimum =>
       kind == HabitKind.quantitative && !capsAmount && hasGoal &&
       minimumAmount > 0 && minimumAmount < perDayTarget;
@@ -512,8 +543,179 @@ class Habit {
 
   bool isNeutralOn(DateTime date) =>
       !date.atMidnight.isBefore(startedAt) &&
-      isPausedOn(date) &&
-      !completions.containsKey(date.dayKey);
+      !completions.containsKey(date.dayKey) &&
+      (isPausedOn(date) || _skipsUnanswered(date));
+
+  bool _skipsUnanswered(DateTime date) =>
+      unanswered == Unanswered.skipped &&
+      kind != HabitKind.negative &&
+      !hasPeriodGoal &&
+      date.atMidnight.isBefore(AppClock.today());
+
+  /// The amount a day counts with: what was logged or, for a past day
+  /// nobody answered, [unansweredValue] when the habit says so.
+  double? amountOn(DateTime date) {
+    final entry = completions[date.dayKey];
+    if (entry != null) return entry.count;
+    if (unanswered == Unanswered.value &&
+        kind == HabitKind.quantitative &&
+        date.atMidnight.isBefore(AppClock.today()) &&
+        !date.atMidnight.isBefore(startedAt)) {
+      return unansweredValue;
+    }
+    return null;
+  }
+
+  // ---- Goal periods --------------------------------------------------
+
+  /// What an amount card shows for [date]: the period's total for a period
+  /// goal, else the day's amount. A scale always shows the day's face.
+  double shownAmount(DateTime date) => hasPeriodGoal && !isScale
+      ? goalValue(date)
+      : completions[date.dayKey]?.count ?? 0;
+
+  bool get hasPeriodGoal =>
+      goalPeriod != GoalPeriod.day &&
+      (kind == HabitKind.quantitative || kind == HabitKind.negative);
+
+  /// Limits (stay under, quit with an allowance) as opposed to targets.
+  bool get _periodIsLimit => kind == HabitKind.negative || capsAmount;
+
+  double get periodTarget =>
+      kind == HabitKind.negative ? allowance.toDouble() : perDayTarget;
+
+  /// First and last day of the goal period [date] falls in. A rolling
+  /// window ends on [date].
+  (DateTime, DateTime) goalWindow(DateTime date) {
+    final day = date.atMidnight;
+    if (rollingWindow) {
+      return (day.addDays(goalPeriod == GoalPeriod.week ? -6 : -29), day);
+    }
+    if (goalPeriod == GoalPeriod.week) {
+      final start = day.startOfWeek(weekStart);
+      return (start, start.addDays(6));
+    }
+    return (
+      DateTime(day.year, day.month, 1),
+      DateTime(day.year, day.month + 1, 0),
+    );
+  }
+
+  /// The period's total up to [date] (or the whole period with [whole]):
+  /// the summed amount, the average for a scale, the number of slips for a
+  /// quit habit.
+  double goalValue(DateTime date, {bool whole = false}) {
+    final (start, end) = goalWindow(date);
+    final today = AppClock.today();
+    var last = whole ? end : date.atMidnight;
+    if (last.isAfter(today)) last = today;
+    var sum = 0.0;
+    var logged = 0;
+    for (var day = start; !day.isAfter(last); day = day.addDays(1)) {
+      if (day.isBefore(startedAt)) continue;
+      if (kind == HabitKind.negative) {
+        if (completions.containsKey(day.dayKey)) sum++;
+        continue;
+      }
+      final amount = amountOn(day);
+      if (amount == null) continue;
+      sum += amount;
+      logged++;
+    }
+    if (isScale) return logged == 0 ? 0 : sum / logged;
+    return sum;
+  }
+
+  bool _goalMet(double value) => _periodIsLimit
+      ? value <= periodTarget
+      : value > 0 && value >= periodTarget;
+
+  /// Whether the period that [date] belongs to reached its goal. A limit
+  /// counts as kept while it holds; a target only once it is reached.
+  bool goalMetOn(DateTime date, {bool whole = false}) =>
+      _goalMet(goalValue(date, whole: whole));
+
+  /// A day of a period goal is fine when the limit still holds by then, or,
+  /// for a target, when something was logged or the target is reached.
+  bool _periodDayDone(DateTime date) {
+    final day = date.atMidnight;
+    if (day.isAfter(AppClock.today()) || day.isBefore(startedAt)) {
+      return false;
+    }
+    if (_periodIsLimit) return goalMetOn(day);
+    return (amountOn(day) ?? 0) > 0 || goalMetOn(day);
+  }
+
+  int _periodCurrentStreak() {
+    final today = AppClock.today();
+    var streak = 0;
+    if (rollingWindow) {
+      var day = today;
+      if (!goalMetOn(day)) day = day.addDays(-1);
+      while (!day.isBefore(startedAt) && goalMetOn(day)) {
+        streak++;
+        day = day.addDays(-1);
+      }
+      return streak;
+    }
+    var (start, _) = goalWindow(today);
+    if (goalMetOn(today)) streak++;
+    while (true) {
+      final previous = start.addDays(-1);
+      if (previous.isBefore(startedAt)) break;
+      if (!goalMetOn(previous, whole: true)) break;
+      streak++;
+      start = goalWindow(previous).$1;
+    }
+    return streak;
+  }
+
+  int _periodLongestStreak() {
+    final today = AppClock.today();
+    var best = 0;
+    var run = 0;
+    if (rollingWindow) {
+      for (var day = startedAt; !day.isAfter(today); day = day.addDays(1)) {
+        if (goalMetOn(day)) {
+          run++;
+          if (run > best) best = run;
+        } else if (!day.isAtSameMomentAs(today)) {
+          run = 0;
+        }
+      }
+      return best;
+    }
+    var day = goalWindow(startedAt).$1;
+    while (!day.isAfter(today)) {
+      final end = goalWindow(day).$2;
+      final current = !end.isBefore(today);
+      if (goalMetOn(current ? today : day, whole: !current)) {
+        run++;
+        if (run > best) best = run;
+      } else if (!current) {
+        run = 0;
+      }
+      day = end.addDays(1);
+    }
+    return best;
+  }
+
+  /// A daily streak that honours skipped and filled-in unanswered days.
+  int _plainBest() {
+    final today = AppClock.today();
+    var best = 0;
+    var run = 0;
+    for (var day = startedAt; !day.isAfter(today); day = day.addDays(1)) {
+      if (isNeutralOn(day)) continue;
+      if (isCompletedOn(day)) {
+        run++;
+        if (run > best) best = run;
+      } else if (!day.isAtSameMomentAs(today)) {
+        run = 0;
+      }
+    }
+    return best;
+  }
 
   bool isSatisfiedOn(DateTime date) =>
       isCompletedOn(date) || _doneAheadOf(date);
@@ -593,9 +795,16 @@ class Habit {
   }
 
   bool isCompletedOn(DateTime date) {
+    if (hasPeriodGoal) return _periodDayDone(date);
     final entry = completions[date.dayKey];
     final negative = kind == HabitKind.negative;
-    if (entry == null && !negative) return false;
+    if (entry == null && !negative) {
+      final filled = amountOn(date);
+      if (filled == null) return false;
+      return capsAmount
+          ? filled <= (pastGoalOn(date) ?? perDayTarget)
+          : reaches(filled, goal: pastGoalOn(date));
+    }
     final day = date.atMidnight;
     if (day.isAfter(AppClock.today())) return false;
     if (negative) {
@@ -956,6 +1165,7 @@ class Habit {
   late final int currentStreak = _currentStreak();
 
   int _currentStreak() {
+    if (hasPeriodGoal) return _periodCurrentStreak();
     if (_chances case final chances?) return chances.current;
     final floor = startedAt;
 
@@ -1110,9 +1320,13 @@ class Habit {
   }
 
   int _longestStreak() {
+    if (hasPeriodGoal) return _periodLongestStreak();
     if (_chances case final chances?) return chances.best;
     if (kind == HabitKind.negative) return _dailyBest();
 
+    if (unanswered != Unanswered.missed && interval == HabitInterval.daily) {
+      return _plainBest();
+    }
     if (completions.isEmpty) return 0;
     if (interval == HabitInterval.daily) return _dailyBest();
     var low = dayKeyEpoch(completions.keys.first);
@@ -1217,6 +1431,12 @@ class Habit {
     double? holdAmount,
     String? stackAfter,
     String? special,
+    GoalPeriod? goalPeriod,
+    bool? rollingWindow,
+    int? allowance,
+    HabitSection? section,
+    Unanswered? unanswered,
+    double? unansweredValue,
     bool? anySteps,
     int? stepsNeeded,
     int? difficulty,
@@ -1284,6 +1504,12 @@ class Habit {
       holdAmount: holdAmount ?? this.holdAmount,
       stackAfter: stackAfter ?? this.stackAfter,
       special: special ?? this.special,
+      goalPeriod: goalPeriod ?? this.goalPeriod,
+      rollingWindow: rollingWindow ?? this.rollingWindow,
+      allowance: allowance ?? this.allowance,
+      section: section ?? this.section,
+      unanswered: unanswered ?? this.unanswered,
+      unansweredValue: unansweredValue ?? this.unansweredValue,
       anySteps: anySteps ?? this.anySteps,
       stepsNeeded: stepsNeeded ?? this.stepsNeeded,
       difficulty: difficulty ?? this.difficulty,
@@ -1367,6 +1593,12 @@ class Habit {
         if (holdAmount > 0) 'holdAmount': holdAmount,
         if (stackAfter.isNotEmpty) 'stackAfter': stackAfter,
         if (special.isNotEmpty) 'special': special,
+        if (goalPeriod != GoalPeriod.day) 'goalPeriod': goalPeriod.name,
+        if (rollingWindow) 'rollingWindow': true,
+        if (allowance > 0) 'allowance': allowance,
+        if (section != HabitSection.auto) 'section': section.name,
+        if (unanswered != Unanswered.missed) 'unanswered': unanswered.name,
+        if (unansweredValue != 0) 'unansweredValue': unansweredValue,
         'anySteps': anySteps,
         'stepsNeeded': stepsNeeded,
         'difficulty': difficulty,
@@ -1462,6 +1694,15 @@ class Habit {
         holdAmount: (map['holdAmount'] as num?)?.toDouble() ?? 0,
         stackAfter: (map['stackAfter'] ?? '') as String,
         special: (map['special'] ?? '') as String,
+        goalPeriod: GoalPeriod.values.asNameMap()[map['goalPeriod']] ??
+            GoalPeriod.day,
+        rollingWindow: map['rollingWindow'] == true,
+        allowance: (map['allowance'] as num?)?.toInt() ?? 0,
+        section: HabitSection.values.asNameMap()[map['section']] ??
+            HabitSection.auto,
+        unanswered: Unanswered.values.asNameMap()[map['unanswered']] ??
+            Unanswered.missed,
+        unansweredValue: (map['unansweredValue'] as num?)?.toDouble() ?? 0,
         anySteps: (map['anySteps'] ?? false) as bool,
         stepsNeeded: (map['stepsNeeded'] as num?)?.toInt() ?? 1,
         difficulty: ((map['difficulty'] ?? 0) as num).toInt().clamp(0, 3),

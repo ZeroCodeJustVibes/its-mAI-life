@@ -202,6 +202,12 @@ class HabitsController extends ChangeNotifier {
     double holdAmount = 0,
     String stackAfter = '',
     String special = '',
+    GoalPeriod goalPeriod = GoalPeriod.day,
+    bool rollingWindow = false,
+    int allowance = 0,
+    HabitSection section = HabitSection.auto,
+    Unanswered unanswered = Unanswered.missed,
+    double unansweredValue = 0,
   }) async {
     final id = _uuid.v4();
     final habit = Habit(
@@ -258,6 +264,12 @@ class HabitsController extends ChangeNotifier {
       holdAmount: holdAmount,
       stackAfter: stackAfter,
       special: special,
+      goalPeriod: goalPeriod,
+      rollingWindow: rollingWindow,
+      allowance: allowance,
+      section: section,
+      unanswered: unanswered,
+      unansweredValue: unansweredValue,
     );
     _habits[id] = habit;
     await LocalStore.writeHabit(habit);

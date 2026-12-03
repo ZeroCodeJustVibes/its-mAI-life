@@ -16,6 +16,7 @@ import 'package:its_mai_life/features/habits/widgets/relapse_dialog.dart';
 import 'package:its_mai_life/core/widgets/cover_image.dart';
 import 'package:its_mai_life/core/widgets/scrolling_text.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_goal_cards.dart';
 import 'package:its_mai_life/features/habits/widgets/amount_actions.dart';
 import 'package:its_mai_life/features/habits/widgets/streak_label.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
@@ -198,9 +199,10 @@ class HabitCard extends StatelessWidget {
                                         ),
                                       ),
                                     ],
-                                    if (habit.kind == HabitKind.quantitative) ...[
+                                    if (habit.kind == HabitKind.quantitative ||
+                                        habit.hasPeriodGoal) ...[
                                       const SizedBox(width: 8),
-                                      _AmountLabel(habit: habit),
+                                      Flexible(child: _AmountLabel(habit: habit)),
                                     ],
                                     if (habitHasExplicitFrequency(habit)) ...[
                                       const SizedBox(width: 8),
@@ -394,7 +396,24 @@ class _AmountLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final count = habit.completions[AppClock.now().dayKey]?.count ?? 0;
+    final count = habit.shownAmount(AppClock.now());
+    final period = periodLabel(context, habit);
+    final suffix = period.isEmpty ? '' : ' $period';
+    if (habit.kind == HabitKind.negative) {
+      final used = habit.goalValue(AppClock.now()).round();
+      return Text(
+        '·  ${context.l10n.period_slips(used, habit.allowance)}$suffix',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: used > habit.allowance
+              ? context.tokens.danger
+              : context.tokens.muted,
+        ),
+      );
+    }
     final progress = habit.progressFor(count);
     final unit = habit.isTimeAmount || habit.unitLabel.isEmpty
         ? ''
@@ -402,8 +421,10 @@ class _AmountLabel extends StatelessWidget {
     return Text(
       habit.hasGoal
           ? '·  ${habit.amountText(count)}/'
-              '${habit.amountText(habit.perDayTarget)}$unit'
-          : '·  ${habit.amountText(count)}$unit',
+              '${habit.amountText(habit.perDayTarget)}$unit$suffix'
+          : '·  ${habit.amountText(count)}$unit$suffix',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
       style: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w700,
@@ -486,7 +507,7 @@ class _ActionButton extends StatelessWidget {
         );
       case HabitKind.quantitative:
         final today = AppClock.now();
-        final count = habit.completions[today.dayKey]?.count ?? 0;
+        final count = habit.shownAmount(today);
         final ratio = habit.perDayTarget <= 0
             ? (count > 0 ? 1.0 : 0.0)
             : count / habit.perDayTarget;

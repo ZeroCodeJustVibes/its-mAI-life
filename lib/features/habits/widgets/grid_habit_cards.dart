@@ -135,7 +135,7 @@ class _QuantTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final today = AppClock.now();
-    final count = habit.completions[today.dayKey]?.count ?? 0;
+    final count = habit.shownAmount(today);
     final progress = habit.progressFor(count);
     final reached = progress.reachedGoal;
     final settled = reached ? progress.reachedColor(habit.color.shownIn(context)) : habit.color.shownIn(context);

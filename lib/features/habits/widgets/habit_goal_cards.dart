@@ -410,3 +410,13 @@ Future<String?> showHabitPickerSheet(
     ),
   );
 }
+
+/// "this week", "last 30 days" and so on for a period goal; empty for a
+/// daily one.
+String periodLabel(BuildContext context, Habit habit) {
+  if (!habit.hasPeriodGoal) return '';
+  final l = context.l10n;
+  final week = habit.goalPeriod == GoalPeriod.week;
+  if (habit.rollingWindow) return week ? l.period_last_7 : l.period_last_30;
+  return week ? l.period_suffix_week : l.period_suffix_month;
+}

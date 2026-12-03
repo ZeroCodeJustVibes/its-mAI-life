@@ -32,6 +32,7 @@ import 'package:its_mai_life/features/habits/widgets/flag_group.dart';
 import 'package:its_mai_life/features/habits/widgets/habit_form_kind.dart';
 import 'package:its_mai_life/features/habits/widgets/habit_goal_cards.dart';
 import 'package:its_mai_life/core/widgets/number_keypad_dialog.dart';
+import 'package:its_mai_life/features/settings/widgets/minimal_settings_widgets.dart';
 import 'package:its_mai_life/features/habits/widgets/habit_form_schedule.dart';
 import 'package:its_mai_life/features/habits/widgets/habit_time_fields.dart';
 import 'package:its_mai_life/features/habits/widgets/quant_preset_grid.dart';
@@ -39,7 +40,6 @@ import 'package:its_mai_life/core/express/express_button.dart';
 import 'package:its_mai_life/core/express/express_motion.dart';
 import 'package:its_mai_life/core/express/express_surface.dart';
 import 'package:its_mai_life/features/habits/widgets/express_form_kit.dart';
-import 'package:its_mai_life/core/minimal/minimal_kit.dart';
 import 'package:its_mai_life/core/widgets/sheet_type.dart';
 import 'package:its_mai_life/features/habits/widgets/minimal_form_fields.dart';
 import 'package:its_mai_life/features/habits/widgets/minimal_pickers.dart';
@@ -116,6 +116,12 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
   double _minimumAmount = 0;
   double _holdAmount = 0;
   String _stackAfter = '';
+  GoalPeriod _goalPeriod = GoalPeriod.day;
+  bool _rolling = false;
+  int _allowance = 0;
+  HabitSection _section = HabitSection.auto;
+  Unanswered _unanswered = Unanswered.missed;
+  double _unansweredValue = 0;
   bool _healthSteps = false;
   String _todoLink = '';
   bool _keepReminding = false;
@@ -248,6 +254,12 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       _minimumAmount = habit.minimumAmount;
       _holdAmount = habit.holdAmount;
       _stackAfter = _copying ? '' : habit.stackAfter;
+      _goalPeriod = habit.goalPeriod;
+      _rolling = habit.rollingWindow;
+      _allowance = habit.allowance;
+      _section = habit.section;
+      _unanswered = habit.unanswered;
+      _unansweredValue = habit.unansweredValue;
       _healthSteps = habit.readsSteps;
       _todoLink = habit.todoLink;
       _keepReminding = habit.keepReminding;
@@ -288,6 +300,143 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
         },
       ),
       const SizedBox(height: 18),
+    ];
+  }
+
+  /// Goal period, window, allowed slips, where it sits on Today and how an
+  /// unanswered day counts.
+  List<Widget> _trackingOptions() {
+    final l = context.l10n;
+    final negative = _kind == HabitKind.negative;
+    final amount = _kind == HabitKind.quantitative;
+    final periods = [l.goal_period_day, l.goal_period_week, l.goal_period_month];
+    final sections = [
+      l.today_section_auto,
+      l.today_section_daily,
+      l.today_section_occasional,
+    ];
+    final unanswered = [
+      l.unanswered_missed,
+      l.unanswered_skipped,
+      if (amount) l.unanswered_value,
+    ];
+    final periodic = (negative || amount) && _goalPeriod != GoalPeriod.day;
+    final answer = _unanswered.index.clamp(0, unanswered.length - 1);
+
+    Future<void> pick(
+      String title,
+      List<String> options,
+      int index,
+      ValueChanged<int> onSelected,
+    ) => showOptionSheet(
+      context,
+      title: title,
+      options: options,
+      index: index,
+      onSelected: (i) => setState(() => onSelected(i)),
+    );
+
+    Future<void> askValue() async {
+      final v = await showNumberKeypadDialog(
+        context,
+        title: l.unanswered_value,
+        value: _unansweredValue,
+        decimals: true,
+      );
+      if (v != null && mounted) setState(() => _unansweredValue = v);
+    }
+
+    return [
+      if (negative || amount) ...[
+        const SizedBox(height: 10),
+        HabitOptionRow(
+          icon: LucideIcons.calendarRange,
+          title: l.goal_period,
+          subtitle: _goalPeriod == GoalPeriod.day
+              ? l.goal_period_sub_day
+              : negative
+              ? l.goal_period_sub_quit
+              : _scale
+              ? l.goal_period_sub_scale
+              : l.goal_period_sub_more,
+          value: periods[_goalPeriod.index],
+          color: _color,
+          onTap: () => pick(
+            l.goal_period,
+            periods,
+            _goalPeriod.index,
+            (i) => _goalPeriod = GoalPeriod.values[i],
+          ),
+        ),
+      ],
+      if (periodic) ...[
+        const SizedBox(height: 10),
+        HabitOptionRow(
+          icon: LucideIcons.moveHorizontal,
+          title: l.goal_window,
+          subtitle: l.goal_window_sub,
+          value: _rolling ? l.goal_window_rolling : l.goal_window_fixed,
+          color: _color,
+          onTap: () => pick(
+            l.goal_window,
+            [l.goal_window_fixed, l.goal_window_rolling],
+            _rolling ? 1 : 0,
+            (i) => _rolling = i == 1,
+          ),
+        ),
+      ],
+      if (negative && periodic) ...[
+        const SizedBox(height: 10),
+        HabitOptionRow(
+          icon: LucideIcons.shieldAlert,
+          title: l.goal_allowance,
+          subtitle: l.goal_period_sub_quit,
+          value: l.goal_allowance_value(_allowance),
+          color: _color,
+          onTap: () async {
+            final v = await showNumberKeypadDialog(
+              context,
+              title: l.goal_allowance,
+              value: _allowance.toDouble(),
+            );
+            if (v != null && mounted) {
+              setState(() => _allowance = v.round().clamp(0, 99));
+            }
+          },
+        ),
+      ],
+      const SizedBox(height: 10),
+      HabitOptionRow(
+        icon: LucideIcons.layoutList,
+        title: l.today_section,
+        subtitle: l.today_section_sub,
+        value: sections[_section.index],
+        color: _color,
+        onTap: () => pick(
+          l.today_section,
+          sections,
+          _section.index,
+          (i) => _section = HabitSection.values[i],
+        ),
+      ),
+      if (!negative && !periodic) ...[
+        const SizedBox(height: 10),
+        HabitOptionRow(
+          icon: LucideIcons.circleHelp,
+          title: l.unanswered,
+          subtitle: _unanswered == Unanswered.value && amount
+              ? l.unanswered_value_is(formatAmount(_unansweredValue))
+              : l.unanswered_sub,
+          value: unanswered[answer],
+          color: _color,
+          onTap: () async {
+            await pick(l.unanswered, unanswered, answer, (i) {
+              _unanswered = Unanswered.values[i];
+            });
+            if (_unanswered == Unanswered.value && mounted) await askValue();
+          },
+        ),
+      ],
     ];
   }
 
@@ -397,6 +546,12 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
   }
 
   String _snapshot() => jsonEncode([
+        _goalPeriod.name,
+        _rolling,
+        _allowance,
+        _section.name,
+        _unanswered.name,
+        _unansweredValue,
         _name.text,
         _description.text,
         _unitLabel.text,
@@ -610,6 +765,12 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
           minimumAmount: quantitative && !_atMost && !_noGoal ? _minimumAmount : 0,
           holdAmount: quantitative ? _holdAmount : 0,
           stackAfter: negative ? '' : _stackAfter,
+          goalPeriod: negative || quantitative ? _goalPeriod : GoalPeriod.day,
+          rollingWindow: _rolling,
+          allowance: negative ? _allowance : 0,
+          section: _section,
+          unanswered: negative ? Unanswered.missed : _unanswered,
+          unansweredValue: _unansweredValue,
           anySteps: substeps.isNotEmpty && _anySteps,
           stepsNeeded: _stepsNeeded.clamp(1, substeps.isEmpty ? 1 : substeps.length),
           difficulty: _difficulty,
@@ -675,6 +836,12 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
         holdAmount: quantitative ? _holdAmount : 0,
         stackAfter: negative ? '' : _stackAfter,
         special: template?.special ?? '',
+        goalPeriod: negative || quantitative ? _goalPeriod : GoalPeriod.day,
+        rollingWindow: _rolling,
+        allowance: negative ? _allowance : 0,
+        section: _section,
+        unanswered: negative ? Unanswered.missed : _unanswered,
+        unansweredValue: _unansweredValue,
         anySteps: substeps.isNotEmpty && _anySteps,
         stepsNeeded: _stepsNeeded.clamp(1, substeps.isEmpty ? 1 : substeps.length),
         difficulty: _difficulty,
@@ -900,6 +1067,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       const SizedBox(height: 26),
       SectionLabel(context.l10n.habit_kind),
       _goalCards(),
+      ..._trackingOptions(),
       if (_kindLocked) ...[
         const SizedBox(height: 10),
         NegativeHint(color: _color),
@@ -1202,6 +1370,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       const SizedBox(height: 16),
       SectionLabel(context.l10n.habit_kind),
       _goalCards(),
+      ..._trackingOptions(),
       if (_kindLocked) ...[
         const SizedBox(height: 8),
         FlagGroup(children: [
@@ -1676,6 +1845,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
             const SizedBox(height: 20),
             SectionLabel(context.l10n.habit_kind),
             _goalCards(),
+            ..._trackingOptions(),
             if (_kind == HabitKind.quantitative) ...[
               const SizedBox(height: 12),
               QuantitativeFields(

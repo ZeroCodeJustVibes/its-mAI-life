@@ -1,0 +1,165 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import 'package:flutter_test/flutter_test.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/habits/data/completion.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+
+import 'support/app_harness.dart';
+
+Habit _habit({
+  HabitKind kind = HabitKind.quantitative,
+  double target = 3,
+  bool atMost = false,
+  GoalPeriod period = GoalPeriod.week,
+  bool rolling = false,
+  int allowance = 0,
+  Map<int, double> logged = const {},
+  int daysOld = 70,
+  Unanswered unanswered = Unanswered.missed,
+  double unansweredValue = 0,
+  QuantKind quant = QuantKind.generic,
+}) {
+  final today = AppClock.today();
+  return testHabit(id: 'h', name: 'H', kind: kind, daysOld: daysOld).copyWith(
+    perDayTarget: target,
+    atMost: atMost,
+    goalPeriod: period,
+    rollingWindow: rolling,
+    allowance: allowance,
+    unanswered: unanswered,
+    unansweredValue: unansweredValue,
+    quantKind: quant,
+    completions: {
+      for (final MapEntry(key: ago, value: count) in logged.entries)
+        today.addDays(-ago).dayKey: Completion(
+          date: today.addDays(-ago).dayKey,
+          count: count,
+        ),
+    },
+  );
+}
+
+void main() {
+  useEmptyStore();
+
+  setUp(() => Habit.weekStart = DateTime.monday);
+
+  // Days ago that fall in this week, last week and the week before.
+  int ago(int weeksBack, int weekday) {
+    final today = AppClock.today();
+    final monday = today.startOfWeek(DateTime.monday);
+    final day = monday.addDays(-7 * weeksBack + weekday - 1);
+    return today.difference(day).inDays;
+  }
+
+  test('a weekly limit adds the week up', () {
+    final h = _habit(
+      atMost: true,
+      logged: {ago(1, 1): 1, ago(1, 3): 2, ago(2, 2): 4},
+    );
+    final lastWeekEnd = AppClock.today().addDays(-ago(1, 7));
+    expect(h.goalValue(lastWeekEnd, whole: true), 3);
+    expect(h.goalMetOn(lastWeekEnd, whole: true), isTrue);
+    final twoAgo = AppClock.today().addDays(-ago(2, 7));
+    expect(h.goalMetOn(twoAgo, whole: true), isFalse);
+    // The day it went over is red, the days before are fine.
+    expect(h.isCompletedOn(AppClock.today().addDays(-ago(2, 1))), isTrue);
+    expect(h.isCompletedOn(AppClock.today().addDays(-ago(2, 2))), isFalse);
+    // This week (nothing logged) and last week hold, two weeks ago broke.
+    expect(h.currentStreak, 2);
+  });
+
+  test('a weekly target counts weeks that reached it', () {
+    final h = _habit(
+      target: 10,
+      logged: {ago(1, 2): 6, ago(1, 5): 5, ago(2, 1): 3},
+    );
+    final lastWeek = AppClock.today().addDays(-ago(1, 7));
+    expect(h.goalMetOn(lastWeek, whole: true), isTrue);
+    // This week is still open, so it does not break the streak.
+    expect(h.currentStreak, 1);
+    expect(h.longestStreak, 1);
+  });
+
+  test('a quit habit with one slip a month', () {
+    final today = AppClock.today();
+    final firstOfMonth = DateTime(today.year, today.month, 1);
+    final slip = today.difference(firstOfMonth).inDays;
+    final h = _habit(
+      kind: HabitKind.negative,
+      period: GoalPeriod.month,
+      allowance: 1,
+      logged: {slip: 1},
+    );
+    expect(h.goalValue(today), 1);
+    expect(h.goalMetOn(today), isTrue);
+    expect(h.isCompletedOn(today), isTrue);
+    final twice = _habit(
+      kind: HabitKind.negative,
+      period: GoalPeriod.month,
+      allowance: 1,
+      logged: {slip: 1, 0: 1},
+    );
+    if (slip > 0) expect(twice.goalMetOn(today), isFalse);
+  });
+
+  test('a rolling window looks at the last seven days', () {
+    final h = _habit(atMost: true, rolling: true, logged: {2: 2, 9: 5});
+    final today = AppClock.today();
+    expect(h.goalWindow(today).$1, today.addDays(-6));
+    expect(h.goalValue(today), 2);
+    expect(h.goalMetOn(today.addDays(-9)), isFalse);
+    // The 5 nine days ago spoils every window up to three days ago.
+    expect(h.currentStreak, 3);
+  });
+
+  test('a scale goal looks at the average', () {
+    final h = _habit(
+      target: 4,
+      quant: QuantKind.scale,
+      logged: {ago(1, 1): 5, ago(1, 2): 3, ago(1, 3): 5},
+    );
+    final lastWeek = AppClock.today().addDays(-ago(1, 7));
+    expect(h.goalValue(lastWeek, whole: true), closeTo(4.33, 0.01));
+    expect(h.goalMetOn(lastWeek, whole: true), isTrue);
+  });
+
+  test('unanswered days can count as a value or be skipped', () {
+    final under = _habit(
+      atMost: true,
+      period: GoalPeriod.day,
+      unanswered: Unanswered.value,
+      daysOld: 5,
+    );
+    final yesterday = AppClock.today().addDays(-1);
+    expect(under.amountOn(yesterday), 0);
+    expect(under.isCompletedOn(yesterday), isTrue);
+    expect(under.longestStreak, greaterThanOrEqualTo(5));
+
+    final skip = testHabit(
+      id: 's',
+      name: 'S',
+      daysOld: 5,
+      done: [AppClock.today().addDays(-4)],
+    ).copyWith(unanswered: Unanswered.skipped);
+    expect(skip.isNeutralOn(yesterday), isTrue);
+    expect(skip.longestStreak, 1);
+  });
+
+  test('the new fields survive a round trip', () {
+    final h = _habit(
+      period: GoalPeriod.month,
+      rolling: true,
+      allowance: 2,
+      unanswered: Unanswered.value,
+      unansweredValue: 1.5,
+    ).copyWith(section: HabitSection.occasional);
+    final back = Habit.fromMap(h.toMap());
+    expect(back.goalPeriod, GoalPeriod.month);
+    expect(back.rollingWindow, isTrue);
+    expect(back.allowance, 2);
+    expect(back.section, HabitSection.occasional);
+    expect(back.unanswered, Unanswered.value);
+    expect(back.unansweredValue, 1.5);
+  });
+}

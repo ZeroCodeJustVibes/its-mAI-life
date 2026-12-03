@@ -9,6 +9,7 @@ import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
 import 'package:its_mai_life/core/widgets/number_keypad_dialog.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_goal_cards.dart';
 import 'package:its_mai_life/features/habits/data/quant_progress.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/habits/widgets/check_seal.dart';
@@ -52,8 +53,9 @@ class QuantitativeProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final today = AppClock.now();
     final count = habit.completions[today.dayKey]?.count ?? 0;
+    final shown = habit.shownAmount(today);
     final ratio =
-        habit.perDayTarget <= 0 ? 0.0 : (count / habit.perDayTarget).clamp(0.0, 1.0);
+        habit.perDayTarget <= 0 ? 0.0 : (shown / habit.perDayTarget).clamp(0.0, 1.0);
     final controller = context.read<HabitsController>();
 
     Future<void> add(double delta) async {
@@ -108,21 +110,21 @@ class QuantitativeProgress extends StatelessWidget {
           children: [
             switch (habit.hasGoal ? habit.quantKind : QuantKind.generic) {
               QuantKind.water =>
-                _WaterCups(count: count, target: habit.perDayTarget),
+                _WaterCups(count: shown, target: habit.perDayTarget),
               QuantKind.reading =>
-                ReadingBooks(habit: habit, ratio: ratio, count: count),
+                ReadingBooks(habit: habit, ratio: ratio, count: shown),
               QuantKind.time => _Stopwatch(
-                  progress: habit.progressFor(count),
+                  progress: habit.progressFor(shown),
                   color: habit.color.shownIn(context),
                 ),
               QuantKind.generic when habit.readsSteps && habit.hasGoal =>
                 _StepsTrail(
                   ratio: ratio,
-                  color: habit.progressFor(count)
+                  color: habit.progressFor(shown)
                       .solidColor(habit.color.shownIn(context)),
                 ),
               QuantKind.generic || QuantKind.scale => _GenericRing(
-                  progress: habit.progressFor(count),
+                  progress: habit.progressFor(shown),
                   color: habit.color.shownIn(context),
                 ),
             },
@@ -138,11 +140,13 @@ class QuantitativeProgress extends StatelessWidget {
                     children: [
                       Text(
                         habit.hasGoal
-                            ? '${habit.amountText(count)} / '
+                            ? '${habit.amountText(shown)} / '
                                 '${habit.amountText(habit.perDayTarget)}'
                                 '${habit.isTimeAmount ? '' : ' ${habit.unitLabel}'}'
-                            : '${habit.amountText(count)}'
-                                '${habit.isTimeAmount ? '' : ' ${habit.unitLabel}'}',
+                                '${habit.hasPeriodGoal ? ' ${periodLabel(context, habit)}' : ''}'
+                            : '${habit.amountText(shown)}'
+                                '${habit.isTimeAmount ? '' : ' ${habit.unitLabel}'}'
+                                '${habit.hasPeriodGoal ? ' ${periodLabel(context, habit)}' : ''}',
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w800,

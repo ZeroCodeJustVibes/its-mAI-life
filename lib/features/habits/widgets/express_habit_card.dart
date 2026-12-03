@@ -280,7 +280,7 @@ class _QuantWave extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final count = habit.completions[AppClock.now().dayKey]?.count ?? 0;
+    final count = habit.shownAmount(AppClock.now());
     final progress = habit.progressFor(count);
     final tint = progress.activeColor(habit.color.shownIn(context));
     final unit = habit.isTimeAmount || habit.unitLabel.isEmpty
@@ -398,7 +398,7 @@ class ExpressAction extends StatelessWidget {
       HabitKind.quantitative => (
         LucideIcons.plus,
         habit
-            .progressFor(habit.completions[today.dayKey]?.count ?? 0)
+            .progressFor(habit.shownAmount(today))
             .activeColor(habit.color.shownIn(context)),
         () => _addAmount(context),
       ),
