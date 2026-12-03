@@ -9,7 +9,17 @@ import android.health.connect.HealthConnectException
 import android.health.connect.HealthConnectManager
 import android.health.connect.HealthPermissions
 import android.health.connect.TimeInstantRangeFilter
+import android.health.connect.ReadRecordsRequestUsingFilters
+import android.health.connect.ReadRecordsResponse
+import android.health.connect.datatypes.ActiveCaloriesBurnedRecord
+import android.health.connect.datatypes.AggregationType
+import android.health.connect.datatypes.DistanceRecord
+import android.health.connect.datatypes.ExerciseSessionRecord
+import android.health.connect.datatypes.HeartRateRecord
+import android.health.connect.datatypes.RestingHeartRateRecord
+import android.health.connect.datatypes.SleepSessionRecord
 import android.health.connect.datatypes.StepsRecord
+import android.health.connect.datatypes.TotalCaloriesBurnedRecord
 import android.os.Build
 import android.os.OutcomeReceiver
 import androidx.annotation.RequiresApi
@@ -32,10 +42,14 @@ object HealthBridge {
                 return@setMethodCallHandler
             }
             when (call.method) {
-                "status" -> result.success(status(activity))
-                "request" -> request(activity, result)
+                "status" -> result.success(status(activity, kindsOf(call.argument<List<String>>("kinds"))))
+                "request" -> request(activity, kindsOf(call.argument<List<String>>("kinds")), result)
                 "openSettings" -> result.success(openSettings(activity))
                 "readSteps" -> readSteps(activity, call.argument<List<List<Number>>>("ranges").orEmpty(), result)
+                // its mAI life: sleep, heart rate and workouts.
+                "readSleep" -> readSleep(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
+                "readHeart" -> readHeart(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
+                "readExercise" -> readExercise(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
                 else -> result.notImplemented()
             }
         }
@@ -55,19 +69,239 @@ object HealthBridge {
         return true
     }
 
+    private fun millis(value: Number?): Long = value?.toLong() ?: 0L
+
+    /// Permissions per data kind. Without kinds only steps are asked for, as
+    /// in Streak.
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-    private fun status(activity: Activity): String = when {
+    private fun kindsOf(kinds: List<String>?): Array<String> {
+        val list = kinds ?: listOf("steps")
+        return list.flatMap { kind ->
+            when (kind) {
+                "steps" -> listOf(HealthPermissions.READ_STEPS)
+                "sleep" -> listOf(HealthPermissions.READ_SLEEP)
+                "heart" -> listOf(HealthPermissions.READ_HEART_RATE, HealthPermissions.READ_RESTING_HEART_RATE)
+                "exercise" -> listOf(
+                    HealthPermissions.READ_EXERCISE,
+                    HealthPermissions.READ_DISTANCE,
+                    HealthPermissions.READ_TOTAL_CALORIES_BURNED,
+                    HealthPermissions.READ_ACTIVE_CALORIES_BURNED,
+                )
+                else -> emptyList()
+            }
+        }.distinct().toTypedArray()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun granted(activity: Activity, permission: String): Boolean =
+        activity.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun status(activity: Activity, permissions: Array<String> = arrayOf(HealthPermissions.READ_STEPS)): String = when {
         activity.getSystemService(HealthConnectManager::class.java) == null -> "unsupported"
-        activity.checkSelfPermission(HealthPermissions.READ_STEPS) == PackageManager.PERMISSION_GRANTED -> "granted"
+        permissions.all { granted(activity, it) } -> "granted"
         else -> "denied"
     }
 
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-    private fun request(activity: Activity, result: MethodChannel.Result) {
-        if (status(activity) == "granted") return result.success(true)
+    private fun request(activity: Activity, permissions: Array<String>, result: MethodChannel.Result) {
+        if (status(activity, permissions) == "granted") return result.success(true)
         pending?.success(false)
         pending = result
-        try { activity.requestPermissions(arrayOf(HealthPermissions.READ_STEPS), REQUEST_CODE) } catch (e: Exception) { pending = null; result.success(false) }
+        try { activity.requestPermissions(permissions, REQUEST_CODE) } catch (e: Exception) { pending = null; result.success(false) }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun range(start: Long, end: Long) = TimeInstantRangeFilter.Builder()
+        .setStartTime(Instant.ofEpochMilli(start))
+        .setEndTime(Instant.ofEpochMilli(end))
+        .build()
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun <T : Any> aggregate(
+        activity: Activity,
+        manager: HealthConnectManager,
+        type: AggregationType<T>,
+        start: Long,
+        end: Long,
+        done: (T?) -> Unit,
+    ) {
+        val request = AggregateRecordsRequest.Builder<T>(range(start, end))
+            .addAggregationType(type)
+            .build()
+        try {
+            manager.aggregate(
+                request,
+                activity.mainExecutor,
+                object : OutcomeReceiver<AggregateRecordsResponse<T>, HealthConnectException> {
+                    override fun onResult(response: AggregateRecordsResponse<T>) {
+                        done(response.get(type))
+                    }
+
+                    override fun onError(error: HealthConnectException) {
+                        done(null)
+                    }
+                },
+            )
+        } catch (e: Exception) {
+            done(null)
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun <T : android.health.connect.datatypes.Record> read(
+        activity: Activity,
+        manager: HealthConnectManager,
+        type: Class<T>,
+        start: Long,
+        end: Long,
+        done: (List<T>?) -> Unit,
+    ) {
+        val request = ReadRecordsRequestUsingFilters.Builder(type)
+            .setTimeRangeFilter(range(start, end))
+            .setPageSize(200)
+            .build()
+        try {
+            manager.readRecords(
+                request,
+                activity.mainExecutor,
+                object : OutcomeReceiver<ReadRecordsResponse<T>, HealthConnectException> {
+                    override fun onResult(response: ReadRecordsResponse<T>) {
+                        done(response.records)
+                    }
+
+                    override fun onError(error: HealthConnectException) {
+                        done(null)
+                    }
+                },
+            )
+        } catch (e: Exception) {
+            done(null)
+        }
+    }
+
+    /// Sleep sessions that end inside the range, with their stages.
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun readSleep(activity: Activity, start: Long, end: Long, result: MethodChannel.Result) {
+        val manager = activity.getSystemService(HealthConnectManager::class.java)
+        if (manager == null || !granted(activity, HealthPermissions.READ_SLEEP)) return result.success(null)
+        read(activity, manager, SleepSessionRecord::class.java, start, end) { records ->
+            result.success(records?.map { r ->
+                mapOf(
+                    "start" to r.startTime.toEpochMilli(),
+                    "end" to r.endTime.toEpochMilli(),
+                    "source" to r.metadata.dataOrigin.packageName,
+                    "stages" to r.stages.map { st ->
+                        mapOf(
+                            "start" to st.startTime.toEpochMilli(),
+                            "end" to st.endTime.toEpochMilli(),
+                            "type" to st.type,
+                        )
+                    },
+                )
+            })
+        }
+    }
+
+    /// Average, lowest and highest heart rate and the resting heart rate.
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun readHeart(activity: Activity, start: Long, end: Long, result: MethodChannel.Result) {
+        val manager = activity.getSystemService(HealthConnectManager::class.java)
+        if (manager == null || !granted(activity, HealthPermissions.READ_HEART_RATE)) return result.success(null)
+        val out = HashMap<String, Any?>()
+        val types = listOf(
+            "avg" to HeartRateRecord.BPM_AVG,
+            "min" to HeartRateRecord.BPM_MIN,
+            "max" to HeartRateRecord.BPM_MAX,
+        )
+        val resting = granted(activity, HealthPermissions.READ_RESTING_HEART_RATE)
+        val left = AtomicInteger(types.size + if (resting) 1 else 0)
+        fun finish() {
+            if (left.decrementAndGet() == 0) result.success(out)
+        }
+        types.forEach { (key, type) ->
+            aggregate(activity, manager, type, start, end) { value ->
+                out[key] = value
+                finish()
+            }
+        }
+        if (resting) {
+            aggregate(activity, manager, RestingHeartRateRecord.BPM_AVG, start, end) { value ->
+                out["resting"] = value
+                finish()
+            }
+        }
+    }
+
+    /// Workouts in the range with distance, energy, steps and heart rate.
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun readExercise(activity: Activity, start: Long, end: Long, result: MethodChannel.Result) {
+        val manager = activity.getSystemService(HealthConnectManager::class.java)
+        if (manager == null || !granted(activity, HealthPermissions.READ_EXERCISE)) return result.success(null)
+        read(activity, manager, ExerciseSessionRecord::class.java, start, end) { records ->
+            if (records == null) return@read result.success(null)
+            val sessions = records.take(60)
+            if (sessions.isEmpty()) return@read result.success(emptyList<Any>())
+            val out = sessions.map { r ->
+                hashMapOf<String, Any?>(
+                    "id" to r.metadata.id,
+                    "start" to r.startTime.toEpochMilli(),
+                    "end" to r.endTime.toEpochMilli(),
+                    "type" to r.exerciseType,
+                    "title" to r.title?.toString(),
+                    "source" to r.metadata.dataOrigin.packageName,
+                )
+            }
+            val perSession = 6
+            val left = AtomicInteger(sessions.size * perSession)
+            fun finish() {
+                if (left.decrementAndGet() == 0) result.success(out)
+            }
+            sessions.forEachIndexed { i, r ->
+                val s = r.startTime.toEpochMilli()
+                val e = r.endTime.toEpochMilli()
+                val map = out[i]
+                fun opt(permission: String, block: () -> Unit) {
+                    if (granted(activity, permission)) block() else finish()
+                }
+                opt(HealthPermissions.READ_DISTANCE) {
+                    aggregate(activity, manager, DistanceRecord.DISTANCE_TOTAL, s, e) { v ->
+                        map["meters"] = v?.inMeters
+                        finish()
+                    }
+                }
+                opt(HealthPermissions.READ_TOTAL_CALORIES_BURNED) {
+                    aggregate(activity, manager, TotalCaloriesBurnedRecord.ENERGY_TOTAL, s, e) { v ->
+                        map["kcal"] = v?.inCalories?.div(1000.0)
+                        finish()
+                    }
+                }
+                opt(HealthPermissions.READ_ACTIVE_CALORIES_BURNED) {
+                    aggregate(activity, manager, ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL, s, e) { v ->
+                        map["activeKcal"] = v?.inCalories?.div(1000.0)
+                        finish()
+                    }
+                }
+                opt(HealthPermissions.READ_STEPS) {
+                    aggregate(activity, manager, StepsRecord.STEPS_COUNT_TOTAL, s, e) { v ->
+                        map["steps"] = v
+                        finish()
+                    }
+                }
+                opt(HealthPermissions.READ_HEART_RATE) {
+                    aggregate(activity, manager, HeartRateRecord.BPM_AVG, s, e) { v ->
+                        map["avgHr"] = v
+                        finish()
+                    }
+                }
+                opt(HealthPermissions.READ_HEART_RATE) {
+                    aggregate(activity, manager, HeartRateRecord.BPM_MAX, s, e) { v ->
+                        map["maxHr"] = v
+                        finish()
+                    }
+                }
+            }
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)

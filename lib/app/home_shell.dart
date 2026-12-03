@@ -40,6 +40,7 @@ import 'package:its_mai_life/features/todos/pages/todos_page.dart';
 import 'package:its_mai_life/features/todos/state/todos_controller.dart';
 import 'package:its_mai_life/services/auto_sync.dart';
 import 'package:its_mai_life/services/health_steps.dart';
+import 'package:its_mai_life/services/health_sync.dart';
 import 'package:its_mai_life/services/home_widget_service.dart';
 import 'package:its_mai_life/services/widget_action_service.dart';
 
@@ -139,6 +140,7 @@ class _HomeShellState extends State<HomeShell>
     habits.tellMilestones();
     WidgetsBinding.instance.addPostFrameCallback((_) => _announceChances());
     unawaited(HealthSteps.sync(habits));
+    unawaited(HealthSync.sync(habits));
     final settings = context.read<SettingsController>();
     AutoSync.start(
       enabled: () => settings.syncsFolder,
@@ -322,6 +324,7 @@ class _HomeShellState extends State<HomeShell>
       habits.refresh().then((_) {
         _announceChances();
         HomeWidgetService.sync(habits.asMap);
+        unawaited(HealthSync.sync(habits));
         return HealthSteps.sync(habits);
       });
       context.read<TodosController>().refresh();

@@ -2087,11 +2087,11 @@
   "health_steps_denied": "its mAI life can't read your steps without permission",
   "health_permission": "Permission",
   "health_unit_steps": "steps",
-  "health_intro": "its mAI life only reads your step count, so your step habits fill in by themselves.",
+  "health_intro": "Health Connect gathers data from your watch or band and other apps, for example Gadgetbridge (in versions that support it), Fitbit, Garmin Connect or Samsung Health. Each kind is only read after you allow it, and nothing leaves your phone.",
   "health_point_read": "It only reads steps. It never reads anything else and never writes to Health Connect.",
   "health_point_local": "Your health data stays on your phone. It is only sent anywhere if you turn on sync.",
   "health_point_off": "You can turn it off at any time, in the habit or in Health Connect.",
-  "health_manage": "Manage permission",
+  "health_manage": "Manage permissions",
   "performance": "Performance",
   "performance_sub": "Lighter app for older or low-end phones",
   "glass_effects": "Glass effects",
@@ -2808,5 +2808,49 @@
     }
   },
   "webdav_never": "Not synced yet",
-  "webdav_private": "The password is stored only on this device and is never part of a backup."
+  "webdav_private": "The password is stored only on this device and is never part of a backup.",
+  "health_title": "Health Connect",
+  "health_sub": "Sleep, heart rate, steps and workouts from your watch",
+  "health_unsupported": "Health Connect needs Android 14 or newer.",
+  "health_kind_steps": "Steps",
+  "health_kind_sleep": "Sleep",
+  "health_kind_heart": "Heart rate",
+  "health_kind_exercise": "Workouts",
+  "health_kind_steps_sub": "For step habits",
+  "health_kind_sleep_sub": "Fills your Sleep habit with time asleep",
+  "health_kind_heart_sub": "Resting heart rate and workout heart rate",
+  "health_kind_exercise_sub": "Imports workouts with distance, energy and heart rate",
+  "health_allow": "Allow",
+  "health_allowed": "Allowed",
+  "health_last_night": "Last night",
+  "health_resting_today": "Resting heart rate",
+  "health_recent_workouts": "Workouts this week",
+  "health_none": "No data yet",
+  "health_sleep_value": "{asleep} asleep · {inBed} in bed",
+  "@health_sleep_value": {
+    "placeholders": {
+      "asleep": {
+        "type": "String"
+      },
+      "inBed": {
+        "type": "String"
+      }
+    }
+  },
+  "sport_running": "Running",
+  "sport_walking": "Walking",
+  "sport_hiking": "Hiking",
+  "sport_cycling": "Cycling",
+  "sport_swimming": "Swimming",
+  "sport_climbing": "Climbing / bouldering",
+  "sport_strength": "Strength",
+  "sport_hiit": "HIIT / circuit",
+  "sport_yoga": "Yoga / stretching",
+  "sport_rowing": "Rowing / paddling",
+  "sport_skiing": "Skiing / snowboarding",
+  "sport_team": "Team sport",
+  "sport_racket": "Racket sport",
+  "sport_martial_arts": "Martial arts / boxing",
+  "sport_dancing": "Dancing",
+  "sport_other": "Other workout"
 }

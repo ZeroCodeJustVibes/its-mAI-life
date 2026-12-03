@@ -392,6 +392,16 @@ class HabitsController extends ChangeNotifier {
     await _apply(habit, completions);
   }
 
+  /// Raises the logged amounts from a health source (sleep minutes, resting
+  /// heart rate…). A bigger amount the user entered by hand is kept.
+  Future<void> logHealth(String id, Map<DateTime, double> counts) async {
+    final habit = _habits[id];
+    if (habit == null || habit.kind != HabitKind.quantitative) return;
+    final completions = CompletionOps.raiseCounts(habit, counts);
+    if (identical(completions, habit.completions)) return;
+    await _apply(habit, completions);
+  }
+
   Future<void> setStep(
     String id,
     DateTime date,

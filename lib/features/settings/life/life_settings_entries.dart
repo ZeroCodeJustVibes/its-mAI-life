@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
 import 'package:its_mai_life/features/motivation/pages/motivation_page.dart';
+import 'package:its_mai_life/features/profile/pages/health_page.dart';
 import 'package:its_mai_life/features/profile/pages/profile_page.dart';
 import 'package:its_mai_life/features/sync/pages/webdav_page.dart';
 
@@ -23,6 +24,12 @@ List<LifeSettingsEntry> lifeSettingsEntries(BuildContext context) {
       title: l.profile_title,
       subtitle: l.profile_sub,
       page: () => const ProfilePage(),
+    ),
+    (
+      icon: LucideIcons.heartPulse,
+      title: l.health_title,
+      subtitle: l.health_sub,
+      page: () => const HealthPage(),
     ),
     (
       icon: LucideIcons.trophy,
