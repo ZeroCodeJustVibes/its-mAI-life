@@ -4,6 +4,7 @@ import 'package:its_mai_life/core/widgets/keep_built.dart';
 import 'package:its_mai_life/core/extensions/inset_extensions.dart';
 import 'package:its_mai_life/core/widgets/pane_mark.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_list_rows.dart';
 import 'package:its_mai_life/features/habits/widgets/grid_habit_cards.dart';
 import 'package:its_mai_life/features/habits/widgets/habit_entrance.dart';
 import 'package:its_mai_life/features/habits/widgets/habit_heatmap.dart';
@@ -25,7 +26,11 @@ class MinimalHabitList extends StatelessWidget {
     this.leaving = const {},
     this.fold,
     this.more = const [],
+    this.breaks = const {},
   });
+
+  /// Group headers, shown before the habit at each index.
+  final Map<int, Widget> breaks;
 
   static EdgeInsets _padding(BuildContext context) =>
       context.pagePadding(16, 8, 16, 104);
@@ -64,12 +69,19 @@ class MinimalHabitList extends StatelessWidget {
   }
 
   Widget _list(BuildContext context) {
+    final rows = habitRows(habits.length, breaks);
     return ListView.builder(
       padding: _padding(context),
-      itemCount: habits.length + 1 + (fold == null ? 0 : 1 + more.length),
+      itemCount: rows.length + 1 + (fold == null ? 0 : 1 + more.length),
       itemBuilder: (context, index) {
         if (index == 0) return _Cascade(index: 0, child: header);
-        final i = index - 1;
+        final row = index - 1;
+        if (row < rows.length && rows[row].header != null) {
+          return _Cascade(index: index, child: rows[row].header!);
+        }
+        final i = row < rows.length
+            ? rows[row].habit
+            : row - rows.length + habits.length;
         if (i == habits.length) return _Cascade(index: index, child: fold!);
         final habit = i > habits.length ? more[i - habits.length - 1] : habits[i];
         return _Cascade(

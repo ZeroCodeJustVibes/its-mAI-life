@@ -9,6 +9,7 @@ import 'package:its_mai_life/core/extensions/inset_extensions.dart';
 import 'package:its_mai_life/core/utils/responsive.dart';
 import 'package:its_mai_life/core/widgets/pane_mark.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_list_rows.dart';
 import 'package:its_mai_life/features/habits/widgets/express_habit_card.dart';
 import 'package:its_mai_life/features/habits/widgets/habit_entrance.dart';
 import 'package:its_mai_life/features/habits/widgets/habit_grid.dart';
@@ -33,7 +34,11 @@ class ExpressHabitList extends StatelessWidget {
     this.leaving = const {},
     this.fold,
     this.more = const [],
+    this.breaks = const {},
   });
+
+  /// Group headers, shown before the habit at each index.
+  final Map<int, Widget> breaks;
 
   final List<Habit> habits;
   final HeatmapMode mode;
@@ -111,9 +116,10 @@ class ExpressHabitList extends StatelessWidget {
   }
 
   Widget _list(BuildContext context) {
+    final rows = habitRows(habits.length, reordering ? const {} : breaks);
     return ReorderableListView.builder(
       padding: context.pagePadding(16, 4, 16, 128),
-      itemCount: habits.length + (fold == null ? 0 : 1 + more.length),
+      itemCount: rows.length + (fold == null ? 0 : 1 + more.length),
       buildDefaultDragHandles: false,
       header: header,
       onReorder: (oldIndex, newIndex) {
@@ -126,7 +132,16 @@ class ExpressHabitList extends StatelessWidget {
           child: Material(color: Colors.transparent, child: child),
         ),
       ),
-      itemBuilder: (context, index) {
+      itemBuilder: (context, row) {
+        if (row < rows.length && rows[row].header != null) {
+          return KeyedSubtree(
+            key: ValueKey('break-$row'),
+            child: rows[row].header!,
+          );
+        }
+        final index = row < rows.length
+            ? rows[row].habit
+            : row - rows.length + habits.length;
         if (index == habits.length) {
           return KeyedSubtree(key: const ValueKey('fold'), child: fold!);
         }

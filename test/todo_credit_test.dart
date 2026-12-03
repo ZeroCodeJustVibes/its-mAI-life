@@ -177,7 +177,11 @@ void main() {
 
       await tester.enterText(find.byType(TextField).first, 'Read one book');
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Count to-dos'));
+      await tester.scrollUntilVisible(
+        find.text('Count to-dos'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Count to-dos'));
       await tester.pumpAndSettle();

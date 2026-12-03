@@ -154,6 +154,22 @@ class _TodayFilterSheetState extends State<_TodayFilterSheet> {
               value: settings.hideDone,
               onChanged: settings.setHideDone,
             ),
+            const SizedBox(height: 18),
+            _FilterRow(
+              icon: LucideIcons.rows3,
+              title: context.l10n.today_sections_title,
+              subtitle: context.l10n.today_sections_sub,
+              value: settings.todaySections,
+              onChanged: settings.setTodaySections,
+            ),
+            const SizedBox(height: 18),
+            _FilterRow(
+              icon: LucideIcons.folders,
+              title: context.l10n.today_group_title,
+              subtitle: context.l10n.today_group_sub,
+              value: settings.groupByCategory,
+              onChanged: settings.setGroupByCategory,
+            ),
             if (tracked || settings.hideTracking) ...[
               const SizedBox(height: 18),
               _FilterRow(

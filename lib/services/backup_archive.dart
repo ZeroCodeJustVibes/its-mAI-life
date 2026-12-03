@@ -94,6 +94,8 @@ const backupSettingKeys = {
   'hideTracking',
   'systemFont',
   'hideClean',
+  'todaySections',
+  'groupByCategory',
   'todoLowFirst',
   'todoFolders',
   'todoSortBy',

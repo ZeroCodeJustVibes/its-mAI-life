@@ -35,6 +35,7 @@ import 'package:its_mai_life/features/habits/pages/habit_form_page.dart';
 import 'package:its_mai_life/features/habits/pages/note_editor_page.dart';
 import 'package:its_mai_life/features/focus/widgets/focus_pill.dart';
 import 'package:its_mai_life/features/habits/state/categories_controller.dart';
+import 'package:its_mai_life/features/habits/widgets/today_sections.dart';
 import 'package:its_mai_life/features/habits/widgets/category_editor_sheet.dart';
 import 'package:its_mai_life/features/habits/widgets/past_check_notice.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
@@ -724,9 +725,23 @@ class _HomePageState extends State<HomePage> with ShortcutHost {
                       .where((h) => !h.isPausedOn(today))
                       .toList()
                   : filtered;
-              final visible = _reordering || !sortCompletedLast
+              final sorted = _reordering || !sortCompletedLast
                   ? shown
                   : _completedLast(shown);
+              // Sections and groups only while the full list is on screen.
+              final grouping = !_reordering &&
+                  _category == null &&
+                  needle.isEmpty;
+              final layout = grouping
+                  ? todayLayout(
+                      context,
+                      sorted,
+                      sections: settings.todaySections,
+                      byCategory: settings.groupByCategory,
+                      categories: categories,
+                    )
+                  : (habits: sorted, breaks: const <int, Widget>{});
+              final visible = layout.habits;
               _visible = visible;
               final hidden = _reordering ||
                       !(todayFiltered(settings) || settings.hideDone)
@@ -901,6 +916,7 @@ class _HomePageState extends State<HomePage> with ShortcutHost {
                 child: express
                     ? ExpressHabitList(
                         habits: visible,
+                        breaks: layout.breaks,
                         mode: _mode,
                         reordering: _reordering,
                         header: headed,
@@ -919,6 +935,7 @@ class _HomePageState extends State<HomePage> with ShortcutHost {
                     : minimal && !_reordering
                     ? MinimalHabitList(
                         habits: visible,
+                        breaks: layout.breaks,
                         mode: _mode,
                         header: headed,
                         fold: fold,
@@ -933,6 +950,7 @@ class _HomePageState extends State<HomePage> with ShortcutHost {
                       )
                     : ClassicHabitList(
                         habits: visible,
+                        breaks: layout.breaks,
                         mode: _mode,
                         reordering: _reordering,
                         header: headed,

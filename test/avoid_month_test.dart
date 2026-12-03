@@ -37,8 +37,8 @@ void main() {
     final clean = lastDay - 10 + 1 - 2;
     expect(data.cleanDays, clean);
     expect(data.relapses, 3);
-    expect(data.saved, clean * 10);
-    expect(data.spent, 20);
+    // its mAI life does not track money, so nothing is saved or spent.
+    expect(data.saved, 0);
   });
 
   test('a month before the habit existed is empty', () {
@@ -53,12 +53,12 @@ void main() {
     expect(data.cleanDays, today.day);
   });
 
-  test('a relapse takes the cost per day unless told otherwise', () {
+  test('a relapse stores no cost, the old fields still load', () {
     final logged = CompletionOps.logRelapse(habit, today);
-    expect(logged[today.dayKey]!.spent, 10);
-    final typed = CompletionOps.logRelapse(habit, today, spent: 42);
-    expect(typed[today.dayKey]!.spent, 42);
-    final stored = Completion.fromMap(typed[today.dayKey]!.toMap());
+    expect(logged[today.dayKey]!.spent, 0);
+    final stored = Completion.fromMap(
+      Completion(date: today.dayKey, spent: 42).toMap(),
+    );
     expect(stored.spent, 42);
     expect(Habit.fromMap(habit.toMap()).cleanGoal, 7);
     expect(Habit.fromMap(habit.toMap()).trackSpent, isTrue);

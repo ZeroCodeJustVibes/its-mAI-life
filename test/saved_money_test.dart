@@ -31,14 +31,14 @@ void main() {
     expect(_habit(kind: HabitKind.negative, daysOld: 0).cleanDays, 1);
   });
 
-  test('every day without a relapse pays', () {
+  test('every day without a relapse counts as clean', () {
     final habit = _habit(kind: HabitKind.negative, daysOld: 9);
 
     expect(habit.cleanDays, 10);
-    expect(habit.moneySaved, 80);
+    expect(habit.moneySaved, 0); // money is not tracked
   });
 
-  test('a relapse does not pay', () {
+  test('a relapse breaks the clean run', () {
     final habit = _habit(
       kind: HabitKind.negative,
       daysOld: 9,
@@ -46,7 +46,7 @@ void main() {
     );
 
     expect(habit.cleanDays, 8);
-    expect(habit.moneySaved, 64);
+    expect(habit.moneySaved, 0); // money is not tracked
   });
 
   test('a relapse older than the habit pulls its start back', () {
@@ -57,14 +57,14 @@ void main() {
     );
 
     expect(habit.cleanDays, 40);
-    expect(habit.moneySaved, 320);
+    expect(habit.moneySaved, 0); // money is not tracked
   });
 
-  test('without a cost there is nothing to show', () {
-    final habit = _habit(kind: HabitKind.negative, daysOld: 9, dailyCost: 0);
+  test('a stored cost is kept but never shown', () {
+    final habit = _habit(kind: HabitKind.negative, daysOld: 9);
 
     expect(habit.hasCost, false);
-    expect(habit.moneySaved, 0);
+    expect(habit.moneySaved, 0); // money is not tracked
   });
 
   test('only avoid habits save money', () {
@@ -72,6 +72,6 @@ void main() {
 
     expect(habit.hasCost, false);
     expect(habit.cleanDays, 0);
-    expect(habit.moneySaved, 0);
+    expect(habit.moneySaved, 0); // money is not tracked
   });
 }

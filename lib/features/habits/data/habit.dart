@@ -574,6 +574,17 @@ class Habit {
       ? goalValue(date)
       : completions[date.dayKey]?.count ?? 0;
 
+  /// Where the habit sits on Today: answered every day, or logged when it
+  /// happens. Auto puts quits, tracking and stay-under period limits in the
+  /// second group.
+  HabitSection get todaySection {
+    if (section != HabitSection.auto) return section;
+    final occasional = kind == HabitKind.negative ||
+        (tracking && !isScale) ||
+        (capsAmount && hasPeriodGoal);
+    return occasional ? HabitSection.occasional : HabitSection.daily;
+  }
+
   bool get hasPeriodGoal =>
       goalPeriod != GoalPeriod.day &&
       (kind == HabitKind.quantitative || kind == HabitKind.negative);

@@ -1303,5 +1303,12 @@
       }
     }
   },
-  "end_of_day": "Ende des Tages"
+  "end_of_day": "Ende des Tages",
+  "today_head_daily": "Jeden Tag",
+  "today_head_occasional": "Wenn es passiert",
+  "today_group_none": "Ohne Gruppe",
+  "today_sections_title": "In Abschnitte teilen",
+  "today_sections_sub": "Tägliche Gewohnheiten oben, gelegentliche darunter",
+  "today_group_title": "Nach Kategorie gruppieren",
+  "today_group_sub": "Eine Überschrift pro Kategorie zeigen"
 }

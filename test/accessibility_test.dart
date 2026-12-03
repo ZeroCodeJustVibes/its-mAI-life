@@ -31,6 +31,12 @@ void main() {
 
     expect(find.bySemanticsLabel('Mark Read as not done'), findsOneWidget);
     expect(find.bySemanticsLabel('Add to Water'), findsOneWidget);
+    // Quits sit in the "When it happens" section further down.
+    await tester.scrollUntilVisible(
+      find.bySemanticsLabel('Log a relapse for No sugar'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.bySemanticsLabel('Log a relapse for No sugar'), findsOneWidget);
   });
 

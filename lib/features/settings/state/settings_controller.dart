@@ -102,6 +102,8 @@ class SettingsController extends ChangeNotifier {
     _pastFirst = LocalStore.setting('pastFirst', false);
     _hideTracking = LocalStore.setting('hideTracking', false);
     _hideClean = LocalStore.setting('hideClean', false);
+    _todaySections = LocalStore.setting('todaySections', true);
+    _groupByCategory = LocalStore.setting('groupByCategory', false);
     _notesEnabled = LocalStore.setting('notesEnabled', true);
     _trackingOption = LocalStore.setting('trackingOption', false);
     _showTodayProgress = LocalStore.setting('showTodayProgress', true);
@@ -218,6 +220,8 @@ class SettingsController extends ChangeNotifier {
   late bool _pastFirst;
   late bool _hideTracking;
   late bool _hideClean;
+  late bool _todaySections;
+  late bool _groupByCategory;
   late bool _notesEnabled;
   late bool _islandEnabled;
   late bool _trackingOption;
@@ -537,6 +541,8 @@ class SettingsController extends ChangeNotifier {
   bool get pastFirst => _pastFirst;
   bool get hideTracking => _hideTracking;
   bool get hideClean => _hideClean;
+  bool get todaySections => _todaySections;
+  bool get groupByCategory => _groupByCategory;
   bool get notesEnabled => _notesEnabled;
 
   bool get focusEnabled => _focusEnabled;
@@ -1053,6 +1059,18 @@ class SettingsController extends ChangeNotifier {
   Future<void> setHideTracking(bool value) async {
     _hideTracking = value;
     await LocalStore.writeSetting('hideTracking', value);
+    notifyListeners();
+  }
+
+  Future<void> setTodaySections(bool value) async {
+    _todaySections = value;
+    await LocalStore.writeSetting('todaySections', value);
+    notifyListeners();
+  }
+
+  Future<void> setGroupByCategory(bool value) async {
+    _groupByCategory = value;
+    await LocalStore.writeSetting('groupByCategory', value);
     notifyListeners();
   }
 

@@ -3175,5 +3175,12 @@
     }
   },
   "period_suffix_week": "this week",
-  "period_suffix_month": "this month"
+  "period_suffix_month": "this month",
+  "today_head_daily": "Every day",
+  "today_head_occasional": "When it happens",
+  "today_group_none": "No group",
+  "today_sections_title": "Split into sections",
+  "today_sections_sub": "Daily habits on top, occasional ones below",
+  "today_group_title": "Group by category",
+  "today_group_sub": "Show a heading for each category"
 }

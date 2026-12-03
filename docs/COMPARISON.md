@@ -1,6 +1,6 @@
 # its mAI life: feature comparison and merge plan
 
-Before we build anything, this compares **Frequent Habits** (FH) and **Streak** feature by feature and proposes what **its mAI life** takes from each.
+This started as the plan written before we built anything: it compares **Frequent Habits** (FH) and **Streak** feature by feature and proposes what **its mAI life** takes from each. The tables now show what its mAI life actually ships (status: December 2026, version 0.1.0). §6 lists what was added after the plan. its mAI life is a fork of Streak; from FH it takes ideas only, no code.
 
 | | Frequent Habits | Streak |
 |---|---|---|
@@ -13,7 +13,7 @@ Before we build anything, this compares **Frequent Habits** (FH) and **Streak** 
 Mockups (drawn in HTML, not screenshots): [`mockups/mockups.html`](mockups/mockups.html) → rendered to
 [`today.png`](mockups/today.png) · [`habit-types.png`](mockups/habit-types.png) · [`settings.png`](mockups/settings.png) · [`motivation.png`](mockups/motivation.png)
 
-Legend: ✅ has it · ➖ partial or weaker · ❌ doesn't have it · **⚠** conflict (needs a decision)
+Legend: ✅ has it · ➖ partial or weaker · ❌ doesn't have it · ❓ not checked · **⚠** conflict (needs a decision)
 
 ---
 
@@ -25,9 +25,15 @@ Legend: ✅ has it · ➖ partial or weaker · ❌ doesn't have it · **⚠** co
 |---|:-:|:-:|---|---|
 | Yes/No habits | ✅ | ✅ | ✅ | |
 | Number habits (unit + target) | ✅ | ✅ | ✅ | |
-| Quit / avoid habits | ✅ `isNegative` | ✅ `negative`, relapses, money saved | ✅ Streak model | Streak's relapse log and money-saved counter are richer |
+| Quit / avoid habits | ✅ `isNegative` | ✅ `negative`, relapses, money saved | ✅ Streak model, **without money** | Relapse log kept. Cost per day, money saved and the coin rewards were removed |
+| **Change the type later** (do ↔ quit, reach ↔ stay under) | ❓ | ❌ | ✅ | Yes/no vs. number stays fixed so the history keeps its meaning |
+| **Weekly / monthly goals** ("at most 3 drinks a week") | ✅ | ➖ daily target + frequency | ✅ Day / Week / Month goal period for number and quit habits | Card shows the period total, e.g. "2 / 3 this week" |
+| **Allowance for quit habits** ("doom-scroll at most once a month") | ❓ | ❌ | ✅ slips allowed per week or month | Streak counts in periods instead of clean days |
+| Fixed vs. rolling window | ✅ | ❌ | ✅ per habit | Fixed = calendar week/month, rolling = last 7/30 days |
+| **Unanswered days** | ❓ | ➖ always missed | ✅ per habit: missed, skipped, or a set value (e.g. 0) | |
 | **"At most" limit** (reduce a number) | ➖ (Break + Number, unclear meaning) | ✅ `atMost` + an explanation sentence | ✅ **4 goal cards**: Do it / Quit it / Reach at least / Stay under | Main UX fix you asked for. See `habit-types.png` |
-| Amount presets (water, reading, time, 1-10 scale) | ❌ | ✅ | ✅ | |
+| Amount presets (water, reading, time, 1-10 scale) | ❌ | ✅ | ✅ | Water preset is now **Drinks**. Past days over a "stay under" limit turn red |
+| Mood / faces scale with average and target | ❓ | ➖ scale, no average | ✅ 7-day average line, mean, goal line; target via a weekly/monthly average | |
 | Tap increment / hold for a bigger one | ✅ `clickIncrement` / `longPressIncrement` | ➖ one increment | ✅ both | From FH |
 | Minimum viable value ("bad day" version) | ✅ | ❌ | ✅ | From FH. Shows as a partial day |
 | Checklists / sub-steps | ❌ | ✅ | ✅ | |
@@ -36,6 +42,8 @@ Legend: ✅ has it · ➖ partial or weaker · ❌ doesn't have it · **⚠** co
 | Finishable goals / challenges (e.g. "run 100 km") | ✅ accumulate / streak / success-rate | ➖ `totalGoal` | ✅ | From FH |
 | Habit stacking ("after X, do Y") | ✅ | ❌ | ✅ | From FH |
 | Folders / routines | ✅ colored folders, collapsible | ➖ categories only | ✅ folders **and** category chips | |
+| **Groups and sections on Today** | ➖ folders | ➖ category filter | ✅ "Every day" on top, "When it happens" below (per habit or automatic); optional heading per category | Settings in the Today filter sheet. Grid view shows the order without headings |
+| **Templates / recommended habits** | ❌ | ❌ | ✅ offered when creating a habit, and under Settings → Templates | Sleep, workout, steps, water/drinks and more |
 | Difficulty level | ✅ | ✅ | ✅ | |
 | "Why" / motivation text | ✅ | ➖ description | ✅ | |
 | **Edit past days** | ➖ choose a day in the week strip | ✅ tap any day in grid or calendar, long-press for a note | ✅ Streak way, with the same ＋/− sheet as today | You asked for this |
@@ -44,7 +52,12 @@ Legend: ✅ has it · ➖ partial or weaker · ❌ doesn't have it · **⚠** co
 | Rest days | ✅ **earned** 🌙 once the period target is met | ✅ manual rest days, vacations, "second chances" | ✅ both: earned 🌙 + vacation mode | |
 | Swap scheduled day / bonus day | ✅ | ➖ | ✅ | From FH |
 | Health Connect steps | ❌ | ✅ | ✅ | Fits your "steps" example |
-| To-do list | ❌ | ✅ projects, tags, smart dates | ❓ | Open question: keep it or drop it? |
+| Health Connect sleep, heart rate, workouts | ❌ | ❌ | ✅ "Use for habits" on the Health page links each to a habit (or creates one) | |
+| **Workout mode** | ❌ | ❌ | ✅ Settings → Workouts and the Workout card: sport picker (most used first), start/stop recording or a manual entry, per-sport metrics, GPS/steps, import from Health Connect (Gadgetbridge and watches that write to it) | |
+| Sleep card | ❌ | ❌ | ✅ | |
+| To-do list | ❌ | ✅ projects, tags, smart dates | ✅ kept | Plus DAVx5 tasks (see below) |
+| **DAVx5 tasks and calendar** | ❌ | ❌ | ✅ tasks in the To-Dos tab and on Today, today's events on Today | Read through DAVx5's providers; ticking a task writes back |
+| **Start / end of day cards** | ❌ | ❌ | ✅ optional, pinned on Today at wake-up and bedtime | |
 | Reading tracker (books, pages) | ❌ | ✅ | ➖ via presets | |
 
 ### Visualization and stats
@@ -53,7 +66,7 @@ Legend: ✅ has it · ➖ partial or weaker · ❌ doesn't have it · **⚠** co
 |---|:-:|:-:|---|---|
 | Week strip on Today | ✅ selects the day | ✅ in every card | ✅ both: top strip picks the day, each card shows its own week | |
 | Year heatmap | ✅ | ✅ week / month / year | ✅ | |
-| Strength / discipline score | ✅ 0-100 gauge | ✅ strength bar | ✅ gauge on Journey, bar in cards | |
+| Strength / discipline score | ✅ 0-100 gauge | ✅ strength bar | ✅ gauge on the Profile page, bar in cards | |
 | Streak explanation ("why did my streak break?") | ✅ `StreakExplanationHelper` | ➖ | ✅ | From FH |
 | Number habit chart (per day + average) | ➖ | ✅ | ✅ | |
 | Most-consistent hour / weekday | ➖ | ✅ | ✅ | |
@@ -69,7 +82,7 @@ Legend: ✅ has it · ➖ partial or weaker · ❌ doesn't have it · **⚠** co
 | Achievements (27) | ✅ | ❌ | ✅ | |
 | Real-life rewards ("buy shoes at 30 days") | ✅ | ❌ | ✅ | |
 | Story mode vs free play | ✅ | ❌ | ✅ optional | |
-| Pixel-art room + coins + shop | ❌ | ✅ | **⚠** optional | Two reward systems overlap. See §3 |
+| Pixel-art room + coins + shop | ❌ | ✅ | ❌ removed | Room, coin pop-ups and costs are gone (C4 decided) |
 | Confetti on a perfect day | ➖ | ✅ | ✅ | |
 | Perfect-day streak | ➖ | ✅ | ✅ | |
 
@@ -101,7 +114,8 @@ Legend: ✅ has it · ➖ partial or weaker · ❌ doesn't have it · **⚠** co
 | Notification actions (Done / Snooze / +amount) | ➖ | ✅ | ✅ | |
 | Languages | 5, hard-coded in Kotlin files | 7+ via Weblate ARB | ✅ ARB (Streak) + FH's German strings | |
 | Desktop (Windows, Linux) | ❌ | ✅ | ✅ (Flutter) | |
-| Bottom nav | Today · Stats · Profile | Today · To-dos · Focus · Stats | Today · Stats · Journey · Settings | **⚠** depends on keeping to-dos and focus |
+| Bottom nav | Today · Stats · Profile | Today · To-dos · Focus · Stats | Today · Stats · To-do · Plan · Settings | To-do and Plan can be turned off. Profile, badges and rewards open from Settings |
+| Releases / updates | F-Droid | GitHub releases | ✅ every push builds a signed dev pre-release; full releases are started by hand; install with Obtainium | Needs the signing secrets in the repo |
 
 ---
 
@@ -156,3 +170,19 @@ Legend: ✅ has it · ➖ partial or weaker · ❌ doesn't have it · **⚠** co
 * Third-party assets keep their own licenses: Fluent Emoji flame (MIT), Streak's room art by @sythpixie, and fonts and sounds in both repos.
 
 *(This is a practical summary, not legal advice.)*
+
+---
+
+## 6. Added after the plan
+
+What its mAI life gained beyond the merge plan, newest first:
+
+* **Today sections and groups.** Habits answered every day sit on top; habits logged when they happen (quits, "stay under" limits per week or month, tracking) get their own section below. Each habit can override the automatic choice. Category headings are optional ("Group by category").
+* **Unanswered days.** Per habit: count as missed, as skipped (keeps the streak), or as a set value.
+* **Goal periods.** Day, week or month for number and quit habits, with a fixed or rolling window, and an allowance of slips for quit habits. Streaks then count successful weeks/months (fixed) or days that kept the window (rolling).
+* **Type changes after creation.** Do ↔ quit and reach ↔ stay under.
+* **Faces scale.** 7-day average line, mean and goal line in the chart.
+* **Over-limit in red.** Past and present days above a "stay under" limit show in red on cards and buttons.
+* **Templates** when creating a habit, the **Workouts** hub, **Health Connect linking** on the Health page, and **DAVx5 tasks** in the To-Dos tab.
+* **Removed:** coin pop-ups, the room/shop, cost per day and money saved.
+* **Versioning and releases.** Version starts at 0.1.0; dev pre-releases `v0.1.0-dev.N` on every push, full releases `vX.Y.Z` by hand.

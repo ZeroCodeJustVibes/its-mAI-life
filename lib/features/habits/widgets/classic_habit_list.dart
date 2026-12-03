@@ -10,6 +10,7 @@ import 'package:its_mai_life/core/widgets/pane_mark.dart';
 import 'package:its_mai_life/core/widgets/stacked_corners.dart';
 import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_list_rows.dart';
 import 'package:its_mai_life/features/habits/widgets/habit_card.dart';
 import 'package:its_mai_life/features/habits/widgets/habit_heatmap.dart';
 import 'package:its_mai_life/features/habits/widgets/habit_entrance.dart';
@@ -34,7 +35,11 @@ class ClassicHabitList extends StatelessWidget {
     this.leaving = const {},
     this.fold,
     this.more = const [],
+    this.breaks = const {},
   });
+
+  /// Group headers, shown before the habit at each index.
+  final Map<int, Widget> breaks;
 
   final List<Habit> habits;
   final HeatmapMode mode;
@@ -117,6 +122,7 @@ class ClassicHabitList extends StatelessWidget {
   }
 
   Widget _list(BuildContext context) {
+    final rows = habitRows(habits.length, reordering ? const {} : breaks);
     return ReorderableListView.builder(
       padding: context.pagePadding(
         16,
@@ -124,7 +130,7 @@ class ClassicHabitList extends StatelessWidget {
         16,
         104,
       ),
-      itemCount: habits.length + (fold == null ? 0 : 1 + more.length),
+      itemCount: rows.length + (fold == null ? 0 : 1 + more.length),
       buildDefaultDragHandles: false,
       onReorder: (oldIndex, newIndex) {
         onReorder(oldIndex, newIndex);
@@ -134,7 +140,16 @@ class ClassicHabitList extends StatelessWidget {
         child: child,
       ),
       header: header,
-      itemBuilder: (context, index) {
+      itemBuilder: (context, row) {
+        if (row < rows.length && rows[row].header != null) {
+          return KeyedSubtree(
+            key: ValueKey('break-$row'),
+            child: rows[row].header!,
+          );
+        }
+        final index = row < rows.length
+            ? rows[row].habit
+            : row - rows.length + habits.length;
         if (index == habits.length) {
           return KeyedSubtree(key: const ValueKey('fold'), child: fold!);
         }
