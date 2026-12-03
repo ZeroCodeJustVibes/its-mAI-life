@@ -5,17 +5,17 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 
-class CoinBurst extends StatefulWidget {
-  const CoinBurst({super.key, required this.trigger, required this.amount});
+class PointsBurst extends StatefulWidget {
+  const PointsBurst({super.key, required this.trigger, required this.amount});
 
   final int trigger;
   final int amount;
 
   @override
-  State<CoinBurst> createState() => _CoinBurstState();
+  State<PointsBurst> createState() => _PointsBurstState();
 }
 
-class _CoinBurstState extends State<CoinBurst>
+class _PointsBurstState extends State<PointsBurst>
     with SingleTickerProviderStateMixin {
   static const int _count = 9;
 
@@ -40,7 +40,7 @@ class _CoinBurstState extends State<CoinBurst>
   }
 
   @override
-  void didUpdateWidget(CoinBurst old) {
+  void didUpdateWidget(PointsBurst old) {
     super.didUpdateWidget(old);
     if (widget.trigger != old.trigger && widget.trigger > 0) _fire();
   }

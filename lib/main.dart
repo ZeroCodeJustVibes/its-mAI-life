@@ -14,7 +14,6 @@ import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/core/utils/app_dirs.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/routing/app_navigator.dart';
-import 'package:its_mai_life/features/desk_island/desk_island_host.dart';
 import 'package:its_mai_life/features/focus/pages/focus_page.dart';
 import 'package:its_mai_life/features/focus/state/focus_actions.dart';
 import 'package:its_mai_life/features/focus/state/focus_controller.dart';
@@ -26,7 +25,6 @@ import 'package:its_mai_life/features/habits/pages/health_info_page.dart';
 import 'package:its_mai_life/features/habits/state/categories_controller.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/habits/widgets/day_actions_sheet.dart';
-import 'package:its_mai_life/features/room/state/room_controller.dart';
 import 'package:its_mai_life/features/habits/state/notes_controller.dart';
 import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 import 'package:its_mai_life/features/statistics/pages/statistics_page.dart';
@@ -174,7 +172,7 @@ Future<void> _startup() async {
 
 void _run() {
   AppShortcuts.install();
-  (DeskIslandHost.supported ? runWidget : runApp)(
+  runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => SettingsController()),
@@ -189,7 +187,6 @@ void _run() {
           },
         ),
         ChangeNotifierProvider(create: (_) => FocusController()),
-        ChangeNotifierProvider(create: (_) => RoomController()),
         ChangeNotifierProvider(
           create: (context) {
             final controller = HabitsController();
@@ -202,9 +199,7 @@ void _run() {
           },
         ),
       ],
-      child: DeskIslandHost.supported
-          ? const DeskIslandViews(app: StreakApp())
-          : const StreakApp(),
+      child: const StreakApp(),
     ),
   );
 }

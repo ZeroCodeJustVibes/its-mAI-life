@@ -36,8 +36,7 @@ import 'package:its_mai_life/features/habits/state/categories_controller.dart';
 import 'package:its_mai_life/features/habits/widgets/category_editor_sheet.dart';
 import 'package:its_mai_life/features/habits/widgets/past_check_notice.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
-import 'package:its_mai_life/features/room/data/coin_ledger.dart';
-import 'package:its_mai_life/features/room/widgets/coin_burst.dart';
+import 'package:its_mai_life/core/widgets/points_burst.dart';
 import 'package:its_mai_life/features/habits/widgets/classic_habit_list.dart';
 import 'package:its_mai_life/features/habits/widgets/daily_quote.dart';
 import 'package:its_mai_life/features/habits/widgets/express_habit_list.dart';
@@ -169,8 +168,7 @@ class _HomePageState extends State<HomePage> with ShortcutHost {
     final counted = controller.habits.where((h) => !h.tracking);
     final due = counted.where((h) => h.isScheduledOn(date));
     final perfect = due.isNotEmpty && due.every((h) => h.isCompletedOn(date));
-    _coinAmount = CoinLedger.perCheck +
-        (perfect ? CoinLedger.perPerfectDay : 0);
+    _coinAmount = 10 + (perfect ? 25 : 0);
     _coins.value++;
   }
 
@@ -981,7 +979,7 @@ class _HomePageState extends State<HomePage> with ShortcutHost {
               child: ValueListenableBuilder<int>(
                 valueListenable: _coins,
                 builder: (context, trigger, _) =>
-                    CoinBurst(trigger: trigger, amount: _coinAmount),
+                    PointsBurst(trigger: trigger, amount: _coinAmount),
               ),
             ),
           ),

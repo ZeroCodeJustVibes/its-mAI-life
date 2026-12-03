@@ -15,7 +15,6 @@ import 'package:its_mai_life/features/focus/state/focus_controller.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/pages/quant_stats_page.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
-import 'package:its_mai_life/features/room/widgets/room_entry.dart';
 import 'package:its_mai_life/features/habits/widgets/saved_money.dart';
 import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 import 'package:its_mai_life/features/statistics/data/habit_stats.dart';
@@ -123,7 +122,6 @@ class _StatisticsPageState extends State<StatisticsPage> {
               104,
             ),
             children: spanned(context, [
-              const RoomEntry(),
               HabitFilter(
                 habits: all,
                 selected: _habitId,

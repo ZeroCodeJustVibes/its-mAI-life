@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/features/habits/data/completion.dart';
-import 'package:its_mai_life/features/room/state/room_controller.dart';
 import 'package:its_mai_life/services/backup_service.dart';
 import 'package:its_mai_life/services/notification_service.dart';
 
@@ -176,7 +175,6 @@ class FolderSync {
         LocalStore.todo, (t) => t.toMap(), LocalStore.writeTodo);
     brought += await _records(data.todoTags, stamps, (t) => t.id,
         LocalStore.todoTag, (t) => t.toMap(), LocalStore.writeTodoTag);
-    if (await mergeRoomPurchases(data.settings)) brought++;
     return brought;
   }
 

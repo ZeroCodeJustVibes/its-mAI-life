@@ -851,8 +851,11 @@ class _RailBrand extends StatelessWidget {
           ),
           if (!compact) ...[
           const SizedBox(width: 10),
-          Text(
+          Flexible(
+            child: Text(
             'its mAI life',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: settings.isExpressStyle
                 ? ExpressType.headline.at(
                     17,
@@ -866,6 +869,7 @@ class _RailBrand extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                     color: scheme.onSurface,
                   ),
+          ),
           ),
           ],
         ],

@@ -13,7 +13,6 @@ import 'package:its_mai_life/features/habits/data/streak_milestones.dart';
 import 'package:its_mai_life/features/habits/data/substep.dart';
 import 'package:its_mai_life/features/habits/data/todo_credit.dart';
 import 'package:its_mai_life/features/habits/data/vacation.dart';
-import 'package:its_mai_life/features/room/state/room_controller.dart';
 import 'package:its_mai_life/features/todos/data/todo.dart';
 import 'package:its_mai_life/services/backup_archive.dart';
 import 'package:its_mai_life/services/backup_service.dart';
@@ -740,8 +739,6 @@ class HabitsController extends ChangeNotifier {
         if (value == null || !backupSettingKeys.contains(entry.key)) continue;
         await LocalStore.writeSetting(entry.key, value);
       }
-    } else {
-      await mergeRoomPurchases(data.settings);
     }
     for (final habit in data.habits) {
       final current = _habits[habit.id];

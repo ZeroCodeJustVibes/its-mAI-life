@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:its_mai_life/core/widgets/top_fade.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:its_mai_life/features/desk_island/desk_island_host.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/extensions/inset_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
@@ -727,41 +726,6 @@ class _ClassicPreferencesPage extends StatelessWidget {
             child: Card(
               child: Column(
                 children: [
-                  if (DeskIslandHost.supported) ...[
-                    SettingRow(
-                      icon: LucideIcons.panelTopOpen,
-                      title: context.l10n.desk_island,
-                      subtitle: context.l10n.desk_island_sub,
-                      trailing: Segmented(
-                        options: [context.l10n.off, context.l10n.on],
-                        index: settings.deskIsland ? 1 : 0,
-                        onChanged: (i) => settings.setDeskIsland(i == 1),
-                      ),
-                    ),
-                    settingsDivider(context),
-                    SettingRow(
-                      icon: LucideIcons.minimize2,
-                      title: context.l10n.tray_minimize,
-                      subtitle: context.l10n.tray_minimize_sub,
-                      trailing: Segmented(
-                        options: [context.l10n.off, context.l10n.on],
-                        index: settings.minimizeToTray ? 1 : 0,
-                        onChanged: (i) => settings.setMinimizeToTray(i == 1),
-                      ),
-                    ),
-                    settingsDivider(context),
-                    SettingRow(
-                      icon: LucideIcons.power,
-                      title: context.l10n.start_with_windows,
-                      subtitle: context.l10n.start_with_windows_sub,
-                      trailing: Segmented(
-                        options: [context.l10n.off, context.l10n.on],
-                        index: settings.startWithWindows ? 1 : 0,
-                        onChanged: (i) => settings.setStartWithWindows(i == 1),
-                      ),
-                    ),
-                    settingsDivider(context),
-                  ],
                   SettingRow(
                     icon: LucideIcons.timer,
                     title: context.l10n.focus,

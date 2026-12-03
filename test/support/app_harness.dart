@@ -19,7 +19,6 @@ import 'package:its_mai_life/features/habits/data/substep.dart';
 import 'package:its_mai_life/features/habits/state/categories_controller.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/habits/state/notes_controller.dart';
-import 'package:its_mai_life/features/room/state/room_controller.dart';
 import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 import 'package:its_mai_life/features/todos/data/todo.dart';
 import 'package:its_mai_life/features/todos/state/todo_tags_controller.dart';
@@ -196,7 +195,6 @@ Future<void> pumpScreen(
         ChangeNotifierProvider(create: (_) => TodosController()),
         ChangeNotifierProvider(create: (_) => TodoTagsController()),
         ChangeNotifierProvider(create: (_) => FocusController()),
-        ChangeNotifierProvider(create: (_) => RoomController()),
         ChangeNotifierProvider(create: (_) => HabitsController()),
       ],
       child: MaterialApp(

@@ -115,9 +115,6 @@ class SettingsController extends ChangeNotifier {
     Habit.secondChances = _secondChances;
     _appLockMode = LocalStore.setting('appLockMode', 0);
     _islandEnabled = LocalStore.setting('islandEnabled', true);
-    _deskIsland = LocalStore.setting('deskIsland', true);
-    _minimizeToTray = LocalStore.setting('minimizeToTray', false);
-    _startWithWindows = LocalStore.setting('startWithWindows', false);
     _quoteSource = LocalStore.setting('quoteSource', 0);
     _customQuotes =
         List<String>.from(LocalStore.setting('customQuotes', const <String>[]));
@@ -223,9 +220,6 @@ class SettingsController extends ChangeNotifier {
   late bool _hideClean;
   late bool _notesEnabled;
   late bool _islandEnabled;
-  late bool _deskIsland;
-  late bool _minimizeToTray;
-  late bool _startWithWindows;
   late bool _trackingOption;
   late bool _showTodayProgress;
   late bool _todayWeekStrip;
@@ -301,7 +295,6 @@ class SettingsController extends ChangeNotifier {
     await LocalStore.writeSetting('vacationAllIds', _vacationAllIds);
     notifyListeners();
   }
-
 
   Future<void> setCurrency(String value) async {
     _currency = value;
@@ -888,30 +881,6 @@ class SettingsController extends ChangeNotifier {
   Future<void> setIslandEnabled(bool value) async {
     _islandEnabled = value;
     await LocalStore.writeSetting('islandEnabled', value);
-    notifyListeners();
-  }
-
-  bool get deskIsland => _deskIsland;
-
-  Future<void> setDeskIsland(bool value) async {
-    _deskIsland = value;
-    await LocalStore.writeSetting('deskIsland', value);
-    notifyListeners();
-  }
-
-  bool get minimizeToTray => _minimizeToTray;
-
-  Future<void> setMinimizeToTray(bool value) async {
-    _minimizeToTray = value;
-    await LocalStore.writeSetting('minimizeToTray', value);
-    notifyListeners();
-  }
-
-  bool get startWithWindows => _startWithWindows;
-
-  Future<void> setStartWithWindows(bool value) async {
-    _startWithWindows = value;
-    await LocalStore.writeSetting('startWithWindows', value);
     notifyListeners();
   }
 

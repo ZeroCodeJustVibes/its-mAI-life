@@ -20,7 +20,6 @@ import 'package:its_mai_life/core/widgets/app_confirm_dialog.dart';
 import 'package:its_mai_life/features/focus/state/focus_controller.dart';
 import 'package:its_mai_life/features/habits/state/categories_controller.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
-import 'package:its_mai_life/features/room/state/room_controller.dart';
 import 'package:its_mai_life/features/habits/state/notes_controller.dart';
 import 'package:its_mai_life/features/todos/state/todo_tags_controller.dart';
 import 'package:its_mai_life/features/todos/state/todos_controller.dart';
@@ -83,7 +82,6 @@ class SettingsActions {
       if (replace) await context.read<SettingsController>().reloadFromStore();
       if (!context.mounted) return;
       if (replace) controller.recount();
-      context.read<RoomController>().reload();
       context.read<NotesController>().reload();
       context.read<FocusController>().reload();
       context.read<TodosController>().reload();
@@ -145,7 +143,6 @@ class SettingsActions {
     context.read<TodosController>().reload();
     context.read<TodoTagsController>().reload();
     context.read<CategoriesController>().reload();
-    context.read<RoomController>().reload();
     await HomeWidgetService.sync(habits.asMap);
   }
 
@@ -403,7 +400,6 @@ class SettingsActions {
     context.read<TodosController>().reload();
     context.read<TodoTagsController>().reload();
     context.read<CategoriesController>().reload();
-    context.read<RoomController>().reload();
     await context.read<SettingsController>().reloadFromStore();
     if (!context.mounted) return;
     AppSnackbar.success(context, context.l10n.wipe_data_done);

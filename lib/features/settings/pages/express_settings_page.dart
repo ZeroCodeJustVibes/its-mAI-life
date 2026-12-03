@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
-import 'package:its_mai_life/features/desk_island/desk_island_host.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/express/express_motion.dart';
 import 'package:its_mai_life/core/widgets/setting_info.dart';
@@ -743,30 +742,6 @@ List<Widget> _preferenceTiles(BuildContext context) {
     SectionLabel(context.l10n.prefs_features),
     ExpressGroup(
       children: [
-        if (DeskIslandHost.supported)
-          _Toggle(
-            icon: LucideIcons.panelTopOpen,
-            title: context.l10n.desk_island,
-            subtitle: context.l10n.desk_island_sub,
-            value: settings.deskIsland,
-            onChanged: settings.setDeskIsland,
-          ),
-        if (DeskIslandHost.supported)
-          _Toggle(
-            icon: LucideIcons.minimize2,
-            title: context.l10n.tray_minimize,
-            subtitle: context.l10n.tray_minimize_sub,
-            value: settings.minimizeToTray,
-            onChanged: settings.setMinimizeToTray,
-          ),
-        if (DeskIslandHost.supported)
-          _Toggle(
-            icon: LucideIcons.power,
-            title: context.l10n.start_with_windows,
-            subtitle: context.l10n.start_with_windows_sub,
-            value: settings.startWithWindows,
-            onChanged: settings.setStartWithWindows,
-          ),
         _Toggle(
           icon: LucideIcons.timer,
           title: context.l10n.focus,
