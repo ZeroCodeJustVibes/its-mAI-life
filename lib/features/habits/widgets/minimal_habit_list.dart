@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/widgets/keep_built.dart';
-import 'package:streak/core/extensions/inset_extensions.dart';
-import 'package:streak/core/widgets/pane_mark.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/widgets/grid_habit_cards.dart';
-import 'package:streak/features/habits/widgets/habit_entrance.dart';
-import 'package:streak/features/habits/widgets/habit_heatmap.dart';
-import 'package:streak/features/habits/widgets/slot_transition.dart';
-import 'package:streak/features/habits/widgets/swipe_check.dart';
-import 'package:streak/core/extensions/color_extensions.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/widgets/keep_built.dart';
+import 'package:its_mai_life/core/extensions/inset_extensions.dart';
+import 'package:its_mai_life/core/widgets/pane_mark.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/widgets/grid_habit_cards.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_entrance.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_heatmap.dart';
+import 'package:its_mai_life/features/habits/widgets/slot_transition.dart';
+import 'package:its_mai_life/features/habits/widgets/swipe_check.dart';
+import 'package:its_mai_life/core/extensions/color_extensions.dart';
 
 class MinimalHabitList extends StatelessWidget {
   const MinimalHabitList({

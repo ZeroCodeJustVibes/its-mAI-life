@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:streak/app/theme/app_font.dart';
+import 'package:its_mai_life/app/theme/app_font.dart';
 
 class ExpressAxes {
   const ExpressAxes({

@@ -7,25 +7,25 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:streak/core/i18n/app_locale.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/utils/amount_format.dart';
-import 'package:streak/core/utils/app_dirs.dart';
-import 'package:streak/features/habits/data/completion.dart';
-import 'package:streak/features/habits/data/completion_ops.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/data/reminder.dart';
-import 'package:streak/features/habits/data/todo_credit.dart';
-import 'package:streak/features/todos/data/todo.dart';
-import 'package:streak/services/reminder_schedule.dart';
-import 'package:streak/l10n/app_localizations.dart';
-import 'package:streak/l10n/app_localizations_en.dart';
-import 'package:streak/services/home_widget_service.dart';
-import 'package:streak/services/in_app_notifications.dart';
-import 'package:streak/services/reminder_sounds.dart';
-import 'package:streak/services/todos_widget_service.dart';
-import 'package:streak/services/widget_icon_service.dart';
+import 'package:its_mai_life/core/i18n/app_locale.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/utils/amount_format.dart';
+import 'package:its_mai_life/core/utils/app_dirs.dart';
+import 'package:its_mai_life/features/habits/data/completion.dart';
+import 'package:its_mai_life/features/habits/data/completion_ops.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/data/reminder.dart';
+import 'package:its_mai_life/features/habits/data/todo_credit.dart';
+import 'package:its_mai_life/features/todos/data/todo.dart';
+import 'package:its_mai_life/services/reminder_schedule.dart';
+import 'package:its_mai_life/l10n/app_localizations.dart';
+import 'package:its_mai_life/l10n/app_localizations_en.dart';
+import 'package:its_mai_life/services/home_widget_service.dart';
+import 'package:its_mai_life/services/in_app_notifications.dart';
+import 'package:its_mai_life/services/reminder_sounds.dart';
+import 'package:its_mai_life/services/todos_widget_service.dart';
+import 'package:its_mai_life/services/widget_icon_service.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:uuid/uuid.dart';
@@ -40,7 +40,7 @@ class NotificationService {
   static const _channelId = 'habit_reminders';
   static const _channelName = 'Habit Reminders';
   static String get windowsAppId =>
-      isPortable ? 'com.streak.app.portable' : 'com.streak.app';
+      isPortable ? 'life.itsmai.app.portable' : 'life.itsmai.app';
 
   static const actionDone = 'habit_done';
   static const actionSnooze = 'habit_snooze';
@@ -193,7 +193,7 @@ class NotificationService {
       notificationCategories: _categories(await localizations()),
     );
     final windows = WindowsInitializationSettings(
-      appName: 'Streak',
+      appName: 'its mAI life',
       appUserModelId: windowsAppId,
       guid: 'cfb32a7d-9c06-495b-8afa-df8829d33edc',
       iconPath: [

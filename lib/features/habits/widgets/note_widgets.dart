@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/widgets/sheet_type.dart';
-import 'package:streak/core/widgets/photo_viewer.dart';
-import 'package:streak/features/habits/data/habit_note.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/widgets/sheet_type.dart';
+import 'package:its_mai_life/core/widgets/photo_viewer.dart';
+import 'package:its_mai_life/features/habits/data/habit_note.dart';
 
 PhotoShot noteShot(BuildContext context, HabitNote note, String path) {
   final locale = Localizations.localeOf(context).toString();

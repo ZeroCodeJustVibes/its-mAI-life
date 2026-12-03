@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/i18n/date_labels.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/data/habit_note.dart';
-import 'package:streak/features/habits/state/notes_controller.dart';
-import 'package:streak/features/habits/widgets/day_marks.dart';
-import 'package:streak/features/habits/widgets/habit_heatmap.dart';
-import 'package:streak/features/habits/widgets/note_widgets.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
-import 'package:streak/core/extensions/color_extensions.dart';
+import 'package:its_mai_life/core/i18n/date_labels.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/data/habit_note.dart';
+import 'package:its_mai_life/features/habits/state/notes_controller.dart';
+import 'package:its_mai_life/features/habits/widgets/day_marks.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_heatmap.dart';
+import 'package:its_mai_life/features/habits/widgets/note_widgets.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/core/extensions/color_extensions.dart';
 
 class ActivityCalendar extends StatefulWidget {
   const ActivityCalendar({

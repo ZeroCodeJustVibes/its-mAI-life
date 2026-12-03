@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/widgets/cover_image.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/widgets/cover_image.dart';
 
 class TodoPhotoGrid extends StatelessWidget {
   const TodoPhotoGrid({super.key, required this.paths, this.onRemove});

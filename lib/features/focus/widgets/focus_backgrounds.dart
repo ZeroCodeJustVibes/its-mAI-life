@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/features/focus/widgets/focus_video_scene.dart';
-import 'package:streak/features/focus/widgets/linux_video_scene.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/features/focus/widgets/focus_video_scene.dart';
+import 'package:its_mai_life/features/focus/widgets/linux_video_scene.dart';
 
 const focusSceneAssets = <String>[
   'assets/backgrounds/night_city.jpg',

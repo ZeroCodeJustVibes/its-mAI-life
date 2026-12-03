@@ -3,14 +3,14 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/utils/cover_storage.dart';
-import 'package:streak/core/widgets/cover_image.dart';
-import 'package:streak/core/utils/amount_format.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/state/habits_controller.dart';
-import 'package:streak/features/habits/widgets/check_seal.dart';
-import 'package:streak/core/extensions/color_extensions.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/utils/cover_storage.dart';
+import 'package:its_mai_life/core/widgets/cover_image.dart';
+import 'package:its_mai_life/core/utils/amount_format.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/habits/widgets/check_seal.dart';
+import 'package:its_mai_life/core/extensions/color_extensions.dart';
 
 class ReadingBooks extends StatelessWidget {
   const ReadingBooks({

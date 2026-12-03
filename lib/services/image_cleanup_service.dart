@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/core/utils/cover_storage.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/utils/cover_storage.dart';
 
 class ImageCleanupService {
   const ImageCleanupService._();

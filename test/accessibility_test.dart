@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/app/home_shell.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/pages/habit_form_page.dart';
-import 'package:streak/features/habits/pages/home_page.dart';
-import 'package:streak/features/habits/widgets/habit_heatmap.dart';
-import 'package:streak/features/settings/pages/settings_page.dart';
+import 'package:its_mai_life/app/home_shell.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/pages/habit_form_page.dart';
+import 'package:its_mai_life/features/habits/pages/home_page.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_heatmap.dart';
+import 'package:its_mai_life/features/settings/pages/settings_page.dart';
 
 import 'support/app_harness.dart';
 

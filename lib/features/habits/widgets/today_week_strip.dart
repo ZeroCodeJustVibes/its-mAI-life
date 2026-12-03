@@ -4,15 +4,15 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/express/express_shapes.dart';
-import 'package:streak/core/express/express_surface.dart';
-import 'package:streak/core/express/express_type.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/i18n/date_labels.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/widgets/timeline_week_strip.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/express/express_shapes.dart';
+import 'package:its_mai_life/core/express/express_surface.dart';
+import 'package:its_mai_life/core/express/express_type.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/i18n/date_labels.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/widgets/timeline_week_strip.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 
 class TodayWeekStrip extends StatefulWidget {
   const TodayWeekStrip({

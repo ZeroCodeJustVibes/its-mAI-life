@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/statistics/data/habit_stats.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/statistics/data/habit_stats.dart';
 
 import 'support/app_harness.dart';
 

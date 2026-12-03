@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/statistics/pages/statistics_page.dart';
-import 'package:streak/features/statistics/widgets/stat_donut.dart';
-import 'package:streak/features/statistics/widgets/stat_kit.dart';
-import 'package:streak/features/statistics/widgets/year_heatmap.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/statistics/pages/statistics_page.dart';
+import 'package:its_mai_life/features/statistics/widgets/stat_donut.dart';
+import 'package:its_mai_life/features/statistics/widgets/stat_kit.dart';
+import 'package:its_mai_life/features/statistics/widgets/year_heatmap.dart';
 
 import 'support/app_harness.dart';
 

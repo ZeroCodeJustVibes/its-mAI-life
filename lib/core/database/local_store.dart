@@ -5,14 +5,14 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:hive_ce_flutter/hive_flutter.dart';
-import 'package:streak/core/database/data_location.dart';
-import 'package:streak/core/utils/app_dirs.dart';
-import 'package:streak/features/habits/data/category.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/focus/data/focus_session.dart';
-import 'package:streak/features/habits/data/habit_note.dart';
-import 'package:streak/features/todos/data/todo.dart';
-import 'package:streak/features/todos/data/todo_tag.dart';
+import 'package:its_mai_life/core/database/data_location.dart';
+import 'package:its_mai_life/core/utils/app_dirs.dart';
+import 'package:its_mai_life/features/habits/data/category.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/focus/data/focus_session.dart';
+import 'package:its_mai_life/features/habits/data/habit_note.dart';
+import 'package:its_mai_life/features/todos/data/todo.dart';
+import 'package:its_mai_life/features/todos/data/todo_tag.dart';
 
 class LocalStore {
   const LocalStore._();

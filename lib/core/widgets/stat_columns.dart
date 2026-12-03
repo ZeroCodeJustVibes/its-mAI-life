@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:streak/core/utils/responsive.dart';
-import 'package:streak/core/widgets/section_label.dart';
+import 'package:its_mai_life/core/utils/responsive.dart';
+import 'package:its_mai_life/core/widgets/section_label.dart';
 
 class SpanEnd extends StatelessWidget {
   const SpanEnd({super.key});

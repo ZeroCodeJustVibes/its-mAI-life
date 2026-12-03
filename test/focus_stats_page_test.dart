@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/focus/data/focus_session.dart';
-import 'package:streak/features/focus/pages/focus_history_page.dart';
-import 'package:streak/features/focus/pages/focus_stats_page.dart';
-import 'package:streak/features/statistics/widgets/stat_charts.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/focus/data/focus_session.dart';
+import 'package:its_mai_life/features/focus/pages/focus_history_page.dart';
+import 'package:its_mai_life/features/focus/pages/focus_stats_page.dart';
+import 'package:its_mai_life/features/statistics/widgets/stat_charts.dart';
 
 import 'support/app_harness.dart';
 

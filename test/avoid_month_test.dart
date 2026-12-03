@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/habits/data/avoid_month.dart';
-import 'package:streak/features/habits/data/completion.dart';
-import 'package:streak/features/habits/data/completion_ops.dart';
-import 'package:streak/features/habits/data/habit.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/habits/data/avoid_month.dart';
+import 'package:its_mai_life/features/habits/data/completion.dart';
+import 'package:its_mai_life/features/habits/data/completion_ops.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
 
 void main() {
   final today = AppClock.today();

@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:streak/features/todos/data/smart_title.dart';
-import 'package:streak/features/todos/data/todo_repeat.dart';
-import 'package:streak/l10n/app_localizations.dart';
+import 'package:its_mai_life/features/todos/data/smart_title.dart';
+import 'package:its_mai_life/features/todos/data/todo_repeat.dart';
+import 'package:its_mai_life/l10n/app_localizations.dart';
 
 void main() {
   late SmartWords en;

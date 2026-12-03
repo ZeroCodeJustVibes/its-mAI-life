@@ -3,14 +3,14 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/extensions/color_extensions.dart';
-import 'package:streak/core/icons/habit_glyph.dart';
-import 'package:streak/core/icons/habit_icons.dart';
-import 'package:streak/features/desk_island/desk_island_kit.dart';
-import 'package:streak/features/focus/data/focus_session.dart';
-import 'package:streak/features/focus/state/focus_controller.dart';
-import 'package:streak/features/habits/state/habits_controller.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/core/extensions/color_extensions.dart';
+import 'package:its_mai_life/core/icons/habit_glyph.dart';
+import 'package:its_mai_life/core/icons/habit_icons.dart';
+import 'package:its_mai_life/features/desk_island/desk_island_kit.dart';
+import 'package:its_mai_life/features/focus/data/focus_session.dart';
+import 'package:its_mai_life/features/focus/state/focus_controller.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 
 String islandClock(BuildContext context) {
   final now = TimeOfDay.now();

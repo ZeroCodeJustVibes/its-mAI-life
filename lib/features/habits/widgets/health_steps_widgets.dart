@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/core/routing/app_navigator.dart';
-import 'package:streak/features/habits/pages/health_info_page.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/features/habits/pages/health_info_page.dart';
 
 class HealthStepsBadge extends StatelessWidget {
   const HealthStepsBadge({super.key, required this.color});

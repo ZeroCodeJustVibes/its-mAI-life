@@ -2,10 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/express/express_motion.dart';
-import 'package:streak/core/express/express_shapes.dart';
-import 'package:streak/core/express/express_type.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/express/express_motion.dart';
+import 'package:its_mai_life/core/express/express_shapes.dart';
+import 'package:its_mai_life/core/express/express_type.dart';
 
 enum ExpressTone { filled, tonal, ghost }
 

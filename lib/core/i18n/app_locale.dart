@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:streak/l10n/app_localizations.dart';
+import 'package:its_mai_life/l10n/app_localizations.dart';
 
 const shippedLanguages = {
   'ar', 'ca', 'de', 'en', 'es', 'fr', 'ko', 'pt', 'ro', 'ru', 'tr', 'uk', 'zh',

@@ -1,5 +1,5 @@
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/room/data/coin_ledger.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/room/data/coin_ledger.dart';
 
 enum RoomGoalKind { streak, checks, perfect, focus, todos }
 

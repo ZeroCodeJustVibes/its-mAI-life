@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/features/focus/data/focus_session.dart';
-import 'package:streak/features/focus/data/focus_stats.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/services/reminder_schedule.dart';
+import 'package:its_mai_life/features/focus/data/focus_session.dart';
+import 'package:its_mai_life/features/focus/data/focus_stats.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/services/reminder_schedule.dart';
 
 Habit _monthly(DateTime start, {int every = 1}) => Habit(
       id: 'bill',

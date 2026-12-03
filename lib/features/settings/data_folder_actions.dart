@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:streak/core/database/data_location.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/utils/app_dirs.dart';
-import 'package:streak/core/utils/app_snackbar.dart';
-import 'package:streak/core/widgets/app_confirm_dialog.dart';
-import 'package:streak/features/settings/widgets/minimal_settings_widgets.dart';
+import 'package:its_mai_life/core/database/data_location.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/utils/app_dirs.dart';
+import 'package:its_mai_life/core/utils/app_snackbar.dart';
+import 'package:its_mai_life/core/widgets/app_confirm_dialog.dart';
+import 'package:its_mai_life/features/settings/widgets/minimal_settings_widgets.dart';
 
 class DataFolderActions {
   const DataFolderActions._();

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/features/habits/data/streak_milestones.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/features/habits/data/streak_milestones.dart';
 
 import 'support/app_harness.dart';
 

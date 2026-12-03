@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/services/reminder_schedule.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/services/reminder_schedule.dart';
 
 Habit _habit({
   HabitInterval interval = HabitInterval.daily,

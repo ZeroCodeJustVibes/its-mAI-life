@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/routing/app_navigator.dart';
-import 'package:streak/core/utils/app_snackbar.dart';
-import 'package:streak/core/widgets/app_confirm_dialog.dart';
-import 'package:streak/features/focus/pages/focus_page.dart';
-import 'package:streak/features/focus/widgets/focus_pill.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/pages/habit_details_page.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
-import 'package:streak/features/todos/data/todo.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/core/utils/app_snackbar.dart';
+import 'package:its_mai_life/core/widgets/app_confirm_dialog.dart';
+import 'package:its_mai_life/features/focus/pages/focus_page.dart';
+import 'package:its_mai_life/features/focus/widgets/focus_pill.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/pages/habit_details_page.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/features/todos/data/todo.dart';
 
 Future<bool> allowManualCheck(
   BuildContext context, {

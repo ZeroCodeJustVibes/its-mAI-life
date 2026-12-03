@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/app/theme/app_theme.dart';
+import 'package:its_mai_life/app/theme/app_theme.dart';
 
 class PhotoShot {
   const PhotoShot({required this.path, this.day = '', this.text = ''});

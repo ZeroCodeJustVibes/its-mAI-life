@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/features/room/data/room_art.dart';
-import 'package:streak/features/room/data/room_catalog.dart';
-import 'package:streak/features/room/data/room_item.dart';
-import 'package:streak/features/room/data/room_layout.dart';
-import 'package:streak/features/room/state/room_controller.dart';
+import 'package:its_mai_life/features/room/data/room_art.dart';
+import 'package:its_mai_life/features/room/data/room_catalog.dart';
+import 'package:its_mai_life/features/room/data/room_item.dart';
+import 'package:its_mai_life/features/room/data/room_layout.dart';
+import 'package:its_mai_life/features/room/state/room_controller.dart';
 
-import 'package:streak/core/database/local_store.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
 
 import 'support/app_harness.dart';
 

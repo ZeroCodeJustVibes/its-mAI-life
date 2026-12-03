@@ -1,7 +1,7 @@
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/utils/amount_format.dart';
-import 'package:streak/features/habits/data/completion.dart';
-import 'package:streak/features/habits/data/habit.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/utils/amount_format.dart';
+import 'package:its_mai_life/features/habits/data/completion.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
 
 int _nowMinutes() {
   final now = AppClock.wallNow();

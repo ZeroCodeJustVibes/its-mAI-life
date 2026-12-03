@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 
 const heatmapPathGap = 6.0;
 

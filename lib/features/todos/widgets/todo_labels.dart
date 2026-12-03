@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/widgets/photo_viewer.dart';
-import 'package:streak/features/todos/data/todo.dart';
-import 'package:streak/features/todos/data/todo_groups.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/widgets/photo_viewer.dart';
+import 'package:its_mai_life/features/todos/data/todo.dart';
+import 'package:its_mai_life/features/todos/data/todo_groups.dart';
 
 List<PhotoShot> todoPhotoShots(Todo todo) => [
       for (final path in todo.photos)

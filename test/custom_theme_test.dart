@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/app/theme/color_themes.dart';
+import 'package:its_mai_life/app/theme/color_themes.dart';
 
 void main() {
   test('your colors come back from a map read cold from disk', () {

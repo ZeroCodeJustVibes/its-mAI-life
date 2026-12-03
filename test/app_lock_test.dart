@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/app/app_lock.dart';
+import 'package:its_mai_life/app/app_lock.dart';
 
 void main() {
   final left = DateTime(2026, 8, 9, 10);

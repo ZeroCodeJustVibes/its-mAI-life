@@ -3,16 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/widgets/sheet_type.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/data/substep.dart';
-import 'package:streak/features/habits/state/habits_controller.dart';
-import 'package:streak/features/habits/widgets/unscheduled_day_dialog.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
-import 'package:streak/core/extensions/color_extensions.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/widgets/sheet_type.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/data/substep.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/habits/widgets/unscheduled_day_dialog.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/core/extensions/color_extensions.dart';
 
 Set<String> checkedStepsOf(Habit habit, [DateTime? date]) =>
     habit.completions[(date ?? AppClock.now()).dayKey]?.steps ??

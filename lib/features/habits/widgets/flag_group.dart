@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/express/express_surface.dart';
-import 'package:streak/core/extensions/color_extensions.dart';
-import 'package:streak/core/minimal/minimal_kit.dart';
-import 'package:streak/core/widgets/sheet_type.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/express/express_surface.dart';
+import 'package:its_mai_life/core/extensions/color_extensions.dart';
+import 'package:its_mai_life/core/minimal/minimal_kit.dart';
+import 'package:its_mai_life/core/widgets/sheet_type.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 
 class FlagGroup extends StatelessWidget {
   const FlagGroup({super.key, required this.children});

@@ -4,8 +4,8 @@ import 'dart:ui' as ui;
 
 import 'package:flip_board/flip_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:streak/core/express/express_type.dart';
-import 'package:streak/features/focus/data/focus_session.dart';
+import 'package:its_mai_life/core/express/express_type.dart';
+import 'package:its_mai_life/features/focus/data/focus_session.dart';
 
 enum ClockStyle { ring, flip, dots, plain }
 

@@ -45,8 +45,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "..\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\Streak"; Filename: "{app}\Streak.exe"; AppUserModelID: "com.streak.app"
-Name: "{autodesktop}\Streak"; Filename: "{app}\Streak.exe"; Tasks: desktopicon; AppUserModelID: "com.streak.app"
+Name: "{autoprograms}\Streak"; Filename: "{app}\Streak.exe"; AppUserModelID: "life.itsmai.app"
+Name: "{autodesktop}\Streak"; Filename: "{app}\Streak.exe"; Tasks: desktopicon; AppUserModelID: "life.itsmai.app"
 
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "Streak"; Flags: uninsdeletevalue dontcreatekey

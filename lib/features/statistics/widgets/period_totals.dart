@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/features/statistics/data/habit_stats.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/features/statistics/data/habit_stats.dart';
 
 List<({String label, int value})> periodRows(
   BuildContext context,

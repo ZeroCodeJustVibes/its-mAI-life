@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/utils/responsive.dart';
-import 'package:streak/core/widgets/sheet_type.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/utils/responsive.dart';
+import 'package:its_mai_life/core/widgets/sheet_type.dart';
 
 class BriefRows extends InheritedWidget {
   const BriefRows({super.key, required super.child});

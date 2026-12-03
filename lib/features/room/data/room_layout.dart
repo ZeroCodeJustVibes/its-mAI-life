@@ -1,8 +1,8 @@
 import 'dart:ui';
 
-import 'package:streak/features/room/data/room_art.dart';
-import 'package:streak/features/room/data/room_catalog.dart';
-import 'package:streak/features/room/data/room_item.dart';
+import 'package:its_mai_life/features/room/data/room_art.dart';
+import 'package:its_mai_life/features/room/data/room_catalog.dart';
+import 'package:its_mai_life/features/room/data/room_item.dart';
 
 const double roomWidth = 314;
 const double roomHeight = 232;

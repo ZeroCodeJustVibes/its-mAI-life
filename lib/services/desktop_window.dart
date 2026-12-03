@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:streak/services/notification_service.dart';
+import 'package:its_mai_life/services/notification_service.dart';
 
 class DesktopWindow {
   const DesktopWindow._();

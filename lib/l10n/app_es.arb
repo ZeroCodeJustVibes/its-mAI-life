@@ -86,10 +86,10 @@
   "data_folder_app": "Junto a la app",
   "data_folder_pick": "Elegir carpeta",
   "data_folder_inside": "Elige una carpeta fuera de la actual.",
-  "data_folder_taken": "Esa carpeta ya tiene datos de Streak.",
-  "data_folder_denied": "Streak no puede escribir en esa carpeta.",
+  "data_folder_taken": "Esa carpeta ya tiene datos de its mAI life.",
+  "data_folder_denied": "its mAI life no puede escribir en esa carpeta.",
   "data_folder_move_title": "Mover tus datos",
-  "data_folder_move_body": "Streak se cerrará y moverá tus datos a {path}. Ábrelo otra vez cuando se cierre. Si algo sale mal, tus datos se quedan donde están.",
+  "data_folder_move_body": "its mAI life se cerrará y moverá tus datos a {path}. Ábrelo otra vez cuando se cierre. Si algo sale mal, tus datos se quedan donde están.",
   "data_folder_move_confirm": "Mover y cerrar",
   "refresh_brought": "Tus hábitos están al día",
   "refresh_nothing": "Nada nuevo en la carpeta",
@@ -219,7 +219,7 @@
   "freq_per_month_short": "{n}×/mes",
   "reminders": "Recordatorios",
   "reminders_ready_title": "Recordatorios activados",
-  "reminders_ready_body": "Streak te avisará por aquí.",
+  "reminders_ready_body": "its mAI life te avisará por aquí.",
   "add_reminder": "Añadir recordatorio",
   "reminder_sound": "Sonido",
   "reminder_sound_default": "Predeterminado",
@@ -229,14 +229,13 @@
   "archive": "Archivar",
   "share_friends": "Comparte con un amigo",
   "share_friends_sub": "Mándale la app",
-  "share_friends_message": "Estoy manteniendo vivas mis rachas con Streak: una app de hábitos pequeña, gratis y sin conexión, sin cuentas ni anuncios. Anímate y crea las tuyas: https://inlitx.github.io/streak/",
   "copy_message": "Copiar mensaje",
   "message_copied": "Mensaje copiado",
   "app_lock": "Bloqueo de la app",
-  "app_lock_sub": "Pide tu huella o tu cara para abrir Streak",
+  "app_lock_sub": "Pide tu huella o tu cara para abrir its mAI life",
   "app_lock_unavailable": "Este móvil no tiene biometría configurada",
   "app_lock_failed": "No se pudo comprobar que eres tú",
-  "app_lock_title": "Streak está bloqueada",
+  "app_lock_title": "its mAI life está bloqueada",
   "app_lock_unlock": "Desbloquear",
   "app_lock_delay": "Bloquear tras",
   "app_lock_delay_instant": "Al instante",
@@ -359,14 +358,20 @@
   "every_n_minutes": "Cada {n} min",
   "@every_n_minutes": {
     "placeholders": {
-      "n": { "type": "String" }
+      "n": {
+        "type": "String"
+      }
     }
   },
   "every_hours_minutes": "Cada {h} h {m} min",
   "@every_hours_minutes": {
     "placeholders": {
-      "h": { "type": "String" },
-      "m": { "type": "String" }
+      "h": {
+        "type": "String"
+      },
+      "m": {
+        "type": "String"
+      }
     }
   },
   "repeat_weekly": "Días concretos",
@@ -461,11 +466,9 @@
   "buy_coffee": "Invítame un café",
   "buy_coffee_sub": "Ayuda a mantener la app gratis",
   "support_thanks_title": "Gracias por estar aquí 🤍",
-  "support_thanks_body": "Streak es gratis y lo será siempre, sin anuncios ni nada escondido.\n\nSi te ayuda con tus hábitos, invitarme a un café me alegra el día ☕\nY si no puedes, no pasa nada: una estrella en GitHub también ⭐",
   "view_source": "Ver código en GitHub",
   "about_title": "Construido para ti. Gratis, para siempre.",
   "about_footer": "Hecho con ☕ y mucho tiempo libre.",
-  "about_body": "Streak nació de una idea simple: ¿por qué pagar por seguir tus propios hábitos?\n\nEsta app es completamente de código abierto. Cualquiera puede ver exactamente cómo funciona, proponer mejoras, o incluso crear su propia versión. Sin cajas negras. Sin sorpresas.\n\nTu privacidad es total — todo queda en tu teléfono. Sin cuentas, sin servidores, sin anuncios. Ni un solo dato sale de tu dispositivo.\n\nSin límites. Crea todos los hábitos que quieras. Sin suscripciones, sin \"versión pro\", sin pop-ups pidiéndote que pagues. Nunca.\n\nSi la app te aporta algo, puedes apoyarla con una estrella en GitHub o invitándome a un café. Pero es completamente opcional — la app es tuya igual.",
   "close": "Cerrar",
   "no_data_yet": "Aún no hay datos",
   "import_question_body": "¿Reemplazar todos tus hábitos actuales con la copia, o combinarlos?",
@@ -574,9 +577,7 @@
   "streak_on": "🔥 Llevas {n} días seguidos. ¡No lo rompas!",
   "streak_off": "💪 Hoy puedes empezar una nueva racha",
   "not_enough_data": "Aún no hay suficientes datos",
-  "about_inline": "Streak es una app de código abierto para seguir tus hábitos. Sin cuentas, sin límites, sin pagos. Todo queda en tu teléfono.\n\nCualquiera puede ver el código, mejorarlo o usarlo libremente.",
   "about_subtitle": "Para los días en que eliges aparecer.",
-  "about_story": "Esta app nació de la frustración con las apps de hábitos del mercado. La mayoría te limitan el número de hábitos que puedes crear, meten funciones básicas detrás de un muro de pago, te rastrean o te bombardean con anuncios. Así que decidí crear Streak: completamente gratuita, sin anuncios, sin pagos, sin tracking. Todo el trabajo es local — tus datos son tuyos. Código abierto, sin trampa.",
   "made_by": "Hecho con ❤️ por @InlitX",
   "share": "Compartir",
   "share_progress": "Compartir progreso",
@@ -590,12 +591,10 @@
   "share_save": "Guardar",
   "share_saved": "Guardada en tu galería",
   "share_save_failed": "No se pudo guardar la imagen",
-  "about_legal": "© InlitX. Streak es software libre bajo la GNU GPLv3, con los términos adicionales de su sección 7, y se ofrece sin ninguna garantía. Toca para leer la licencia.",
   "about_developer": "El desarrollador",
   "about_credits": "Créditos",
   "about_credits_body": "Hecho con Flutter. Iconos de Lucide. Gráficas con fl_chart. Tipografías Figtree y Playfair Display.",
   "dev_handle": "@InlitX",
-  "dev_role": "Creador indie · Streak",
   "notes": "Notas",
   "notes_enable_sub": "Añade notas a cualquier día de un hábito",
   "add_note": "Añadir nota",
@@ -675,8 +674,12 @@
   "todo_focus_only_body": "\"{name}\" se completa al terminar una sesión de foco de {minutes} minutos.",
   "@todo_focus_only_body": {
     "placeholders": {
-      "name": { "type": "String" },
-      "minutes": { "type": "String" }
+      "name": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
     }
   },
   "todo_estimate_none": "Sin duración",
@@ -773,15 +776,19 @@
   "shortcuts_sub": "Todos los atajos de un vistazo",
   "desk_island": "Isla en el escritorio",
   "desk_island_sub": "Una píldora arriba de la pantalla con Focus, los hábitos de hoy y tus tareas",
-  "desk_island_open": "Abrir Streak",
+  "desk_island_open": "Abrir its mAI life",
   "tray_minimize": "Minimizar a la bandeja",
-  "tray_minimize_sub": "El botón de minimizar guarda Streak junto al reloj. La X la sigue cerrando.",
+  "tray_minimize_sub": "El botón de minimizar guarda its mAI life junto al reloj. La X la sigue cerrando.",
   "tray_quit": "Salir",
   "start_with_windows": "Iniciar con Windows",
-  "start_with_windows_sub": "Abre Streak escondida junto al reloj al encender el PC.",
+  "start_with_windows_sub": "Abre its mAI life escondida junto al reloj al encender el PC.",
   "shortcuts_hint": "Abre esta lista cuando quieras con {keys}",
   "@shortcuts_hint": {
-    "placeholders": { "keys": { "type": "String" } }
+    "placeholders": {
+      "keys": {
+        "type": "String"
+      }
+    }
   },
   "shortcuts_group_nav": "Navegar",
   "shortcuts_group_create": "Crear y editar",
@@ -1045,7 +1052,7 @@
   "accent_color_sub": "Se usa en botones y detalles",
   "color_theme": "Tema de color",
   "color_theme_sub": "Paletas completas como Catppuccin o Nord",
-  "color_theme_default": "Streak",
+  "color_theme_default": "its mAI life",
   "color_theme_hint": "Cada tema trae su propio fondo, textos y color de acento. Sigue el modo claro y oscuro.",
   "color_theme_custom": "Tus colores",
   "color_theme_custom_hint": "{mode, select, dark{Estos son los colores del modo oscuro. Pasa a modo claro para editar los otros.} other{Estos son los colores del modo claro. Pasa a modo oscuro para editar los otros.}}",
@@ -1157,9 +1164,9 @@
   "vacation_day_off": "Quitar día de vacaciones",
   "rest_days": "Días de descanso",
   "rest_days_desc": "Pausa el hábito cada semana en estos días. Puedes registrarlos igual y contarán.",
-  "widget_no_habits": "Sin hábitos aún\nToca para abrir Streak",
-  "widget_no_data": "Sin datos aún\nAbre Streak para sincronizar",
-  "widget_open_to_sync": "Abre Streak para sincronizar",
+  "widget_no_habits": "Sin hábitos aún\nToca para abrir its mAI life",
+  "widget_no_data": "Sin datos aún\nAbre its mAI life para sincronizar",
+  "widget_open_to_sync": "Abre its mAI life para sincronizar",
   "widget_activity": "Actividad",
   "widget_today_progress": "Hoy  {done}/{total}",
   "widget_today_done": "{done} de {total} hechos",
@@ -1399,7 +1406,7 @@
   "pin_wrong": "PIN incorrecto",
   "pin_wait": "Demasiados intentos. Espera {seconds} s",
   "pin_recovery_title": "Tu código de recuperación",
-  "pin_recovery_body": "Si olvidas el PIN, este código abre Streak y quita el bloqueo. Guárdalo en un sitio seguro: no se volverá a mostrar.",
+  "pin_recovery_body": "Si olvidas el PIN, este código abre its mAI life y quita el bloqueo. Guárdalo en un sitio seguro: no se volverá a mostrar.",
   "pin_copy": "Copiar código",
   "pin_copied": "Código copiado",
   "pin_forgot": "¿Has olvidado el PIN?",
@@ -1425,12 +1432,11 @@
   "todo_add_subtask": "Añadir subtarea",
   "pin_paste": "Pegar código",
   "quant_preset_steps": "Pasos",
-  "health_steps_denied": "Sin permiso, Streak no puede leer tus pasos",
+  "health_steps_denied": "Sin permiso, its mAI life no puede leer tus pasos",
   "health_permission": "Permiso",
   "health_unit_steps": "pasos",
-  "health_intro": "Streak solo lee tu número de pasos, para que tus hábitos de pasos se rellenen solos.",
+  "health_intro": "its mAI life solo lee tu número de pasos, para que tus hábitos de pasos se rellenen solos.",
   "health_point_read": "Solo lee pasos. Nunca lee nada más ni escribe en Health Connect.",
-  "health_point_local": "Tus pasos se quedan en tu móvil. Streak nunca se conecta a internet.",
   "health_point_off": "Puedes quitarlo cuando quieras, en el hábito o en Health Connect.",
   "health_manage": "Gestionar permiso",
   "performance": "Rendimiento",

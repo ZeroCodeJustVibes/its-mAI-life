@@ -1,16 +1,16 @@
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/features/focus/data/focus_session.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/room/data/coin_ledger.dart';
-import 'package:streak/features/room/data/room_catalog.dart';
-import 'package:streak/features/room/data/room_goals.dart';
-import 'package:streak/features/room/data/room_item.dart';
-import 'package:streak/features/room/data/room_layout.dart';
-import 'package:streak/features/room/widgets/room_painter.dart';
-import 'package:streak/features/todos/data/todo.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/features/focus/data/focus_session.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/room/data/coin_ledger.dart';
+import 'package:its_mai_life/features/room/data/room_catalog.dart';
+import 'package:its_mai_life/features/room/data/room_goals.dart';
+import 'package:its_mai_life/features/room/data/room_item.dart';
+import 'package:its_mai_life/features/room/data/room_layout.dart';
+import 'package:its_mai_life/features/room/widgets/room_painter.dart';
+import 'package:its_mai_life/features/todos/data/todo.dart';
 
 const int roomStylePrice = 150;
 

@@ -2,9 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/widgets/confetti_overlay.dart';
-import 'package:streak/core/widgets/fireworks_overlay.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/core/widgets/confetti_overlay.dart';
+import 'package:its_mai_life/core/widgets/fireworks_overlay.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 
 enum CelebrationStyle { confetti, fireworks, surprise, none }
 

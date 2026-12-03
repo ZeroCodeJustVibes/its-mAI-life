@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/features/habits/data/quant_progress.dart';
+import 'package:its_mai_life/features/habits/data/quant_progress.dart';
 
 const _base = Color(0xFF7C5CFF);
 

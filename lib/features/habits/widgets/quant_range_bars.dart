@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/i18n/date_labels.dart';
-import 'package:streak/core/utils/amount_format.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/data/quant_stats.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
-import 'package:streak/features/statistics/widgets/stat_charts.dart';
-import 'package:streak/core/extensions/color_extensions.dart';
+import 'package:its_mai_life/core/i18n/date_labels.dart';
+import 'package:its_mai_life/core/utils/amount_format.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/data/quant_stats.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/features/statistics/widgets/stat_charts.dart';
+import 'package:its_mai_life/core/extensions/color_extensions.dart';
 
 String amountWithUnit(Habit habit, double value) =>
     habit.isTimeAmount || habit.unitLabel.isEmpty

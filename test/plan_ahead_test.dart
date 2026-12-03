@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/habits/data/day_plan.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/todos/data/todo_repeat.dart';
-import 'package:streak/features/todos/state/todos_controller.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/habits/data/day_plan.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/todos/data/todo_repeat.dart';
+import 'package:its_mai_life/features/todos/state/todos_controller.dart';
 
 import 'support/app_harness.dart';
 

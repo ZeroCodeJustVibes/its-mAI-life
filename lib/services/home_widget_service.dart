@@ -5,15 +5,15 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:intl/intl.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/icons/habit_icons.dart';
-import 'package:streak/core/utils/app_dirs.dart';
-import 'package:streak/features/focus/data/focus_session.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/statistics/data/habit_stats.dart';
-import 'package:streak/l10n/app_localizations.dart';
-import 'package:streak/services/widget_icon_service.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/icons/habit_icons.dart';
+import 'package:its_mai_life/core/utils/app_dirs.dart';
+import 'package:its_mai_life/features/focus/data/focus_session.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/statistics/data/habit_stats.dart';
+import 'package:its_mai_life/l10n/app_localizations.dart';
+import 'package:its_mai_life/services/widget_icon_service.dart';
 
 class HomeWidgetService {
   const HomeWidgetService._();
@@ -35,7 +35,7 @@ class HomeWidgetService {
 
   static const _allHabitsIcon = 'activity';
 
-  static const appGroup = 'group.com.streak.app';
+  static const appGroup = 'group.life.itsmai.app';
 
   static bool _grouped = false;
 

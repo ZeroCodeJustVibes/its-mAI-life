@@ -1,12 +1,12 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/i18n/date_labels.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
-import 'package:streak/features/statistics/widgets/stat_axis.dart';
-import 'package:streak/features/statistics/widgets/stat_kit.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/i18n/date_labels.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/features/statistics/widgets/stat_axis.dart';
+import 'package:its_mai_life/features/statistics/widgets/stat_kit.dart';
 
 class WeekdayBars extends StatelessWidget {
   const WeekdayBars({

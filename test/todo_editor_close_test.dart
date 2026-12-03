@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/features/todos/pages/todo_editor_page.dart';
-import 'package:streak/features/todos/pages/todos_page.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/features/todos/pages/todo_editor_page.dart';
+import 'package:its_mai_life/features/todos/pages/todos_page.dart';
 
 import 'support/app_harness.dart';
 

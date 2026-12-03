@@ -2,10 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/habits/widgets/today_intro.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/habits/widgets/today_intro.dart';
 
 class TodayProgress extends StatefulWidget {
   const TodayProgress({

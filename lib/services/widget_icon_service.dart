@@ -2,8 +2,8 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:streak/core/utils/app_dirs.dart';
-import 'package:streak/core/icons/habit_icons.dart';
+import 'package:its_mai_life/core/utils/app_dirs.dart';
+import 'package:its_mai_life/core/icons/habit_icons.dart';
 
 class WidgetIconService {
   const WidgetIconService._();

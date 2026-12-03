@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:streak/app/theme/app_palette.dart';
+import 'package:its_mai_life/app/theme/app_palette.dart';
 
 Color celebrationColor(math.Random random, Brightness brightness) {
   final base =

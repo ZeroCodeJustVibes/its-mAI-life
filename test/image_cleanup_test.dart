@@ -1,13 +1,13 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/core/utils/app_dirs.dart';
-import 'package:streak/core/utils/cover_storage.dart';
-import 'package:streak/features/habits/state/habits_controller.dart';
-import 'package:streak/features/habits/state/notes_controller.dart';
-import 'package:streak/features/todos/state/todos_controller.dart';
-import 'package:streak/services/image_cleanup_service.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/utils/app_dirs.dart';
+import 'package:its_mai_life/core/utils/cover_storage.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/habits/state/notes_controller.dart';
+import 'package:its_mai_life/features/todos/state/todos_controller.dart';
+import 'package:its_mai_life/services/image_cleanup_service.dart';
 
 import 'support/app_harness.dart';
 

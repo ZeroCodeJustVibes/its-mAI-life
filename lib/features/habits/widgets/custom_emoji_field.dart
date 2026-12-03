@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/icons/habit_emojis.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/icons/habit_emojis.dart';
 
 class CustomEmojiField extends StatefulWidget {
   const CustomEmojiField({

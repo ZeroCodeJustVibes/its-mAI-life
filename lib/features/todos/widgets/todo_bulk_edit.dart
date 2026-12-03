@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/features/settings/widgets/minimal_settings_widgets.dart';
-import 'package:streak/features/todos/data/todo.dart';
-import 'package:streak/features/todos/state/todos_controller.dart';
-import 'package:streak/features/todos/widgets/todo_sticker.dart';
-import 'package:streak/features/todos/widgets/todo_tag_sheet.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/features/settings/widgets/minimal_settings_widgets.dart';
+import 'package:its_mai_life/features/todos/data/todo.dart';
+import 'package:its_mai_life/features/todos/state/todos_controller.dart';
+import 'package:its_mai_life/features/todos/widgets/todo_sticker.dart';
+import 'package:its_mai_life/features/todos/widgets/todo_tag_sheet.dart';
 
 Future<void> editTodos(BuildContext context, List<String> ids) {
   final l10n = context.l10n;

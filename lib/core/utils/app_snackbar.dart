@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/utils/responsive.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/utils/responsive.dart';
 
 enum _Kind { success, error, info, warning }
 

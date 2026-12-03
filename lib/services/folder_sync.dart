@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show debugPrint;
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/features/habits/data/completion.dart';
-import 'package:streak/features/room/state/room_controller.dart';
-import 'package:streak/services/backup_service.dart';
-import 'package:streak/services/notification_service.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/features/habits/data/completion.dart';
+import 'package:its_mai_life/features/room/state/room_controller.dart';
+import 'package:its_mai_life/services/backup_service.dart';
+import 'package:its_mai_life/services/notification_service.dart';
 
 class FolderSync {
   const FolderSync._();

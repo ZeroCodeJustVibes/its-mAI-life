@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/core/i18n/app_locale.dart';
+import 'package:its_mai_life/core/i18n/app_locale.dart';
 
 void main() {
   test('a language the app does not ship falls back to English, not German', () {

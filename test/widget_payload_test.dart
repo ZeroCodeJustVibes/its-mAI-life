@@ -2,11 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/habits/data/completion_ops.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/data/substep.dart';
-import 'package:streak/services/home_widget_service.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/habits/data/completion_ops.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/data/substep.dart';
+import 'package:its_mai_life/services/home_widget_service.dart';
 
 import 'support/app_harness.dart';
 

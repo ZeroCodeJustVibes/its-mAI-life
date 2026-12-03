@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/features/statistics/widgets/stat_kit.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/features/statistics/widgets/stat_kit.dart';
 
 class ConsistencyGauge extends StatelessWidget {
   const ConsistencyGauge({

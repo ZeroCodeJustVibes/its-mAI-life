@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 
 class CoinBurst extends StatefulWidget {
   const CoinBurst({super.key, required this.trigger, required this.amount});

@@ -3,10 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/features/habits/widgets/today_intro.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/features/habits/widgets/today_intro.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 
 class DailyQuote extends StatefulWidget {
   const DailyQuote({super.key});

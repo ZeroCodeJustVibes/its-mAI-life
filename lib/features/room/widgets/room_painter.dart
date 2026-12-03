@@ -2,10 +2,10 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:streak/features/room/data/room_art.dart';
-import 'package:streak/features/room/data/room_catalog.dart';
-import 'package:streak/features/room/data/room_item.dart';
-import 'package:streak/features/room/data/room_layout.dart';
+import 'package:its_mai_life/features/room/data/room_art.dart';
+import 'package:its_mai_life/features/room/data/room_catalog.dart';
+import 'package:its_mai_life/features/room/data/room_item.dart';
+import 'package:its_mai_life/features/room/data/room_layout.dart';
 
 enum RoomWeather { day, night, rain }
 

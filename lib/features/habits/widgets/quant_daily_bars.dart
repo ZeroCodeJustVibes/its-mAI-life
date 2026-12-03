@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/widgets/scale_faces.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
-import 'package:streak/features/statistics/widgets/express_line_chart.dart';
-import 'package:streak/features/statistics/widgets/stat_line_charts.dart';
-import 'package:streak/core/extensions/color_extensions.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/widgets/scale_faces.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/features/statistics/widgets/express_line_chart.dart';
+import 'package:its_mai_life/features/statistics/widgets/stat_line_charts.dart';
+import 'package:its_mai_life/core/extensions/color_extensions.dart';
 
 class QuantDailyBars extends StatelessWidget {
   const QuantDailyBars({super.key, required this.habit, this.days = 14});

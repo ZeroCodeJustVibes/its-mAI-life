@@ -2,16 +2,16 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/core/utils/app_dirs.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/habits/data/completion_ops.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/data/habit_links.dart';
-import 'package:streak/features/habits/data/todo_credit.dart';
-import 'package:streak/features/todos/data/todo.dart';
-import 'package:streak/services/home_widget_service.dart';
-import 'package:streak/services/notification_service.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/utils/app_dirs.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/habits/data/completion_ops.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/data/habit_links.dart';
+import 'package:its_mai_life/features/habits/data/todo_credit.dart';
+import 'package:its_mai_life/features/todos/data/todo.dart';
+import 'package:its_mai_life/services/home_widget_service.dart';
+import 'package:its_mai_life/services/notification_service.dart';
 import 'package:uuid/uuid.dart';
 
 class WidgetActionService {

@@ -4,8 +4,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:streak/core/utils/app_dirs.dart';
-import 'package:streak/core/widgets/cover_image.dart';
+import 'package:its_mai_life/core/utils/app_dirs.dart';
+import 'package:its_mai_life/core/widgets/cover_image.dart';
 
 class CoverStorage {
   const CoverStorage._();

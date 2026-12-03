@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/features/habits/widgets/day_marks.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/features/habits/widgets/day_marks.dart';
 
 enum ExpressDayState {
   done,

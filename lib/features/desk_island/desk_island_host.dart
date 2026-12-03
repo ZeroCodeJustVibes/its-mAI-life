@@ -5,9 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/features/desk_island/desk_island_app.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
-import 'package:streak/services/desktop_window.dart';
+import 'package:its_mai_life/features/desk_island/desk_island_app.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/services/desktop_window.dart';
 
 class DeskIslandHost {
   const DeskIslandHost._();

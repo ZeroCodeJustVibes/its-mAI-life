@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:streak/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
 
 enum RepeatUnit { days, weeks, months, years }
 

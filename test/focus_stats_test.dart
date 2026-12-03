@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/features/focus/data/focus_session.dart';
-import 'package:streak/features/focus/data/focus_stats.dart';
+import 'package:its_mai_life/features/focus/data/focus_session.dart';
+import 'package:its_mai_life/features/focus/data/focus_stats.dart';
 
 final _now = DateTime(2026, 8, 12, 18, 30);
 

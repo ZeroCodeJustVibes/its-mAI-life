@@ -3,16 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/data/todo_credit.dart';
-import 'package:streak/features/habits/pages/habit_form_page.dart';
-import 'package:streak/features/habits/state/habits_controller.dart';
-import 'package:streak/features/todos/data/todo.dart';
-import 'package:streak/features/todos/data/todo_tag.dart';
-import 'package:streak/features/todos/pages/todos_page.dart';
-import 'package:streak/features/todos/state/todos_controller.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/data/todo_credit.dart';
+import 'package:its_mai_life/features/habits/pages/habit_form_page.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/todos/data/todo.dart';
+import 'package:its_mai_life/features/todos/data/todo_tag.dart';
+import 'package:its_mai_life/features/todos/pages/todos_page.dart';
+import 'package:its_mai_life/features/todos/state/todos_controller.dart';
 
 import 'support/app_harness.dart';
 

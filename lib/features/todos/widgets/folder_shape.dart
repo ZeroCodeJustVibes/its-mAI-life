@@ -2,9 +2,9 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/express/express_shapes.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
-import 'package:streak/features/todos/widgets/todo_paper.dart';
+import 'package:its_mai_life/core/express/express_shapes.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/features/todos/widgets/todo_paper.dart';
 
 const _sheets = [
   (left: 0.12, top: 0.0, width: 0.5, turn: -0.075, lines: 8),

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/todos/data/todo.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/todos/data/todo.dart';
 
 @immutable
 class DaySlot {

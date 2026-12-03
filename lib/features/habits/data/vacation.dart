@@ -1,4 +1,4 @@
-import 'package:streak/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
 
 class VacationPeriod {
   VacationPeriod({required DateTime start, DateTime? end, this.bulk = false})

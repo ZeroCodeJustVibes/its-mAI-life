@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/features/habits/data/category.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/data/substep.dart';
-import 'package:streak/services/vault_writer.dart';
+import 'package:its_mai_life/features/habits/data/category.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/data/substep.dart';
+import 'package:its_mai_life/services/vault_writer.dart';
 
 import 'support/app_harness.dart';
 

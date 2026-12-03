@@ -4,7 +4,7 @@
 <dict>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.com.streak.app</string>
+		<string>group.life.itsmai.app</string>
 	</array>
 </dict>
 </plist>

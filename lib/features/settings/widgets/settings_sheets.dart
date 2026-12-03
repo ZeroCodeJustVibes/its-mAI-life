@@ -3,16 +3,16 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/i18n/app_locale.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/utils/responsive.dart';
-import 'package:streak/core/widgets/setting_info.dart';
-import 'package:streak/core/widgets/sheet_type.dart';
-import 'package:streak/services/app_icon_service.dart';
-import 'package:streak/features/habits/widgets/color_picker.dart';
-import 'package:streak/features/settings/settings_actions.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/core/i18n/app_locale.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/utils/responsive.dart';
+import 'package:its_mai_life/core/widgets/setting_info.dart';
+import 'package:its_mai_life/core/widgets/sheet_type.dart';
+import 'package:its_mai_life/services/app_icon_service.dart';
+import 'package:its_mai_life/features/habits/widgets/color_picker.dart';
+import 'package:its_mai_life/features/settings/settings_actions.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 
 Future<void> showSheet(BuildContext context, WidgetBuilder builder) {
   return showModalBottomSheet<void>(

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/features/todos/data/todo_tag.dart';
-import 'package:streak/features/todos/widgets/todo_tag_sheet.dart';
+import 'package:its_mai_life/features/todos/data/todo_tag.dart';
+import 'package:its_mai_life/features/todos/widgets/todo_tag_sheet.dart';
 
 import 'support/app_harness.dart';
 

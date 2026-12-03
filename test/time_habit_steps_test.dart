@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/data/substep.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/data/substep.dart';
 
 import 'support/app_harness.dart';
 

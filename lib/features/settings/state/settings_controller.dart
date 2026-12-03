@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
-import 'package:streak/app/app_lock_pin.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/app/theme/app_font.dart';
-import 'package:streak/app/theme/app_palette.dart';
-import 'package:streak/app/theme/color_themes.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/utils/cover_storage.dart';
-import 'package:streak/core/utils/money_format.dart';
-import 'package:streak/core/widgets/celebration_overlay.dart';
-import 'package:streak/features/habits/data/streak_milestones.dart';
-import 'package:streak/features/focus/state/focus_audio.dart';
-import 'package:streak/features/focus/widgets/focus_backgrounds.dart';
-import 'package:streak/services/app_icon_service.dart';
-import 'package:streak/services/backup_service.dart';
-import 'package:streak/services/home_widget_service.dart';
+import 'package:its_mai_life/app/app_lock_pin.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/app/theme/app_font.dart';
+import 'package:its_mai_life/app/theme/app_palette.dart';
+import 'package:its_mai_life/app/theme/color_themes.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/utils/cover_storage.dart';
+import 'package:its_mai_life/core/utils/money_format.dart';
+import 'package:its_mai_life/core/widgets/celebration_overlay.dart';
+import 'package:its_mai_life/features/habits/data/streak_milestones.dart';
+import 'package:its_mai_life/features/focus/state/focus_audio.dart';
+import 'package:its_mai_life/features/focus/widgets/focus_backgrounds.dart';
+import 'package:its_mai_life/services/app_icon_service.dart';
+import 'package:its_mai_life/services/backup_service.dart';
+import 'package:its_mai_life/services/home_widget_service.dart';
 
 Locale localeFromCode(String code) {
   final parts = code.split(RegExp('[_-]'));

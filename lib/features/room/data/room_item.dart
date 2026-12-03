@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:streak/features/room/data/room_anchor.dart';
+import 'package:its_mai_life/features/room/data/room_anchor.dart';
 
 enum RoomCategory {
   beds,

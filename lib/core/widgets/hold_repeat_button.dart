@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:streak/app/theme/app_tokens.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
 
 class HoldRepeatButton extends StatefulWidget {
   const HoldRepeatButton({

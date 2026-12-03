@@ -13,7 +13,11 @@
   "todo_discard_body": "The changes you made to this to-do will be lost.",
   "todo_delete_title": "{count, plural, =1{Delete this to-do?} other{Delete {count} to-dos?}}",
   "@todo_delete_title": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "todo_delete_body": "You'll have a few seconds to undo it.",
   "keep_editing": "Keep editing",
@@ -57,7 +61,14 @@
   "onb_yours_body": "Back it up or take it with you whenever you want.",
   "onb_step": "Step {step} of {total}",
   "@onb_step": {
-    "placeholders": { "step": { "type": "int" }, "total": { "type": "int" } }
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   },
   "statistics": "Statistics",
   "done_today": "Done today",
@@ -88,7 +99,7 @@
   "auto_backup_off": "Off",
   "auto_backup_daily": "Every day",
   "auto_backup_weekly": "Every week",
-  "auto_backup_where": "When you open the app, Streak saves a full backup: a .zip with everything, photos and music included, and a .json. It also writes a readable copy you can open in any editor. The last few backups are kept.",
+  "auto_backup_where": "When you open the app, its mAI life saves a full backup: a .zip with everything, photos and music included, and a .json. It also writes a readable copy you can open in any editor. The last few backups are kept.",
   "auto_backup_folder": "Folder",
   "auto_backup_folder_default": "Inside the app (erased if you uninstall it)",
   "auto_backup_folder_set": "Folder saved",
@@ -102,14 +113,16 @@
   "data_folder_app": "Next to the app",
   "data_folder_pick": "Choose a folder",
   "data_folder_inside": "Pick a folder outside the current one.",
-  "data_folder_taken": "That folder already has Streak data in it.",
-  "data_folder_denied": "Streak can't write to that folder.",
+  "data_folder_taken": "That folder already has its mAI life data in it.",
+  "data_folder_denied": "its mAI life can't write to that folder.",
   "data_folder_move_title": "Move your data",
-  "data_folder_move_body": "Streak will close and move your data to {path}. Open it again when it closes. If anything goes wrong, your data stays where it is.",
+  "data_folder_move_body": "its mAI life will close and move your data to {path}. Open it again when it closes. If anything goes wrong, your data stays where it is.",
   "data_folder_move_confirm": "Move and close",
   "@data_folder_move_body": {
     "placeholders": {
-      "path": { "type": "String" }
+      "path": {
+        "type": "String"
+      }
     }
   },
   "refresh_brought": "Your habits are up to date",
@@ -122,9 +135,15 @@
   "import_from_app_done": "Imported {habits} habits ({days} days) from {source}",
   "@import_from_app_done": {
     "placeholders": {
-      "habits": { "type": "int" },
-      "days": { "type": "int" },
-      "source": { "type": "String" }
+      "habits": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "source": {
+        "type": "String"
+      }
     }
   },
   "import_failed": "Couldn't import that file",
@@ -149,23 +168,43 @@
   "category_finance": "Finance",
   "count_days": "{count, plural, =1{1 day} other{{count} days}}",
   "@count_days": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "count_weeks": "{count, plural, =1{1 week} other{{count} weeks}}",
   "@count_weeks": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "count_months": "{count, plural, =1{1 month} other{{count} months}}",
   "@count_months": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "streak_unit_week": "{count}w",
   "@streak_unit_week": {
-    "placeholders": { "count": { "type": "String" } }
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   },
   "streak_unit_month": "{count}mo",
   "@streak_unit_month": {
-    "placeholders": { "count": { "type": "String" } }
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   },
   "habit_kind": "Habit type",
   "kind_positive": "Normal",
@@ -194,7 +233,11 @@
   "scale_5": "Great",
   "scale_days": "{count, plural, =1{day} other{days}}",
   "@scale_days": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "scale_average": "Average",
   "scale_by_face": "By face",
@@ -221,13 +264,25 @@
   "focus_label_hint": "Maths, reading, work...",
   "focus_label_remove": "Remove label",
   "focus_label_remove_body": "{label} leaves the list. Your past sessions keep it.",
-  "@focus_label_remove_body": {"placeholders": {"label": {"type": "String"}}},
+  "@focus_label_remove_body": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "focus_label_remove_confirm": "Remove",
   "by_label": "By label",
   "tracking_hide": "Hide just tracking",
   "tracking_hide_sub": "Habits you only track stay out of this list",
   "tracking_show": "Show just tracking ({count})",
-  "@tracking_show": {"placeholders": {"count": {"type": "int"}}},
+  "@tracking_show": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "daily": "Daily",
   "weekly": "Weekly",
   "monthly": "Monthly",
@@ -268,7 +323,7 @@
   },
   "reminders": "Reminders",
   "reminders_ready_title": "Reminders are on",
-  "reminders_ready_body": "Streak will remind you here.",
+  "reminders_ready_body": "its mAI life will remind you here.",
   "add_reminder": "Add reminder",
   "reminder_sound": "Sound",
   "reminder_sound_default": "Default",
@@ -278,20 +333,24 @@
   "archive": "Archive",
   "share_friends": "Share with a friend",
   "share_friends_sub": "Send them the app",
-  "share_friends_message": "I'm keeping my streaks alive with Streak — a small, free, offline habit tracker with no accounts and no ads. Come build yours: https://inlitx.github.io/streak/",
+  "share_friends_message": "I'm tracking my habits with its mAI life, a free and private habit tracker based on Streak.",
   "copy_message": "Copy message",
   "message_copied": "Message copied",
   "app_lock": "App lock",
-  "app_lock_sub": "Ask for your fingerprint or face to open Streak",
+  "app_lock_sub": "Ask for your fingerprint or face to open its mAI life",
   "app_lock_unavailable": "This phone has no biometrics set up",
   "app_lock_failed": "Couldn't verify it was you",
-  "app_lock_title": "Streak is locked",
+  "app_lock_title": "its mAI life is locked",
   "app_lock_unlock": "Unlock",
   "app_lock_delay": "Lock after",
   "app_lock_delay_instant": "Immediately",
   "app_lock_delay_seconds": "{value} seconds",
   "@app_lock_delay_seconds": {
-    "placeholders": { "value": { "type": "String" } }
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
   },
   "note_photos": "Photos",
   "note_take_photo": "Camera",
@@ -299,13 +358,21 @@
   "journey": "Journey",
   "journey_sub": "{count, plural, =1{1 photo} other{{count} photos}}",
   "@journey_sub": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "journey_empty": "No photos yet",
   "journey_empty_sub": "Add a photo to a note and it shows up here.",
   "archive_habit_body": "Move \"{name}\" to the archive? Its history is kept and you can restore it from Settings.",
   "@archive_habit_body": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "archived_habits": "Archived habits",
   "archived_habits_sub": "Restore them or delete them for good",
@@ -316,7 +383,11 @@
   "delete_forever": "Delete for good",
   "delete_forever_body": "Delete \"{name}\" and all of its history? This cannot be undone.",
   "@delete_forever_body": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "deleted_forever": "Habit deleted",
   "clear_progress": "Clear progress",
@@ -336,18 +407,30 @@
   "day_start_midnight": "Midnight",
   "day_start_hour": "{hour}:00 AM",
   "@day_start_hour": {
-    "placeholders": { "hour": { "type": "String" } }
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
   },
   "share_photo": "Photo",
   "share_stats_short": "Stats",
   "undo": "Undo",
   "day_marked": "Marked {date}",
   "@day_marked": {
-    "placeholders": { "date": { "type": "String" } }
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "day_unmarked": "Unmarked {date}",
   "@day_unmarked": {
-    "placeholders": { "date": { "type": "String" } }
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "habit_archived": "Habit archived",
   "duplicate_habit": "Duplicate habit",
@@ -359,7 +442,11 @@
   "habit_link_undo": "Clear the day",
   "habit_link_add": "Add {amount}",
   "@habit_link_add": {
-    "placeholders": { "amount": { "type": "String" } }
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "habit_link_relapse": "Log a relapse",
   "habit_link_focus": "Start a focus session",
@@ -417,20 +504,28 @@
   "every_n_hours": "Every {n} h",
   "@every_n_hours": {
     "placeholders": {
-      "n": { "type": "String" }
+      "n": {
+        "type": "String"
+      }
     }
   },
   "every_n_minutes": "Every {n} min",
   "@every_n_minutes": {
     "placeholders": {
-      "n": { "type": "String" }
+      "n": {
+        "type": "String"
+      }
     }
   },
   "every_hours_minutes": "Every {h} h {m} min",
   "@every_hours_minutes": {
     "placeholders": {
-      "h": { "type": "String" },
-      "m": { "type": "String" }
+      "h": {
+        "type": "String"
+      },
+      "m": {
+        "type": "String"
+      }
     }
   },
   "repeat_weekly": "Specific days",
@@ -444,9 +539,21 @@
     }
   },
   "every_n_weeks": "{n, plural, =1{Every week} other{Every {n} weeks}}",
-  "@every_n_weeks": {"placeholders": {"n": {"type": "int"}}},
+  "@every_n_weeks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "every_n_months": "{n, plural, =1{Every month} other{Every {n} months}}",
-  "@every_n_months": {"placeholders": {"n": {"type": "int"}}},
+  "@every_n_months": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "sched_unit_days": "Days",
   "sched_unit_weeks": "Weeks",
   "sched_unit_months": "Months",
@@ -475,11 +582,23 @@
   "todo_tag_folders": "Folders",
   "todo_tag_list": "List",
   "todo_tag_count": "{n} open",
-  "@todo_tag_count": {"placeholders": {"n": {"type": "int"}}},
+  "@todo_tag_count": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "todo_tag_icon": "Icon",
   "todo_tag_pick": "Pick tags",
   "todo_tag_filtered": "Filtered by {name}",
-  "@todo_tag_filtered": {"placeholders": {"name": {"type": "String"}}},
+  "@todo_tag_filtered": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "uncategorized": "Uncategorized",
   "more_icons": "More icons",
   "less_icons": "Fewer icons",
@@ -501,11 +620,11 @@
   "buy_coffee": "Buy me a coffee",
   "buy_coffee_sub": "Help keep the app free",
   "support_thanks_title": "Thanks for being here 🤍",
-  "support_thanks_body": "Streak is free and always will be, with no ads and nothing hidden.\n\nIf it helps you build your habits, buying me a coffee makes my day ☕\nAnd if you can't, no worries: a star on GitHub does too ⭐",
+  "support_thanks_body": "its mAI life is built on Streak by InlitX. If the app helps you, consider supporting the original Streak project too.",
   "view_source": "View source on GitHub",
   "about_title": "Built for you. Free, forever.",
   "about_footer": "Made with ☕ and a lot of free time.",
-  "about_body": "Streak was born from a simple idea: why pay to track your own habits?\n\nThis app is completely open source. Anyone can see exactly how it works, suggest improvements, or even build their own version. No black boxes. No surprises.\n\nYour privacy is total — everything stays on your phone. No accounts, no servers, no ads. Not a single byte leaves your device.\n\nNo limits. Create as many habits as you want. No subscriptions, no \"pro version\", no pop-ups asking you to pay. Ever.\n\nIf the app brings you something, you can support it with a star on GitHub or by buying me a coffee. But it is completely optional — the app is yours either way.",
+  "about_body": "its mAI life is a private habit and life tracker. It is free software: anyone can read the code, change it and share it.\n\nEverything stays on your phone. Sync with your own server (WebDAV) is optional and off until you turn it on. No accounts, no ads, no tracking.\n\nIt is built on Streak by InlitX, a free and open source habit tracker, and takes ideas from Frequent Habits by FrequeNCy144.",
   "close": "Close",
   "no_data_yet": "No data yet",
   "import_question_body": "Replace all your current habits with the backup, or merge them together?",
@@ -538,16 +657,38 @@
   "any_step_sub": "Checking one step marks the day as done, without doing them all.",
   "steps_needed_sub": "The day counts as done with {needed} of {total} steps.",
   "@steps_needed_sub": {
-    "placeholders": { "needed": { "type": "int" }, "total": { "type": "int" } }
+    "placeholders": {
+      "needed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   },
   "sched_start": "Starts on",
   "avoid_since": "Since",
   "from_last_done": "Count from the last time",
   "month_weekday": "Same weekday every month",
   "month_weekday_sub": "Falls on the {when} of the month, not on a fixed date.",
-  "@month_weekday_sub": {"placeholders": {"when": {"type": "String"}}},
+  "@month_weekday_sub": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "nth_weekday": "{n, select, first{first} second{second} third{third} fourth{fourth} other{last}} {day}",
-  "@nth_weekday": {"placeholders": {"n": {"type": "String"}, "day": {"type": "String"}}},
+  "@nth_weekday": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "from_last_done_sub": "Each time you do it, the wait starts again. A missed day still breaks the streak.",
   "quotes": "Quotes",
   "quotes_which": "Which quotes",
@@ -595,7 +736,6 @@
   "consistency_trend": "Consistency trend",
   "by_habit": "By habit",
   "ranking": "Ranking",
-  "last_30_days": "Last 30 days",
   "active_days": "Active days",
   "perfect_days": "Perfect days",
   "per_week": "Per week",
@@ -610,9 +750,9 @@
   },
   "streak_off": "💪 Today you can start a new streak",
   "not_enough_data": "Not enough data yet",
-  "about_inline": "Streak is an open-source app for tracking your habits. No accounts, no limits, no payments. Everything stays on your phone.\n\nAnyone can see the code, improve it, or use it freely.",
+  "about_inline": "its mAI life is an open source app for your habits, tasks and health. No accounts, no ads. Your data stays on your phone unless you turn on sync.\n\nBased on Streak by InlitX.",
   "about_subtitle": "For the days you choose to show up.",
-  "about_story": "This app was born out of frustration with the habit trackers out there. Most cap how many habits you can create, hide basic features behind a paywall, track you, or bombard you with ads. So I decided to build Streak: completely free, no ads, no payments, no tracking. Everything runs locally — your data is yours. Open source, no catch.",
+  "about_story": "its mAI life brings habits, tasks, calendar and health data together in one private app. It started as a fork of Streak by InlitX and adds the motivation and planning features its author wanted.",
   "made_by": "Made with ❤️ by @InlitX",
   "share": "Share",
   "share_progress": "Share progress",
@@ -627,11 +767,11 @@
   "share_saved": "Saved to your gallery",
   "share_save_failed": "Couldn't save the image",
   "about_developer": "The developer",
-  "about_legal": "© InlitX. Streak is free software under the GNU GPLv3, with the additional terms of its section 7, and comes with no warranty. Tap to read the license.",
+  "about_legal": "its mAI life is free software under the GNU GPL version 3 only, with the additional terms of its section 7, and comes with no warranty. Based on Streak by InlitX. Tap to read the license.",
   "about_credits": "Credits",
   "about_credits_body": "Built with Flutter. Icons by Lucide. Charts by fl_chart. Set in Figtree & Playfair Display.",
   "dev_handle": "@InlitX",
-  "dev_role": "Indie maker · Streak",
+  "dev_role": "Based on Streak by InlitX",
   "notes": "Notes",
   "notes_enable_sub": "Attach notes to any day of a habit",
   "add_note": "Add note",
@@ -651,7 +791,11 @@
   "tomorrow": "Tomorrow",
   "notes_count": "{count, plural, =1{1 note} other{{count} notes}}",
   "@notes_count": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "todos": "To-Do",
   "todo_view_list": "Simple",
@@ -662,33 +806,61 @@
   "smart_titles_sub": "Type \"tomorrow 6pm\" or \"every monday\" in a to-do title and tap the suggestion.",
   "smart_apply": "Use the date from the title",
   "smart_today": "today",
-  "@smart_today": {"description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."},
+  "@smart_today": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
   "smart_tomorrow": "tomorrow,tmr,tmrw",
-  "@smart_tomorrow": {"description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."},
+  "@smart_tomorrow": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
   "smart_every": "every,each,rpt",
-  "@smart_every": {"description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."},
+  "@smart_every": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
   "smart_at": "at,@",
-  "@smart_at": {"description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."},
+  "@smart_at": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
   "smart_on": "on,next,this",
-  "@smart_on": {"description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."},
+  "@smart_on": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
   "smart_of": "of",
-  "@smart_of": {"description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."},
+  "@smart_of": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
   "smart_day": "day,days",
-  "@smart_day": {"description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."},
+  "@smart_day": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
   "smart_week": "week,weeks",
-  "@smart_week": {"description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."},
+  "@smart_week": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
   "smart_month": "month,months",
-  "@smart_month": {"description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."},
+  "@smart_month": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
   "smart_year": "year,years",
-  "@smart_year": {"description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."},
+  "@smart_year": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
   "smart_daily": "daily",
-  "@smart_daily": {"description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."},
+  "@smart_daily": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
   "smart_weekly": "weekly",
-  "@smart_weekly": {"description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."},
+  "@smart_weekly": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
   "smart_monthly": "monthly",
-  "@smart_monthly": {"description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."},
+  "@smart_monthly": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
   "smart_yearly": "yearly",
-  "@smart_yearly": {"description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."},
+  "@smart_yearly": {
+    "description": "Comma separated words the to-do title understands. Lowercase, no spaces after commas. English always works too."
+  },
   "todos_enable_sub": "A quick list beside your habits",
   "todo_new": "New to-do",
   "todo_hint": "What needs doing?",
@@ -703,30 +875,54 @@
   "todo_remind_at_time": "Only at the time",
   "todo_remind_label": "{time} before",
   "@todo_remind_label": {
-    "placeholders": { "time": { "type": "String" } }
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "todo_due_in": "In {time}",
   "@todo_due_in": {
-    "placeholders": { "time": { "type": "String" } }
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "todo_repeat": "Repeat",
   "todo_repeat_never": "Don't repeat",
   "todo_repeat_workdays": "Monday to Friday",
   "todo_repeat_days": "{count, plural, =1{Every day} other{Every {count} days}}",
   "@todo_repeat_days": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "todo_repeat_weeks": "{count, plural, =1{Every week} other{Every {count} weeks}}",
   "@todo_repeat_weeks": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "todo_repeat_months": "{count, plural, =1{Every month} other{Every {count} months}}",
   "@todo_repeat_months": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "todo_repeat_years": "{count, plural, =1{Every year} other{Every {count} years}}",
   "@todo_repeat_years": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "todo_repeat_custom": "Custom",
   "todo_repeat_starts": "Starts on",
@@ -736,18 +932,36 @@
   "todo_repeat_unit_years": "Years",
   "todo_repeat_on_day": "On day {day}",
   "@todo_repeat_on_day": {
-    "placeholders": { "day": { "type": "int" } }
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
   },
   "todo_repeat_on_weekday": "On the {nth, select, 1{first} 2{second} 3{third} 4{fourth} other{last}} {weekday}",
   "@todo_repeat_on_weekday": {
-    "placeholders": { "nth": { "type": "String" }, "weekday": { "type": "String" } }
+    "placeholders": {
+      "nth": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
   },
   "todo_repeat_from_done": "Count from when I finish it",
   "todo_repeat_spaced": "Spaced review",
   "todo_repeat_spaced_sub": "For studying. Each time you finish it, it comes back later: after 1, 2, 4, 7, 15, 30 and 60 days. Then it's done.",
   "todo_repeat_spaced_stage": "Review {done} of {total}",
   "@todo_repeat_spaced_stage": {
-    "placeholders": { "done": { "type": "int" }, "total": { "type": "int" } }
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   },
   "todo_repeat_skip": "Skip this one",
   "todo_estimate": "Duration",
@@ -755,8 +969,12 @@
   "todo_focus_only_body": "\"{name}\" is completed by finishing a {minutes} minute focus session.",
   "@todo_focus_only_body": {
     "placeholders": {
-      "name": { "type": "String" },
-      "minutes": { "type": "String" }
+      "name": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
     }
   },
   "todo_estimate_none": "No duration",
@@ -781,11 +999,19 @@
   "todo_select": "Select",
   "todo_selected": "{count, plural, =1{1 selected} other{{count} selected}}",
   "@todo_selected": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "todo_deleted_many": "{count, plural, =1{To-do deleted} other{{count} to-dos deleted}}",
   "@todo_deleted_many": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "priority_none": "No priority",
   "priority_low": "Low",
@@ -797,11 +1023,19 @@
   "pick_a_date": "Pick a date",
   "todo_left": "{count, plural, =0{All done} =1{1 to do} other{{count} to do}}",
   "@todo_left": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "todo_completed_count": "{count, plural, =1{Completed (1)} other{Completed ({count})}}",
   "@todo_completed_count": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "todo_completed": "Completed",
   "todo_search": "Search to-dos",
@@ -810,7 +1044,11 @@
   "todo_clear_completed": "Clear completed",
   "todo_clear_completed_body": "{count, plural, =1{This deletes the completed to-do.} other{This deletes the {count} completed to-dos.}}",
   "@todo_clear_completed_body": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "prefs_general": "General",
   "prefs_cards": "Cards and calendar",
@@ -829,7 +1067,13 @@
   "focus_start": "Start session",
   "focus_busy_title": "A session is already running",
   "focus_busy_body": "Focus is running for \"{name}\". Open it to keep going or end it first.",
-  "@focus_busy_body": {"placeholders": {"name": {"type": "String"}}},
+  "@focus_busy_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "focus_busy_open": "Open session",
   "focus_style": "Timer style",
   "focus_style_digital": "Circle",
@@ -864,7 +1108,11 @@
   "focus_change_habit": "Change habit",
   "focus_goal_reached": "{habit}: goal reached",
   "@focus_goal_reached": {
-    "placeholders": { "habit": { "type": "String" } }
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
   },
   "today_week_strip": "Week strip",
   "today_week_strip_sub": "The seven days of the week at the top of Today. Tap a day to see its habits, swipe to see past weeks.",
@@ -872,15 +1120,19 @@
   "shortcuts_sub": "Every shortcut at a glance",
   "desk_island": "Desktop island",
   "desk_island_sub": "A pill at the top of the screen with Focus, today's habits and your to-dos",
-  "desk_island_open": "Open Streak",
+  "desk_island_open": "Open its mAI life",
   "tray_minimize": "Minimize to tray",
-  "tray_minimize_sub": "The minimize button tucks Streak next to the clock. The X still closes it.",
+  "tray_minimize_sub": "The minimize button tucks its mAI life next to the clock. The X still closes it.",
   "tray_quit": "Quit",
   "start_with_windows": "Start with Windows",
-  "start_with_windows_sub": "Opens Streak hidden next to the clock when you turn on the PC.",
+  "start_with_windows_sub": "Opens its mAI life hidden next to the clock when you turn on the PC.",
   "shortcuts_hint": "Open this list any time with {keys}",
   "@shortcuts_hint": {
-    "placeholders": { "keys": { "type": "String" } }
+    "placeholders": {
+      "keys": {
+        "type": "String"
+      }
+    }
   },
   "shortcuts_group_nav": "Navigate",
   "shortcuts_group_create": "Create and edit",
@@ -903,7 +1155,11 @@
   "unit_seconds": "seconds",
   "focus_target_reached": "Target reached",
   "@focus_saved": {
-    "placeholders": { "time": { "type": "String" } }
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "focus_pause": "Pause",
   "focus_resume": "Resume",
@@ -925,13 +1181,28 @@
   "focus_end_add_time": "Add focused time",
   "focus_amount_added": "{amount} added to {habit}",
   "@focus_end_short": {
-    "placeholders": { "time": { "type": "String" } }
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "@focus_end_tasks": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "@focus_amount_added": {
-    "placeholders": { "amount": { "type": "String" }, "habit": { "type": "String" } }
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "habit": {
+        "type": "String"
+      }
+    }
   },
   "focus_personalize": "Custom",
   "focus_track_brown": "Brown noise",
@@ -971,13 +1242,17 @@
   "focus_break_in": "Break in {n}",
   "@focus_break_in": {
     "placeholders": {
-      "n": { "type": "String" }
+      "n": {
+        "type": "String"
+      }
     }
   },
   "focus_back_in": "Focus in {n}",
   "@focus_back_in": {
     "placeholders": {
-      "n": { "type": "String" }
+      "n": {
+        "type": "String"
+      }
     }
   },
   "focus_round": "Round {n}",
@@ -988,36 +1263,57 @@
   "select_all": "Select all",
   "selected_count": "{count, plural, =1{1 selected} other{{count} selected}}",
   "@selected_count": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "focus_delete_sessions": "Delete sessions?",
   "focus_delete_sessions_body": "{count, plural, =1{1 focus session will be removed. This cannot be undone.} other{{count} focus sessions will be removed. This cannot be undone.}}",
   "@focus_delete_sessions_body": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "focus_sessions_deleted": "{count, plural, =1{1 session deleted} other{{count} sessions deleted}}",
   "@focus_sessions_deleted": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "unscheduled_title": "Day not scheduled",
   "unscheduled_body": "This habit is not scheduled on {day}. Log it anyway as an extra?",
   "@unscheduled_body": {
-    "placeholders": { "day": { "type": "String" } }
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
   },
   "unscheduled_confirm": "Log anyway",
   "paused_day_title": "Day paused",
   "paused_day_body": "This habit is paused on {day}. Log it anyway?",
   "@paused_day_body": {
-    "placeholders": { "day": { "type": "String" } }
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
   },
   "rest_days_none": "None",
-  "consistency": "Consistency",
   "last_90_days": "Last 90 days",
   "last_12_months": "Last 12 months",
   "consistency_vs_previous": "{change} vs previous",
   "@consistency_vs_previous": {
     "placeholders": {
-      "change": {"type": "String"}
+      "change": {
+        "type": "String"
+      }
     }
   },
   "focus_clear_today": "Clear today's sessions",
@@ -1041,7 +1337,11 @@
   "day_timeline": "Day",
   "day_timeline_free": "{span} free",
   "@day_timeline_free": {
-    "placeholders": { "span": { "type": "String" } }
+    "placeholders": {
+      "span": {
+        "type": "String"
+      }
+    }
   },
   "day_timeline_anytime": "Anytime",
   "day_timeline_empty": "Nothing planned for this day",
@@ -1062,14 +1362,29 @@
   "focus_history_empty_sub": "Every focus session you finish shows up here.",
   "focus_history_day": "{count, plural, =1{1 session} other{{count} sessions}}",
   "@focus_history_day": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "yesterday": "Yesterday",
   "@focus_round": {
-    "placeholders": { "n": { "type": "int" } }
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   },
   "@focus_goal_today": {
-    "placeholders": { "done": { "type": "String" }, "goal": { "type": "String" } }
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
   },
   "notes_hint": "Open a habit and long-press a day on its calendar to see or add notes",
   "app_style": "App style",
@@ -1155,25 +1470,48 @@
   "day_clean": "Clean",
   "day_relapses": "{count, plural, =1{1 relapse} other{{count} relapses}}",
   "@day_relapses": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "day_log_relapse": "Log relapse",
   "day_amount": "{value} of {goal}",
   "@day_amount": {
-    "placeholders": { "value": { "type": "String" }, "goal": { "type": "String" } }
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
   },
   "today_filter": "Show",
   "today_fold_done": "Done ({count})",
   "@today_fold_done": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "today_fold_other": "Other days ({count})",
   "@today_fold_other": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "today_fold_hidden": "Hidden ({count})",
   "@today_fold_hidden": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "card_activity": "Activity on cards",
   "card_activity_sub": "Shows the last days on the card, ready to tick",
@@ -1186,12 +1524,16 @@
   "accent_color_sub": "Used on buttons and highlights",
   "color_theme": "Color theme",
   "color_theme_sub": "Full palettes like Catppuccin or Nord",
-  "color_theme_default": "Streak",
+  "color_theme_default": "its mAI life",
   "color_theme_hint": "Each theme brings its own background, text and accent color. It follows light and dark mode.",
   "color_theme_custom": "Your colors",
   "color_theme_custom_hint": "{mode, select, dark{These are the colors for dark mode. Switch to light mode to edit those.} other{These are the colors for light mode. Switch to dark mode to edit those.}}",
   "@color_theme_custom_hint": {
-    "placeholders": { "mode": { "type": "String" } }
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
   },
   "color_part_background": "Background",
   "color_part_card": "Cards",
@@ -1221,16 +1563,28 @@
   "focus_only_title": "Needs a focus session",
   "focus_only_body": "\"{name}\" is completed by finishing a focus session.",
   "@focus_only_body": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "focus_only_past": "\"{name}\" is only completed by a focus session, so past days cannot be checked.",
   "@focus_only_past": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "focus_only_clear_title": "Clear this check?",
   "focus_only_clear_body": "Only a focus session can check \"{name}\" again.",
   "@focus_only_clear_body": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "focus_only_start": "Start session",
   "focus_flowtime": "Flowtime",
@@ -1260,7 +1614,11 @@
   },
   "focus_end_flow": "You focused for {time}.",
   "@focus_end_flow": {
-    "placeholders": { "time": { "type": "String" } }
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "on": "On",
   "off": "Off",
@@ -1292,28 +1650,38 @@
   "vacation_day_off": "Remove vacation day",
   "rest_days": "Rest days",
   "rest_days_desc": "Pause it every week on these days. You can still log them, and they'll count.",
-  "widget_no_habits": "No habits yet\nTap to open Streak",
-  "widget_no_data": "No data yet\nOpen Streak to sync",
-  "widget_open_to_sync": "Open Streak to sync",
+  "widget_no_habits": "No habits yet\nTap to open its mAI life",
+  "widget_no_data": "No data yet\nOpen its mAI life to sync",
+  "widget_open_to_sync": "Open its mAI life to sync",
   "widget_activity": "Activity",
   "widget_today_progress": "Today  {done}/{total}",
   "widget_today_done": "{done} of {total} done",
   "@widget_today_done": {
     "placeholders": {
-      "done": { "type": "String" },
-      "total": { "type": "String" }
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
     }
   },
   "@widget_today_progress": {
     "placeholders": {
-      "done": { "type": "String" },
-      "total": { "type": "String" }
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
     }
   },
   "widget_todos_open": "To-do  {count}",
   "@widget_todos_open": {
     "placeholders": {
-      "count": { "type": "String" }
+      "count": {
+        "type": "String"
+      }
     }
   },
   "widget_todos_empty": "Nothing left for today",
@@ -1322,20 +1690,30 @@
   "widget_this_week": "This week",
   "widget_last_days": "Last {count} days",
   "@widget_last_days": {
-    "placeholders": { "count": { "type": "String" } }
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   },
   "widget_cfg_days": "Days shown",
   "widget_week_done": "{done} of {total}",
   "@widget_week_done": {
     "placeholders": {
-      "done": { "type": "String" },
-      "total": { "type": "String" }
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
     }
   },
   "widget_best_streak": "🔥 {streak} best streak",
   "@widget_best_streak": {
     "placeholders": {
-      "streak": { "type": "String" }
+      "streak": {
+        "type": "String"
+      }
     }
   },
   "widget_cfg_title": "Customize widget",
@@ -1352,14 +1730,18 @@
   "widget_cfg_opacity": "Opacity  {value}%",
   "@widget_cfg_opacity": {
     "placeholders": {
-      "value": { "type": "String" }
+      "value": {
+        "type": "String"
+      }
     }
   },
   "widget_cfg_border": "Border",
   "widget_cfg_thickness": "Thickness  {value}dp",
   "@widget_cfg_thickness": {
     "placeholders": {
-      "value": { "type": "String" }
+      "value": {
+        "type": "String"
+      }
     }
   },
   "widget_cfg_todos_all": "Show every task",
@@ -1405,19 +1787,25 @@
   "notif_streak": "🔥 {streak} day streak",
   "@notif_streak": {
     "placeholders": {
-      "streak": { "type": "String" }
+      "streak": {
+        "type": "String"
+      }
     }
   },
   "notif_streak_week": "🔥 {streak} week streak",
   "@notif_streak_week": {
     "placeholders": {
-      "streak": { "type": "String" }
+      "streak": {
+        "type": "String"
+      }
     }
   },
   "notif_streak_month": "🔥 {streak} month streak",
   "@notif_streak_month": {
     "placeholders": {
-      "streak": { "type": "String" }
+      "streak": {
+        "type": "String"
+      }
     }
   },
   "notif_action_done": "Done",
@@ -1430,42 +1818,54 @@
   "minutes_short": "{value} min",
   "@minutes_short": {
     "placeholders": {
-      "value": { "type": "String" }
+      "value": {
+        "type": "String"
+      }
     }
   },
   "a11y_mark_done": "Mark {name} as done",
   "@a11y_mark_done": {
     "description": "Screen reader label for the button that logs a habit",
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "a11y_mark_not_done": "Mark {name} as not done",
   "@a11y_mark_not_done": {
     "description": "Screen reader label for the button that undoes a habit",
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "a11y_add_amount": "Add to {name}",
   "@a11y_add_amount": {
     "description": "Screen reader label for the button that adds progress to a quantitative habit",
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "a11y_log_relapse": "Log a relapse for {name}",
   "@a11y_log_relapse": {
     "description": "Screen reader label for the button that logs a relapse on a habit to avoid",
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "a11y_clear_relapse": "Clear today's relapse for {name}",
   "@a11y_clear_relapse": {
     "description": "Screen reader label for the button that removes today's relapse",
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "a11y_not_done": "not done",
@@ -1492,11 +1892,29 @@
   },
   "period_this_week": "This week",
   "tracked_week": "{n} this week",
-  "@tracked_week": {"placeholders": {"n": {"type": "int"}}},
+  "@tracked_week": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "tracked_month": "{n} this month",
-  "@tracked_month": {"placeholders": {"n": {"type": "int"}}},
+  "@tracked_month": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "tracked_year": "{n} this year",
-  "@tracked_year": {"placeholders": {"n": {"type": "int"}}},
+  "@tracked_year": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "period_last_week": "Last week",
   "period_this_month": "This month",
   "period_last_month": "Last month",
@@ -1506,11 +1924,19 @@
   "period_last_year": "Last year",
   "period_week_of": "Week of {date}",
   "@period_week_of": {
-    "placeholders": { "date": { "type": "String" } }
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "focus_period_sessions": "{count, plural, =0{No sessions} =1{1 session} other{{count} sessions}}",
   "@focus_period_sessions": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "notes_all": "All notes",
   "notes_search": "Search notes",
@@ -1537,13 +1963,25 @@
   "last_check": "Last logged",
   "check_history": "Check history",
   "check_history_sub": "{count} days checked off",
-  "@check_history_sub": {"placeholders": {"count": {"type": "String"}}},
+  "@check_history_sub": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "check_never": "Never",
   "check_no_time": "no time saved",
   "heatmap_rolling": "Last 12 months",
   "heatmap_rolling_sub": "The yearly grid ends today instead of on 31 December",
   "check_marks": "{count} marks",
-  "@check_marks": {"placeholders": {"count": {"type": "String"}}},
+  "@check_marks": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "today_progress_option": "Progress on Today",
   "today_progress_option_sub": "The day's ring and the strength bar on each habit",
   "quiet_when_done": "Quiet once done",
@@ -1563,7 +2001,11 @@
   "confirm_undo_title": "Uncheck it?",
   "confirm_undo_body": "\"{name}\" is already done. Do you want to undo it?",
   "@confirm_undo_body": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "plan_tab": "Plan",
   "difficulty": "Difficulty",
@@ -1580,9 +2022,15 @@
   "pin_enter": "Enter your PIN",
   "pin_wrong": "Wrong PIN",
   "pin_wait": "Too many tries. Wait {seconds} s",
-  "@pin_wait": {"placeholders": {"seconds": {"type": "String"}}},
+  "@pin_wait": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
   "pin_recovery_title": "Your recovery code",
-  "pin_recovery_body": "If you forget the PIN, this code opens Streak and turns the lock off. Keep it somewhere safe: it won't be shown again.",
+  "pin_recovery_body": "If you forget the PIN, this code opens its mAI life and turns the lock off. Keep it somewhere safe: it won't be shown again.",
   "pin_copy": "Copy code",
   "pin_copied": "Code copied",
   "pin_forgot": "Forgot your PIN?",
@@ -1600,19 +2048,35 @@
   "second_chances_sub": "Every 30 days in a row earn a chance, up to 3. If you miss a day, it is spent and your streak goes on",
   "chances_left": "{count, plural, =1{1 chance saved} other{{count} chances saved}}",
   "@chances_left": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "chances_next": "{days, plural, =1{1 more day to earn a chance} other{{days} more days to earn a chance}}",
   "@chances_next": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "chance_used": "Streak saved on {date}",
   "@chance_used": {
-    "placeholders": { "date": { "type": "String" } }
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "chance_used_notice": "A second chance kept your {habit} streak going",
   "@chance_used_notice": {
-    "placeholders": { "habit": { "type": "String" } }
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
   },
   "chances_info": "Life happens. For every 30 days in a row you earn a second chance, and you can keep up to 3. If you miss a day, one is spent and your streak goes on. Two missed days in a row still break it. Your stats stay honest: the missed day still counts as missed.",
   "chances_ok": "Got it",
@@ -1620,12 +2084,12 @@
   "todo_add_subtask": "Add subtask",
   "pin_paste": "Paste code",
   "quant_preset_steps": "Steps",
-  "health_steps_denied": "Streak can't read your steps without permission",
+  "health_steps_denied": "its mAI life can't read your steps without permission",
   "health_permission": "Permission",
   "health_unit_steps": "steps",
-  "health_intro": "Streak only reads your step count, so your step habits fill in by themselves.",
+  "health_intro": "its mAI life only reads your step count, so your step habits fill in by themselves.",
   "health_point_read": "It only reads steps. It never reads anything else and never writes to Health Connect.",
-  "health_point_local": "Your steps stay on your phone. Streak never connects to the internet.",
+  "health_point_local": "Your health data stays on your phone. It is only sent anywhere if you turn on sync.",
   "health_point_off": "You can turn it off at any time, in the habit or in Health Connect.",
   "health_manage": "Manage permission",
   "performance": "Performance",
@@ -1657,13 +2121,21 @@
   "clean_goal_sub": "Pick how many days in a row you want to hold out",
   "clean_goal_left": "{count, plural, =1{1 day to go} other{{count} days to go}}",
   "@clean_goal_left": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "clean_goal_reached": "Goal reached",
   "clean_goal_again": "Your streak keeps going. Keep it up",
   "clean_goal_of": "of {goal}",
   "@clean_goal_of": {
-    "placeholders": { "goal": { "type": "int" } }
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
   },
   "relapse_spent": "Spent on this relapse",
   "money_spent": "Money spent",
@@ -1679,11 +2151,19 @@
   "todo_link_more": "Add",
   "total_goal_left": "{amount} to go",
   "@total_goal_left": {
-    "placeholders": { "amount": { "type": "String" } }
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "total_goal_of": "of {amount}",
   "@total_goal_of": {
-    "placeholders": { "amount": { "type": "String" } }
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "book": "Book",
   "book_pages": "Pages in the book",
@@ -1693,24 +2173,47 @@
   "book_read_before": "Times already read",
   "book_reads": "{count, plural, =0{First read} =1{Read once} other{Read {count} times}}",
   "@book_reads": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "book_read_number": "Read {number}",
   "@book_read_number": {
-    "placeholders": { "number": { "type": "int" } }
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   },
   "book_since": "Since {day}",
   "@book_since": {
-    "placeholders": { "day": { "type": "String" } }
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
   },
   "book_reading_now": "Reading",
   "book_page": "Page {page} of {pages}",
   "@book_page": {
-    "placeholders": { "page": { "type": "String" }, "pages": { "type": "String" } }
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      }
+    }
   },
   "count_times": "{count, plural, =1{1 time} other{{count} times}}",
   "@count_times": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "focus_change_timer": "Change timer",
   "focus_retime_hint": "The time you've already focused is kept.",
@@ -1723,35 +2226,63 @@
   "focus_plan_vs_real": "Planned vs real",
   "focus_avg_longer": "On average, {pct} longer than planned",
   "@focus_avg_longer": {
-    "placeholders": { "pct": { "type": "String" } }
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
   },
   "focus_avg_shorter": "On average, {pct} shorter than planned",
   "@focus_avg_shorter": {
-    "placeholders": { "pct": { "type": "String" } }
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
   },
   "focus_avg_on_plan": "On average, right on plan",
   "focus_session_longer": "{pct} longer than planned",
   "@focus_session_longer": {
-    "placeholders": { "pct": { "type": "String" } }
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
   },
   "focus_session_shorter": "{pct} shorter than planned",
   "@focus_session_shorter": {
-    "placeholders": { "pct": { "type": "String" } }
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
   },
   "focus_session_on_plan": "Right on plan",
   "focus_pauses_avg": "Pauses per session",
   "focus_pause_count": "{count, plural, =0{No pauses} =1{1 pause} other{{count} pauses}}",
   "@focus_pause_count": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "focus_vs_previous": "{change} vs the previous period",
   "@focus_vs_previous": {
-    "placeholders": { "change": { "type": "String" } }
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
   },
   "focus_plan_hint": "Counts from start to finish, pauses included. Only sessions started from now on.",
   "focus_busiest": "Most focused at {hour}",
   "@focus_busiest": {
-    "placeholders": { "hour": { "type": "String" } }
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
   },
   "notif_quote_1": "Today's a great day to keep the streak alive! 🔥",
   "notif_quote_2": "One more day, one step closer to who you want to be.",

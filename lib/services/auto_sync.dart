@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/widgets.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/services/folder_sync.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/services/folder_sync.dart';
 
 class AutoSync {
   const AutoSync._();

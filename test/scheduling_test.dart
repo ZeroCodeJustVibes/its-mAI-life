@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/habits/data/completion.dart';
-import 'package:streak/features/habits/data/day_plan.dart';
-import 'package:streak/features/habits/data/habit.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/habits/data/completion.dart';
+import 'package:its_mai_life/features/habits/data/day_plan.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
 
 DateTime _today() => DateTime.now().atMidnight;
 DateTime _ago(int days) => _today().subtract(Duration(days: days));

@@ -3,10 +3,10 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
-import 'package:streak/app/theme/app_font.dart';
-import 'package:streak/app/theme/app_theme.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/features/statistics/widgets/stat_kit.dart';
+import 'package:its_mai_life/app/theme/app_font.dart';
+import 'package:its_mai_life/app/theme/app_theme.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/features/statistics/widgets/stat_kit.dart';
 
 class HabitDonut extends StatefulWidget {
   const HabitDonut({super.key, required this.entries, this.height = 215});

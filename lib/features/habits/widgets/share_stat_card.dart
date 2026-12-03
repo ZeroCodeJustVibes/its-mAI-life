@@ -2,9 +2,9 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/widgets/share_range_pages.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/widgets/share_range_pages.dart';
 
 class ShareStatCard extends StatelessWidget {
   const ShareStatCard({
@@ -112,7 +112,7 @@ class ShareStatCard extends StatelessWidget {
                       ),
                       SizedBox(width: width * 0.025),
                       Text(
-                        'Streak',
+                        'its mAI life',
                         style: TextStyle(
                           fontFamily: 'PlayfairDisplay',
                           fontStyle: FontStyle.italic,

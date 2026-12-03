@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/features/statistics/widgets/stat_axis.dart';
+import 'package:its_mai_life/features/statistics/widgets/stat_axis.dart';
 
 void main() {
   test('a whole axis never repeats a rounded label', () {

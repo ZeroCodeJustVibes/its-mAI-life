@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/features/todos/data/todo.dart';
-import 'package:streak/features/todos/data/todo_repeat.dart';
+import 'package:its_mai_life/features/todos/data/todo.dart';
+import 'package:its_mai_life/features/todos/data/todo_repeat.dart';
 
 void main() {
   DateTime next(TodoRepeat repeat, DateTime due, DateTime today) =>

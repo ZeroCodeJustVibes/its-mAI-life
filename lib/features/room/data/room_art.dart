@@ -4,8 +4,8 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
-import 'package:streak/features/room/data/room_catalog.dart';
-import 'package:streak/features/room/data/room_item.dart';
+import 'package:its_mai_life/features/room/data/room_catalog.dart';
+import 'package:its_mai_life/features/room/data/room_item.dart';
 
 class RoomArt {
   RoomArt._();

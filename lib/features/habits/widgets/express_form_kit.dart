@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/express/express_motion.dart';
-import 'package:streak/core/express/express_shapes.dart';
-import 'package:streak/core/express/express_surface.dart';
-import 'package:streak/core/express/express_type.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/icons/habit_glyph.dart';
-import 'package:streak/core/widgets/cover_image.dart';
-import 'package:streak/features/habits/data/habit.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/express/express_motion.dart';
+import 'package:its_mai_life/core/express/express_shapes.dart';
+import 'package:its_mai_life/core/express/express_surface.dart';
+import 'package:its_mai_life/core/express/express_type.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/icons/habit_glyph.dart';
+import 'package:its_mai_life/core/widgets/cover_image.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
 
 class ExpressFormHero extends StatelessWidget {
   const ExpressFormHero({

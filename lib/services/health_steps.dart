@@ -2,8 +2,8 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 
 enum HealthAccess { unsupported, denied, granted }
 

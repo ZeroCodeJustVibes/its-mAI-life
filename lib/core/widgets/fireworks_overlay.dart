@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:streak/core/widgets/celebration_palette.dart';
+import 'package:its_mai_life/core/widgets/celebration_palette.dart';
 
 class FireworksOverlay extends StatefulWidget {
   const FireworksOverlay({super.key, required this.trigger});

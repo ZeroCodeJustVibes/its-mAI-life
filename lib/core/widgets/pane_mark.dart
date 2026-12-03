@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:streak/core/routing/app_navigator.dart';
-import 'package:streak/core/utils/responsive.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/core/utils/responsive.dart';
 
 class PaneMark extends StatelessWidget {
   const PaneMark({

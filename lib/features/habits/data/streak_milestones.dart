@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/features/habits/data/habit.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
 
 class StreakMilestones {
   const StreakMilestones._();

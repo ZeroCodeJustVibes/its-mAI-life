@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/services/backup_service.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/services/backup_service.dart';
 
 const _pathProvider = MethodChannel('plugins.flutter.io/path_provider');
 

@@ -3,12 +3,12 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/i18n/date_labels.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/features/statistics/widgets/stat_axis.dart';
-import 'package:streak/features/statistics/widgets/stat_kit.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/i18n/date_labels.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/features/statistics/widgets/stat_axis.dart';
+import 'package:its_mai_life/features/statistics/widgets/stat_kit.dart';
 
 class _Chrome {
   const _Chrome._();

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart' as cp;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/app/theme/color_themes.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/utils/responsive.dart';
-import 'package:streak/core/widgets/sheet_type.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
-import 'package:streak/features/settings/widgets/settings_sheets.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/app/theme/color_themes.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/utils/responsive.dart';
+import 'package:its_mai_life/core/widgets/sheet_type.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/features/settings/widgets/settings_sheets.dart';
 
 Future<void> showCustomThemeSheet(BuildContext context) =>
     showSheet(context, (_) => const _CustomThemeSheet());

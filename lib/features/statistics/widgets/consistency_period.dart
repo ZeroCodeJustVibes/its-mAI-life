@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
-import 'package:streak/features/settings/widgets/minimal_settings_widgets.dart';
-import 'package:streak/features/statistics/data/habit_stats.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/features/settings/widgets/minimal_settings_widgets.dart';
+import 'package:its_mai_life/features/statistics/data/habit_stats.dart';
 
 ConsistencyPeriod consistencyPeriodOf(BuildContext context) {
   final index = context.watch<SettingsController>().consistencyPeriod;

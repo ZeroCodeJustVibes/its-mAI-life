@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/widgets/keep_built.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/express/express_motion.dart';
-import 'package:streak/core/express/express_surface.dart';
-import 'package:streak/core/extensions/inset_extensions.dart';
-import 'package:streak/core/utils/responsive.dart';
-import 'package:streak/core/widgets/pane_mark.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/widgets/express_habit_card.dart';
-import 'package:streak/features/habits/widgets/habit_entrance.dart';
-import 'package:streak/features/habits/widgets/habit_grid.dart';
-import 'package:streak/features/habits/widgets/habit_heatmap.dart';
-import 'package:streak/features/habits/widgets/slot_transition.dart';
-import 'package:streak/features/habits/widgets/swipe_check.dart';
-import 'package:streak/core/extensions/color_extensions.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/widgets/keep_built.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/express/express_motion.dart';
+import 'package:its_mai_life/core/express/express_surface.dart';
+import 'package:its_mai_life/core/extensions/inset_extensions.dart';
+import 'package:its_mai_life/core/utils/responsive.dart';
+import 'package:its_mai_life/core/widgets/pane_mark.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/widgets/express_habit_card.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_entrance.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_grid.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_heatmap.dart';
+import 'package:its_mai_life/features/habits/widgets/slot_transition.dart';
+import 'package:its_mai_life/features/habits/widgets/swipe_check.dart';
+import 'package:its_mai_life/core/extensions/color_extensions.dart';
 
 class ExpressHabitList extends StatelessWidget {
   const ExpressHabitList({

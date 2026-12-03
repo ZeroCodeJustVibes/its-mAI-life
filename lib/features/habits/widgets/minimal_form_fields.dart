@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/i18n/date_labels.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/utils/amount_format.dart';
-import 'package:streak/core/icons/habit_glyph.dart';
-import 'package:streak/core/widgets/hold_repeat_button.dart';
-import 'package:streak/core/widgets/number_keypad_dialog.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/data/reminder.dart';
-import 'package:streak/features/habits/widgets/habit_form_kind.dart';
-import 'package:streak/features/habits/widgets/reminder_tile.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/i18n/date_labels.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/utils/amount_format.dart';
+import 'package:its_mai_life/core/icons/habit_glyph.dart';
+import 'package:its_mai_life/core/widgets/hold_repeat_button.dart';
+import 'package:its_mai_life/core/widgets/number_keypad_dialog.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/data/reminder.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_form_kind.dart';
+import 'package:its_mai_life/features/habits/widgets/reminder_tile.dart';
 
 Color minimalOutline(BuildContext context) =>
     context.tokens.muted.withValues(alpha: 0.28);

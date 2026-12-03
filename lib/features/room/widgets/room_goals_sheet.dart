@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/widgets/sheet_type.dart';
-import 'package:streak/features/room/data/coin_ledger.dart';
-import 'package:streak/features/room/data/room_goals.dart';
-import 'package:streak/features/room/widgets/room_shop.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/widgets/sheet_type.dart';
+import 'package:its_mai_life/features/room/data/coin_ledger.dart';
+import 'package:its_mai_life/features/room/data/room_goals.dart';
+import 'package:its_mai_life/features/room/widgets/room_shop.dart';
 
 IconData roomGoalIcon(RoomGoalKind kind) => switch (kind) {
       RoomGoalKind.streak => LucideIcons.flame,

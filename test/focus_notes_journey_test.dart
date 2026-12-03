@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/focus/pages/focus_history_page.dart';
-import 'package:streak/features/focus/pages/focus_setup_page.dart';
-import 'package:streak/features/habits/pages/journey_page.dart';
-import 'package:streak/features/habits/pages/notes_page.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/focus/pages/focus_history_page.dart';
+import 'package:its_mai_life/features/focus/pages/focus_setup_page.dart';
+import 'package:its_mai_life/features/habits/pages/journey_page.dart';
+import 'package:its_mai_life/features/habits/pages/notes_page.dart';
 
 import 'support/app_harness.dart';
 

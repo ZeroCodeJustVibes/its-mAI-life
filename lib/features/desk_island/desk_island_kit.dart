@@ -1,13 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/routing/app_navigator.dart';
-import 'package:streak/features/desk_island/desk_island_host.dart';
-import 'package:streak/features/focus/state/focus_controller.dart';
-import 'package:streak/features/focus/widgets/focus_habit_card.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/features/desk_island/desk_island_host.dart';
+import 'package:its_mai_life/features/focus/state/focus_controller.dart';
+import 'package:its_mai_life/features/focus/widgets/focus_habit_card.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 
 enum IslandTab { today, focus, tasks }
 

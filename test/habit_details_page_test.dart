@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/widgets/activity_calendar.dart';
-import 'package:streak/features/habits/data/substep.dart';
-import 'package:streak/features/habits/state/habits_controller.dart';
-import 'package:streak/features/habits/widgets/day_actions_sheet.dart';
-import 'package:streak/features/habits/pages/habit_details_page.dart';
-import 'package:streak/features/habits/widgets/habit_heatmap.dart';
-import 'package:streak/features/habits/widgets/quantitative_progress.dart';
-import 'package:streak/features/habits/widgets/minimal_detail_parts.dart';
-import 'package:streak/features/habits/widgets/streak_summary.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/widgets/activity_calendar.dart';
+import 'package:its_mai_life/features/habits/data/substep.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/habits/widgets/day_actions_sheet.dart';
+import 'package:its_mai_life/features/habits/pages/habit_details_page.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_heatmap.dart';
+import 'package:its_mai_life/features/habits/widgets/quantitative_progress.dart';
+import 'package:its_mai_life/features/habits/widgets/minimal_detail_parts.dart';
+import 'package:its_mai_life/features/habits/widgets/streak_summary.dart';
 
 import 'support/app_harness.dart';
 

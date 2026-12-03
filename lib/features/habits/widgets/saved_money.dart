@@ -3,17 +3,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/express/express_shapes.dart';
-import 'package:streak/core/express/express_surface.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/utils/money_format.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
-import 'package:streak/features/settings/widgets/minimal_settings_widgets.dart';
-import 'package:streak/features/statistics/widgets/express_stat_kit.dart';
-import 'package:streak/features/statistics/widgets/stat_kit.dart';
-import 'package:streak/core/extensions/color_extensions.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/express/express_shapes.dart';
+import 'package:its_mai_life/core/express/express_surface.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/utils/money_format.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/features/settings/widgets/minimal_settings_widgets.dart';
+import 'package:its_mai_life/features/statistics/widgets/express_stat_kit.dart';
+import 'package:its_mai_life/features/statistics/widgets/stat_kit.dart';
+import 'package:its_mai_life/core/extensions/color_extensions.dart';
 
 String habitMoneySaved(BuildContext context, Habit habit) => formatMoney(
       habit.moneySaved,

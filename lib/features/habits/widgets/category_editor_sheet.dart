@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/app/theme/app_palette.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/widgets/sheet_type.dart';
-import 'package:streak/core/widgets/app_text_field.dart';
-import 'package:streak/features/habits/data/category.dart';
-import 'package:streak/features/habits/state/categories_controller.dart';
-import 'package:streak/features/habits/state/habits_controller.dart';
-import 'package:streak/features/habits/widgets/color_picker.dart';
+import 'package:its_mai_life/app/theme/app_palette.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/widgets/sheet_type.dart';
+import 'package:its_mai_life/core/widgets/app_text_field.dart';
+import 'package:its_mai_life/features/habits/data/category.dart';
+import 'package:its_mai_life/features/habits/state/categories_controller.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/habits/widgets/color_picker.dart';
 import 'package:uuid/uuid.dart';
 
 class CategoryEditorSheet extends StatefulWidget {

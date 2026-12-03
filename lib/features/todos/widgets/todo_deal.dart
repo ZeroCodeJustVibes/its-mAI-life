@@ -3,8 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
-import 'package:streak/core/widgets/entrance.dart';
-import 'package:streak/features/todos/widgets/folder_shape.dart';
+import 'package:its_mai_life/core/widgets/entrance.dart';
+import 'package:its_mai_life/features/todos/widgets/folder_shape.dart';
 
 const _outSpring = SpringDescription(mass: 0.6, stiffness: 300, damping: 24);
 const _backSpring = SpringDescription(mass: 0.6, stiffness: 360, damping: 32);

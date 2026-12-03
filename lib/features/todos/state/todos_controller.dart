@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/utils/cover_storage.dart';
-import 'package:streak/features/todos/data/todo.dart';
-import 'package:streak/features/todos/data/todo_groups.dart';
-import 'package:streak/features/todos/data/todo_repeat.dart';
-import 'package:streak/services/check_sound.dart';
-import 'package:streak/services/notification_service.dart';
-import 'package:streak/services/todos_widget_service.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/utils/cover_storage.dart';
+import 'package:its_mai_life/features/todos/data/todo.dart';
+import 'package:its_mai_life/features/todos/data/todo_groups.dart';
+import 'package:its_mai_life/features/todos/data/todo_repeat.dart';
+import 'package:its_mai_life/services/check_sound.dart';
+import 'package:its_mai_life/services/notification_service.dart';
+import 'package:its_mai_life/services/todos_widget_service.dart';
 import 'package:uuid/uuid.dart';
 
 class TodosController extends ChangeNotifier {

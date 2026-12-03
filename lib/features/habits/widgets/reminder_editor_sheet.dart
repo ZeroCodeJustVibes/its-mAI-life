@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/express/express_switch.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/widgets/sheet_type.dart';
-import 'package:streak/core/i18n/date_labels.dart';
-import 'package:streak/core/utils/app_snackbar.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/express/express_switch.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/widgets/sheet_type.dart';
+import 'package:its_mai_life/core/i18n/date_labels.dart';
+import 'package:its_mai_life/core/utils/app_snackbar.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/widgets/app_text_field.dart';
-import 'package:streak/core/widgets/time_picker.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/data/reminder.dart';
-import 'package:streak/features/habits/widgets/minimal_form_fields.dart';
-import 'package:streak/features/habits/widgets/reminder_tile.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/core/widgets/app_text_field.dart';
+import 'package:its_mai_life/core/widgets/time_picker.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/data/reminder.dart';
+import 'package:its_mai_life/features/habits/widgets/minimal_form_fields.dart';
+import 'package:its_mai_life/features/habits/widgets/reminder_tile.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 import 'package:uuid/uuid.dart';
 
 class ReminderEditorSheet extends StatefulWidget {

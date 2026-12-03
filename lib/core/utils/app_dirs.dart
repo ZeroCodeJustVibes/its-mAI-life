@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:streak/core/database/data_location.dart';
+import 'package:its_mai_life/core/database/data_location.dart';
 
 const appDataFolder = 'Streak';
 

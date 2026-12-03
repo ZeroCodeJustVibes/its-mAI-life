@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:streak/core/utils/amount_format.dart';
+import 'package:its_mai_life/core/utils/amount_format.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/widgets/photo_deck.dart';
-import 'package:streak/features/habits/data/category.dart';
-import 'package:streak/features/todos/data/todo.dart';
-import 'package:streak/features/todos/data/todo_tag.dart';
-import 'package:streak/features/todos/state/todo_tags_controller.dart';
-import 'package:streak/features/todos/widgets/todo_check.dart';
-import 'package:streak/features/todos/widgets/todo_deal.dart';
-import 'package:streak/features/todos/widgets/todo_labels.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/widgets/photo_deck.dart';
+import 'package:its_mai_life/features/habits/data/category.dart';
+import 'package:its_mai_life/features/todos/data/todo.dart';
+import 'package:its_mai_life/features/todos/data/todo_tag.dart';
+import 'package:its_mai_life/features/todos/state/todo_tags_controller.dart';
+import 'package:its_mai_life/features/todos/widgets/todo_check.dart';
+import 'package:its_mai_life/features/todos/widgets/todo_deal.dart';
+import 'package:its_mai_life/features/todos/widgets/todo_labels.dart';
 
 class TodoTile extends StatelessWidget {
   const TodoTile({

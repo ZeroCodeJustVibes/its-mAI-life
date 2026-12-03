@@ -1,5 +1,5 @@
 import 'package:audioplayers/audioplayers.dart';
-import 'package:streak/core/database/local_store.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
 
 class CheckSound {
   const CheckSound._();

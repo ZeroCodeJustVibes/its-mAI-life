@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:streak/features/room/data/room_art.dart';
-import 'package:streak/features/room/data/room_item.dart';
-import 'package:streak/features/room/data/room_layout.dart';
-import 'package:streak/features/room/widgets/room_painter.dart';
-import 'package:streak/features/room/widgets/room_sky.dart';
-import 'package:streak/services/desktop_window.dart';
+import 'package:its_mai_life/features/room/data/room_art.dart';
+import 'package:its_mai_life/features/room/data/room_item.dart';
+import 'package:its_mai_life/features/room/data/room_layout.dart';
+import 'package:its_mai_life/features/room/widgets/room_painter.dart';
+import 'package:its_mai_life/features/room/widgets/room_sky.dart';
+import 'package:its_mai_life/services/desktop_window.dart';
 
 class RoomTicker {
   RoomTicker() {

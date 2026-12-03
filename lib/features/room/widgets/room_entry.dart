@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/routing/app_navigator.dart';
-import 'package:streak/core/widgets/sheet_type.dart';
-import 'package:streak/features/focus/data/focus_session.dart';
-import 'package:streak/features/focus/state/focus_controller.dart';
-import 'package:streak/features/habits/state/habits_controller.dart';
-import 'package:streak/features/room/data/room_layout.dart';
-import 'package:streak/features/room/pages/room_page.dart';
-import 'package:streak/features/room/state/room_controller.dart';
-import 'package:streak/features/room/widgets/room_painter.dart';
-import 'package:streak/features/room/widgets/room_view.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
-import 'package:streak/features/todos/state/todos_controller.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/core/widgets/sheet_type.dart';
+import 'package:its_mai_life/features/focus/data/focus_session.dart';
+import 'package:its_mai_life/features/focus/state/focus_controller.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/room/data/room_layout.dart';
+import 'package:its_mai_life/features/room/pages/room_page.dart';
+import 'package:its_mai_life/features/room/state/room_controller.dart';
+import 'package:its_mai_life/features/room/widgets/room_painter.dart';
+import 'package:its_mai_life/features/room/widgets/room_view.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/features/todos/state/todos_controller.dart';
 
 class RoomEntry extends StatefulWidget {
   const RoomEntry({super.key});

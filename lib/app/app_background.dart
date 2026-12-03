@@ -2,9 +2,9 @@ import 'dart:ui' show PointMode;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/app/theme/app_palette.dart';
-import 'package:streak/core/widgets/cover_image.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/app/theme/app_palette.dart';
+import 'package:its_mai_life/core/widgets/cover_image.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 
 class AppBackground extends StatelessWidget {
   const AppBackground({super.key, required this.child});

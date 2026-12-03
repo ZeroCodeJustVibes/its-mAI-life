@@ -3,17 +3,17 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/focus/data/focus_session.dart';
-import 'package:streak/features/habits/data/category.dart';
-import 'package:streak/features/habits/data/completion.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/data/habit_note.dart';
-import 'package:streak/features/habits/data/substep.dart';
-import 'package:streak/features/todos/data/todo.dart';
-import 'package:streak/services/backup_service.dart';
-import 'package:streak/services/vault_writer.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/focus/data/focus_session.dart';
+import 'package:its_mai_life/features/habits/data/category.dart';
+import 'package:its_mai_life/features/habits/data/completion.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/data/habit_note.dart';
+import 'package:its_mai_life/features/habits/data/substep.dart';
+import 'package:its_mai_life/features/todos/data/todo.dart';
+import 'package:its_mai_life/services/backup_service.dart';
+import 'package:its_mai_life/services/vault_writer.dart';
 
 import 'support/app_harness.dart';
 

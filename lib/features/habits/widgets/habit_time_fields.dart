@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/extensions/clock_extensions.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/widgets/sheet_type.dart';
-import 'package:streak/core/widgets/number_keypad_dialog.dart';
-import 'package:streak/core/widgets/time_picker.dart';
-import 'package:streak/features/habits/data/day_plan.dart';
-import 'package:streak/features/habits/data/habit.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/extensions/clock_extensions.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/widgets/sheet_type.dart';
+import 'package:its_mai_life/core/widgets/number_keypad_dialog.dart';
+import 'package:its_mai_life/core/widgets/time_picker.dart';
+import 'package:its_mai_life/features/habits/data/day_plan.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
 
 const habitDurationPresets = [15, 30, 60];
 const _sheetPresets = [15, 30, 45, 60, 90, 120];

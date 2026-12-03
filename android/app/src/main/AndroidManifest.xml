@@ -27,9 +27,9 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
     <application
-        android:label="Streak"
+        android:label="its mAI life"
         android:name="${applicationName}"
-        android:appComponentFactory="com.streak.app.StreakComponentFactory"
+        android:appComponentFactory="life.itsmai.app.StreakComponentFactory"
         tools:replace="android:appComponentFactory"
         android:icon="@mipmap/ic_launcher">
 
@@ -37,7 +37,7 @@
              packaging never strips it. It is otherwise only resolved by name at
              runtime (getIdentifier), which the build treats as unused. -->
         <meta-data
-            android:name="com.streak.app.notification_icon"
+            android:name="life.itsmai.app.notification_icon"
             android:resource="@drawable/ic_stat_notify" />
 
         <activity
@@ -63,7 +63,7 @@
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
-            android:label="Streak">
+            android:label="its mAI life">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -76,7 +76,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_neutral"
-            android:label="Streak">
+            android:label="its mAI life">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -89,7 +89,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_accent"
-            android:label="Streak">
+            android:label="its mAI life">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -140,7 +140,7 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.streak.app.UPDATE_WIDGET" />
+                <action android:name="life.itsmai.app.UPDATE_WIDGET" />
                 <action android:name="es.antonborri.home_widget.action.UPDATE_WIDGET" />
             </intent-filter>
             <meta-data
@@ -255,7 +255,7 @@
             android:name=".WidgetRefreshReceiver"
             android:exported="false">
             <intent-filter>
-                <action android:name="com.streak.app.WIDGET_MIDNIGHT" />
+                <action android:name="life.itsmai.app.WIDGET_MIDNIGHT" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -275,7 +275,7 @@
             android:name=".WidgetActionReceiver"
             android:exported="false">
             <intent-filter>
-                <action android:name="com.streak.app.TOGGLE_HABIT" />
+                <action android:name="life.itsmai.app.TOGGLE_HABIT" />
             </intent-filter>
         </receiver>
 

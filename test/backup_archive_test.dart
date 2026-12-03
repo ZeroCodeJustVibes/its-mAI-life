@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:archive/archive_io.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/services/backup_archive.dart';
+import 'package:its_mai_life/services/backup_archive.dart';
 
 void main() {
   late Directory phone;

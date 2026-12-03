@@ -4,19 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/i18n/app_locale.dart';
-import 'package:streak/app/app_background.dart';
-import 'package:streak/app/app_lock.dart';
-import 'package:streak/app/home_shell.dart';
-import 'package:streak/app/theme/app_theme.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/routing/app_navigator.dart';
-import 'package:streak/core/utils/responsive.dart';
-import 'package:streak/core/widgets/sheet_swipe_close.dart';
-import 'package:streak/features/habits/state/habits_controller.dart';
-import 'package:streak/features/onboarding/pages/onboarding_page.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
-import 'package:streak/services/home_widget_service.dart';
+import 'package:its_mai_life/core/i18n/app_locale.dart';
+import 'package:its_mai_life/app/app_background.dart';
+import 'package:its_mai_life/app/app_lock.dart';
+import 'package:its_mai_life/app/home_shell.dart';
+import 'package:its_mai_life/app/theme/app_theme.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/core/utils/responsive.dart';
+import 'package:its_mai_life/core/widgets/sheet_swipe_close.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/onboarding/pages/onboarding_page.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/services/home_widget_service.dart';
 
 class StreakApp extends StatelessWidget {
   const StreakApp({super.key});
@@ -26,7 +26,7 @@ class StreakApp extends StatelessWidget {
     final settings = context.watch<SettingsController>();
 
     return MaterialApp(
-      title: 'Streak',
+      title: 'its mAI life',
       debugShowCheckedModeBanner: false,
       navigatorKey: AppNavigator.key,
       theme: AppTheme.light(

@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/app/home_shell.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/minimal/minimal_nav.dart';
-import 'package:streak/core/routing/app_navigator.dart';
-import 'package:streak/features/habits/pages/habit_details_page.dart';
-import 'package:streak/features/habits/pages/habit_form_page.dart';
-import 'package:streak/features/habits/pages/home_page.dart';
-import 'package:streak/features/habits/pages/note_editor_page.dart';
-import 'package:streak/features/settings/pages/settings_page.dart';
-import 'package:streak/features/statistics/pages/statistics_page.dart';
-import 'package:streak/features/todos/pages/todos_page.dart';
+import 'package:its_mai_life/app/home_shell.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/minimal/minimal_nav.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/features/habits/pages/habit_details_page.dart';
+import 'package:its_mai_life/features/habits/pages/habit_form_page.dart';
+import 'package:its_mai_life/features/habits/pages/home_page.dart';
+import 'package:its_mai_life/features/habits/pages/note_editor_page.dart';
+import 'package:its_mai_life/features/settings/pages/settings_page.dart';
+import 'package:its_mai_life/features/statistics/pages/statistics_page.dart';
+import 'package:its_mai_life/features/todos/pages/todos_page.dart';
 
 import 'support/app_harness.dart';
 

@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/app/theme/app_palette.dart';
-import 'package:streak/app/theme/app_theme.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/app/theme/color_themes.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/widgets/sheet_type.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
-import 'package:streak/features/settings/widgets/custom_theme_sheet.dart';
-import 'package:streak/features/settings/widgets/settings_sheets.dart';
+import 'package:its_mai_life/app/theme/app_palette.dart';
+import 'package:its_mai_life/app/theme/app_theme.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/app/theme/color_themes.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/widgets/sheet_type.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/features/settings/widgets/custom_theme_sheet.dart';
+import 'package:its_mai_life/features/settings/widgets/settings_sheets.dart';
 
 String colorThemeLabel(BuildContext context, ColorTheme? theme) =>
     switch (theme?.id) {

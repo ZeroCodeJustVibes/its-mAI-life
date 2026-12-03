@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:streak/core/express/express_motion.dart';
+import 'package:its_mai_life/core/express/express_motion.dart';
 
 class ExpressWaveBar extends StatefulWidget {
   const ExpressWaveBar({

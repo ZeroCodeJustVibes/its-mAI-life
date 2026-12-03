@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/services/import_service.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/services/import_service.dart';
 
 const _sample = r'D202611272036371{C1;1;00cn_quit;1|2;3;00cn_sports;3|3;7;00cn_nutrition;7|4;6;00cn_health;6|5;2;00cn_study;2|6;12;00cn_work;11|7;8;00cn_home;8|8;10;00cn_art;14|9;4;00cn_entertainment;4|10;118;00cn_other;9|11;15;00cn_task;15|12;11;00cn_meditation;10|13;5;00cn_social;5|14;13;00cn_finance;20|15;9;00cn_outdoor;18|16;130;Vvvh;8{H1;1;;Bbs;6;2a1;B6ar;;0;00;01;;;;;|2;2;;Bb;1;0a1;B6ar;;0;10;01;;;2;;|3;3;;Jj;4;0a1;B6ar;;0;60;01;;;;;|4;4;;Jdjdjdj;11;1c1;B6ar;;0;0;;|5;5;;Hh;1;0a1;B6ar;;0;01;01;;4 7 ;;;|6;6;;Nb;1;0a1;B6ar;;0;77;02;;;3600;;|7;7;;Jjj;12;0a1;B6ar;;0;35;01;ju;1 0;633;;|8;8;;Huy;1;2a1;B6ar;;0;01;01;;3 6 ;;;|9;9;;Jbh;11;1c3;B6a5;Juju;0;0;;{S{X1;B6ar;fa|2;B6ar;fa;;2|3;B6ar;fa|6;B6ar;fa;;3600|8;B6ar;fd{T{Y{R{O{F{P{G{bb3885e1d8178345';
 

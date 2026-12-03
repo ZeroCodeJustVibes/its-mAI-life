@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/todos/data/todo_repeat.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/todos/data/todo_repeat.dart';
 
 enum TodoPriority { none, low, medium, high }
 

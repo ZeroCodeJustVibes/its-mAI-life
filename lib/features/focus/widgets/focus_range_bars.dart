@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/i18n/date_labels.dart';
-import 'package:streak/features/focus/data/focus_session.dart';
-import 'package:streak/features/focus/data/focus_stats.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
-import 'package:streak/features/statistics/widgets/stat_charts.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/i18n/date_labels.dart';
+import 'package:its_mai_life/features/focus/data/focus_session.dart';
+import 'package:its_mai_life/features/focus/data/focus_stats.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/features/statistics/widgets/stat_charts.dart';
 
 class FocusRangeBars extends StatelessWidget {
   const FocusRangeBars({

@@ -2,14 +2,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/habits/data/completion.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/room/data/room_layout.dart';
-import 'package:streak/features/room/state/room_controller.dart';
-import 'package:streak/features/todos/data/todo.dart';
-import 'package:streak/services/folder_sync.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/habits/data/completion.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/room/data/room_layout.dart';
+import 'package:its_mai_life/features/room/state/room_controller.dart';
+import 'package:its_mai_life/features/todos/data/todo.dart';
+import 'package:its_mai_life/services/folder_sync.dart';
 
 import 'support/app_harness.dart';
 

@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:streak/app/app_background.dart';
+import 'package:its_mai_life/app/app_background.dart';
 
 class MorphRoute<T> extends PageRoute<T> {
   MorphRoute({

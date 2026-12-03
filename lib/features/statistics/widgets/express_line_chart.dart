@@ -2,10 +2,10 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/express/express_motion.dart';
-import 'package:streak/core/express/express_type.dart';
-import 'package:streak/features/statistics/widgets/stat_axis.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/express/express_motion.dart';
+import 'package:its_mai_life/core/express/express_type.dart';
+import 'package:its_mai_life/features/statistics/widgets/stat_axis.dart';
 
 class ExpressLineChart extends StatefulWidget {
   const ExpressLineChart({

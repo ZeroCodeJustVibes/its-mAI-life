@@ -3,19 +3,19 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/widgets/app_empty_state.dart';
-import 'package:streak/core/widgets/section_label.dart';
-import 'package:streak/core/widgets/stacked_corners.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
-import 'package:streak/core/minimal/minimal_kit.dart';
-import 'package:streak/core/express/express_surface.dart';
-import 'package:streak/features/habits/data/category.dart';
-import 'package:streak/features/todos/data/todo.dart';
-import 'package:streak/features/todos/data/todo_tag.dart';
-import 'package:streak/features/todos/state/todos_controller.dart';
-import 'package:streak/features/todos/widgets/todo_tag_sheet.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/widgets/app_empty_state.dart';
+import 'package:its_mai_life/core/widgets/section_label.dart';
+import 'package:its_mai_life/core/widgets/stacked_corners.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/core/minimal/minimal_kit.dart';
+import 'package:its_mai_life/core/express/express_surface.dart';
+import 'package:its_mai_life/features/habits/data/category.dart';
+import 'package:its_mai_life/features/todos/data/todo.dart';
+import 'package:its_mai_life/features/todos/data/todo_tag.dart';
+import 'package:its_mai_life/features/todos/state/todos_controller.dart';
+import 'package:its_mai_life/features/todos/widgets/todo_tag_sheet.dart';
 
 BorderRadius todoCorners(bool express, int index, int length) => express
     ? expressSlotRadius(index, length)

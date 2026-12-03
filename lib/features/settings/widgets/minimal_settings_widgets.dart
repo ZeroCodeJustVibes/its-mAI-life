@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:streak/core/widgets/top_fade.dart';
+import 'package:its_mai_life/core/widgets/top_fade.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/core/widgets/setting_info.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/extensions/inset_extensions.dart';
-import 'package:streak/core/widgets/sheet_type.dart';
-export 'package:streak/core/minimal/minimal_kit.dart'
+import 'package:its_mai_life/core/widgets/setting_info.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/extensions/inset_extensions.dart';
+import 'package:its_mai_life/core/widgets/sheet_type.dart';
+export 'package:its_mai_life/core/minimal/minimal_kit.dart'
     show MinimalTitle;
 
-import 'package:streak/core/minimal/minimal_kit.dart';
-import 'package:streak/core/utils/responsive.dart';
+import 'package:its_mai_life/core/minimal/minimal_kit.dart';
+import 'package:its_mai_life/core/utils/responsive.dart';
 
 class MinimalPage extends StatelessWidget {
   const MinimalPage({

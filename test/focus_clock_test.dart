@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/features/focus/state/focus_controller.dart';
-import 'package:streak/features/focus/widgets/focus_pill.dart';
-import 'package:streak/features/focus/widgets/timer_clocks.dart';
+import 'package:its_mai_life/features/focus/state/focus_controller.dart';
+import 'package:its_mai_life/features/focus/widgets/focus_pill.dart';
+import 'package:its_mai_life/features/focus/widgets/timer_clocks.dart';
 
 import 'support/app_harness.dart';
 

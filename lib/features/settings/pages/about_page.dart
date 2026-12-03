@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:streak/app/theme/app_theme.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/extensions/inset_extensions.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/utils/app_snackbar.dart';
-import 'package:streak/core/widgets/entrance.dart';
-import 'package:streak/core/widgets/typewriter.dart';
+import 'package:its_mai_life/app/theme/app_theme.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/extensions/inset_extensions.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/utils/app_snackbar.dart';
+import 'package:its_mai_life/core/widgets/entrance.dart';
+import 'package:its_mai_life/core/widgets/typewriter.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:streak/core/express/express_page.dart';
+import 'package:its_mai_life/core/express/express_page.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
-import 'package:streak/core/express/express_motion.dart';
-import 'package:streak/core/express/express_surface.dart';
-import 'package:streak/core/express/express_type.dart';
-import 'package:streak/core/minimal/minimal_type.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/core/express/express_motion.dart';
+import 'package:its_mai_life/core/express/express_surface.dart';
+import 'package:its_mai_life/core/express/express_type.dart';
+import 'package:its_mai_life/core/minimal/minimal_type.dart';
 
 const _kGitHubUrl = 'https://github.com/InlitX/streak';
 const _kProfileUrl = 'https://github.com/InlitX';
@@ -156,7 +156,7 @@ class _AboutPageState extends State<AboutPage> {
             index: 1,
             delay: _base,
             child: Typewriter(
-              text: 'Streak',
+              text: 'its mAI life',
               duration: const Duration(milliseconds: 640),
               delay: const Duration(milliseconds: 120),
               style: nameStyle,

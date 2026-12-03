@@ -10,20 +10,20 @@ import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/app/theme/app_theme.dart';
-import 'package:streak/core/express/express_shapes.dart';
-import 'package:streak/core/express/express_type.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/minimal/minimal_type.dart';
-import 'package:streak/core/routing/app_navigator.dart';
-import 'package:streak/core/utils/app_snackbar.dart';
-import 'package:streak/core/utils/share_origin.dart';
-import 'package:streak/core/widgets/entrance.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/widgets/color_picker.dart';
-import 'package:streak/features/habits/widgets/share_range_pages.dart';
-import 'package:streak/features/habits/widgets/share_stat_card.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/app/theme/app_theme.dart';
+import 'package:its_mai_life/core/express/express_shapes.dart';
+import 'package:its_mai_life/core/express/express_type.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/minimal/minimal_type.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/core/utils/app_snackbar.dart';
+import 'package:its_mai_life/core/utils/share_origin.dart';
+import 'package:its_mai_life/core/widgets/entrance.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/widgets/color_picker.dart';
+import 'package:its_mai_life/features/habits/widgets/share_range_pages.dart';
+import 'package:its_mai_life/features/habits/widgets/share_stat_card.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 
 const _entrance = Duration(milliseconds: 340);
 
@@ -158,7 +158,7 @@ class _SharePageState extends State<SharePage> {
       if (!await Gal.hasAccess(toAlbum: true)) {
         await Gal.requestAccess(toAlbum: true);
       }
-      await Gal.putImageBytes(bytes, album: 'Streak');
+      await Gal.putImageBytes(bytes, album: 'its mAI life');
       return true;
     }
     final path = await FilePicker.platform.saveFile(

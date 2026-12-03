@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:streak/features/habits/widgets/avoid_stats.dart';
+import 'package:its_mai_life/features/habits/widgets/avoid_stats.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/extensions/inset_extensions.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/minimal/minimal_kit.dart';
-import 'package:streak/core/routing/app_navigator.dart';
-import 'package:streak/core/widgets/app_empty_state.dart';
-import 'package:streak/features/habits/data/quant_stats.dart';
-import 'package:streak/features/habits/state/habits_controller.dart';
-import 'package:streak/features/habits/widgets/quant_range_bars.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/extensions/inset_extensions.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/minimal/minimal_kit.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/core/widgets/app_empty_state.dart';
+import 'package:its_mai_life/features/habits/data/quant_stats.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/habits/widgets/quant_range_bars.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 
 class MinimalQuantStatsPage extends StatefulWidget {
   const MinimalQuantStatsPage({super.key, required this.habitId});

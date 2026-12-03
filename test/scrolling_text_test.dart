@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/core/widgets/scrolling_text.dart';
+import 'package:its_mai_life/core/widgets/scrolling_text.dart';
 
 const _style = TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
 

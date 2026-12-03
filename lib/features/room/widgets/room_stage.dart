@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/features/room/data/room_layout.dart';
-import 'package:streak/features/room/widgets/room_painter.dart';
-import 'package:streak/features/room/widgets/room_sky.dart';
+import 'package:its_mai_life/features/room/data/room_layout.dart';
+import 'package:its_mai_life/features/room/widgets/room_painter.dart';
+import 'package:its_mai_life/features/room/widgets/room_sky.dart';
 
 class RoomZoom extends ChangeNotifier {
   bool _zoomed = false;

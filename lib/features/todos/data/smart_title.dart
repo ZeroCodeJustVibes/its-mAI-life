@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:intl/intl.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/todos/data/todo_repeat.dart';
-import 'package:streak/l10n/app_localizations.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/todos/data/todo_repeat.dart';
+import 'package:its_mai_life/l10n/app_localizations.dart';
 
 class SmartWords {
   const SmartWords({

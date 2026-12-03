@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/express/express_motion.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/core/express/express_motion.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 
 class Entrance extends StatefulWidget {
   const Entrance({

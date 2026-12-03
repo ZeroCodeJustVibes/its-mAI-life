@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:streak/core/widgets/top_fade.dart';
+import 'package:its_mai_life/core/widgets/top_fade.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/core/express/express_button.dart';
-import 'package:streak/core/express/express_motion.dart';
-import 'package:streak/core/express/express_surface.dart';
-import 'package:streak/core/extensions/inset_extensions.dart';
-import 'package:streak/core/routing/app_navigator.dart';
+import 'package:its_mai_life/core/express/express_button.dart';
+import 'package:its_mai_life/core/express/express_motion.dart';
+import 'package:its_mai_life/core/express/express_surface.dart';
+import 'package:its_mai_life/core/extensions/inset_extensions.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
 
 class ExpressReveal extends StatefulWidget {
   const ExpressReveal({

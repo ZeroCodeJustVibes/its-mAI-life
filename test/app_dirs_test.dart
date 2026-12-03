@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/core/utils/app_dirs.dart';
+import 'package:its_mai_life/core/utils/app_dirs.dart';
 
 void main() {
   if (Platform.isLinux) return;

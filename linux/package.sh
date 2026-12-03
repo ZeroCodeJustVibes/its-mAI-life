@@ -13,8 +13,8 @@ cp -r "$bundle"/. "$out/Streak/"
 tar -C "$out" -czf Streak-linux-x64.tar.gz Streak
 
 cp -r "$bundle"/. "$out/AppDir/usr/bin/"
-cp "$bundle/com.streak.app.desktop" "$bundle/com.streak.app.png" "$out/AppDir/"
-ln -s com.streak.app.png "$out/AppDir/.DirIcon"
+cp "$bundle/life.itsmai.app.desktop" "$bundle/life.itsmai.app.png" "$out/AppDir/"
+ln -s life.itsmai.app.png "$out/AppDir/.DirIcon"
 ln -s usr/bin/Streak "$out/AppDir/AppRun"
 
 curl -fsSL -o "$out/appimagetool" "$tool"

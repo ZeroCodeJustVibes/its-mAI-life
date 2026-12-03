@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/utils/app_snackbar.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/widgets/water_cup.dart';
-import 'package:streak/services/health_steps.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/utils/app_snackbar.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/widgets/water_cup.dart';
+import 'package:its_mai_life/services/health_steps.dart';
 
 enum _Preset { water, reading, time, steps, generic, scale }
 

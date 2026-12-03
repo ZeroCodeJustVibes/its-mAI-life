@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/data/reminder.dart';
-import 'package:streak/features/habits/data/substep.dart';
-import 'package:streak/features/habits/pages/habit_form_page.dart';
-import 'package:streak/features/habits/pages/home_page.dart';
-import 'package:streak/features/habits/state/habits_controller.dart';
-import 'package:streak/features/habits/widgets/habit_card.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/data/reminder.dart';
+import 'package:its_mai_life/features/habits/data/substep.dart';
+import 'package:its_mai_life/features/habits/pages/habit_form_page.dart';
+import 'package:its_mai_life/features/habits/pages/home_page.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_card.dart';
 
 import 'support/app_harness.dart';
 

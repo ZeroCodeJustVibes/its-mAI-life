@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/i18n/date_labels.dart';
-import 'package:streak/features/habits/widgets/day_marks.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/core/icons/habit_glyph.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/i18n/date_labels.dart';
+import 'package:its_mai_life/features/habits/widgets/day_marks.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/core/icons/habit_glyph.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 
 enum ShareRange { week, month, year }
 

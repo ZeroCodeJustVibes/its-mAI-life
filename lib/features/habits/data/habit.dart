@@ -2,14 +2,14 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/utils/amount_format.dart';
-import 'package:streak/features/habits/data/book_read.dart';
-import 'package:streak/features/habits/data/completion.dart';
-import 'package:streak/features/habits/data/quant_progress.dart';
-import 'package:streak/features/habits/data/reminder.dart';
-import 'package:streak/features/habits/data/substep.dart';
-import 'package:streak/features/habits/data/vacation.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/utils/amount_format.dart';
+import 'package:its_mai_life/features/habits/data/book_read.dart';
+import 'package:its_mai_life/features/habits/data/completion.dart';
+import 'package:its_mai_life/features/habits/data/quant_progress.dart';
+import 'package:its_mai_life/features/habits/data/reminder.dart';
+import 'package:its_mai_life/features/habits/data/substep.dart';
+import 'package:its_mai_life/features/habits/data/vacation.dart';
 
 enum HabitInterval { daily, weekly, monthly, weekdays, everyXDays }
 

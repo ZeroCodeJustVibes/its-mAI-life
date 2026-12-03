@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/widgets/check_history.dart';
-import 'package:streak/features/habits/widgets/habit_heatmap.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/widgets/check_history.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_heatmap.dart';
 
 IconData habitMarkIcon(Habit habit) =>
     habit.tracking ? LucideIcons.hash : LucideIcons.flame;

@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
-import 'package:streak/features/habits/state/categories_controller.dart';
-import 'package:streak/l10n/app_localizations.dart';
+import 'package:its_mai_life/features/habits/state/categories_controller.dart';
+import 'package:its_mai_life/l10n/app_localizations.dart';
 
-export 'package:streak/l10n/app_localizations.dart';
+export 'package:its_mai_life/l10n/app_localizations.dart';
 
 extension L10nExtension on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/desk_island/desk_island_app.dart';
-import 'package:streak/features/desk_island/desk_island_kit.dart';
-import 'package:streak/features/desk_island/desk_island_shape.dart';
-import 'package:streak/features/focus/state/focus_controller.dart';
-import 'package:streak/features/habits/state/habits_controller.dart';
-import 'package:streak/features/todos/state/todos_controller.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/desk_island/desk_island_app.dart';
+import 'package:its_mai_life/features/desk_island/desk_island_kit.dart';
+import 'package:its_mai_life/features/desk_island/desk_island_shape.dart';
+import 'package:its_mai_life/features/focus/state/focus_controller.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/todos/state/todos_controller.dart';
 
 import 'support/app_harness.dart';
 

@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/express/express_page.dart';
-import 'package:streak/core/extensions/inset_extensions.dart';
-import 'package:streak/core/minimal/minimal_kit.dart';
-import 'package:streak/core/routing/app_navigator.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/state/habits_controller.dart';
-import 'package:streak/features/habits/widgets/avoid_stats.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/core/express/express_page.dart';
+import 'package:its_mai_life/core/extensions/inset_extensions.dart';
+import 'package:its_mai_life/core/minimal/minimal_kit.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/habits/widgets/avoid_stats.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 
 bool hasHabitStats(Habit habit) =>
     habit.hasTotalGoal || habit.kind == HabitKind.negative;

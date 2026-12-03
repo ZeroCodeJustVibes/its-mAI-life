@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/core/database/data_location.dart';
+import 'package:its_mai_life/core/database/data_location.dart';
 
 void main() {
   late Directory root;

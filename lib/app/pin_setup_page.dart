@@ -4,15 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/app/app_lock_pin.dart';
-import 'package:streak/app/lock_design.dart';
-import 'package:streak/app/pin_pad.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/routing/app_navigator.dart';
-import 'package:streak/core/utils/app_snackbar.dart';
-import 'package:streak/core/widgets/sheet_type.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/app/app_lock_pin.dart';
+import 'package:its_mai_life/app/lock_design.dart';
+import 'package:its_mai_life/app/pin_pad.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/core/utils/app_snackbar.dart';
+import 'package:its_mai_life/core/widgets/sheet_type.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 
 Future<bool> showPinSetup() async =>
     await AppNavigator.push<bool>(

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:streak/features/habits/widgets/today_intro.dart';
+import 'package:its_mai_life/features/habits/widgets/today_intro.dart';
 
 class HabitEntrance extends StatefulWidget {
   const HabitEntrance({

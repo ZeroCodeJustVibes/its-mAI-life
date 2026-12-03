@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/widgets/sheet_type.dart';
-import 'package:streak/core/widgets/app_confirm_dialog.dart';
-import 'package:streak/features/focus/state/focus_controller.dart';
-import 'package:streak/features/focus/widgets/focus_duration_fields.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/widgets/sheet_type.dart';
+import 'package:its_mai_life/core/widgets/app_confirm_dialog.dart';
+import 'package:its_mai_life/features/focus/state/focus_controller.dart';
+import 'package:its_mai_life/features/focus/widgets/focus_duration_fields.dart';
 
 class FocusLabelPicker extends StatelessWidget {
   const FocusLabelPicker({

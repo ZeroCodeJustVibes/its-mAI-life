@@ -4,18 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/widgets/sheet_type.dart';
-import 'package:streak/core/widgets/cover_action_button.dart';
-import 'package:streak/core/widgets/cover_image.dart';
-import 'package:streak/core/icons/habit_emojis.dart';
-import 'package:streak/core/icons/habit_glyph.dart';
-import 'package:streak/core/icons/habit_icons.dart';
-import 'package:streak/features/habits/data/category.dart';
-import 'package:streak/features/habits/state/categories_controller.dart';
-import 'package:streak/features/habits/widgets/category_editor_sheet.dart';
-import 'package:streak/features/habits/widgets/custom_emoji_field.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/widgets/sheet_type.dart';
+import 'package:its_mai_life/core/widgets/cover_action_button.dart';
+import 'package:its_mai_life/core/widgets/cover_image.dart';
+import 'package:its_mai_life/core/icons/habit_emojis.dart';
+import 'package:its_mai_life/core/icons/habit_glyph.dart';
+import 'package:its_mai_life/core/icons/habit_icons.dart';
+import 'package:its_mai_life/features/habits/data/category.dart';
+import 'package:its_mai_life/features/habits/state/categories_controller.dart';
+import 'package:its_mai_life/features/habits/widgets/category_editor_sheet.dart';
+import 'package:its_mai_life/features/habits/widgets/custom_emoji_field.dart';
 
 class HabitPreview extends StatelessWidget {
   const HabitPreview({

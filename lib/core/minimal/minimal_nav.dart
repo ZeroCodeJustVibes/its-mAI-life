@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/minimal/minimal_kit.dart';
-import 'package:streak/core/minimal/minimal_type.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/minimal/minimal_kit.dart';
+import 'package:its_mai_life/core/minimal/minimal_type.dart';
 
 class MinimalNavItem {
   const MinimalNavItem({required this.icon, required this.label});

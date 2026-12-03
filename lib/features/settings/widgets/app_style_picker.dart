@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/app/home_shell.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/express/express_type.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/utils/responsive.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/app/home_shell.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/express/express_type.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/utils/responsive.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 
 void pickAppStyle(BuildContext context, int value) {
   final settings = context.read<SettingsController>();

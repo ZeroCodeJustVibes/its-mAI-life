@@ -4,12 +4,12 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/utils/app_snackbar.dart';
-import 'package:streak/core/widgets/app_confirm_dialog.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
-import 'package:streak/features/todos/data/todo.dart';
-import 'package:streak/features/todos/state/todos_controller.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/utils/app_snackbar.dart';
+import 'package:its_mai_life/core/widgets/app_confirm_dialog.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/features/todos/data/todo.dart';
+import 'package:its_mai_life/features/todos/state/todos_controller.dart';
 
 const _binWidth = 118.0;
 const _binHeight = 128.0;

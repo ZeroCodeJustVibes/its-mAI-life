@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/utils/amount_format.dart';
-import 'package:streak/core/utils/responsive.dart';
-import 'package:streak/features/focus/state/focus_controller.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
-import 'package:streak/features/settings/widgets/minimal_settings_widgets.dart';
-import 'package:streak/features/statistics/data/habit_stats.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/utils/amount_format.dart';
+import 'package:its_mai_life/core/utils/responsive.dart';
+import 'package:its_mai_life/features/focus/state/focus_controller.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/features/settings/widgets/minimal_settings_widgets.dart';
+import 'package:its_mai_life/features/statistics/data/habit_stats.dart';
 
 const todayWideWidth = 660.0;
 

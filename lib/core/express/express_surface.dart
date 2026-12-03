@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:streak/core/widgets/setting_info.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/express/express_motion.dart';
-import 'package:streak/core/express/express_type.dart';
-import 'package:streak/core/utils/responsive.dart';
+import 'package:its_mai_life/core/widgets/setting_info.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/express/express_motion.dart';
+import 'package:its_mai_life/core/express/express_type.dart';
+import 'package:its_mai_life/core/utils/responsive.dart';
 
 Color expressSurface(BuildContext context, {double level = 1}) {
   final scheme = context.colors;

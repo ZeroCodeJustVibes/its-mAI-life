@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:streak/core/routing/app_navigator.dart';
-import 'package:streak/core/routing/back_handlers.dart';
-import 'package:streak/core/shortcuts/shortcuts_sheet.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/core/routing/back_handlers.dart';
+import 'package:its_mai_life/core/shortcuts/shortcuts_sheet.dart';
 
 enum AppShortcut {
   save,

@@ -1,8 +1,8 @@
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/focus/data/focus_session.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/focus/data/focus_session.dart';
 
 enum FocusRange { week, month, year }
 

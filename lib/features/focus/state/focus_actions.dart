@@ -1,11 +1,11 @@
 import 'package:provider/provider.dart';
-import 'package:streak/core/routing/app_navigator.dart';
-import 'package:streak/features/focus/data/focus_session.dart';
-import 'package:streak/features/focus/state/focus_controller.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/state/habits_controller.dart';
-import 'package:streak/features/todos/state/todos_controller.dart';
-import 'package:streak/services/focus_service.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/features/focus/data/focus_session.dart';
+import 'package:its_mai_life/features/focus/state/focus_controller.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/todos/state/todos_controller.dart';
+import 'package:its_mai_life/services/focus_service.dart';
 
 Future<void> applyFocusAction(FocusAction action) async {
   final context = AppNavigator.key.currentContext;

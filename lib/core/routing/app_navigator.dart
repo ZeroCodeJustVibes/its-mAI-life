@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:streak/app/app_background.dart';
-import 'package:streak/core/routing/morph_route.dart';
-import 'package:streak/core/widgets/page_motion.dart';
+import 'package:its_mai_life/app/app_background.dart';
+import 'package:its_mai_life/core/routing/morph_route.dart';
+import 'package:its_mai_life/core/widgets/page_motion.dart';
 
 abstract interface class FullWidthPage {}
 

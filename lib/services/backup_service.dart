@@ -7,19 +7,19 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:streak/core/utils/app_dirs.dart';
+import 'package:its_mai_life/core/utils/app_dirs.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/services/backup_archive.dart';
-import 'package:streak/services/import_service.dart';
-import 'package:streak/features/focus/data/focus_session.dart';
-import 'package:streak/features/habits/data/category.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/data/habit_note.dart';
-import 'package:streak/features/todos/data/todo.dart';
-import 'package:streak/features/todos/data/todo_tag.dart';
-import 'package:streak/services/vault_writer.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/services/backup_archive.dart';
+import 'package:its_mai_life/services/import_service.dart';
+import 'package:its_mai_life/features/focus/data/focus_session.dart';
+import 'package:its_mai_life/features/habits/data/category.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/data/habit_note.dart';
+import 'package:its_mai_life/features/todos/data/todo.dart';
+import 'package:its_mai_life/features/todos/data/todo_tag.dart';
+import 'package:its_mai_life/services/vault_writer.dart';
 
 const _kBackupVersion = 2;
 const _kAutoBackupKeep = 5;
@@ -291,7 +291,7 @@ class BackupService {
 
     if (!isMobile) {
       final path = await FilePicker.platform.saveFile(
-        dialogTitle: 'Save your Streak backup',
+        dialogTitle: 'Save your its mAI life backup',
         fileName: name,
         type: FileType.custom,
         allowedExtensions: const ['zip'],
@@ -303,7 +303,7 @@ class BackupService {
 
     final result = await Share.shareXFiles(
       [XFile(zip, mimeType: 'application/zip')],
-      subject: 'Streak backup',
+      subject: 'its mAI life backup',
       sharePositionOrigin: origin,
     );
     return result.status == ShareResultStatus.success ||
@@ -312,7 +312,7 @@ class BackupService {
 
   static Future<BackupData> read() async {
     final result = await FilePicker.platform.pickFiles(
-      dialogTitle: 'Select a Streak backup file',
+      dialogTitle: 'Select a backup file',
       type: FileType.any,
     );
     if (result == null || result.files.isEmpty) {
@@ -335,7 +335,7 @@ class BackupService {
     if (ImportService.looksLikeZip(head) ||
         ImportService.looksLikeSqlite(head)) {
       throw Exception(
-        'That is an export from another app, not a Streak backup. '
+        'That is an export from another app, not an its mAI life backup. '
         'Use "Import from another app" for it.',
       );
     }

@@ -4,8 +4,8 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:streak/features/room/data/room_art.dart';
-import 'package:streak/features/room/widgets/room_painter.dart';
+import 'package:its_mai_life/features/room/data/room_art.dart';
+import 'package:its_mai_life/features/room/widgets/room_painter.dart';
 
 enum RoomSkyMode { day, night, rain }
 

@@ -5,43 +5,43 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/app/classic_nav_bar.dart';
-import 'package:streak/core/express/express_nav.dart';
-import 'package:streak/core/express/express_shapes.dart';
-import 'package:streak/core/express/express_surface.dart';
-import 'package:streak/core/express/express_type.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/core/utils/app_snackbar.dart';
-import 'package:streak/core/minimal/minimal_kit.dart';
-import 'package:streak/core/minimal/minimal_nav.dart';
-import 'package:streak/core/minimal/minimal_type.dart';
-import 'package:streak/core/routing/app_navigator.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/routing/back_handlers.dart';
-import 'package:streak/core/shortcuts/app_shortcuts.dart';
-import 'package:streak/core/utils/responsive.dart';
-import 'package:streak/core/widgets/page_motion.dart';
-import 'package:streak/core/widgets/glass.dart';
-import 'package:streak/features/focus/state/focus_actions.dart';
-import 'package:streak/features/focus/state/focus_controller.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/pages/day_timeline_page.dart';
-import 'package:streak/features/habits/pages/habit_details_page.dart';
-import 'package:streak/features/habits/pages/home_page.dart';
-import 'package:streak/features/habits/state/habits_controller.dart';
-import 'package:streak/features/habits/widgets/today_intro.dart';
-import 'package:streak/features/settings/pages/settings_page.dart';
-import 'package:streak/features/settings/settings_actions.dart';
-import 'package:streak/features/settings/state/settings_controller.dart';
-import 'package:streak/features/statistics/pages/statistics_page.dart';
-import 'package:streak/features/todos/pages/todos_page.dart';
-import 'package:streak/features/todos/state/todos_controller.dart';
-import 'package:streak/services/auto_sync.dart';
-import 'package:streak/services/health_steps.dart';
-import 'package:streak/services/home_widget_service.dart';
-import 'package:streak/services/widget_action_service.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/app/classic_nav_bar.dart';
+import 'package:its_mai_life/core/express/express_nav.dart';
+import 'package:its_mai_life/core/express/express_shapes.dart';
+import 'package:its_mai_life/core/express/express_surface.dart';
+import 'package:its_mai_life/core/express/express_type.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/utils/app_snackbar.dart';
+import 'package:its_mai_life/core/minimal/minimal_kit.dart';
+import 'package:its_mai_life/core/minimal/minimal_nav.dart';
+import 'package:its_mai_life/core/minimal/minimal_type.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/routing/back_handlers.dart';
+import 'package:its_mai_life/core/shortcuts/app_shortcuts.dart';
+import 'package:its_mai_life/core/utils/responsive.dart';
+import 'package:its_mai_life/core/widgets/page_motion.dart';
+import 'package:its_mai_life/core/widgets/glass.dart';
+import 'package:its_mai_life/features/focus/state/focus_actions.dart';
+import 'package:its_mai_life/features/focus/state/focus_controller.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/pages/day_timeline_page.dart';
+import 'package:its_mai_life/features/habits/pages/habit_details_page.dart';
+import 'package:its_mai_life/features/habits/pages/home_page.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/habits/widgets/today_intro.dart';
+import 'package:its_mai_life/features/settings/pages/settings_page.dart';
+import 'package:its_mai_life/features/settings/settings_actions.dart';
+import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/features/statistics/pages/statistics_page.dart';
+import 'package:its_mai_life/features/todos/pages/todos_page.dart';
+import 'package:its_mai_life/features/todos/state/todos_controller.dart';
+import 'package:its_mai_life/services/auto_sync.dart';
+import 'package:its_mai_life/services/health_steps.dart';
+import 'package:its_mai_life/services/home_widget_service.dart';
+import 'package:its_mai_life/services/widget_action_service.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -852,7 +852,7 @@ class _RailBrand extends StatelessWidget {
           if (!compact) ...[
           const SizedBox(width: 10),
           Text(
-            'Streak',
+            'its mAI life',
             style: settings.isExpressStyle
                 ? ExpressType.headline.at(
                     17,

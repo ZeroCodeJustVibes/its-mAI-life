@@ -5,11 +5,11 @@ import 'dart:ui' show Color;
 import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:file_picker/file_picker.dart';
-import 'package:streak/app/theme/app_palette.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/habits/data/completion.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/data/habit_note.dart';
+import 'package:its_mai_life/app/theme/app_palette.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/habits/data/completion.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/data/habit_note.dart';
 import 'package:uuid/uuid.dart';
 
 const _kDatabaseHint =

@@ -2,9 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/app/app_lock_pin.dart';
-import 'package:streak/app/theme/app_tokens.dart';
-import 'package:streak/core/widgets/sheet_type.dart';
+import 'package:its_mai_life/app/app_lock_pin.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/widgets/sheet_type.dart';
 
 class PinPad extends StatefulWidget {
   const PinPad({

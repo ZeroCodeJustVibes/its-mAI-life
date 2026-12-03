@@ -1,4 +1,4 @@
-import 'package:streak/features/room/data/room_item.dart';
+import 'package:its_mai_life/features/room/data/room_item.dart';
 
 const int roomWalls = 14;
 const int roomFloors = 12;

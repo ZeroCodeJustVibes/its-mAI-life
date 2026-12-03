@@ -15,7 +15,7 @@ constexpr UINT_PTR kShowFallbackTimer = 1;
 constexpr UINT kShowFallbackMs = 4000;
 constexpr UINT_PTR kRefitTimer = 2;
 constexpr UINT kRefitMs = 600;
-constexpr wchar_t kWindowKey[] = L"Software\\Streak";
+constexpr wchar_t kWindowKey[] = L"Software\\its mAI life";
 constexpr wchar_t kPlacementValue[] = L"WindowPlacement";
 constexpr UINT kTrayMessage = WM_APP + 1;
 constexpr UINT kTrayId = 1;
@@ -28,7 +28,7 @@ constexpr wchar_t kRunKey[] =
 constexpr wchar_t kApprovedKey[] =
     L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved"
     L"\\Run";
-constexpr wchar_t kRunValue[] = L"Streak";
+constexpr wchar_t kRunValue[] = L"its mAI life";
 
 struct ToastJob {
   ToastSweep sweep;
@@ -251,7 +251,7 @@ void FlutterWindow::SweepToasts(
     const flutter::EncodableValue* args,
     std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
   auto job = std::make_unique<ToastJob>();
-  std::wstring aumid = L"com.streak.app";
+  std::wstring aumid = L"life.itsmai.app";
   if (const auto* map = std::get_if<flutter::EncodableMap>(args)) {
     auto all = map->find(flutter::EncodableValue("all"));
     if (all != map->end()) {
@@ -338,7 +338,7 @@ void FlutterWindow::AddTrayIcon() {
   data.hIcon = static_cast<HICON>(LoadImageW(
       GetModuleHandle(nullptr), MAKEINTRESOURCE(IDI_APP_ICON), IMAGE_ICON,
       GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), 0));
-  wcscpy_s(data.szTip, L"Streak");
+  wcscpy_s(data.szTip, L"its mAI life");
   Shell_NotifyIconW(NIM_ADD, &data);
   if (data.hIcon != nullptr) DestroyIcon(data.hIcon);
 }

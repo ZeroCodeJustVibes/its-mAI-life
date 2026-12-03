@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/core/i18n/date_labels.dart';
-import 'package:streak/core/i18n/l10n.dart';
-import 'package:streak/features/habits/data/habit.dart';
-import 'package:streak/features/habits/widgets/habit_form_schedule.dart';
-import 'package:streak/core/extensions/color_extensions.dart';
+import 'package:its_mai_life/core/i18n/date_labels.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_form_schedule.dart';
+import 'package:its_mai_life/core/extensions/color_extensions.dart';
 
 String habitFrequencyLabel(BuildContext context, Habit habit) {
   return switch (habit.interval) {

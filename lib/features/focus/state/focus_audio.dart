@@ -4,7 +4,7 @@ import 'dart:math';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
-import 'package:streak/core/utils/app_dirs.dart';
+import 'package:its_mai_life/core/utils/app_dirs.dart';
 
 class FocusTrack {
   const FocusTrack({

@@ -29,7 +29,7 @@ modules:
       env:
         PUB_CACHE: /run/build/streak/.pub-cache
     build-commands:
-      - sed -i 's/set(APPLICATION_ID "com.streak.app")/set(APPLICATION_ID "io.github.InlitX.streak")/' linux/CMakeLists.txt
+      - sed -i 's/set(APPLICATION_ID "life.itsmai.app")/set(APPLICATION_ID "io.github.InlitX.streak")/' linux/CMakeLists.txt
       - grep -q 'set(APPLICATION_ID "io.github.InlitX.streak")' linux/CMakeLists.txt
       - flutter build linux --release --no-pub
       - install -D $BUNDLE_PATH/Streak /app/bin/Streak

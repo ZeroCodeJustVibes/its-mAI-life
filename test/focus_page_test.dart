@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streak/core/routing/app_navigator.dart';
-import 'package:streak/core/shortcuts/app_shortcuts.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/core/shortcuts/app_shortcuts.dart';
 import 'package:provider/provider.dart';
-import 'package:streak/features/focus/pages/focus_page.dart';
-import 'package:streak/features/focus/state/focus_controller.dart';
-import 'package:streak/services/focus_service.dart';
+import 'package:its_mai_life/features/focus/pages/focus_page.dart';
+import 'package:its_mai_life/features/focus/state/focus_controller.dart';
+import 'package:its_mai_life/services/focus_service.dart';
 
 import 'support/app_harness.dart';
 

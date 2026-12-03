@@ -2,15 +2,15 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/core/utils/app_dirs.dart';
-import 'package:streak/features/focus/data/focus_session.dart';
-import 'package:streak/features/focus/state/focus_audio.dart';
-import 'package:streak/l10n/app_localizations.dart';
-import 'package:streak/services/focus_service.dart';
-import 'package:streak/services/home_widget_service.dart';
-import 'package:streak/services/notification_service.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/utils/app_dirs.dart';
+import 'package:its_mai_life/features/focus/data/focus_session.dart';
+import 'package:its_mai_life/features/focus/state/focus_audio.dart';
+import 'package:its_mai_life/l10n/app_localizations.dart';
+import 'package:its_mai_life/services/focus_service.dart';
+import 'package:its_mai_life/services/home_widget_service.dart';
+import 'package:its_mai_life/services/notification_service.dart';
 import 'package:uuid/uuid.dart';
 
 class FocusTask {

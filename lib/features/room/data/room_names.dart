@@ -1,4 +1,4 @@
-import 'package:streak/l10n/app_localizations.dart';
+import 'package:its_mai_life/l10n/app_localizations.dart';
 
 String roomModelName(AppLocalizations l, String model) => switch (model) {
       'bed' => l.room_m_bed,

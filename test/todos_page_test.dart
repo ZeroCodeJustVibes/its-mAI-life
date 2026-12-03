@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:streak/core/database/local_store.dart';
-import 'package:streak/core/extensions/date_extensions.dart';
-import 'package:streak/features/todos/data/todo.dart';
-import 'package:streak/features/todos/data/todo_tag.dart';
-import 'package:streak/features/todos/pages/todos_page.dart';
-import 'package:streak/features/todos/widgets/todo_tag_sheet.dart';
-import 'package:streak/features/todos/widgets/todo_tile.dart';
-import 'package:streak/features/todos/widgets/todos_page_parts.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/todos/data/todo.dart';
+import 'package:its_mai_life/features/todos/data/todo_tag.dart';
+import 'package:its_mai_life/features/todos/pages/todos_page.dart';
+import 'package:its_mai_life/features/todos/widgets/todo_tag_sheet.dart';
+import 'package:its_mai_life/features/todos/widgets/todo_tile.dart';
+import 'package:its_mai_life/features/todos/widgets/todos_page_parts.dart';
 
 import 'support/app_harness.dart';
 
