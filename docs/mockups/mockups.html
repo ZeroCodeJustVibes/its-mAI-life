@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>its mAI life: design comparison mockups</title>
+<!--
+  Illustrative mockups, hand-drawn in HTML/CSS. They show the *style* of
+  Frequent Habits (FrequeNCy144) and Streak (InlitX), both GPLv3, side by side
+  with the proposed merged design. They are not screenshots.
+-->
+<style>
+  :root {
+    --bg: #0d0d12; --ink: #ececf3; --mute: #8b8b9c; --line: #26262f;
+    --fh-bg: #121216; --fh-card: #1b1b22; --fh-purple: #7356ff; --fh-green: #22c38e;
+    --st-bg: #0f0d16; --st-card: #19161f; --st-purple: #8b5cf6; --st-soft: #2a2236;
+    --ours: #8b5cf6; --ours-2: #22c38e; --warn: #f59e0b; --red: #ef4444; --blue: #38bdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.35 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 24px; }
+  section.board { width: 1080px; padding: 28px 28px 32px; background: #0a0a0e; border: 1px solid var(--line); border-radius: 20px; margin-bottom: 32px; }
+  .board > h2 { font-size: 22px; letter-spacing: -.01em; }
+  .board > p.lead { color: var(--mute); margin: 4px 0 20px; font-size: 14px; }
+  .row { display: flex; gap: 24px; justify-content: space-between; }
+  .col { width: 320px; display: flex; flex-direction: column; gap: 10px; }
+  .tag { align-self: flex-start; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
+  .tag.fh { background: #7356ff22; color: #a99bff; border: 1px solid #7356ff55; }
+  .tag.st { background: #8b5cf622; color: #c4b5fd; border: 1px solid #8b5cf655; }
+  .tag.ours { background: #22c38e22; color: #6ee7b7; border: 1px solid #22c38e66; }
+  .note { color: var(--mute); font-size: 12.5px; }
+  .note b { color: var(--ink); font-weight: 600; }
+
+  .phone { width: 320px; height: 600px; border-radius: 34px; border: 6px solid #22222a; overflow: hidden; position: relative; padding: 18px 16px; }
+  .phone.fh { background: var(--fh-bg); }
+  .phone.st { background: var(--st-bg); }
+  .phone.ours { background: linear-gradient(180deg, #120f1a, #0e0d13); }
+  .hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .hdr h3 { font-size: 20px; }
+  .ibtn { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-size: 15px; }
+  .fh .ibtn { background: #7356ff26; color: #a99bff; }
+  .pill-btn { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+
+  /* week strips */
+  .week { display: flex; justify-content: space-between; margin-bottom: 12px; }
+  .week .d { width: 36px; text-align: center; font-size: 10px; color: var(--mute); padding: 5px 0; border-radius: 12px; }
+  .week .d b { display: block; font-size: 14px; color: var(--ink); margin-top: 2px; }
+  .fh .week .d.on { background: var(--fh-purple); color: #fff; }
+  .st .week .d.on, .ours .week .d.on { background: var(--st-purple); color: #fff; }
+  .week .d.fut { opacity: .35; }
+  .week .d.done b::after { content: ""; display: block; width: 5px; height: 5px; border-radius: 50%; background: var(--ours-2); margin: 3px auto 0; }
+
+  /* cards */
+  .card { border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+  .fh .card { background: var(--fh-card); border: 1px solid #2a2a34; }
+  .st .card, .ours .card { background: var(--st-card); border: 1px solid #2a2433; }
+  .hrow { display: flex; align-items: center; gap: 10px; }
+  .ico { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 16px; flex: none; }
+  .ttl { font-weight: 600; font-size: 14px; }
+  .sub { color: var(--mute); font-size: 11.5px; }
+  .grow { flex: 1; min-width: 0; }
+  .chk { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #3a3a46; display: grid; place-items: center; font-size: 14px; flex: none; }
+  .chk.on { background: var(--fh-green); border-color: var(--fh-green); color: #04140d; font-weight: 800; }
+  .sq { width: 30px; height: 30px; border-radius: 9px; border: 2px solid #3b3150; display: grid; place-items: center; flex: none; font-size: 14px; }
+  .sq.on { background: var(--st-purple); border-color: var(--st-purple); color: #fff; }
+  .bar { height: 6px; background: #2a2a34; border-radius: 999px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 999px; }
+  .chip { display: inline-block; font-size: 10.5px; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
+
+  /* FH specific */
+  .fh-progress { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 16px; border: 2px solid var(--fh-purple); box-shadow: 0 0 18px #7356ff66; margin-bottom: 12px; }
+  .fh-progress .bar { flex: 1; height: 22px; background: #2a2a34; }
+  .fh-progress .bar i { background: var(--fh-green); color: #04140d; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .flame { padding: 4px 9px; border-radius: 999px; border: 1px solid #7356ff; font-size: 12px; font-weight: 700; color: #cfc6ff; white-space: nowrap; }
+  .folder { border: 1.5px solid #22c38e88 !important; box-shadow: 0 0 16px #22c38e33; background: #13241e !important; }
+  .folder .inner { margin: 8px 0 0 14px; border-left: 2px solid #7356ff; padding-left: 10px; }
+  .folder .inner .card { background: #183027; border-color: #22c38e55; margin-bottom: 6px; padding: 9px; }
+
+  /* nav */
+  .nav { position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; justify-content: space-around; padding: 8px; border-radius: 18px; font-size: 11px; color: var(--mute); }
+  .fh .nav { background: #1d1d25; }
+  .fh .nav .on { background: var(--fh-purple); color: #fff; padding: 4px 12px; border-radius: 12px; }
+  .st .nav, .ours .nav { background: #1a1622ee; border: 1px solid #2a2433; }
+  .st .nav .on, .ours .nav .on { color: #c4b5fd; font-weight: 700; }
+
+  /* streak specific */
+  .st-hero { display: flex; justify-content: space-between; align-items: center; }
+  .ring { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: conic-gradient(var(--st-purple) 0 86%, #2a2433 86% 100%); position: relative; }
+  .ring::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--st-card); }
+  .ring span { position: relative; }
+  .seg { display: flex; background: #1a1622; border-radius: 12px; padding: 3px; margin-bottom: 10px; }
+  .seg div { flex: 1; text-align: center; font-size: 12px; padding: 6px 0; border-radius: 9px; color: var(--mute); }
+  .seg div.on { background: var(--st-purple); color: #fff; font-weight: 600; }
+  .mini { display: flex; gap: 4px; margin-top: 8px; }
+  .mini span { flex: 1; height: 18px; border-radius: 6px; background: #2a2433; font-size: 9px; text-align: center; color: var(--mute); line-height: 18px; }
+  .mini span.on { background: var(--st-purple); color: #fff; }
+  .mini span.g { background: #16a34a; color: #fff; }
+  .rbtn { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 16px; flex: none; }
+
+  /* sheets */
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 26px 26px 0 0; padding: 16px; }
+  .fh .sheet { background: #1d1d25; border-top: 1px solid #33333f; }
+  .st .sheet, .ours .sheet { background: #1c1824; border-top: 1px solid #332b40; }
+  .grab { width: 40px; height: 4px; border-radius: 4px; background: #44404f; margin: 0 auto 12px; }
+  .dim { position: absolute; inset: 0; background: #000a; }
+  .big { font-size: 36px; font-weight: 800; letter-spacing: -.02em; text-align: center; }
+  .field { border: 1px solid #3a3a46; border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+  .opt { border-radius: 14px; padding: 10px; border: 1px solid #2f2a3a; background: #17141e; }
+  .opt.on { border-color: var(--st-purple); background: #241c33; }
+  .opt .ttl { font-size: 13px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .toggle { display: flex; background: #14111a; border-radius: 12px; padding: 3px; }
+  .toggle div { flex: 1; text-align: center; padding: 7px 0; font-size: 12px; border-radius: 9px; color: var(--mute); }
+  .toggle div.on { background: #2f2542; color: #fff; font-weight: 600; }
+
+  /* settings */
+  .srow { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid #22202a; }
+  .srow:last-child { border-bottom: 0; }
+  .srow .chev { color: var(--mute); }
+  .slabel { font-size: 10.5px; text-transform: uppercase; letter-spacing: .09em; color: var(--mute); margin: 10px 0 4px 4px; font-weight: 700; }
+  .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(transparent, var(--fh-bg)); }
+  .scroll-hint { position: absolute; right: 6px; top: 70px; bottom: 60px; width: 3px; border-radius: 3px; background: #2a2a34; }
+  .scroll-hint i { display: block; height: 22%; background: #555; border-radius: 3px; }
+
+  .legend { display: flex; gap: 16px; margin-top: 16px; font-size: 12px; color: var(--mute); flex-wrap: wrap; }
+  .legend span b { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ 1. TODAY -->
+<section class="board" id="today">
+  <h2>1 · Today screen</h2>
+  <p class="lead">Frequent Habits uses bold neon cards, a glowing progress bar and routine folders. Streak keeps a calm list with a week strip in each card and quick amount buttons. The proposed design keeps Streak's layout and adds FH's streak bar and folders.</p>
+  <div class="row">
+    <!-- FH -->
+    <div class="col">
+      <span class="tag fh">Frequent Habits</span>
+      <div class="phone fh">
+        <div class="hdr"><div class="ibtn">☰</div><h3>Today</h3><div class="ibtn">＋</div></div>
+        <div class="week">
+          <div class="d">MO<b>2</b></div><div class="d">TU<b>3</b></div><div class="d">WE<b>4</b></div>
+          <div class="d on">TH<b>5</b></div><div class="d fut">FR<b>6</b></div><div class="d fut">SA<b>7</b></div><div class="d fut">SU<b>8</b></div>
+        </div>
+        <div class="fh-progress"><div class="bar"><i style="width:60%">3/5 (60%)</i></div><span class="flame">🔥 1d</span></div>
+        <div class="card folder">
+          <div class="hrow"><div class="ico" style="background:#3b3416">☀️</div><div class="grow"><div class="ttl">Morning Routine <span class="chip" style="background:#7356ff33;color:#b3a6ff">FOLDER</span></div><div class="sub">2/2 done</div></div><div class="chk on">✓</div></div>
+          <div class="inner">
+            <div class="card"><div class="hrow"><div class="ico" style="background:#3b2a16">🌅</div><div class="grow"><div class="ttl">Wake up at 6</div><div class="sub">🔥 2 · Completed</div></div><div class="chk on">✓</div></div></div>
+            <div class="card"><div class="hrow"><div class="ico" style="background:#16332a">✏️</div><div class="grow"><div class="ttl">Journal</div><div class="sub">🔥 30 · Completed</div></div><div class="chk on">✓</div></div></div>
+          </div>
+        </div>
+        <div class="card"><div class="hrow"><div class="ico" style="background:#16332a">🏃</div><div class="grow"><div class="ttl">Fitness</div><div class="sub">🔥 6 · 4/1</div></div><div class="chk" style="border-color:var(--fh-green)"></div></div></div>
+        <div class="card" style="border-color:#3b5bdb88;background:#151a2c"><div class="hrow"><div class="ico" style="background:#1e2a55">🌙</div><div class="grow"><div class="ttl">Night Routine <span class="chip" style="background:#3b5bdb33;color:#9fb3ff">FOLDER</span></div><div class="sub">1/2 done</div></div><div class="chk" style="border-color:#5c7cfa"></div></div></div>
+        <div class="nav"><span class="on">📅 Today</span><span>📊 Stats</span><span>👤 Profile</span></div>
+      </div>
+      <p class="note"><b>Strengths:</b> strong sense of progress, streak always visible, routines group habits.<br><b>Weaknesses:</b> heavy glow, and you only see one day at a time.</p>
+    </div>
+
+    <!-- STREAK -->
+    <div class="col">
+      <span class="tag st">Streak</span>
+      <div class="phone st">
+        <div class="hdr"><h3>Today</h3><div style="display:flex;gap:6px"><span class="pill-btn" style="background:#221d2c">⏱ Focus</span><span class="pill-btn" style="background:var(--st-purple)">＋ New</span></div></div>
+        <div class="sub" style="margin:-4px 0 10px">✦ Done is better than perfect.</div>
+        <div class="card st-hero"><div><div class="sub">Sunday, 4 Oct</div><div class="ttl" style="font-size:16px">6 of 7 completed</div></div><div class="ring"><span>86%</span></div></div>
+        <div class="seg"><div class="on">Week</div><div>Month</div><div>Year</div></div>
+        <div class="card">
+          <div class="hrow"><div class="ico" style="background:#2a2236">🏋️</div><div class="grow"><div class="ttl">Gym session</div><div class="sub">🔥 0w · 3×/week · Fitness</div></div><div class="sq"></div></div>
+          <div class="mini"><span class="on">M</span><span>T</span><span>W</span><span class="on">T</span><span>F</span><span>S</span><span>S</span></div>
+        </div>
+        <div class="card">
+          <div class="hrow"><div class="ico" style="background:#10293a">💧</div><div class="grow"><div class="ttl">Drink water</div><div class="sub">5 / 8 glasses</div></div>
+            <div class="rbtn" style="background:#2a2433">−</div><div class="rbtn" style="background:var(--blue);color:#05202d">＋</div></div>
+          <div class="bar" style="margin-top:9px"><i style="width:62%;background:var(--blue)"></i></div>
+        </div>
+        <div class="card">
+          <div class="hrow"><div class="ico" style="background:#15301f">🛡️</div><div class="grow"><div class="ttl">No sugar</div><div class="sub">🛡 34 days clean · Health</div></div><div class="sq" style="border-color:#16a34a">🛡</div></div>
+          <div class="mini"><span class="g">M</span><span class="g">T</span><span class="g">W</span><span class="g">T</span><span class="g">F</span><span class="g">S</span><span>S</span></div>
+        </div>
+        <div class="nav"><span class="on">Today</span><span>To-dos</span><span>Focus</span><span>Stats</span></div>
+      </div>
+      <p class="note"><b>Strengths:</b> calm, many habits fit on screen, you see the past days in each card and can tap any of them.<br><b>Weaknesses:</b> less "game feel", no routine folders.</p>
+    </div>
+
+    <!-- OURS -->
+    <div class="col">
+      <span class="tag ours">its mAI life (proposed)</span>
+      <div class="phone ours">
+        <div class="hdr"><h3>Today</h3><div style="display:flex;gap:6px"><span class="pill-btn" style="background:#221d2c">⏱</span><span class="pill-btn" style="background:var(--ours)">＋ New</span></div></div>
+        <div class="week">
+          <div class="d done">MO<b>2</b></div><div class="d done">TU<b>3</b></div><div class="d">WE<b>4</b></div>
+          <div class="d on">TH<b>5</b></div><div class="d fut">FR<b>6</b></div><div class="d fut">SA<b>7</b></div><div class="d fut">SU<b>8</b></div>
+        </div>
+        <div class="card" style="display:flex;align-items:center;gap:10px;border-color:#8b5cf666">
+          <div class="grow"><div class="sub">Thu, 5 Dec · 3 of 5</div><div class="bar" style="height:10px;margin-top:6px"><i style="width:60%;background:linear-gradient(90deg,var(--ours),var(--ours-2))"></i></div></div>
+          <span class="flame" style="border-color:#8b5cf6">🔥 12d</span><span class="flame" style="border-color:#475569;color:#cbd5e1">🌙 1</span>
+        </div>
+        <div class="card" style="padding:10px 12px">
+          <div class="hrow"><div class="ico" style="background:#3b3416">☀️</div><div class="grow"><div class="ttl">Morning routine</div><div class="sub">2 / 2 · tap to fold</div></div><span class="sub">▾</span></div>
+          <div style="margin:8px 0 0 16px;border-left:2px solid #8b5cf655;padding-left:10px;display:flex;flex-direction:column;gap:6px">
+            <div class="hrow"><div class="grow"><div class="ttl" style="font-size:13px">Wake up at 6</div></div><div class="sq on" style="width:24px;height:24px">✓</div></div>
+            <div class="hrow"><div class="grow"><div class="ttl" style="font-size:13px">Journal</div></div><div class="sq on" style="width:24px;height:24px">✓</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="hrow"><div class="ico" style="background:#10293a">👟</div><div class="grow"><div class="ttl">Steps <span class="chip" style="background:#22c38e22;color:#6ee7b7">≥ 8 000</span></div><div class="sub">6 240 · 78% · 🔥 9</div></div>
+            <div class="rbtn" style="background:#2a2433">−</div><div class="rbtn" style="background:var(--ours-2);color:#04140d">＋</div></div>
+          <div class="bar" style="margin-top:9px"><i style="width:78%;background:var(--ours-2)"></i></div>
+        </div>
+        <div class="card">
+          <div class="hrow"><div class="ico" style="background:#33161a">📱</div><div class="grow"><div class="ttl">Screen time <span class="chip" style="background:#f59e0b22;color:#fcd34d">≤ 2 h</span></div><div class="sub">1 h 20 used · 40 min left</div></div>
+            <div class="rbtn" style="background:#2a2433">−</div><div class="rbtn" style="background:var(--warn);color:#2a1700">＋</div></div>
+          <div class="bar" style="margin-top:9px"><i style="width:66%;background:var(--warn)"></i></div>
+        </div>
+        <div class="nav"><span class="on">Today</span><span>Stats</span><span>Journey</span><span>⚙︎</span></div>
+      </div>
+      <p class="note"><b>Takes from Streak:</b> layout, ＋/− in the card, colors. <b>From FH:</b> streak bar with 🔥 and 🌙 rest-day chips, folders. <b>New:</b> each number habit shows its direction (≥ / ≤).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 2. HABIT TYPE & LOGGING -->
+<section class="board" id="habit-types">
+  <h2>2 · Habit type, build or reduce, and logging a number</h2>
+  <p class="lead">FH asks two separate questions (Build or Break? Yes/No or Number?). Streak offers three kinds and an "at least / at most" switch with a sentence that explains it. The proposed design shows four plain-language goal cards, each with an example.</p>
+  <div class="row">
+    <div class="col">
+      <span class="tag fh">Frequent Habits</span>
+      <div class="phone fh">
+        <div class="hdr"><div class="ibtn">←</div><h3 style="font-size:16px">New habit · Step 1/3</h3><div></div></div>
+        <div class="bar" style="margin-bottom:14px"><i style="width:33%;background:var(--fh-purple)"></i></div>
+        <div class="sub" style="margin-bottom:6px">Goal</div>
+        <div class="toggle" style="margin-bottom:12px"><div class="on" style="background:var(--fh-purple)">Build</div><div>Break</div></div>
+        <div class="sub" style="margin-bottom:6px">Type</div>
+        <div class="toggle" style="margin-bottom:12px"><div>Yes / No</div><div class="on" style="background:var(--fh-purple)">Number</div></div>
+        <div class="grid2" style="margin-bottom:10px"><div class="field">8000</div><div class="field">steps</div></div>
+        <div class="grid2" style="margin-bottom:10px"><div class="field"><span class="sub">Tap +</span> 500</div><div class="field"><span class="sub">Hold +</span> 1000</div></div>
+        <div class="field" style="margin-bottom:10px"><span class="sub">Minimum viable:</span> 2000</div>
+        <div class="field" style="margin-bottom:10px"><span class="sub">Difficulty:</span> Medium ▾</div>
+        <div class="dim" style="top:auto;height:0"></div>
+        <div class="sheet" style="height:190px">
+          <div class="grab"></div>
+          <div class="ttl" style="margin-bottom:8px">Add value · Steps</div>
+          <div class="field" style="font-size:22px;font-weight:700;margin-bottom:10px">6240 <span class="sub">/ 8000</span></div>
+          <div class="grid2"><div class="field" style="text-align:center">Cancel</div><div class="field" style="text-align:center;background:var(--fh-purple);border-color:var(--fh-purple)">Save</div></div>
+        </div>
+      </div>
+      <p class="note"><b>Good:</b> tap and hold increments, a "minimum viable" fallback, difficulty.<br><b>Unclear:</b> what "Break + Number" means: is the target a limit or a goal?</p>
+    </div>
+
+    <div class="col">
+      <span class="tag st">Streak</span>
+      <div class="phone st">
+        <div class="hdr"><div class="ibtn">←</div><h3 style="font-size:16px">New habit</h3><span class="pill-btn" style="color:#c4b5fd">Save</span></div>
+        <div class="sub" style="margin-bottom:6px">Kind</div>
+        <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px">
+          <div class="opt"><div class="ttl">✓ Do it</div><div class="sub">Tick it off when you've done it.</div></div>
+          <div class="opt"><div class="ttl">🛡 Avoid</div><div class="sub">Count clean days, log relapses.</div></div>
+          <div class="opt on"><div class="ttl">＃ Amount</div><div class="sub">Glasses, pages, steps, minutes.</div></div>
+        </div>
+        <div class="toggle" style="margin-bottom:6px"><div>At least</div><div class="on">At most</div></div>
+        <div class="sub" style="margin-bottom:12px">The goal is a limit. A day is done when you log something and stay at or under it.</div>
+        <div class="dim" style="top:350px"></div>
+        <div class="sheet" style="height:232px">
+          <div class="grab"></div>
+          <div style="display:flex;justify-content:center;gap:6px;margin-bottom:6px;font-size:22px">🥛🥛🥛🥛🥛<span style="opacity:.3">🥛🥛🥛</span></div>
+          <div class="big">5 <span style="font-size:18px;color:var(--mute)">/ 8 glasses</span></div>
+          <div class="sub" style="text-align:center;margin-bottom:12px">Daily goal</div>
+          <div style="display:flex;justify-content:center;gap:18px">
+            <div class="rbtn" style="width:48px;height:48px;background:#2a2433;font-size:22px">−</div>
+            <div class="rbtn" style="width:48px;height:48px;background:var(--blue);color:#05202d;font-size:22px">＋</div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>Good:</b> every option comes with one sentence that explains it, presets (water, reading, time), and a big ＋/− sheet.<br><b>Missing:</b> a minimum-viable value and hold-to-add-more.</p>
+    </div>
+
+    <div class="col">
+      <span class="tag ours">its mAI life (proposed)</span>
+      <div class="phone ours">
+        <div class="hdr"><div class="ibtn">←</div><h3 style="font-size:16px">New habit</h3><span class="pill-btn" style="color:#c4b5fd">Save</span></div>
+        <div class="sub" style="margin-bottom:6px">What's the goal?</div>
+        <div class="grid2" style="margin-bottom:10px">
+          <div class="opt"><div class="ttl">✓ Do it</div><div class="sub">e.g. Meditate</div></div>
+          <div class="opt"><div class="ttl">🛡 Quit it</div><div class="sub">e.g. No smoking</div></div>
+          <div class="opt on"><div class="ttl">📈 Reach at least</div><div class="sub">e.g. ≥ 8 000 steps</div></div>
+          <div class="opt"><div class="ttl">📉 Stay under</div><div class="sub">e.g. ≤ 2 h screen</div></div>
+        </div>
+        <div class="card" style="padding:10px;margin-bottom:8px">
+          <div class="sub">A day counts when you log <b style="color:#6ee7b7">8 000 steps or more</b>. Below <b style="color:#fcd34d">2 000</b> (minimum) it doesn't count; in between it counts as a partial day.</div>
+        </div>
+        <div class="grid2" style="margin-bottom:8px"><div class="field" style="padding:8px 10px"><span class="sub">Tap</span> +500</div><div class="field" style="padding:8px 10px"><span class="sub">Hold</span> +1000</div></div>
+        <div class="dim" style="top:330px"></div>
+        <div class="sheet" style="height:230px">
+          <div class="grab"></div>
+          <div class="sub" style="text-align:center">Wed, 4 Dec · editing a past day</div>
+          <div class="big">6 240 <span style="font-size:16px;color:var(--mute)">/ 8 000</span></div>
+          <div class="bar" style="margin:6px 0 12px;height:8px;position:relative"><i style="width:78%;background:var(--ours-2)"></i></div>
+          <div style="display:flex;justify-content:center;gap:10px;align-items:center">
+            <div class="rbtn" style="width:44px;height:44px;background:#2a2433">−</div>
+            <span class="chip" style="background:#2a2433;padding:6px 10px">+500</span><span class="chip" style="background:#2a2433;padding:6px 10px">+1000</span>
+            <div class="rbtn" style="width:44px;height:44px;background:var(--ours-2);color:#04140d">＋</div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>Merged:</b> Streak's cards with explanations and its ＋/− sheet, plus FH's tap/hold increments and minimum-viable value. The goal direction is chosen once, in plain words, and the same sheet edits any past day.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 3. SETTINGS -->
+<section class="board" id="settings">
+  <h2>3 · Settings</h2>
+  <p class="lead">FH has ~9 groups and deep sub-pages (WebDAV, Obsidian, Game mode, Audio…). Streak has 4 groups plus a style card. The proposed design keeps Streak's structure and puts FH's sync and game settings inside those groups.</p>
+  <div class="row">
+    <div class="col">
+      <span class="tag fh">Frequent Habits</span>
+      <div class="phone fh">
+        <div class="hdr"><div class="ibtn">←</div><h3>Settings</h3><div></div></div>
+        <div class="card" style="padding:4px 10px">
+          <div class="srow"><span>👤</span><div class="grow">Profile &amp; Account</div><span class="chev">›</span></div>
+          <div class="srow"><span>🎨</span><div class="grow">Appearance &amp; Language</div><span class="chev">›</span></div>
+          <div class="srow"><span>🦉</span><div class="grow">Tracking &amp; Day Logic</div><span class="chev">›</span></div>
+          <div class="srow"><span>🎮</span><div class="grow">Game Mode <span class="chip" style="background:#7356ff33;color:#b3a6ff">STORY</span></div><span class="chev">›</span></div>
+          <div class="srow"><span>🎧</span><div class="grow">Audio &amp; Soundscapes</div><span class="chev">›</span></div>
+          <div class="srow"><span>🔔</span><div class="grow">Push Notifications</div><span class="chev">›</span></div>
+          <div class="srow"><span>☁️</span><div class="grow">WebDAV Sync</div><span class="chev">›</span></div>
+          <div class="srow"><span>📝</span><div class="grow">Obsidian Daily Notes</div><span class="chev">›</span></div>
+          <div class="srow"><span>💾</span><div class="grow">Local Backup &amp; Import</div><span class="chev">›</span></div>
+          <div class="srow"><span>💡</span><div class="grow">Info Cards &amp; Tips</div><span class="chev">›</span></div>
+          <div class="srow"><span>📳</span><div class="grow">Haptic Feedback</div><span class="chev">●</span></div>
+          <div class="srow"><span>🐛</span><div class="grow">Support &amp; Feedback</div><span class="chev">›</span></div>
+        </div>
+        <div class="scroll-hint"><i></i></div>
+        <div class="fade"></div>
+      </div>
+      <p class="note"><b>Powerful</b>, but it's a long, flat list. Sync and export each get a top-level entry, and some screens are partly in German or French in the code.</p>
+    </div>
+
+    <div class="col">
+      <span class="tag st">Streak</span>
+      <div class="phone st">
+        <div class="hdr"><h3>Settings</h3><div></div></div>
+        <div style="text-align:center;margin:4px 0 12px"><div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#38bdf8);margin:0 auto 6px"></div><div class="ttl">InlitX ✎</div></div>
+        <div class="card" style="display:flex;justify-content:space-between"><span>App style</span><span class="sub">Classic ›</span></div>
+        <div class="card" style="padding:4px 10px">
+          <div class="srow"><span>🎨</span><div class="grow"><div>Appearance</div><div class="sub">Theme, accent and background</div></div><span class="chev">›</span></div>
+          <div class="srow"><span>⚙︎</span><div class="grow"><div>Preferences</div><div class="sub">Language, week and sorting</div></div><span class="chev">›</span></div>
+          <div class="srow"><span>🗄</span><div class="grow"><div>Data</div><div class="sub">Backups and import</div></div><span class="chev">›</span></div>
+          <div class="srow"><span>💬</span><div class="grow"><div>Support</div><div class="sub">Report a bug or ask for a feature</div></div><span class="chev">›</span></div>
+        </div>
+        <div class="card" style="padding:4px 10px"><div class="srow"><span>ℹ︎</span><div class="grow"><div>About</div><div class="sub">Version, licenses</div></div><span class="chev">›</span></div></div>
+      </div>
+      <p class="note"><b>Clean:</b> 4 groups, each with a one-line subtitle, and a style picker (Classic, Minimal, Express) at the top.</p>
+    </div>
+
+    <div class="col">
+      <span class="tag ours">its mAI life (proposed)</span>
+      <div class="phone ours">
+        <div class="hdr"><h3>Settings</h3><div></div></div>
+        <div class="card" style="display:flex;align-items:center;gap:10px"><div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#22c38e)"></div><div class="grow"><div class="ttl">You ✎</div><div class="sub">Level 7 · 12 / 27 badges</div></div></div>
+        <div class="card" style="display:flex;justify-content:space-between"><span>App style</span><span class="sub">Classic ›</span></div>
+        <div class="card" style="padding:4px 10px">
+          <div class="srow"><span>🎨</span><div class="grow"><div>Appearance</div><div class="sub">Theme, AMOLED, E-Ink</div></div><span class="chev">›</span></div>
+          <div class="srow"><span>⚙︎</span><div class="grow"><div>Preferences</div><div class="sub">Language, week start, day start 🦉</div></div><span class="chev">›</span></div>
+          <div class="srow"><span>🏆</span><div class="grow"><div>Motivation</div><div class="sub">Badges, rewards, rest days, story mode</div></div><span class="chev">›</span></div>
+          <div class="srow"><span>🔄</span><div class="grow"><div>Sync &amp; data</div><div class="sub">WebDAV · folder · backup · Obsidian · import</div></div><span class="chev">›</span></div>
+          <div class="srow"><span>🔔</span><div class="grow"><div>Reminders</div><div class="sub">Per-habit and daily review</div></div><span class="chev">›</span></div>
+        </div>
+        <div class="card" style="padding:4px 10px"><div class="srow"><span>ℹ︎</span><div class="grow"><div>About &amp; credits</div><div class="sub">Based on Streak by InlitX · FH</div></div><span class="chev">›</span></div></div>
+      </div>
+      <p class="note">Streak's structure with <b>5 groups</b>. FH's features go into <b>Motivation</b> and <b>Sync &amp; data</b>. The About page shows the required GPL credit.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 4. MOTIVATION + SYNC -->
+<section class="board" id="motivation">
+  <h2>4 · Gamification and sync</h2>
+  <p class="lead">FH: streak badges (7→365 days), a discipline score, monthly and yearly review slides, and WebDAV sync with a visible status. Streak: a pixel-art "room" bought with coins, plus offline folder sync (it never uses the internet). The two clash on style and on network use.</p>
+  <div class="row">
+    <div class="col">
+      <span class="tag fh">Frequent Habits</span>
+      <div class="phone fh">
+        <div class="hdr"><div class="ibtn">‹</div><h3>Profile</h3><div class="ibtn">⚙︎</div></div>
+        <div class="card" style="text-align:center;border-color:#7356ff;box-shadow:0 0 18px #7356ff55">
+          <div class="sub" style="text-align:left">OVERALL STRENGTH</div>
+          <div style="width:150px;height:75px;margin:6px auto 0;border-radius:150px 150px 0 0;background:conic-gradient(from 270deg at 50% 100%, var(--fh-green) 0 87deg, #2a2a34 87deg 180deg, transparent 180deg);position:relative"><div style="position:absolute;left:14px;right:14px;bottom:0;height:61px;border-radius:120px 120px 0 0;background:var(--fh-card)"></div></div>
+          <div style="font-size:28px;font-weight:800;margin-top:-30px;position:relative">97</div>
+          <div class="sub" style="color:var(--fh-green)">Excellent · Unstoppable 🔥</div>
+        </div>
+        <div class="card">
+          <div class="ttl" style="margin-bottom:4px">🔥 Wake up at 6 · longest 18 days</div>
+          <div class="sub">Path to Silver streak (18/30)</div>
+          <div class="bar" style="margin:6px 0 10px"><i style="width:60%;background:var(--warn)"></i></div>
+          <div style="display:flex;justify-content:space-between;font-size:20px"><span>🥉</span><span>🥈</span><span style="opacity:.3">🥇</span><span style="opacity:.3">💎</span><span style="opacity:.3">👑</span></div>
+          <div style="display:flex;justify-content:space-between" class="sub"><span>7d</span><span>14d</span><span>30d</span><span>100d</span><span>365d</span></div>
+        </div>
+        <div class="card"><div class="hrow"><span>🎁</span><div class="grow"><div class="ttl">Reward: new running shoes</div><div class="sub">Unlocks at 30-day streak</div></div></div></div>
+        <div class="card" style="border-color:#22c38e66"><div class="hrow"><span>☁️</span><div class="grow"><div class="ttl">WebDAV · synced 2 min ago</div><div class="sub">Nextcloud · pull to refresh</div></div><span style="color:var(--fh-green)">●</span></div></div>
+      </div>
+      <p class="note"><b>Motivating</b> and real cross-device sync. Needs internet permission and your own server.</p>
+    </div>
+
+    <div class="col">
+      <span class="tag st">Streak</span>
+      <div class="phone st">
+        <div class="hdr"><h3>Room</h3><span class="pill-btn" style="background:#2a2236">🪙 340</span></div>
+        <div class="card" style="height:230px;background:linear-gradient(#2b1f44,#1a1426);position:relative;overflow:hidden">
+          <div style="position:absolute;left:0;right:0;bottom:0;height:70px;background:#3a2a1e"></div>
+          <div style="position:absolute;left:30px;bottom:70px;width:70px;height:46px;background:#6b4f3a;border-radius:4px"></div>
+          <div style="position:absolute;left:120px;bottom:70px;font-size:40px">🪴</div>
+          <div style="position:absolute;right:30px;bottom:80px;width:50px;height:80px;background:#4b3a6b;border-radius:4px"></div>
+          <div style="position:absolute;left:110px;top:24px;width:70px;height:50px;background:#7dd3fc55;border:4px solid #6b4f3a"></div>
+          <div class="sub" style="position:absolute;left:10px;bottom:8px;color:#e9d5ff">pixel art room (illustrative)</div>
+        </div>
+        <div class="card"><div class="ttl">Goals</div><div class="sub">7-day streak → 50 🪙 · perfect day → 20 🪙</div></div>
+        <div class="card"><div class="ttl">Shop</div><div class="sub">Lamp 120 🪙 · Cat 300 🪙 · Rug 80 🪙</div></div>
+        <div class="card"><div class="hrow"><span>📁</span><div class="grow"><div class="ttl">Folder sync</div><div class="sub">Shared folder (e.g. Syncthing), no internet</div></div></div></div>
+      </div>
+      <p class="note"><b>Cozy</b> and private. Sync works only through a shared folder that another tool keeps in step.</p>
+    </div>
+
+    <div class="col">
+      <span class="tag ours">its mAI life (proposed)</span>
+      <div class="phone ours">
+        <div class="hdr"><h3>Journey</h3><span class="pill-btn" style="background:#22c38e22;color:#6ee7b7">● synced</span></div>
+        <div class="card" style="display:flex;align-items:center;gap:12px">
+          <div class="ring" style="background:conic-gradient(var(--ours-2) 0 87%, #2a2433 87% 100%)"><span>87</span></div>
+          <div class="grow"><div class="ttl">Discipline score</div><div class="sub">+6 this week · 🌙 1 rest day earned</div></div>
+        </div>
+        <div class="card">
+          <div class="ttl" style="margin-bottom:6px">Badges <span class="sub">12 / 27</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:20px"><span>🥉</span><span>🥈</span><span style="opacity:.3">🥇</span><span style="opacity:.3">💎</span><span style="opacity:.3">👑</span></div>
+          <div class="bar" style="margin-top:8px"><i style="width:60%;background:var(--ours)"></i></div>
+        </div>
+        <div class="card"><div class="hrow"><span>🎁</span><div class="grow"><div class="ttl">Rewards</div><div class="sub">Running shoes · 18 / 30 days</div></div></div></div>
+        <div class="card"><div class="hrow"><span>📜</span><div class="grow"><div class="ttl">November review</div><div class="sub">89 check-ins · tap to replay</div></div></div></div>
+        <div class="card"><div class="hrow"><span>🔄</span><div class="grow"><div class="ttl">Sync</div><div class="sub">WebDAV (optional) or folder · last 2 min ago</div></div></div></div>
+      </div>
+      <p class="note">FH's badges, rewards, rest days and reviews on a calm <b>Journey</b> tab. Sync is <b>off by default</b>: you choose WebDAV or folder. The room is <b>optional</b> (see open questions).</p>
+    </div>
+  </div>
+  <div class="legend"><span><b>FH</b> = Frequent Habits by FrequeNCy144 (Kotlin / Jetpack Compose, Android)</span><span><b>Streak</b> by InlitX (Flutter: Android, Windows, Linux)</span><span>All mockups are illustrations, not screenshots.</span></div>
+</section>
+
+</body>
+</html>
