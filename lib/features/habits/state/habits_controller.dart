@@ -655,8 +655,17 @@ class HabitsController extends ChangeNotifier {
   }
 
   Future<ImportOutcome?> importFromApp() async {
-    final outcome = await LocalStore.guardWrites(ImportService.pickAndParse);
+    final outcome = await pickImport();
     if (outcome == null) return null;
+    return applyImport(outcome);
+  }
+
+  /// Picks and reads a file from another app, without saving anything.
+  Future<ImportOutcome?> pickImport() =>
+      LocalStore.guardWrites(ImportService.pickAndParse);
+
+  /// Saves an import (after the user reviewed and edited it).
+  Future<ImportOutcome> applyImport(ImportOutcome outcome) async {
     await LocalStore.guardWrites(() async {
       var order = habits.length;
       final into = <String, String>{};

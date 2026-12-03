@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:its_mai_life/features/settings/pages/import_review_page.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -177,8 +178,16 @@ class SettingsActions {
   static Future<void> importFromApp(BuildContext context) async {
     final controller = context.read<HabitsController>();
     try {
-      final outcome = await controller.importFromApp();
-      if (!context.mounted || outcome == null) return;
+      final picked = await controller.pickImport();
+      if (!context.mounted || picked == null) return;
+      final reviewed = await Navigator.of(context).push<ImportOutcome>(
+        MaterialPageRoute(
+          builder: (_) => ImportReviewPage(outcome: picked),
+        ),
+      );
+      if (!context.mounted || reviewed == null) return;
+      final outcome = await controller.applyImport(reviewed);
+      if (!context.mounted) return;
       if (outcome.notes.isNotEmpty) context.read<NotesController>().reload();
       AppSnackbar.success(
         context,

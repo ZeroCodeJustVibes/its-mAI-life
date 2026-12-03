@@ -3340,5 +3340,65 @@
     }
   },
   "binary_chart_legend": "Line = goal per week",
-  "this_week_short": "This week"
+  "this_week_short": "This week",
+  "import_review_title": "Check the import",
+  "import_review_sub": "From {source}. Untick what you don't want, rename, change the type or convert the values.",
+  "@import_review_sub": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "import_review_go": "{count, plural, =1{Import 1 habit} other{Import {count} habits}}",
+  "@import_review_go": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "import_review_name": "Name",
+  "import_review_type": "Becomes",
+  "import_review_empty": "No entries",
+  "import_review_values": "{count} entries · values {min} to {max}",
+  "@import_review_values": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "import_type_keep": "As it is ({type})",
+  "@import_type_keep": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "import_type_yes_no": "Yes / no",
+  "import_type_amount": "Amount",
+  "import_type_faces": "Faces 1–5",
+  "import_type_quit": "Quit it",
+  "import_convert": "Convert values",
+  "import_convert_sub": "Maps one range onto another, rounded",
+  "import_convert_from_min": "From min",
+  "import_convert_from_max": "From max",
+  "import_convert_to_min": "To min",
+  "import_convert_to_max": "To max",
+  "import_convert_preview": "For example {pairs}",
+  "@import_convert_preview": {
+    "placeholders": {
+      "pairs": {
+        "type": "String"
+      }
+    }
+  }
 }

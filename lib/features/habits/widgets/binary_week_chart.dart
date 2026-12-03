@@ -141,13 +141,22 @@ class BinaryWeekChart extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  DateFormat.MMMd(locale).format(bars.first.start),
-                  style: TextStyle(fontSize: 11, color: muted),
+                Flexible(
+                  child: Text(
+                    DateFormat.MMMd(locale).format(bars.first.start),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, color: muted),
+                  ),
                 ),
-                Text(
-                  l.this_week_short,
-                  style: TextStyle(fontSize: 11, color: muted),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    l.this_week_short,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, color: muted),
+                  ),
                 ),
               ],
             ),
