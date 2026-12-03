@@ -144,7 +144,7 @@ void main() {
       tester,
       const HomePage(),
       settings: {
-        DayCardsController.storeKey: {'start': false, 'endMinute': 0},
+        DayCardsController.storeKey: {'start': false, 'end': true, 'endMinute': 0},
       },
     );
     expect(find.text('Wrapping up the day'), findsOneWidget);

@@ -187,6 +187,8 @@ Future<void> pumpScreen(
   await tester.runAsync(() async {
     await LocalStore.writeSetting('onboardingDone', true);
     await LocalStore.writeSetting('appStyle', minimal ? 1 : 0);
+    // The pinned day cards depend on the wall clock; tests opt in.
+    await LocalStore.writeSetting('lifeDayCards', {'start': false, 'end': false});
     for (final entry in settings.entries) {
       await LocalStore.writeSetting(entry.key, entry.value);
     }
