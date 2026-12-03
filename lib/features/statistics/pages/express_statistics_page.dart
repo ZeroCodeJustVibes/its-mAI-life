@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import 'package:its_mai_life/features/motivation/pages/motivation_page.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/express/express_motion.dart';
 import 'package:its_mai_life/core/express/express_page.dart';
@@ -123,6 +124,7 @@ class _ExpressStatisticsPageState extends State<ExpressStatisticsPage> {
                     ),
                   ),
                   const SizedBox(height: 16),
+                  const MotivationBanner(),
                   _HabitScope(
                     habits: all,
                     selected: _habitId,

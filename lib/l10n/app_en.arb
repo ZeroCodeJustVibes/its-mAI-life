@@ -2648,5 +2648,165 @@
       }
     }
   },
-  "partial_day": "Partial day"
+  "partial_day": "Partial day",
+  "motivation_title": "Motivation",
+  "motivation_sub": "Points, levels, achievements and rewards",
+  "motivation_enabled": "Show points and levels",
+  "motivation_enabled_sub": "Off hides the level card and point bursts. Nothing is lost.",
+  "motivation_level": "Level {level}",
+  "@motivation_level": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "motivation_to_next": "{points} points to level {level}",
+  "@motivation_to_next": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "motivation_balance": "Points to spend",
+  "motivation_today": "+{points} today",
+  "@motivation_today": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "motivation_discipline": "Discipline",
+  "motivation_discipline_sub": "Scheduled habits done in the last 30 days. A day on the minimum counts half.",
+  "motivation_perfect_days": "Perfect days",
+  "motivation_rest_days": "Rest days",
+  "motivation_rest_days_sub": "Every 30 days in a row earn a rest day (up to 3 per habit). A missed day uses one and your streak goes on.",
+  "motivation_rest_days_off": "Turn on Second chances to earn rest days.",
+  "motivation_tasks_done": "Tasks done",
+  "motivation_achievements": "Achievements",
+  "motivation_next": "Next: {target}",
+  "@motivation_next": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "motivation_maxed": "Gold reached",
+  "ach_bestStreak": "Unbroken",
+  "ach_bestStreak_sub": "Longest streak in days",
+  "ach_habitDays": "Showing up",
+  "ach_habitDays_sub": "Habit days done",
+  "ach_perfectDays": "Clean sweep",
+  "ach_perfectDays_sub": "Days with every habit done",
+  "ach_tasks": "Getting things done",
+  "ach_tasks_sub": "Tasks finished",
+  "ach_urgentTasks": "Firefighter",
+  "ach_urgentTasks_sub": "Urgent or due tasks finished",
+  "ach_discipline": "Steady",
+  "ach_discipline_sub": "Discipline score in percent",
+  "ach_activeHabits": "Full life",
+  "ach_activeHabits_sub": "Habits you keep at once",
+  "ach_level": "Climber",
+  "ach_level_sub": "Level reached",
+  "motivation_rewards": "Rewards",
+  "motivation_rewards_empty": "Add something you look forward to, like a movie night, and buy it with your points.",
+  "motivation_reward_add": "Add reward",
+  "motivation_reward_name": "Reward",
+  "motivation_reward_cost": "Cost in points",
+  "motivation_reward_redeem": "Treat yourself",
+  "motivation_reward_redeemed": "Enjoy: {name}",
+  "@motivation_reward_redeemed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "motivation_reward_short": "{points} more points needed",
+  "@motivation_reward_short": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "motivation_reward_times": "{count}× redeemed",
+  "@motivation_reward_times": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "motivation_journey": "Journey",
+  "motivation_journey_locked": "Unlocks at level {level}",
+  "@motivation_journey_locked": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "journey_1_title": "The first step",
+  "journey_1_body": "You chose a few things worth doing. Most people never write them down. You did.",
+  "journey_2_title": "Small fires",
+  "journey_2_body": "A habit is a small fire. It does not need to be big, it needs to be fed every day.",
+  "journey_3_title": "The dip",
+  "journey_3_body": "Motivation fades after the first week. That is normal. The ones who keep going are not more motivated, they just show up anyway.",
+  "journey_4_title": "Minimum days",
+  "journey_4_body": "Some days you can only do the minimum. Do it. A small day keeps the chain; a skipped day starts the argument again.",
+  "journey_5_title": "Identity",
+  "journey_5_body": "You are no longer someone who tries to do this. You are someone who does this.",
+  "journey_6_title": "Stacking",
+  "journey_6_body": "Good habits make room for more. Link a new one to something you already do and it rides along.",
+  "journey_7_title": "Rest is part of it",
+  "journey_7_body": "Rest days are earned, not stolen. Take them without guilt and come back the next day.",
+  "journey_8_title": "Real work counts",
+  "journey_8_body": "Finished tasks are habits too: proof that you do what you said you would.",
+  "journey_9_title": "The long game",
+  "journey_9_body": "Months in, the results start to show in places you did not plan for. Keep the rhythm.",
+  "journey_10_title": "Mastery",
+  "journey_10_body": "Nothing here is hard anymore. That was the point. Pick a new challenge when you are ready.",
+  "motivation_how": "How points work",
+  "motivation_how_body": "Habit day: 10 points (5 on the minimum, more for hard habits). Every habit done: +25. Task: 5, urgent +10, on time +5. Points follow your history, so fixing a past day updates them.",
+  "webdav_title": "WebDAV sync",
+  "webdav_sub": "Sync devices through Nextcloud or any WebDAV server",
+  "webdav_intro": "Off by default: the app never connects to the internet unless you turn this on. Each device uploads its own backup to the folder below and merges the others'.",
+  "webdav_enabled": "Sync with WebDAV",
+  "webdav_url": "Folder URL",
+  "webdav_url_hint": "https://cloud.example.com/remote.php/dav/files/me/its-mAI-life",
+  "webdav_user": "Username",
+  "webdav_password": "Password",
+  "webdav_password_hint": "Use an app password if your server offers one",
+  "webdav_password_set": "Set",
+  "webdav_not_set": "Not set",
+  "webdav_test": "Test connection",
+  "webdav_sync_now": "Sync now",
+  "webdav_ok": "Connected",
+  "webdav_https_only": "Use an https:// address. Plain http is not allowed.",
+  "webdav_login_failed": "The server rejected the username or password.",
+  "webdav_failed": "Could not connect: {error}",
+  "@webdav_failed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "webdav_last_sync": "Last upload: {when}",
+  "@webdav_last_sync": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "webdav_never": "Not synced yet",
+  "webdav_private": "The password is stored only on this device and is never part of a backup."
 }

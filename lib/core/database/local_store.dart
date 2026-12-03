@@ -77,7 +77,9 @@ class LocalStore {
 
   static int? clearedAt(String id) => cleared[id];
 
-  static bool get _tracking => setting('autoBackupFolder', '').isNotEmpty;
+  static bool get _tracking =>
+      setting('autoBackupFolder', '').isNotEmpty ||
+      settingMap('lifeWebDav')['enabled'] == true;
 
   static bool get _quiet => Zone.current[_quietZone] == true;
 

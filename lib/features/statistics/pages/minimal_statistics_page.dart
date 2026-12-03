@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import 'package:its_mai_life/features/motivation/pages/motivation_page.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/extensions/inset_extensions.dart';
@@ -127,6 +128,7 @@ class _MinimalStatisticsPageState extends State<MinimalStatisticsPage> {
                 padding: context.pagePadding(20, 0, 20, 40),
                 children: spanned(context, [
                   MinimalTitle(title: context.l10n.statistics),
+                  const MotivationBanner(),
                   if (all.length > 1) ...[
                     MinimalChips(
                       children: [

@@ -25,6 +25,7 @@ import 'package:its_mai_life/features/todos/state/todo_tags_controller.dart';
 import 'package:its_mai_life/features/todos/state/todos_controller.dart';
 import 'package:its_mai_life/services/notification_service.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
+import 'package:its_mai_life/features/motivation/state/motivation_controller.dart';
 import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 import 'package:its_mai_life/features/settings/widgets/minimal_settings_widgets.dart';
 import 'package:its_mai_life/services/backup_service.dart';
@@ -89,6 +90,7 @@ class SettingsActions {
       context.read<TodoTagsController>().reload();
       context.read<CategoriesController>().reload();
       context.read<ProfileController>().reload();
+      context.read<MotivationController>().reload();
       AppSnackbar.success(context, context.l10n.habits_imported);
     } else {
       AppSnackbar.error(context, error);
@@ -146,6 +148,7 @@ class SettingsActions {
     context.read<TodoTagsController>().reload();
     context.read<CategoriesController>().reload();
     context.read<ProfileController>().reload();
+    context.read<MotivationController>().reload();
     await HomeWidgetService.sync(habits.asMap);
   }
 

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:its_mai_life/core/shortcuts/app_shortcuts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import 'package:its_mai_life/features/motivation/state/motivation_controller.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/express/express_surface.dart';
 import 'package:its_mai_life/core/extensions/inset_extensions.dart';
@@ -979,7 +980,9 @@ class _HomePageState extends State<HomePage> with ShortcutHost {
               child: ValueListenableBuilder<int>(
                 valueListenable: _coins,
                 builder: (context, trigger, _) =>
-                    PointsBurst(trigger: trigger, amount: _coinAmount),
+                    context.watch<MotivationController>().enabled
+                        ? PointsBurst(trigger: trigger, amount: _coinAmount)
+                        : const SizedBox.shrink(),
               ),
             ),
           ),

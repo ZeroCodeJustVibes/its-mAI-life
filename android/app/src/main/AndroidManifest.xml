@@ -8,6 +8,9 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- its mAI life: only used by WebDAV sync, which is off until the user
+         turns it on in Settings > Your life > WebDAV sync. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.health.READ_STEPS" />
 
     <!-- Keeps a running focus session alive and visible while the app is in the
@@ -22,7 +25,7 @@
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
 
     <!-- androidx.work (pulled in by home_widget) declares ACCESS_NETWORK_STATE for
-         network-constrained jobs. The app is fully offline and enqueues its widget
+         network-constrained jobs. The app only goes online for opt-in WebDAV sync and enqueues its widget
          work without constraints, so the permission is never exercised. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 

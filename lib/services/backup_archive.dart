@@ -9,6 +9,7 @@ const _files = 'files';
 
 const backupSettingKeys = {
   'lifeProfile',
+  'lifeMotivation',
   'accentColor',
   'appBackground',
   'appStyle',

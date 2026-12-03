@@ -20,17 +20,24 @@ class FolderSync {
   static final _peeked =
       <String, ({DateTime modified, DateTime? at, String device})>{};
 
-  static Future<int> pull() async {
-    final folder = LocalStore.setting('autoBackupFolder', '');
-    if (folder.isEmpty) return 0;
+  /// Merges the other devices' backups from the shared folder. [folder],
+  /// [seenKey] and [seenByKey] let another transport (WebDAV) reuse this
+  /// with its own local mirror and bookkeeping.
+  static Future<int> pull({
+    String? folder,
+    String seenKey = _seenKey,
+    String seenByKey = _seenByKey,
+  }) async {
+    final dir = folder ?? LocalStore.setting<String>('autoBackupFolder', '');
+    if (dir.isEmpty) return 0;
     try {
-      final since = DateTime.tryParse(LocalStore.setting(_seenKey, ''));
+      final since = DateTime.tryParse(LocalStore.setting(seenKey, ''));
       final seen = {
         for (final MapEntry(:key, :value)
-            in LocalStore.settingMap(_seenByKey).entries)
+            in LocalStore.settingMap(seenByKey).entries)
           if (DateTime.tryParse('$value') case final at?) key: at,
       };
-      final batch = incoming(Directory(folder), since, seen);
+      final batch = incoming(Directory(dir), since, seen);
       if (batch.isEmpty) return 0;
       var brought = 0;
       var latest = since;
@@ -45,9 +52,9 @@ class FolderSync {
         }
       }
       if (latest != null && latest != since) {
-        await LocalStore.writeSetting(_seenKey, latest.toIso8601String());
+        await LocalStore.writeSetting(seenKey, latest.toIso8601String());
       }
-      await LocalStore.writeSetting(_seenByKey, {
+      await LocalStore.writeSetting(seenByKey, {
         for (final MapEntry(:key, :value) in seen.entries)
           key: value.toIso8601String(),
       });

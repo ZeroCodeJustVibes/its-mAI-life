@@ -3,6 +3,7 @@ import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/widgets.dart';
 import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/features/sync/data/webdav_sync.dart';
 import 'package:its_mai_life/services/folder_sync.dart';
 
 class AutoSync {
@@ -11,7 +12,10 @@ class AutoSync {
   static const _settle = Duration(seconds: 15);
   static const _every = Duration(minutes: 2);
 
-  static bool Function() _enabled = () => false;
+  static bool Function() _folder = () => false;
+
+  /// Folder sync (Streak) or WebDAV sync (its mAI life) is on.
+  static bool _enabled() => _folder() || WebDavSync.isOn;
   static Future<void> Function() _reload = () async {};
   static Future<bool> Function() _save = () async => false;
   static AppLifecycleListener? _exit;
@@ -27,7 +31,7 @@ class AutoSync {
     required Future<void> Function() reload,
     required Future<bool> Function() save,
   }) {
-    _enabled = enabled;
+    _folder = enabled;
     _reload = reload;
     _save = save;
     LocalStore.onChanged = changed;
@@ -85,14 +89,28 @@ class AutoSync {
     }
     _busy = true;
     try {
-      final brought = await LocalStore.guardWrites(FolderSync.pull);
+      final folder = _folder();
+      final webdav = WebDavSync.isOn;
+      var brought = 0;
+      if (folder) brought += await LocalStore.guardWrites(FolderSync.pull);
+      if (webdav) {
+        try {
+          await WebDavSync.fetch();
+        } catch (_) {
+          // Offline or the server is down: merge what we have, retry later.
+        }
+        brought += await LocalStore.guardWrites(WebDavSync.merge);
+      }
       if (brought > 0) {
         await LocalStore.idle();
         await _reload();
       }
       if (_dirty) {
         _dirty = false;
-        if (!await _save()) _dirty = true;
+        var ok = true;
+        if (folder && !await _save()) ok = false;
+        if (webdav && !await WebDavSync.push()) ok = false;
+        if (!ok) _dirty = true;
       }
     } catch (e) {
       debugPrint('Folder sync failed: $e');

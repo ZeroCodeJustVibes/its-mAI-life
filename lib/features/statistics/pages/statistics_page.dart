@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import 'package:its_mai_life/features/motivation/pages/motivation_page.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/extensions/inset_extensions.dart';
@@ -122,6 +123,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
               104,
             ),
             children: spanned(context, [
+              const MotivationBanner(),
               HabitFilter(
                 habits: all,
                 selected: _habitId,
