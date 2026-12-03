@@ -162,4 +162,34 @@ void main() {
     expect(back.unanswered, Unanswered.value);
     expect(back.unansweredValue, 1.5);
   });
+
+  test('only the slip that breaks the allowance is a failed day', () {
+    final h = _habit(
+      kind: HabitKind.negative,
+      allowance: 1,
+      logged: {ago(1, 2): 1, ago(1, 4): 1},
+    );
+    final today = AppClock.today();
+    DateTime day(int a) => today.addDays(-a);
+    expect(h.isAllowedSlipOn(day(ago(1, 2))), isTrue);
+    expect(h.isFailDayOn(day(ago(1, 2))), isFalse);
+    expect(h.isFailDayOn(day(ago(1, 4))), isTrue);
+    // The clean days after the failed one stay clean.
+    expect(h.isFailDayOn(day(ago(1, 5))), isFalse);
+    expect(h.isCompletedOn(day(ago(1, 5))), isTrue);
+    expect(h.isCompletedOn(day(ago(1, 4))), isFalse);
+  });
+
+  test('a weekly limit marks only the day that went over', () {
+    final h = _habit(
+      atMost: true,
+      logged: {ago(1, 1): 2, ago(1, 3): 2, ago(1, 5): 1},
+    );
+    final today = AppClock.today();
+    DateTime day(int a) => today.addDays(-a);
+    expect(h.isFailDayOn(day(ago(1, 1))), isFalse);
+    expect(h.isFailDayOn(day(ago(1, 3))), isTrue);
+    expect(h.isFailDayOn(day(ago(1, 4))), isFalse);
+    expect(h.isFailDayOn(day(ago(1, 5))), isTrue);
+  });
 }

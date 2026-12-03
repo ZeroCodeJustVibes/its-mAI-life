@@ -324,13 +324,21 @@ class _ProfileHero extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: ShapeDecoration(
                     shape: const ExpressBorder(shape: ExpressShape.cookie),
-                    image: DecorationImage(
-                      image: hasPhoto
-                          ? FileImage(File(filePath)) as ImageProvider
-                          : const AssetImage('assets/profile_default.jpg'),
-                      fit: BoxFit.cover,
-                    ),
+                    color: context.colors.surfaceContainerHighest,
+                    image: hasPhoto
+                        ? DecorationImage(
+                            image: FileImage(File(filePath)),
+                            fit: BoxFit.cover,
+                          )
+                        : null,
                   ),
+                  child: hasPhoto
+                      ? null
+                      : Icon(
+                          LucideIcons.user,
+                          size: 32,
+                          color: context.colors.onSurfaceVariant,
+                        ),
                 ),
               ),
             ),

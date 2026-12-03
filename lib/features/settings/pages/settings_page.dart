@@ -1078,13 +1078,20 @@ class _ProfileHeader extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: scheme.surfaceContainerHighest,
-                image: DecorationImage(
-                  image: hasPhoto
-                      ? FileImage(File(filePath)) as ImageProvider
-                      : const AssetImage('assets/profile_default.jpg'),
-                  fit: BoxFit.cover,
-                ),
+                image: hasPhoto
+                    ? DecorationImage(
+                        image: FileImage(File(filePath)),
+                        fit: BoxFit.cover,
+                      )
+                    : null,
               ),
+              child: hasPhoto
+                  ? null
+                  : Icon(
+                      LucideIcons.user,
+                      size: 40,
+                      color: context.colors.onSurfaceVariant,
+                    ),
             ),
           ),
         ),

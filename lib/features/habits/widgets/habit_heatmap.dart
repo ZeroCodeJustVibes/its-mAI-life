@@ -40,6 +40,7 @@ Color heatmapCellColor(
     }
     final clean = habit.color.shownIn(context).withValues(alpha: 0.4);
     if (date.isAfter(today)) return clean.withValues(alpha: 0.18);
+    if (habit.isAllowedSlipOn(date)) return context.tokens.warning;
     if (habit.completions.containsKey(date.dayKey)) return context.tokens.danger;
     return clean;
   }

@@ -42,6 +42,7 @@ class RecommendedHabit {
       'journal' => l.rec_journal,
       'heart' => l.rec_heart,
       'tasks' => l.agenda_task_habit_name,
+      'mood' => l.rec_mood,
       _ => l.rec_tidy,
     };
   }
@@ -62,6 +63,7 @@ class RecommendedHabit {
       'journal' => l.rec_journal_sub,
       'heart' => l.rec_heart_sub,
       'tasks' => l.rec_tasks_sub,
+      'mood' => l.rec_mood_sub,
       _ => l.rec_tidy_sub,
     };
   }
@@ -88,6 +90,7 @@ class RecommendedHabit {
       icon: 'footprints',
       color: 0xFF30D158,
       areas: {FocusArea.fitness, FocusArea.health},
+      special: 'steps',
       preselected: true,
     ),
     RecommendedHabit(
@@ -95,7 +98,15 @@ class RecommendedHabit {
       icon: 'glassWater',
       color: 0xFF0A84FF,
       areas: {FocusArea.health},
+      special: 'water',
       preselected: true,
+    ),
+    RecommendedHabit(
+      key: 'mood',
+      icon: 'smile',
+      color: 0xFFFFB300,
+      areas: {FocusArea.mind, FocusArea.health},
+      special: 'mood',
     ),
     RecommendedHabit(
       key: 'outside',
@@ -291,6 +302,11 @@ class RecommendedHabit {
         unit: 'bpm',
         target: 0,
         tracking: true,
+      ),
+      'mood' => make(
+        kind: HabitKind.quantitative,
+        quant: QuantKind.scale,
+        target: 0,
       ),
       'tasks' => make(
         kind: HabitKind.quantitative,

@@ -109,13 +109,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Add 4'), findsOneWidget);
     await tester.tap(find.text('Add 4'));
-    for (var i = 0; i < 10; i++) {
+    for (var i = 0; i < 20; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
       await tester.pump();
     }
     await tester.pumpAndSettle();
+    // Let the home widget's delayed sync run.
+    await tester.pump(const Duration(seconds: 1));
     final habits = tester
         .element(find.byType(HomePage))
         .read<HabitsController>()

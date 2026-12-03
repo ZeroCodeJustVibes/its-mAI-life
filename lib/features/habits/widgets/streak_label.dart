@@ -10,7 +10,9 @@ IconData habitMarkIcon(Habit habit) =>
 
 String habitMarkLabel(BuildContext context, Habit habit, HeatmapMode mode) {
   if (habit.tracking) return trackedLabel(context, habit, mode);
-  if (habit.hasCleanGoal && habit.currentStreak < habit.cleanGoal) {
+  if (habit.hasCleanGoal &&
+      !habit.hasPeriodGoal &&
+      habit.currentStreak < habit.cleanGoal) {
     return '${habit.currentStreak}/${habit.cleanGoal}';
   }
   return streakLabel(context, habit);
@@ -27,6 +29,12 @@ String trackedLabel(BuildContext context, Habit habit, HeatmapMode mode) {
 
 String streakLabel(BuildContext context, Habit habit) {
   final value = '${habit.currentStreak}';
+  // A fixed weekly/monthly goal counts good weeks or months.
+  if (habit.hasPeriodGoal && !habit.rollingWindow && !habit.isScale) {
+    return habit.goalPeriod == GoalPeriod.week
+        ? context.l10n.streak_unit_week(value)
+        : context.l10n.streak_unit_month(value);
+  }
   return switch (habit.interval) {
     HabitInterval.weekly => context.l10n.streak_unit_week(value),
     HabitInterval.monthly => context.l10n.streak_unit_month(value),

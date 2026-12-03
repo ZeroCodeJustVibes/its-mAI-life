@@ -230,8 +230,86 @@ class _StartOfDay extends StatelessWidget {
             style: TextStyle(color: context.tokens.muted),
           ),
         ],
+        const _AskedHabits(when: DayCardAsk.start),
         const SizedBox(height: 4),
       ],
+    );
+  }
+}
+
+/// The habits set to be asked in this card ("Ask in the day card"), to tick
+/// off right here.
+class _AskedHabits extends StatelessWidget {
+  const _AskedHabits({required this.when});
+
+  final DayCardAsk when;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final today = AppClock.today();
+    final controller = context.watch<HabitsController>();
+    final asked = [
+      for (final h in controller.habits)
+        if (h.askIn == when && !h.isArchived && h.isScheduledOn(today)) h,
+    ];
+    if (asked.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 8),
+        Text(
+          when == DayCardAsk.start ? l.day_start_habits : l.day_end_open,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        for (final h in asked) _AskedTile(habit: h, controller: controller),
+      ],
+    );
+  }
+}
+
+class _AskedTile extends StatelessWidget {
+  const _AskedTile({required this.habit, required this.controller});
+
+  final Habit habit;
+  final HabitsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final today = AppClock.today();
+    final h = habit;
+    final negative = h.kind == HabitKind.negative;
+    final amount = h.kind == HabitKind.quantitative;
+    final count = h.completions[today.dayKey]?.count ?? 0;
+    final value = negative ? h.isRelapseOn(today) : h.isCompletedOn(today);
+    return CheckboxListTile(
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      controlAffinity: ListTileControlAffinity.leading,
+      value: value,
+      title: Text(h.name),
+      subtitle: negative
+          ? Text(l.day_card_slipped)
+          : amount
+          ? Text(
+              '${h.amountText(count)} / ${h.amountText(h.goalOn(today))} ${h.unitLabel}',
+            )
+          : null,
+      secondary: amount
+          ? IconButton(
+              tooltip: l.a11y_increase,
+              icon: const Icon(LucideIcons.plus, size: 18),
+              onPressed: () => controller.setProgress(
+                h.id,
+                today,
+                count + h.incrementAmount,
+              ),
+            )
+          : null,
+      onChanged: (_) => amount
+          ? controller.setProgress(h.id, today, value ? 0 : h.goalOn(today))
+          : controller.toggle(h.id, today),
     );
   }
 }
@@ -247,15 +325,9 @@ class _EndOfDay extends StatelessWidget {
     final controller = context.watch<HabitsController>();
     final agenda = context.watch<AgendaController>();
     final todos = context.watch<TodosController>();
-    final open = [
-      for (final h in controller.habits)
-        if (h.reminders.isNotEmpty &&
-            h.kind != HabitKind.negative &&
-            !h.tracking &&
-            h.isScheduledOn(today) &&
-            !h.isCompletedOn(today))
-          h,
-    ];
+    final asked = controller.habits.any(
+      (h) => h.askIn == DayCardAsk.end && h.isScheduledOn(today),
+    );
     final events = agenda.eventsOn(tomorrow);
     final tasks = [
       for (final t in agenda.dueOn(tomorrow)) t.title,
@@ -269,26 +341,7 @@ class _EndOfDay extends StatelessWidget {
       action: l.day_end_ok,
       onAction: () => context.read<DayCardsController>().ackEnd(),
       children: [
-        Text(
-          open.isEmpty ? l.day_end_all_done : l.day_end_open,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-        for (final h in open)
-          CheckboxListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            value: false,
-            title: Text(h.name),
-            subtitle: h.kind == HabitKind.quantitative
-                ? Text(
-                    '${h.amountText(h.completions[today.dayKey]?.count ?? 0)} / ${h.amountText(h.goalOn(today))} ${h.unitLabel}',
-                  )
-                : null,
-            onChanged: (_) => h.kind == HabitKind.quantitative
-                ? controller.setProgress(h.id, today, h.goalOn(today))
-                : controller.toggle(h.id, today),
-          ),
+        if (asked) const _AskedHabits(when: DayCardAsk.end),
         const SizedBox(height: 8),
         Text(
           l.day_end_tomorrow,

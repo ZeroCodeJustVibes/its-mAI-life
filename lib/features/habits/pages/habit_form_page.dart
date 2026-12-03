@@ -120,6 +120,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
   bool _rolling = false;
   int _allowance = 0;
   HabitSection _section = HabitSection.auto;
+  DayCardAsk _askIn = DayCardAsk.none;
   Unanswered _unanswered = Unanswered.missed;
   double _unansweredValue = 0;
   bool _healthSteps = false;
@@ -258,6 +259,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       _rolling = habit.rollingWindow;
       _allowance = habit.allowance;
       _section = habit.section;
+      _askIn = habit.askIn;
       _unanswered = habit.unanswered;
       _unansweredValue = habit.unansweredValue;
       _healthSteps = habit.readsSteps;
@@ -303,8 +305,116 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
     ];
   }
 
-  /// Goal period, window, allowed slips, where it sits on Today and how an
-  /// unanswered day counts.
+  bool get _periodGoal =>
+      (_kind == HabitKind.negative || _kind == HabitKind.quantitative) &&
+      !_scale &&
+      _goalPeriod != GoalPeriod.day;
+
+  /// "Daily goal", "Weekly limit" … for the amount field.
+  String get _goalLabel {
+    final l = context.l10n;
+    return switch ((_atMost, _goalPeriod)) {
+      (false, GoalPeriod.day) => l.quant_daily_goal,
+      (false, GoalPeriod.week) => l.goal_label_week,
+      (false, GoalPeriod.month) => l.goal_label_month,
+      (true, GoalPeriod.day) => l.limit_label_day,
+      (true, GoalPeriod.week) => l.limit_label_week,
+      (true, GoalPeriod.month) => l.limit_label_month,
+    };
+  }
+
+  Future<void> _pickOption(
+    String title,
+    List<String> options,
+    int index,
+    ValueChanged<int> onSelected,
+  ) => showOptionSheet(
+    context,
+    title: title,
+    options: options,
+    index: index,
+    onSelected: (i) => setState(() => onSelected(i)),
+  );
+
+  /// Next to the goal: per day, week or month, fixed or rolling window,
+  /// and for quit habits how many slips the streak allows.
+  List<Widget> _periodOptions() {
+    final l = context.l10n;
+    final negative = _kind == HabitKind.negative;
+    if (!negative && (_kind != HabitKind.quantitative || _noGoal)) {
+      return const [];
+    }
+    final periods = negative
+        ? [l.quit_rule_day, l.quit_rule_week, l.quit_rule_month]
+        : [l.goal_period_day, l.goal_period_week, l.goal_period_month];
+    final periodic = _goalPeriod != GoalPeriod.day;
+    final window = periodic
+        ? (_goalPeriod == GoalPeriod.week
+              ? [l.goal_window_fixed_week, l.goal_window_rolling_week]
+              : [l.goal_window_fixed_month, l.goal_window_rolling_month])
+        : const <String>[];
+    return [
+      const SizedBox(height: 10),
+      HabitOptionRow(
+        icon: negative ? LucideIcons.flame : LucideIcons.calendarRange,
+        title: negative ? l.quit_rule : l.goal_period,
+        subtitle: negative
+            ? (periodic
+                  ? l.quit_rule_sub_period(_allowance)
+                  : l.quit_rule_sub_day)
+            : periodic
+            ? (_atMost ? l.goal_period_sub_limit : l.goal_period_sub_more)
+            : l.goal_period_sub_day,
+        value: periods[_goalPeriod.index],
+        color: _color,
+        onTap: () => _pickOption(
+          negative ? l.quit_rule : l.goal_period,
+          periods,
+          _goalPeriod.index,
+          (i) => _goalPeriod = GoalPeriod.values[i],
+        ),
+      ),
+      if (negative && periodic) ...[
+        const SizedBox(height: 10),
+        HabitOptionRow(
+          icon: LucideIcons.shieldAlert,
+          title: l.goal_allowance,
+          subtitle: l.goal_allowance_sub,
+          value: l.goal_allowance_value(_allowance),
+          color: _color,
+          onTap: () async {
+            final v = await showNumberKeypadDialog(
+              context,
+              title: l.goal_allowance,
+              value: _allowance.toDouble(),
+            );
+            if (v != null && mounted) {
+              setState(() => _allowance = v.round().clamp(0, 99));
+            }
+          },
+        ),
+      ],
+      if (periodic) ...[
+        const SizedBox(height: 10),
+        HabitOptionRow(
+          icon: LucideIcons.moveHorizontal,
+          title: l.goal_window,
+          subtitle: _rolling ? l.goal_window_sub_rolling : l.goal_window_sub_fixed,
+          value: window[_rolling ? 1 : 0],
+          color: _color,
+          onTap: () => _pickOption(
+            l.goal_window,
+            window,
+            _rolling ? 1 : 0,
+            (i) => _rolling = i == 1,
+          ),
+        ),
+      ],
+    ];
+  }
+
+  /// A scale's target period (its goal is an average), where the habit sits
+  /// on Today and how an unanswered day counts.
   List<Widget> _trackingOptions() {
     final l = context.l10n;
     final negative = _kind == HabitKind.negative;
@@ -322,19 +432,12 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
     ];
     final periodic = (negative || amount) && _goalPeriod != GoalPeriod.day;
     final answer = _unanswered.index.clamp(0, unanswered.length - 1);
-
     Future<void> pick(
       String title,
       List<String> options,
       int index,
       ValueChanged<int> onSelected,
-    ) => showOptionSheet(
-      context,
-      title: title,
-      options: options,
-      index: index,
-      onSelected: (i) => setState(() => onSelected(i)),
-    );
+    ) => _pickOption(title, options, index, onSelected);
 
     Future<void> askValue() async {
       final v = await showNumberKeypadDialog(
@@ -347,18 +450,14 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
     }
 
     return [
-      if (negative || amount) ...[
+      if (amount && _scale) ...[
         const SizedBox(height: 10),
         HabitOptionRow(
           icon: LucideIcons.calendarRange,
           title: l.goal_period,
           subtitle: _goalPeriod == GoalPeriod.day
               ? l.goal_period_sub_day
-              : negative
-              ? l.goal_period_sub_quit
-              : _scale
-              ? l.goal_period_sub_scale
-              : l.goal_period_sub_more,
+              : l.goal_period_sub_scale,
           value: periods[_goalPeriod.index],
           color: _color,
           onTap: () => pick(
@@ -367,42 +466,6 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
             _goalPeriod.index,
             (i) => _goalPeriod = GoalPeriod.values[i],
           ),
-        ),
-      ],
-      if (periodic) ...[
-        const SizedBox(height: 10),
-        HabitOptionRow(
-          icon: LucideIcons.moveHorizontal,
-          title: l.goal_window,
-          subtitle: l.goal_window_sub,
-          value: _rolling ? l.goal_window_rolling : l.goal_window_fixed,
-          color: _color,
-          onTap: () => pick(
-            l.goal_window,
-            [l.goal_window_fixed, l.goal_window_rolling],
-            _rolling ? 1 : 0,
-            (i) => _rolling = i == 1,
-          ),
-        ),
-      ],
-      if (negative && periodic) ...[
-        const SizedBox(height: 10),
-        HabitOptionRow(
-          icon: LucideIcons.shieldAlert,
-          title: l.goal_allowance,
-          subtitle: l.goal_period_sub_quit,
-          value: l.goal_allowance_value(_allowance),
-          color: _color,
-          onTap: () async {
-            final v = await showNumberKeypadDialog(
-              context,
-              title: l.goal_allowance,
-              value: _allowance.toDouble(),
-            );
-            if (v != null && mounted) {
-              setState(() => _allowance = v.round().clamp(0, 99));
-            }
-          },
         ),
       ],
       const SizedBox(height: 10),
@@ -550,6 +613,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
         _rolling,
         _allowance,
         _section.name,
+        _askIn.name,
         _unanswered.name,
         _unansweredValue,
         _name.text,
@@ -704,8 +768,10 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
     final dailyCost = negative
         ? double.tryParse(_dailyCost.text.trim().replaceAll(',', '.')) ?? 0
         : 0.0;
-    final interval = negative ? HabitInterval.daily : _interval;
-    final frequency = negative ? 1 : _frequency;
+    // A weekly or monthly goal replaces the schedule: every day counts.
+    final interval =
+        negative || _periodGoal ? HabitInterval.daily : _interval;
+    final frequency = negative || _periodGoal ? 1 : _frequency;
     final fromLastDone =
         interval == HabitInterval.everyXDays && _fromLastDone;
     final monthWeekday = interval == HabitInterval.everyXDays &&
@@ -769,6 +835,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
           rollingWindow: _rolling,
           allowance: negative ? _allowance : 0,
           section: _section,
+          askIn: _askIn,
           unanswered: negative ? Unanswered.missed : _unanswered,
           unansweredValue: _unansweredValue,
           anySteps: substeps.isNotEmpty && _anySteps,
@@ -840,6 +907,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
         rollingWindow: _rolling,
         allowance: negative ? _allowance : 0,
         section: _section,
+        askIn: _askIn,
         unanswered: negative ? Unanswered.missed : _unanswered,
         unansweredValue: _unansweredValue,
         anySteps: substeps.isNotEmpty && _anySteps,
@@ -956,6 +1024,28 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       curve: Express.emphasized,
       alignment: 0.1,
     );
+  }
+
+  /// Ask about the habit in the pinned "Start my day" or "End my day" card.
+  List<Widget> _askRow({bool compact = false}) {
+    final l = context.l10n;
+    final options = [l.ask_in_none, l.ask_in_start, l.ask_in_end];
+    return [
+      SizedBox(height: compact ? 7 : 10),
+      HabitOptionRow(
+        icon: LucideIcons.sunrise,
+        title: l.ask_in,
+        subtitle: l.ask_in_sub,
+        value: options[_askIn.index],
+        color: _color,
+        onTap: () => _pickOption(
+          l.ask_in,
+          options,
+          _askIn.index,
+          (i) => _askIn = DayCardAsk.values[i],
+        ),
+      ),
+    ];
   }
 
   List<Widget> _soundRow({bool compact = false}) => [
@@ -1088,8 +1178,10 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
           onTargetChanged: (v) => setState(() => _quantTarget = v),
           onIncrementChanged: (v) => setState(() => _quantIncrement = v),
           showGoal: !_noGoal,
+          goalLabel: _goalLabel,
           step: _quantStep,
         ),
+        ..._periodOptions(),
         const SizedBox(height: 12),
         if (!_scale) FlagGroup(children: [
         NoGoalToggle(
@@ -1120,8 +1212,9 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       if (_kind == HabitKind.negative) ...[
         const SizedBox(height: 12),
         _avoidSinceRow(),
+        ..._periodOptions(),
         const SizedBox(height: 12),
-        AvoidExtras(
+        if (_goalPeriod == GoalPeriod.day) AvoidExtras(
           trackSpent: _trackSpent,
           cleanGoal: _cleanGoal,
           color: _color,
@@ -1164,7 +1257,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
         const SizedBox(height: 20),
         ..._focusTimerFields(),
       ],
-      if (_kind != HabitKind.negative) ...[
+      if (_kind != HabitKind.negative && !_periodGoal) ...[
         const SizedBox(height: 26),
         SectionLabel(context.l10n.frequency),
         IntervalSelector(
@@ -1234,6 +1327,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
           ),
         ),
       AddReminderButton(onTap: _addReminder),
+      ..._askRow(),
       ..._soundRow(),
       ..._keepRow(),
       if (_kind == HabitKind.positive && !_focusOnly) ...[
@@ -1402,7 +1496,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
               ],
               if (!_noGoal) const SizedBox(height: 10),
               if (!_noGoal && !_scale) CompactStepperRow(
-                label: context.l10n.quant_daily_goal,
+                label: _goalLabel,
                 value: _quantTarget,
                 unit: _quantUnit,
                 step: _quantStep,
@@ -1442,6 +1536,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
           onChanged: (v) => setState(() => _anyAmount = v),
         ),
         ]),
+        ..._periodOptions(),
         ..._amountExtras(),
         if (_quantKind == QuantKind.reading) ...[
           const SizedBox(height: 16),
@@ -1460,8 +1555,9 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
         NegativeHint(color: _color),
         const SizedBox(height: 10),
         _avoidSinceRow(),
+        ..._periodOptions(),
         const SizedBox(height: 10),
-        AvoidExtras(
+        if (_goalPeriod == GoalPeriod.day) AvoidExtras(
           trackSpent: _trackSpent,
           cleanGoal: _cleanGoal,
           color: _color,
@@ -1506,7 +1602,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
         const SizedBox(height: 16),
         ..._focusTimerFields(),
       ],
-      if (_kind != HabitKind.negative) ...[
+      if (_kind != HabitKind.negative && !_periodGoal) ...[
         const SizedBox(height: 16),
         SectionLabel(context.l10n.frequency),
         Wrap(
@@ -1611,6 +1707,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
           ),
         ),
       CompactAddButton(label: context.l10n.add_reminder, onTap: _addReminder),
+      ..._askRow(compact: true),
       ..._soundRow(compact: true),
       ..._keepRow(compact: true),
       if (_kind == HabitKind.positive && !_focusOnly) ...[
@@ -1862,8 +1959,10 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
                 onTargetChanged: (v) => setState(() => _quantTarget = v),
                 onIncrementChanged: (v) => setState(() => _quantIncrement = v),
                 showGoal: !_noGoal,
+                goalLabel: _goalLabel,
                 step: _quantStep,
               ),
+              ..._periodOptions(),
               const SizedBox(height: 12),
               if (!_scale) FlagGroup(children: [
               NoGoalToggle(
@@ -1896,8 +1995,9 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
               NegativeHint(color: _color),
               const SizedBox(height: 12),
               _avoidSinceRow(),
+              ..._periodOptions(),
               const SizedBox(height: 12),
-              AvoidExtras(
+              if (_goalPeriod == GoalPeriod.day) AvoidExtras(
                 trackSpent: _trackSpent,
                 cleanGoal: _cleanGoal,
                 color: _color,
@@ -1940,7 +2040,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
               const SizedBox(height: 20),
               ..._focusTimerFields(),
             ],
-            if (_kind != HabitKind.negative) ...[
+            if (_kind != HabitKind.negative && !_periodGoal) ...[
               const SizedBox(height: 20),
               SectionLabel(context.l10n.frequency),
               IntervalSelector(
@@ -2013,6 +2113,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
                 ),
               ),
             AddReminderButton(onTap: _addReminder),
+            ..._askRow(),
             ..._soundRow(),
             ..._keepRow(),
             if (_kind == HabitKind.positive && !_focusOnly) ...[

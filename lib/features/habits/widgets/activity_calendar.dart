@@ -178,9 +178,10 @@ class _CalendarCell extends StatelessWidget {
     final beforeCreation = date.atMidnight.isBefore(habit.startedAt);
     final outOfScope = future || beforeCreation;
     final completed = habit.isCompletedOn(date);
-    final relapsed = !completed &&
-        !outOfScope &&
-        (negative || (habit.capsAmount && (habit.completions[date.dayKey]?.count ?? 0) > 0));
+    // Only the days that broke the goal are red; a slip the allowance
+    // still covers is amber.
+    final relapsed = !outOfScope && habit.isFailDayOn(date);
+    final slip = !outOfScope && habit.isAllowedSlipOn(date);
     final paused = isCurrentMonth && !outOfScope && habit.isNeutralOn(date);
     final mark = isCurrentMonth && !outOfScope ? dayMarkOf(habit, date) : null;
     final tappable = isCurrentMonth && !future;
@@ -195,6 +196,8 @@ class _CalendarCell extends StatelessWidget {
       fillColor = context.tokens.info.withValues(alpha: 0.5);
     } else if (isCurrentMonth && relapsed) {
       fillColor = danger;
+    } else if (isCurrentMonth && slip) {
+      fillColor = context.tokens.warning;
     } else if (isCurrentMonth && negative && !outOfScope) {
       fillColor = habit.color.shownIn(context).withValues(alpha: 0.24);
     } else if (isCurrentMonth && ratioFill && count > 0) {

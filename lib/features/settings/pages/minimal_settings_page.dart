@@ -203,13 +203,20 @@ class _ProfileRow extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: context.colors.surfaceContainerHighest,
-                image: DecorationImage(
-                  image: hasPhoto
-                      ? FileImage(File(filePath)) as ImageProvider
-                      : const AssetImage('assets/profile_default.jpg'),
-                  fit: BoxFit.cover,
-                ),
+                image: hasPhoto
+                    ? DecorationImage(
+                        image: FileImage(File(filePath)),
+                        fit: BoxFit.cover,
+                      )
+                    : null,
               ),
+              child: hasPhoto
+                  ? null
+                  : Icon(
+                      LucideIcons.user,
+                      size: 28,
+                      color: context.colors.onSurfaceVariant,
+                    ),
             ),
           ),
         ),

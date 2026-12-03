@@ -206,6 +206,7 @@ class HabitsController extends ChangeNotifier {
     bool rollingWindow = false,
     int allowance = 0,
     HabitSection section = HabitSection.auto,
+    DayCardAsk askIn = DayCardAsk.none,
     Unanswered unanswered = Unanswered.missed,
     double unansweredValue = 0,
   }) async {
@@ -268,6 +269,7 @@ class HabitsController extends ChangeNotifier {
       rollingWindow: rollingWindow,
       allowance: allowance,
       section: section,
+      askIn: askIn,
       unanswered: unanswered,
       unansweredValue: unansweredValue,
     );

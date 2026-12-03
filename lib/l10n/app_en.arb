@@ -1410,7 +1410,7 @@
   "report_issue": "Report an issue",
   "report_issue_sub": "Tell me about a bug or ask for a feature",
   "advanced_options": "Advanced options",
-  "default_user": "Inlitx",
+  "default_user": "Your name",
   "your_name": "Your name",
   "edit_name": "Edit name",
   "edit_profile": "Edit profile",
@@ -3120,7 +3120,7 @@
   },
   "goal_period": "Goal counts per",
   "goal_period_sub_day": "Every day on its own",
-  "goal_period_sub_more": "The amount above is for the whole period, e.g. at most 3 drinks a week",
+  "goal_period_sub_more": "The goal is for the whole period, e.g. read 50 pages a week",
   "goal_period_sub_quit": "How often a slip may happen and the streak still holds",
   "goal_period_sub_scale": "The average of the logged days has to reach the goal",
   "goal_period_day": "Day",
@@ -3217,5 +3217,103 @@
   "tasks_unit": "tasks",
   "rec_tasks_sub": "Counts finished to-dos and DAVx5 tasks by itself",
   "dav_tasks_loading": "Loading from DAVx5…",
-  "dav_tasks_empty": "Nothing open in this list"
+  "dav_tasks_empty": "Nothing open in this list",
+  "goal_label_week": "Weekly goal",
+  "goal_label_month": "Monthly goal",
+  "limit_label_day": "Daily limit",
+  "limit_label_week": "Weekly limit",
+  "limit_label_month": "Monthly limit",
+  "quit_rule": "Streak rule",
+  "quit_rule_day": "Clean days",
+  "quit_rule_week": "Slips per week",
+  "quit_rule_month": "Slips per month",
+  "quit_rule_sub_day": "Every slip ends the streak",
+  "quit_rule_sub_period": "The streak grows while you stay at or under {count} slips",
+  "goal_period_sub_limit": "The limit is for the whole period, e.g. at most 3 drinks a week",
+  "goal_allowance_sub": "Slips up to this number keep the streak. One more breaks it.",
+  "goal_window_fixed_week": "Calendar week",
+  "goal_window_rolling_week": "Last 7 days",
+  "goal_window_fixed_month": "Calendar month",
+  "goal_window_rolling_month": "Last 30 days",
+  "goal_window_sub_fixed": "Starts fresh every week or month. The streak counts good weeks or months.",
+  "goal_window_sub_rolling": "Always looks back from today, no reset. The streak counts days.",
+  "@quit_rule_sub_period": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ask_in": "Ask in the day card",
+  "ask_in_sub": "Shows the habit to tick off in the pinned Start my day or End my day card",
+  "ask_in_none": "Off",
+  "ask_in_start": "Start my day",
+  "ask_in_end": "End my day",
+  "day_start_habits": "Answer now",
+  "day_card_slipped": "Slipped today?",
+  "drinks_card_goal": "{done} of {goal} today",
+  "@drinks_card_goal": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "drinks_card_limit": "{done} today, limit {goal}",
+  "@drinks_card_limit": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "drinks_card_undo": "Undo last",
+  "mood_card_ask": "How are you today?",
+  "mood_card_today": "Today: {mood}",
+  "@mood_card_today": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "mood_card_week": "Last 7 days: {avg} on average",
+  "@mood_card_week": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
+  "steps_card_today": "{steps} of {goal} steps",
+  "@steps_card_today": {
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "steps_card_detail": "About {km} km · 7-day average {avg}",
+  "@steps_card_detail": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
+  "steps_card_sync": "Sync",
+  "rec_mood": "Mood check-in",
+  "rec_mood_sub": "One tap a day on a face, see how your weeks go"
 }

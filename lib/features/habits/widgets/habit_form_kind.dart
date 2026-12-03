@@ -1039,6 +1039,7 @@ class QuantitativeFields extends StatelessWidget {
     required this.onTargetChanged,
     required this.onIncrementChanged,
     this.showGoal = true,
+    this.goalLabel,
     this.step,
     this.unitFocus,
   });
@@ -1056,6 +1057,7 @@ class QuantitativeFields extends StatelessWidget {
   final ValueChanged<double> onTargetChanged;
   final ValueChanged<double> onIncrementChanged;
   final bool showGoal;
+  final String? goalLabel;
   final double? step;
 
   double get _step => switch (quantKind) {
@@ -1094,7 +1096,7 @@ class QuantitativeFields extends StatelessWidget {
             ],
             if (showGoal && !scale) const SizedBox(height: 12),
             if (showGoal && !scale) _QuantityStepperRow(
-              label: context.l10n.quant_daily_goal,
+              label: goalLabel ?? context.l10n.quant_daily_goal,
               value: target,
               unit: unit,
               step: step ?? _step,

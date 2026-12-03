@@ -50,6 +50,10 @@ enum GoalPeriod { day, week, month }
 /// from the habit's kind.
 enum HabitSection { auto, daily, occasional }
 
+/// Which pinned day card asks about the habit: none, "Start my day" or
+/// "End my day".
+enum DayCardAsk { none, start, end }
+
 /// How a past day nobody answered counts: as missed (the default), as
 /// skipped (it neither keeps nor breaks the streak), or as [Habit.unansweredValue].
 enum Unanswered { missed, skipped, value }
@@ -107,6 +111,7 @@ class Habit {
     this.rollingWindow = false,
     this.allowance = 0,
     this.section = HabitSection.auto,
+    this.askIn = DayCardAsk.none,
     this.unanswered = Unanswered.missed,
     this.unansweredValue = 0,
     this.anySteps = false,
@@ -378,6 +383,7 @@ class Habit {
   final int allowance;
 
   final HabitSection section;
+  final DayCardAsk askIn;
   final Unanswered unanswered;
   final double unansweredValue;
 
@@ -653,9 +659,33 @@ class Habit {
     if (day.isAfter(AppClock.today()) || day.isBefore(startedAt)) {
       return false;
     }
-    if (_periodIsLimit) return goalMetOn(day);
+    if (_periodIsLimit) return !isFailDayOn(day);
     return (amountOn(day) ?? 0) > 0 || goalMetOn(day);
   }
+
+  /// A day that broke the goal: for a limit with a period, a day with a
+  /// slip or an amount logged once the period was already over its limit.
+  /// The clean days around it stay clean. Without a period, a relapse or a
+  /// day over a "stay under" limit.
+  bool isFailDayOn(DateTime date) {
+    final day = date.atMidnight;
+    if (day.isAfter(AppClock.today()) || day.isBefore(startedAt)) return false;
+    if (kind == HabitKind.negative) {
+      if (!completions.containsKey(day.dayKey)) return false;
+      return !hasPeriodGoal || !goalMetOn(day);
+    }
+    if (!capsAmount) return false;
+    final amount = amountOn(day) ?? 0;
+    if (amount <= 0) return false;
+    return hasPeriodGoal ? !goalMetOn(day) : amount > perDayTarget;
+  }
+
+  /// A slip that the allowance still covers (quit habit with a period).
+  bool isAllowedSlipOn(DateTime date) =>
+      kind == HabitKind.negative &&
+      hasPeriodGoal &&
+      completions.containsKey(date.dayKey) &&
+      !isFailDayOn(date);
 
   int _periodCurrentStreak() {
     final today = AppClock.today();
@@ -1446,6 +1476,7 @@ class Habit {
     bool? rollingWindow,
     int? allowance,
     HabitSection? section,
+    DayCardAsk? askIn,
     Unanswered? unanswered,
     double? unansweredValue,
     bool? anySteps,
@@ -1519,6 +1550,7 @@ class Habit {
       rollingWindow: rollingWindow ?? this.rollingWindow,
       allowance: allowance ?? this.allowance,
       section: section ?? this.section,
+      askIn: askIn ?? this.askIn,
       unanswered: unanswered ?? this.unanswered,
       unansweredValue: unansweredValue ?? this.unansweredValue,
       anySteps: anySteps ?? this.anySteps,
@@ -1608,6 +1640,7 @@ class Habit {
         if (rollingWindow) 'rollingWindow': true,
         if (allowance > 0) 'allowance': allowance,
         if (section != HabitSection.auto) 'section': section.name,
+        if (askIn != DayCardAsk.none) 'askIn': askIn.name,
         if (unanswered != Unanswered.missed) 'unanswered': unanswered.name,
         if (unansweredValue != 0) 'unansweredValue': unansweredValue,
         'anySteps': anySteps,
@@ -1711,6 +1744,7 @@ class Habit {
         allowance: (map['allowance'] as num?)?.toInt() ?? 0,
         section: HabitSection.values.asNameMap()[map['section']] ??
             HabitSection.auto,
+        askIn: DayCardAsk.values.asNameMap()[map['askIn']] ?? DayCardAsk.none,
         unanswered: Unanswered.values.asNameMap()[map['unanswered']] ??
             Unanswered.missed,
         unansweredValue: (map['unansweredValue'] as num?)?.toDouble() ?? 0,
