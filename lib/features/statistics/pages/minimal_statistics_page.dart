@@ -225,7 +225,7 @@ class _MinimalStatisticsPageState extends State<MinimalStatisticsPage> {
                               label: context.l10n.money_saved,
                               value: habitMoneySaved(context, habit),
                             ),
-                          if (habit.logsSpent || habit.moneySpent > 0)
+                          if (habit.logsSpent)
                             MinimalTile(
                               icon: LucideIcons.wallet,
                               label: context.l10n.money_spent,

@@ -664,7 +664,9 @@ class Habit {
   QuantProgress _capped(double count, double limit) =>
       reaches(count, goal: limit)
           ? const QuantProgress(laps: 1, fraction: 0)
-          : QuantProgress(laps: 0, fraction: count > 0 ? 1 : 0);
+          : count > 0
+              ? const QuantProgress.overLimit()
+              : const QuantProgress(laps: 0, fraction: 0);
 
   double fillTargetOn(DateTime date) {
     final target = pastGoalOn(date) ?? effectiveTarget;
@@ -674,7 +676,8 @@ class Habit {
   bool isRelapseOn(DateTime date) =>
       kind == HabitKind.negative && completions.containsKey(date.dayKey);
 
-  bool get hasCost => kind == HabitKind.negative && dailyCost > 0;
+  // its mAI life has no money tracking; the stored cost is kept but unused.
+  bool get hasCost => false;
 
   late final int cleanDays = _cleanDays();
 
@@ -698,7 +701,7 @@ class Habit {
 
   double get moneySaved => hasCost ? cleanDays * dailyCost : 0;
 
-  bool get logsSpent => kind == HabitKind.negative && trackSpent;
+  bool get logsSpent => false;
 
   bool get hasCleanGoal => kind == HabitKind.negative && cleanGoal > 0;
 

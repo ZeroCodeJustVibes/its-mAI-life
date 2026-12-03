@@ -930,8 +930,6 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
         const SizedBox(height: 12),
         _avoidSinceRow(),
         const SizedBox(height: 12),
-        CostField(controller: _dailyCost, color: _color),
-        const SizedBox(height: 12),
         AvoidExtras(
           trackSpent: _trackSpent,
           cleanGoal: _cleanGoal,
@@ -1269,8 +1267,6 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
         NegativeHint(color: _color),
         const SizedBox(height: 10),
         _avoidSinceRow(),
-        const SizedBox(height: 10),
-        CostField(controller: _dailyCost, color: _color),
         const SizedBox(height: 10),
         AvoidExtras(
           trackSpent: _trackSpent,
@@ -1705,8 +1701,6 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
               NegativeHint(color: _color),
               const SizedBox(height: 12),
               _avoidSinceRow(),
-              const SizedBox(height: 12),
-              CostField(controller: _dailyCost, color: _color),
               const SizedBox(height: 12),
               AvoidExtras(
                 trackSpent: _trackSpent,

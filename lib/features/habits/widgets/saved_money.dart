@@ -171,7 +171,7 @@ class SavedMoneyStats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spent = habit.logsSpent || habit.moneySpent > 0;
+    final spent = habit.logsSpent;
     if (context.watch<SettingsController>().isExpressStyle) {
       return ExpressGroup(
         children: [

@@ -95,8 +95,6 @@ class SettingsActions {
       context.read<ProfileController>().reload();
       context.read<MotivationController>().reload();
       context.read<WorkoutsController>().reload();
-    context.read<AgendaController>().reload();
-    context.read<DayCardsController>().reload();
       context.read<AgendaController>().reload();
       context.read<DayCardsController>().reload();
       AppSnackbar.success(context, context.l10n.habits_imported);

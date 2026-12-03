@@ -682,15 +682,6 @@ class _PreferencesPage extends StatelessWidget {
                 ),
               ),
             SoftRow(
-              icon: LucideIcons.sofa,
-              title: context.l10n.gamification_beta,
-              subtitle: context.l10n.island_enable_sub,
-              trailing: _SoftSwitch(
-                value: settings.islandEnabled,
-                onChanged: settings.setIslandEnabled,
-              ),
-            ),
-            SoftRow(
               icon: LucideIcons.calendarClock,
               title: context.l10n.plan_day,
               subtitle: context.l10n.plan_day_sub,

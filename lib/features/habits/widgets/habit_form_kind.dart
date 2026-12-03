@@ -16,9 +16,7 @@ import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/data/substep.dart';
 import 'package:its_mai_life/features/habits/widgets/flag_group.dart';
 import 'package:its_mai_life/features/habits/widgets/habit_form_schedule.dart';
-import 'package:its_mai_life/features/habits/widgets/minimal_form_fields.dart';
 import 'package:its_mai_life/features/habits/widgets/quant_preset_grid.dart';
-import 'package:its_mai_life/features/habits/widgets/saved_money.dart';
 import 'package:its_mai_life/features/habits/widgets/substep_draft.dart';
 import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 import 'package:its_mai_life/features/settings/widgets/minimal_settings_widgets.dart';
@@ -211,51 +209,6 @@ class FormInfoRow extends StatelessWidget {
   }
 }
 
-class CostField extends StatelessWidget {
-  const CostField({super.key, required this.controller, required this.color});
-
-  final TextEditingController controller;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return FlagGroup(children: [
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FormInfoRow(
-            icon: LucideIcons.wallet,
-            color: color,
-            title: context.l10n.cost_per_day,
-            text: context.l10n.cost_note,
-          ),
-          FlagDetail(
-            child: Row(
-            children: [
-              Expanded(
-                child: AppTextField(
-                  hint: '0',
-                  controller: controller,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                ),
-              ),
-              const SizedBox(width: 10),
-              CompactPill(
-                label: context.watch<SettingsController>().currency,
-                selected: true,
-                color: color,
-                onTap: () => showCurrencySheet(context),
-              ),
-            ],
-          ),
-          ),
-        ],
-      ),
-    ]);
-  }
-}
-
 const cleanGoalPresets = [7, 14, 30, 60, 90];
 
 class AvoidExtras extends StatelessWidget {
@@ -292,15 +245,6 @@ class AvoidExtras extends StatelessWidget {
   Widget build(BuildContext context) {
     return FlagGroup(
       children: [
-        HabitFlagToggle(
-          icon: LucideIcons.wallet,
-          title: context.l10n.avoid_track_spent,
-          hint: context.l10n.avoid_track_spent_sub,
-          value: trackSpent,
-          color: color,
-          onChanged: onTrackSpent,
-          compact: compact,
-        ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

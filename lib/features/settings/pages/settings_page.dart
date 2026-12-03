@@ -839,17 +839,6 @@ class _ClassicPreferencesPage extends StatelessWidget {
                         settings.planChoice],
                     onTap: () => SettingsActions.pickPlan(context),
                   ),
-                  settingsDivider(context),
-                  SettingRow(
-                    icon: LucideIcons.sofa,
-                    title: context.l10n.gamification_beta,
-                    subtitle: context.l10n.island_enable_sub,
-                    trailing: Segmented(
-                      options: [context.l10n.off, context.l10n.on],
-                      index: settings.islandEnabled ? 1 : 0,
-                      onChanged: (i) => settings.setIslandEnabled(i == 1),
-                    ),
-                  ),
                 ],
               ),
             ),
