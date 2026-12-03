@@ -1,6 +1,7 @@
 // its mAI life: smart cards for drinks, mood and steps on Today.
 // SPDX-License-Identifier: GPL-3.0-only
 import 'package:flutter/material.dart';
+import 'package:its_mai_life/features/profile/widgets/health_history_sync.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
@@ -176,6 +177,13 @@ class _StepsCardState extends State<StepsCard> {
         habit.amountText(goal),
       ),
       progress: goal <= 0 ? null : (steps / goal).clamp(0, 1).toDouble(),
+      menu: [
+        (
+          LucideIcons.history,
+          l.health_history,
+          () => pickHealthHistory(context, what: HealthHistory.steps),
+        ),
+      ],
       child: Row(
         children: [
           Expanded(

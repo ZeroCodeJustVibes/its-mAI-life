@@ -398,7 +398,9 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool get planningEnabled => _planningEnabled;
+  /// The day plan (Plan tab, habit times on cards) is turned off in
+  /// its mAI life; the stored choice is kept but ignored.
+  bool get planningEnabled => false;
 
   Future<void> setPlanningEnabled(bool value) async {
     _planningEnabled = value;

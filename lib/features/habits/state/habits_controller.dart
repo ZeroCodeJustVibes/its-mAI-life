@@ -408,6 +408,17 @@ class HabitsController extends ChangeNotifier {
 
   /// Raises the logged amounts from a health source (sleep minutes, resting
   /// heart rate…). A bigger amount the user entered by hand is kept.
+  /// Moves a habit's start back to [day] when older data was brought in
+  /// (a Health Connect history sync), so those days count.
+  Future<void> extendStart(String id, DateTime day) async {
+    final habit = _habits[id];
+    if (habit == null || !day.isBefore(habit.createdAt.atMidnight)) return;
+    final moved = habit.copyWith(createdAt: day.atMidnight);
+    _habits[id] = moved;
+    await LocalStore.writeHabit(moved);
+    notifyListeners();
+  }
+
   Future<void> logHealth(String id, Map<DateTime, double> counts) async {
     final habit = _habits[id];
     if (habit == null || habit.kind != HabitKind.quantitative) return;

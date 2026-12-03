@@ -3400,5 +3400,17 @@
         "type": "String"
       }
     }
-  }
+  },
+  "health_history": "Sync history",
+  "health_history_sub": "Pull older steps, sleep, heart rate and workouts into the linked habits",
+  "health_history_days": "Last {count} days",
+  "@health_history_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "health_history_running": "Reading from Health Connect…",
+  "health_history_done": "Health Connect history synced"
 }

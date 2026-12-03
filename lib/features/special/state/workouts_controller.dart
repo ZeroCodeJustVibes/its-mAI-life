@@ -153,16 +153,24 @@ class WorkoutsController extends ChangeNotifier {
   Future<void>? _importing;
 
   /// Brings in new workouts from Health Connect.
-  Future<int> importFromHealth(HabitsController habits) =>
+  /// Imports Health Connect workouts of the last [days] days (14 by
+  /// default). [force] imports even with automatic import turned off.
+  Future<int> importFromHealth(
+    HabitsController habits, {
+    int days = _importDays,
+    bool force = false,
+  }) =>
       (_importing ??= _import(
         habits,
+        days,
+        force,
       ).whenComplete(() => _importing = null)).then((_) => _lastImported);
 
   int _lastImported = 0;
 
-  Future<void> _import(HabitsController habits) async {
+  Future<void> _import(HabitsController habits, int days, bool force) async {
     _lastImported = 0;
-    if (!_prefs.autoImport) return;
+    if (!force && !_prefs.autoImport) return;
     if (!habits.habits.any(isWorkoutHabit)) return;
     if (await HealthConnect.access([HealthKind.exercise]) !=
         HealthAccess.granted) {
@@ -170,10 +178,19 @@ class WorkoutsController extends ChangeNotifier {
     }
     final now = DateTime.now();
     final sessions = await HealthConnect.exercise(
-      AppClock.today().addDays(-_importDays),
+      AppClock.today().addDays(-days),
       now,
     );
     if (sessions == null) return;
+    if (force && sessions.isNotEmpty) {
+      // A history import: let the workout habits start at the oldest one.
+      final first = sessions
+          .map((s) => s.start)
+          .reduce((a, b) => a.isBefore(b) ? a : b);
+      for (final h in habits.habits.where(isWorkoutHabit).toList()) {
+        await habits.extendStart(h.id, first.atMidnight);
+      }
+    }
     final known = {for (final w in _workouts) w.healthId};
     for (final s in sessions) {
       if (s.id.isEmpty || known.contains(s.id)) continue;
@@ -198,6 +215,7 @@ class WorkoutsController extends ChangeNotifier {
       );
       _lastImported++;
     }
+    if (force) await backfill(habits);
   }
 
   /// A workout recorded in the app that the watch also recorded: keep ours.

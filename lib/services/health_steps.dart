@@ -44,14 +44,27 @@ class HealthSteps {
     }
   }
 
-  static Future<void> sync(HabitsController habits) =>
-      _running ??= _sync(habits).whenComplete(() => _running = null);
+  /// Reads the last [days] days. With [history] the habit's start moves
+  /// back to the oldest day with steps.
+  static Future<void> sync(
+    HabitsController habits, {
+    int days = _days,
+    bool history = false,
+  }) => _running ??= _sync(
+    habits,
+    days,
+    history,
+  ).whenComplete(() => _running = null);
 
-  static Future<void> _sync(HabitsController habits) async {
+  static Future<void> _sync(
+    HabitsController habits,
+    int count,
+    bool history,
+  ) async {
     final linked = habits.habits.where((h) => h.readsSteps).toList();
     if (linked.isEmpty || await access() != HealthAccess.granted) return;
     final today = AppClock.today();
-    final days = [for (var i = _days - 1; i >= 0; i--) today.addDays(-i)];
+    final days = [for (var i = count - 1; i >= 0; i--) today.addDays(-i)];
     final now = DateTime.now().millisecondsSinceEpoch;
     final ranges = [
       for (final day in days)
@@ -65,7 +78,11 @@ class HealthSteps {
     }
     if (counts == null || counts.length != days.length) return;
     for (final habit in linked) {
-      final floor = habit.createdAt.atMidnight;
+      if (history) {
+        final first = counts.indexWhere((c) => c > 0);
+        if (first >= 0) await habits.extendStart(habit.id, days[first]);
+      }
+      final floor = (habits.byId(habit.id) ?? habit).createdAt.atMidnight;
       await habits.logSteps(habit.id, {
         for (var i = 0; i < days.length; i++)
           if (counts[i] > 0 && !days[i].isBefore(floor)) days[i]: counts[i].toDouble(),

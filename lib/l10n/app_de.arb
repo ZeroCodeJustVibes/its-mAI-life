@@ -1379,5 +1379,10 @@
   "import_convert_from_max": "Von max",
   "import_convert_to_min": "Auf min",
   "import_convert_to_max": "Auf max",
-  "import_convert_preview": "Zum Beispiel {pairs}"
+  "import_convert_preview": "Zum Beispiel {pairs}",
+  "health_history": "Verlauf abgleichen",
+  "health_history_sub": "Ältere Schritte, Schlaf, Puls und Workouts in die verknüpften Gewohnheiten holen",
+  "health_history_days": "Letzte {count} Tage",
+  "health_history_running": "Wird aus Health Connect gelesen…",
+  "health_history_done": "Health-Connect-Verlauf abgeglichen"
 }

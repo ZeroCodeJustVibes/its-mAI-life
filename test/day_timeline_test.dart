@@ -127,27 +127,16 @@ void main() {
     expect(find.byTooltip('Today'), findsNothing);
   });
 
-  testWidgets('Today hides the day button until planning is on',
-      (tester) async {
-    await seedHabits(tester, [testHabit(id: 'a', name: 'Read')]);
-    await pumpScreen(tester, const HomePage());
-
-    expect(find.byIcon(LucideIcons.calendarClock), findsNothing);
-  });
-
-  testWidgets('Minimal shows the day button on Today once planning is on',
+  testWidgets('Today has no day plan button (the plan is turned off)',
       (tester) async {
     await seedHabits(tester, [testHabit(id: 'a', name: 'Read')]);
     await pumpScreen(
       tester,
       const HomePage(),
-      settings: {'planningEnabled': true, 'appStyle': 1},
+      settings: {'planningEnabled': true},
     );
 
-    await tester.tap(find.byIcon(LucideIcons.ellipsis));
-    await tester.pumpAndSettle();
-
-    expect(find.byIcon(LucideIcons.calendarClock), findsOneWidget);
+    expect(find.byIcon(LucideIcons.calendarClock), findsNothing);
   });
 
   testWidgets('a habit measured in amounts adds one tap at a time',

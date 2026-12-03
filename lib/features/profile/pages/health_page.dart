@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:its_mai_life/features/profile/widgets/health_history_sync.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -136,6 +137,16 @@ class _HealthPageState extends State<HealthPage> {
             ),
           ),
           if (!unsupported) ...[
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                leading: const Icon(LucideIcons.history),
+                title: Text(l.health_history),
+                subtitle: Text(l.health_history_sub),
+                trailing: const Icon(LucideIcons.chevronRight, size: 18),
+                onTap: () => pickHealthHistory(context),
+              ),
+            ),
             const SizedBox(height: 16),
             SectionLabel(l.health_links),
             Padding(

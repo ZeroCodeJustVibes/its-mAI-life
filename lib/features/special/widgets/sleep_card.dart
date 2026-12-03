@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:its_mai_life/features/profile/widgets/health_history_sync.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
@@ -115,6 +116,11 @@ class _SleepCardState extends State<SleepCard> {
           : l.sleep_not_logged,
       progress: goal <= 0 ? null : (minutes / goal).clamp(0, 1).toDouble(),
       menu: [
+        (
+          LucideIcons.history,
+          l.health_history,
+          () => pickHealthHistory(context, what: HealthHistory.sleep),
+        ),
         (
           LucideIcons.slidersHorizontal,
           l.sleep_settings,

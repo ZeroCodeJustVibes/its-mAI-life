@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:its_mai_life/features/profile/widgets/health_history_sync.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
@@ -107,6 +108,11 @@ class _WorkoutCardState extends State<WorkoutCard> {
           LucideIcons.history,
           l.workout_history,
           () => AppNavigator.push(const WorkoutsPage()),
+        ),
+        (
+          LucideIcons.history,
+          l.health_history,
+          () => pickHealthHistory(context, what: HealthHistory.workouts),
         ),
         (
           LucideIcons.slidersHorizontal,

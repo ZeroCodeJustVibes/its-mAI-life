@@ -822,13 +822,6 @@ List<Widget> _preferenceTiles(BuildContext context) {
             value: settings.smartTitles,
             onChanged: settings.setSmartTitles,
           ),
-        ExpressTile(
-          icon: LucideIcons.calendarClock,
-          title: context.l10n.plan_day,
-          subtitle: context.l10n.plan_day_sub,
-          value: SettingsActions.planOptions(context)[settings.planChoice],
-          onTap: () => SettingsActions.pickPlan(context),
-        ),
         _Toggle(
           icon: LucideIcons.moveHorizontal,
           title: context.l10n.swipe_cards,
