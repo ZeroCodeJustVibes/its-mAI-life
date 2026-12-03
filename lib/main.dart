@@ -198,14 +198,23 @@ void _run() {
         ChangeNotifierProvider(create: (_) => WorkoutsController()),
         ChangeNotifierProvider(create: (_) => WorkoutRecorder()),
         ChangeNotifierProvider(
-          create: (context) => AgendaController()
-            ..onCredits = context.read<MotivationController>().setExternalTasks,
+          create: (context) {
+            final todos = context.read<TodosController>();
+            return AgendaController()
+              ..onCredits = context.read<MotivationController>().setExternalTasks
+              ..localDone = () => todoDoneTimes(todos.all);
+          },
         ),
         ChangeNotifierProvider(create: (_) => DayCardsController()),
         ChangeNotifierProvider(
           create: (context) {
             final controller = HabitsController();
-            context.read<TodosController>().onDone = controller.creditTodo;
+            final agenda = context.read<AgendaController>();
+            context.read<TodosController>().onDone =
+                (before, after, todos) async {
+              await controller.creditTodo(before, after, todos);
+              await agenda.creditHabits(controller);
+            };
             HomeWidgetService.sync(controller.asMap);
             WidgetsBinding.instance.addPostFrameCallback(
               (_) => controller.rescheduleReminders(),

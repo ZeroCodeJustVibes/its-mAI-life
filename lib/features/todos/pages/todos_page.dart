@@ -466,6 +466,8 @@ class _TodosPageState extends State<TodosPage>
           ),
           sliver: SliverMainAxisGroup(
             slivers: [
+              if (!_filtering)
+                const SliverToBoxAdapter(child: DavTasksSection()),
               PaperLanes(
                 notes: [
                   for (final (index, entry) in open.indexed)
@@ -642,6 +644,7 @@ class _TodosPageState extends State<TodosPage>
               subtitle: context.l10n.todo_left(todos.pendingCount),
             ),
           ),
+        if (!_filtering) const DavTasksSection(),
         row([
           for (final lane in lanes)
             Column(
@@ -1047,9 +1050,15 @@ class _TodosPageState extends State<TodosPage>
                           minimal ? 22 : 16,
                           minimal ? 96 : 148,
                         ),
-                        child: TodoProjects(
-                          onOpen: _openFolder,
-                          returning: _returning,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const DavTasksSection(),
+                            TodoProjects(
+                              onOpen: _openFolder,
+                              returning: _returning,
+                            ),
+                          ],
                         ),
                       )
                     : papers &&

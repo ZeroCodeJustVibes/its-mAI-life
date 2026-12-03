@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 
@@ -185,11 +186,15 @@ class DavSource {
 
   static const _channel = MethodChannel('itsmai/dav');
 
+  /// Lets tests answer the channel off Android.
+  @visibleForTesting
+  static bool useChannelInTests = false;
+
   static Future<T?> _call<T>(
     String method, [
     Map<String, Object?>? args,
   ]) async {
-    if (!Platform.isAndroid) return null;
+    if (!Platform.isAndroid && !useChannelInTests) return null;
     try {
       return await _channel.invokeMethod<T>(method, args);
     } on PlatformException {

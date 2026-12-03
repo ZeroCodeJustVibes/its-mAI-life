@@ -3182,5 +3182,40 @@
   "today_sections_title": "Split into sections",
   "today_sections_sub": "Daily habits on top, occasional ones below",
   "today_group_title": "Group by category",
-  "today_group_sub": "Show a heading for each category"
+  "today_group_sub": "Show a heading for each category",
+  "tasks_card_done": "{done} of {goal} finished today",
+  "@tasks_card_done": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "tasks_card_due": "{due} due today · {open} open",
+  "@tasks_card_due": {
+    "placeholders": {
+      "due": {
+        "type": "int"
+      },
+      "open": {
+        "type": "int"
+      }
+    }
+  },
+  "tasks_card_open": "{open} open, nothing due today",
+  "@tasks_card_open": {
+    "placeholders": {
+      "open": {
+        "type": "int"
+      }
+    }
+  },
+  "tasks_card_open_todos": "To-Do",
+  "tasks_unit": "tasks",
+  "rec_tasks_sub": "Counts finished to-dos and DAVx5 tasks by itself",
+  "dav_tasks_loading": "Loading from DAVx5…",
+  "dav_tasks_empty": "Nothing open in this list"
 }

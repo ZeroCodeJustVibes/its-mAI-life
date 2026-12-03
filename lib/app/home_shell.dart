@@ -54,6 +54,12 @@ class HomeShell extends StatefulWidget {
     _toSettings.value++;
   }
 
+  /// Opens the To-Do tab when it is turned on.
+  static void showTodos() {
+    AppNavigator.key.currentState?.popUntil((route) => route.isFirst);
+    _toTodos.value++;
+  }
+
   static void showToday() {
     AppNavigator.key.currentState?.popUntil((route) => route.isFirst);
     _toToday.value++;
@@ -70,6 +76,8 @@ final _paneTab = ValueNotifier(_Tab.today);
 final _toSettings = ValueNotifier(0);
 
 final _toToday = ValueNotifier(0);
+
+final _toTodos = ValueNotifier(0);
 
 class _HomeShellState extends State<HomeShell>
     with WidgetsBindingObserver, SingleTickerProviderStateMixin, ShortcutHost {
@@ -121,6 +129,7 @@ class _HomeShellState extends State<HomeShell>
     WidgetsBinding.instance.addObserver(this);
     _toSettings.addListener(_openSettings);
     _toToday.addListener(_openToday);
+    _toTodos.addListener(_openTodos);
     final focus = context.read<FocusController>();
     final habits = context.read<HabitsController>();
     final todos = context.read<TodosController>();
@@ -199,6 +208,7 @@ class _HomeShellState extends State<HomeShell>
     _compact.dispose();
     _toSettings.removeListener(_openSettings);
     _toToday.removeListener(_openToday);
+    _toTodos.removeListener(_openTodos);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -220,6 +230,10 @@ class _HomeShellState extends State<HomeShell>
   }
 
   void _openToday() => _select(_tabsNow, _Tab.today);
+
+  void _openTodos() {
+    if (_tabsNow.contains(_Tab.todos)) _select(_tabsNow, _Tab.todos);
+  }
 
   void _openSettings() {
     setState(() {

@@ -6,6 +6,7 @@ import 'package:its_mai_life/features/agenda/data/agenda.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/motivation/data/motivation.dart';
+import 'package:its_mai_life/features/todos/data/todo.dart';
 
 /// A picked calendar or task list. Matched by title first, so a list keeps
 /// working after DAVx5 is set up again and ids change.
@@ -20,6 +21,12 @@ class PickedCollection {
   factory PickedCollection.fromMap(Map<dynamic, dynamic> m) =>
       PickedCollection((m['id'] as num?)?.toInt() ?? 0, '${m['title'] ?? ''}');
 }
+
+/// When each finished to-do of the To-Do tab was ticked off.
+List<DateTime> todoDoneTimes(List<Todo> todos) => [
+  for (final t in todos)
+    if (t.done && t.doneAt != null) t.doneAt!,
+];
 
 class AgendaController extends ChangeNotifier {
   AgendaController() {
@@ -36,6 +43,7 @@ class AgendaController extends ChangeNotifier {
 
   List<CalendarEvent> _events = const [];
   List<DavTask> _tasks = const [];
+  Map<int, String> _listTitles = const {};
   DateTime? _refreshedAt;
 
   TaskProvider? get provider => _provider;
@@ -46,6 +54,9 @@ class AgendaController extends ChangeNotifier {
   bool get hasTasks => _provider != null && _lists.isNotEmpty;
   bool get hasCalendars => _calendars.isNotEmpty;
   bool get isSetUp => hasTasks || hasCalendars;
+
+  /// The name of a task list ("Personal", "Shopping"), as DAVx5 has it.
+  String listTitle(int id) => _listTitles[id] ?? '';
 
   List<DavTask> get openTasks => [
     for (final t in _tasks)
@@ -118,6 +129,10 @@ class AgendaController extends ChangeNotifier {
 
   Future<void>? _refreshing;
 
+  /// When the app's own to-dos were finished, so task habits count them
+  /// next to the DAVx5 tasks.
+  List<DateTime> Function()? localDone;
+
   /// Told about finished tasks so they earn motivation points.
   void Function(List<DoneTask> tasks)? onCredits;
 
@@ -125,7 +140,10 @@ class AgendaController extends ChangeNotifier {
       _refreshing ??= _refresh(habits).whenComplete(() => _refreshing = null);
 
   Future<void> _refresh(HabitsController? habits) async {
-    if (!isSetUp) return;
+    if (!isSetUp) {
+      if (habits != null) await creditHabits(habits);
+      return;
+    }
     final today = AppClock.today();
     if (hasCalendars) {
       final ids = resolve(_calendars, await DavSource.calendars());
@@ -133,7 +151,9 @@ class AgendaController extends ChangeNotifier {
     }
     if (hasTasks) {
       final p = _provider!;
-      final ids = resolve(_lists, await DavSource.taskLists(p));
+      final available = await DavSource.taskLists(p);
+      _listTitles = {for (final c in available) c.id: c.title};
+      final ids = resolve(_lists, available);
       final tasks = await DavSource.tasks(
         p,
         ids,
@@ -232,7 +252,8 @@ class AgendaController extends ChangeNotifier {
       ),
   ];
 
-  /// Task habits (special 'tasks') count the tasks finished each day.
+  /// Task habits (special 'tasks') count the tasks finished each day, from
+  /// DAVx5 and from the To-Do tab.
   Future<void> creditHabits(HabitsController habits) async {
     final counting = [
       for (final h in habits.habits)
@@ -241,10 +262,11 @@ class AgendaController extends ChangeNotifier {
     if (counting.isEmpty) return;
     final today = AppClock.today();
     final perDay = <DateTime, int>{};
-    for (final t in doneTasks) {
-      final day = t.completed!
-          .subtract(Duration(hours: AppClock.cutoffHour))
-          .atMidnight;
+    for (final at in [
+      for (final t in doneTasks) t.completed!,
+      ...?localDone?.call(),
+    ]) {
+      final day = at.subtract(Duration(hours: AppClock.cutoffHour)).atMidnight;
       perDay[day] = (perDay[day] ?? 0) + 1;
     }
     for (final h in counting) {

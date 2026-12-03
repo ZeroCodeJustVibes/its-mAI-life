@@ -93,6 +93,11 @@ void main() {
     expect(find.byType(SleepCard), findsOneWidget);
     expect(find.text('0 of 3 this week'), findsOneWidget);
     expect(find.text('Start'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Read'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Read'), findsWidgets);
   });
 

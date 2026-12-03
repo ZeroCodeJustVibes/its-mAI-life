@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:its_mai_life/features/agenda/state/agenda_controller.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
 import 'package:its_mai_life/core/icons/habit_icons.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
@@ -64,6 +65,7 @@ class _RecommendedSheetState extends State<_RecommendedSheet> {
       final navigator = Navigator.of(context);
       final messenger = ScaffoldMessenger.maybeOf(context);
       final workouts = context.read<WorkoutsController>();
+      final agenda = context.read<AgendaController>();
       final done = l.recommended_added(picked.length);
       for (final r in list) {
         if (!picked.contains(r.key)) continue;
@@ -71,6 +73,7 @@ class _RecommendedSheetState extends State<_RecommendedSheet> {
         await r.create(context, habits, profile);
       }
       await workouts.backfill(habits);
+      await agenda.creditHabits(habits);
       await HealthSync.sync(habits);
       navigator.pop();
       messenger?.showSnackBar(SnackBar(content: Text(done)));

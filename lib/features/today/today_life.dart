@@ -12,6 +12,7 @@ import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/special/widgets/recommended_sheet.dart';
 import 'package:its_mai_life/features/special/widgets/sleep_card.dart';
 import 'package:its_mai_life/features/special/widgets/workout_card.dart';
+import 'package:its_mai_life/features/special/widgets/tasks_card.dart';
 import 'package:its_mai_life/features/today/day_cards.dart';
 import 'package:its_mai_life/features/today/today_agenda.dart';
 
@@ -19,7 +20,8 @@ import 'package:its_mai_life/features/today/today_agenda.dart';
 bool hasSmartCard(Habit h) =>
     !h.isArchived &&
     ((h.special == 'workout' && h.kind == HabitKind.positive) ||
-        (h.special == 'sleep' && h.kind == HabitKind.quantitative));
+        (h.special == 'sleep' && h.kind == HabitKind.quantitative) ||
+        (h.special == 'tasks' && h.kind == HabitKind.quantitative));
 
 class TodayLife extends StatelessWidget {
   const TodayLife({super.key});
@@ -43,9 +45,11 @@ class TodayLife extends StatelessWidget {
           const DayCards(),
           const TodayAgenda(),
           for (final h in smart)
-            h.special == 'workout'
-                ? WorkoutCard(key: ValueKey('w-${h.id}'), habit: h)
-                : SleepCard(key: ValueKey('s-${h.id}'), habit: h),
+            switch (h.special) {
+              'workout' => WorkoutCard(key: ValueKey('w-${h.id}'), habit: h),
+              'tasks' => TasksCard(key: ValueKey('t-${h.id}'), habit: h),
+              _ => SleepCard(key: ValueKey('s-${h.id}'), habit: h),
+            },
           if (suggest) const RecommendedPrompt(),
         ],
       ),

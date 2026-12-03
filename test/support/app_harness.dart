@@ -214,8 +214,12 @@ Future<void> pumpScreen(
         ChangeNotifierProvider(create: (_) => WorkoutsController()),
         ChangeNotifierProvider(create: (_) => WorkoutRecorder()),
         ChangeNotifierProvider(
-          create: (context) => AgendaController()
-            ..onCredits = context.read<MotivationController>().setExternalTasks,
+          create: (context) {
+            final todos = context.read<TodosController>();
+            return AgendaController()
+              ..onCredits = context.read<MotivationController>().setExternalTasks
+              ..localDone = () => todoDoneTimes(todos.all);
+          },
         ),
         ChangeNotifierProvider(create: (_) => DayCardsController()),
         ChangeNotifierProvider(create: (_) => HabitsController()),

@@ -1310,5 +1310,13 @@
   "today_sections_title": "In Abschnitte teilen",
   "today_sections_sub": "Tägliche Gewohnheiten oben, gelegentliche darunter",
   "today_group_title": "Nach Kategorie gruppieren",
-  "today_group_sub": "Eine Überschrift pro Kategorie zeigen"
+  "today_group_sub": "Eine Überschrift pro Kategorie zeigen",
+  "tasks_card_done": "{done} von {goal} heute erledigt",
+  "tasks_card_due": "{due} heute fällig · {open} offen",
+  "tasks_card_open": "{open} offen, heute nichts fällig",
+  "tasks_card_open_todos": "To-Do",
+  "tasks_unit": "Aufgaben",
+  "rec_tasks_sub": "Zählt erledigte To-Dos und DAVx5-Aufgaben von selbst",
+  "dav_tasks_loading": "Wird aus DAVx5 geladen…",
+  "dav_tasks_empty": "In dieser Liste ist nichts offen"
 }

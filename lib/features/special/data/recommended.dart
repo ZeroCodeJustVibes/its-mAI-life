@@ -41,6 +41,7 @@ class RecommendedHabit {
       'screen_bed' => l.rec_screen_bed,
       'journal' => l.rec_journal,
       'heart' => l.rec_heart,
+      'tasks' => l.agenda_task_habit_name,
       _ => l.rec_tidy,
     };
   }
@@ -60,6 +61,7 @@ class RecommendedHabit {
       'screen_bed' => l.rec_screen_bed_sub,
       'journal' => l.rec_journal_sub,
       'heart' => l.rec_heart_sub,
+      'tasks' => l.rec_tasks_sub,
       _ => l.rec_tidy_sub,
     };
   }
@@ -143,6 +145,13 @@ class RecommendedHabit {
       color: 0xFFFF3B30,
       areas: {FocusArea.fitness, FocusArea.health},
       special: 'heart',
+    ),
+    RecommendedHabit(
+      key: 'tasks',
+      icon: 'listChecks',
+      color: 0xFF0A84FF,
+      areas: {FocusArea.work},
+      special: 'tasks',
     ),
     RecommendedHabit(
       key: 'tidy',
@@ -282,6 +291,12 @@ class RecommendedHabit {
         unit: 'bpm',
         target: 0,
         tracking: true,
+      ),
+      'tasks' => make(
+        kind: HabitKind.quantitative,
+        target: 3,
+        unit: l.tasks_unit,
+        increment: 1,
       ),
       'tidy' => make(
         startMinute: 20 * 60,

@@ -17,16 +17,28 @@ import 'package:its_mai_life/features/today/today_agenda.dart';
 class DavTasksSection extends StatefulWidget {
   const DavTasksSection({super.key});
 
-  /// Whether the section has anything to show.
-  static bool hasTasks(AgendaController agenda) =>
-      agenda.hasTasks && agenda.openTasks.isNotEmpty;
+  /// Whether task lists are picked, so the section shows (even when they
+  /// have nothing open, so a picked list never seems to vanish).
+  static bool hasTasks(AgendaController agenda) => agenda.hasTasks;
 
   @override
   State<DavTasksSection> createState() => _DavTasksSectionState();
 }
 
 class _DavTasksSectionState extends State<DavTasksSection> {
-  bool _folded = false;
+  final _folded = <String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final agenda = context.read<AgendaController>();
+      if (agenda.hasTasks) {
+        agenda.refresh(habits: context.read<HabitsController>());
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,35 +47,24 @@ class _DavTasksSectionState extends State<DavTasksSection> {
     if (!DavTasksSection.hasTasks(agenda)) return const SizedBox.shrink();
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final groups = <String, List<DavTask>>{
-      l.today_overdue: [],
-      l.dav_tasks_today: [],
-      l.dav_tasks_upcoming: [],
-      l.dav_tasks_no_date: [],
-    };
-    final tasks = [...agenda.openTasks]
-      ..sort((a, b) {
-        final da = a.due ?? DateTime(9999);
-        final db = b.due ?? DateTime(9999);
-        final c = da.compareTo(db);
-        return c != 0
-            ? c
-            : (a.priority == 0 ? 10 : a.priority).compareTo(
-                b.priority == 0 ? 10 : b.priority,
-              );
-      });
-    for (final t in tasks) {
-      final key = t.isOverdue(now)
-          ? l.today_overdue
-          : t.due == null
-          ? l.dav_tasks_no_date
-          : t.isDueOn(today)
-          ? l.dav_tasks_today
-          : l.dav_tasks_upcoming;
-      groups[key]!.add(t);
-    }
     final scheme = Theme.of(context).colorScheme;
     final muted = context.tokens.muted;
+
+    // One group per picked list, in the order they were picked. Tasks of a
+    // list DAVx5 names differently now still show, under that name.
+    final byList = <String, List<DavTask>>{
+      for (final p in agenda.lists) p.title: [],
+    };
+    for (final t in agenda.openTasks) {
+      final title = agenda.listTitle(t.list);
+      (byList[title.isEmpty ? l.dav_tasks_section : title] ??= []).add(t);
+    }
+    int byDue(DavTask a, DavTask b) {
+      final c = (a.due ?? DateTime(9999)).compareTo(b.due ?? DateTime(9999));
+      if (c != 0) return c;
+      int p(DavTask t) => t.priority == 0 ? 10 : t.priority;
+      return p(a).compareTo(p(b));
+    }
 
     String? when(DavTask t) {
       final d = t.due;
@@ -81,76 +82,95 @@ class _DavTasksSectionState extends State<DavTasksSection> {
       return parts.isEmpty ? null : parts.join(' · ');
     }
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            InkWell(
-              onTap: () => setState(() => _folded = !_folded),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Row(
-                  children: [
-                    Icon(
-                      LucideIcons.listChecks,
-                      size: 18,
-                      color: scheme.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '${l.dav_tasks_section} (${tasks.length})',
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
+    Widget list(String title, List<DavTask> tasks) {
+      tasks.sort(byDue);
+      final folded = _folded.contains(title);
+      return Card(
+        margin: const EdgeInsets.only(bottom: 12),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              InkWell(
+                onTap: () => setState(
+                  () => folded ? _folded.remove(title) : _folded.add(title),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Row(
+                    children: [
+                      Icon(
+                        LucideIcons.listChecks,
+                        size: 18,
+                        color: scheme.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          '$title (${tasks.length})',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
-                    ),
-                    Icon(
-                      _folded ? LucideIcons.chevronDown : LucideIcons.chevronUp,
-                      size: 18,
-                      color: muted,
-                    ),
-                  ],
+                      Text(
+                        'DAVx5',
+                        style: TextStyle(fontSize: 11, color: muted),
+                      ),
+                      const SizedBox(width: 6),
+                      Icon(
+                        folded ? LucideIcons.chevronDown : LucideIcons.chevronUp,
+                        size: 18,
+                        color: muted,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            if (!_folded)
-              for (final MapEntry(key: label, value: list) in groups.entries)
-                if (list.isNotEmpty) ...[
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6, bottom: 2, left: 4),
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: label == l.today_overdue ? scheme.error : muted,
-                      ),
+              if (!folded && tasks.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(left: 4, bottom: 6),
+                  child: Text(
+                    agenda.refreshedAt == null
+                        ? l.dav_tasks_loading
+                        : l.dav_tasks_empty,
+                    style: TextStyle(fontSize: 13, color: muted),
+                  ),
+                ),
+              if (!folded)
+                for (final t in tasks)
+                  AgendaTaskRow(
+                    title: t.title,
+                    subtitle: when(t),
+                    done: false,
+                    badges: [
+                      if (t.isOverdue(now))
+                        agendaBadge(l.today_overdue, scheme.error)
+                      else if (t.isDueOn(today))
+                        agendaBadge(l.dav_tasks_today, scheme.primary)
+                      else if (agenda.isUrgent(t, now))
+                        agendaBadge(l.today_urgent, Colors.orange),
+                    ],
+                    onChanged: (v) => agenda.setDone(
+                      t,
+                      v,
+                      habits: context.read<HabitsController>(),
                     ),
                   ),
-                  for (final t in list)
-                    AgendaTaskRow(
-                      title: t.title,
-                      subtitle: when(t),
-                      done: false,
-                      badges: [
-                        if (!t.isOverdue(now) && agenda.isUrgent(t, now))
-                          agendaBadge(l.today_urgent, Colors.orange),
-                      ],
-                      onChanged: (v) => agenda.setDone(
-                        t,
-                        v,
-                        habits: context.read<HabitsController>(),
-                      ),
-                    ),
-                ],
-          ],
+            ],
+          ),
         ),
-      ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final MapEntry(key: title, value: tasks) in byList.entries)
+          list(title, tasks),
+      ],
     );
   }
 }

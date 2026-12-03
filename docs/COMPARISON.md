@@ -56,7 +56,7 @@ Legend: ✅ has it · ➖ partial or weaker · ❌ doesn't have it · ❓ not ch
 | **Workout mode** | ❌ | ❌ | ✅ Settings → Workouts and the Workout card: sport picker (most used first), start/stop recording or a manual entry, per-sport metrics, GPS/steps, import from Health Connect (Gadgetbridge and watches that write to it) | |
 | Sleep card | ❌ | ❌ | ✅ | |
 | To-do list | ❌ | ✅ projects, tags, smart dates | ✅ kept | Plus DAVx5 tasks (see below) |
-| **DAVx5 tasks and calendar** | ❌ | ❌ | ✅ tasks in the To-Dos tab and on Today, today's events on Today | Read through DAVx5's providers; ticking a task writes back |
+| **DAVx5 tasks and calendar** | ❌ | ❌ | ✅ each picked list (e.g. Personal, Shopping) in every To-Do view, due tasks and today's events on Today, a smart "Finish tasks" card counting DAVx5 tasks and to-dos | Read through DAVx5's providers; ticking a task writes back |
 | **Start / end of day cards** | ❌ | ❌ | ✅ optional, pinned on Today at wake-up and bedtime | |
 | Reading tracker (books, pages) | ❌ | ✅ | ➖ via presets | |
 
