@@ -259,3 +259,11 @@ Future<void> scrollToEnd(WidgetTester tester, {int drags = 10}) async {
     await tester.pumpAndSettle();
   }
 }
+
+/// Opens the Smart views page from Today.
+Future<void> openSmartViews(WidgetTester tester) async {
+  await tester.tap(find.text('Smart views').first);
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}

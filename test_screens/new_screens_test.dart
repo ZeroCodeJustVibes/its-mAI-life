@@ -86,11 +86,13 @@ void main() {
       ),
       testHabit(id: 'r', name: 'Read'),
     ]);
-    await pumpScreen(tester, const HomePage(),
-        settings: {'smartViewsOpen': true});
+    await pumpScreen(tester, const HomePage());
     await tester.pump(const Duration(seconds: 2));
     await shoot(tester, 'new_home_top');
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -900));
+    await openSmartViews(tester);
+    await tester.pump(const Duration(seconds: 1));
+    await shoot(tester, 'new_smart_page');
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -900));
     await tester.pumpAndSettle();
     await shoot(tester, 'new_home_cards');
     await tester.pump(const Duration(seconds: 3));

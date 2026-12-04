@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:its_mai_life/features/today/today_life.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/pages/home_page.dart';
@@ -89,15 +90,18 @@ void main() {
       testHabit(id: 'read', name: 'Read', order: 2),
     ]);
     await pumpScreen(tester, const HomePage());
-    // Folded into Smart views until opened.
+    // One Smart views row on Today; its cards are on their own page.
     expect(find.byType(WorkoutCard), findsNothing);
     expect(find.text('0 of 2 done today'), findsOneWidget);
     await tester.tap(find.text('Smart views'));
     await tester.pumpAndSettle();
+    expect(find.byType(SmartViewsPage), findsOneWidget);
     expect(find.byType(WorkoutCard), findsOneWidget);
     expect(find.byType(SleepCard), findsOneWidget);
     expect(find.text('0 of 3 this week'), findsOneWidget);
     expect(find.text('Start'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Read'),
       200,
@@ -112,7 +116,6 @@ void main() {
     await pumpScreen(
       tester,
       const HomePage(),
-      settings: const {'smartViewsOpen': true},
     );
     await tester.tap(find.text('Recommended habits').first);
     await tester.pumpAndSettle();
@@ -140,6 +143,7 @@ void main() {
     expect(sleep.hasMinimum, isTrue);
     final steps = habits.firstWhere((h) => h.readsSteps);
     expect(steps.perDayTarget, 8000);
+    await openSmartViews(tester);
     expect(find.byType(WorkoutCard), findsOneWidget);
     expect(find.byType(Scaffold), findsWidgets);
   });

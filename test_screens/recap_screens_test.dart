@@ -92,9 +92,11 @@ void main() {
 
   testWidgets('home with smart views open', (tester) async {
     await seedHabits(tester, history());
-    await pumpScreen(tester, const HomePage(),
-        settings: {'smartViewsOpen': true});
+    await pumpScreen(tester, const HomePage());
     await tester.pump(const Duration(seconds: 2));
+    await shoot(tester, 'home_smart_row');
+    await openSmartViews(tester);
+    await tester.pump(const Duration(seconds: 1));
     await shoot(tester, 'home_smart_open');
     await tester.pump(const Duration(seconds: 3));
   });

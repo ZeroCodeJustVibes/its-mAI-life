@@ -76,9 +76,9 @@ void main() {
       testHabit(id: 'st', name: 'Screen time', kind: HabitKind.quantitative)
           .copyWith(special: 'screen', atMost: true),
     ]);
-    await pumpScreen(tester, const HomePage(),
-        settings: {'smartViewsOpen': true});
+    await pumpScreen(tester, const HomePage());
     await tester.pump(const Duration(seconds: 2));
+    await openSmartViews(tester);
     expect(find.text('Open usage access'),
         findsWidgets);
     await tester.pump(const Duration(seconds: 3));

@@ -233,9 +233,9 @@ void main() {
     await pumpScreen(
       tester,
       const HomePage(),
-      settings: const {'smartViewsOpen': true},
     );
     await tester.pump(const Duration(seconds: 1));
+    await openSmartViews(tester);
     expect(find.text('Start Focus check'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
   });

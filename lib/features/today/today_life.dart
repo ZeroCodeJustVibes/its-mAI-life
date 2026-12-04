@@ -7,9 +7,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/database/local_store.dart';
-import 'package:its_mai_life/core/extensions/color_extensions.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/features/checkin/widgets/checkin_card.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
@@ -82,127 +82,74 @@ Widget smartCard(Habit h) => switch (h.special) {
       _ => SleepCard(key: ValueKey('s-${h.id}'), habit: h),
     };
 
-/// The smart habits (sleep, workout, check-in, ...) folded into one row on
-/// Today; opened, they show their full cards. The choice is remembered.
-class SmartViews extends StatefulWidget {
+/// The smart habits (sleep, workout, check-in, ...) as one row on Today;
+/// tapping it opens their full cards on a page of their own.
+class SmartViews extends StatelessWidget {
   const SmartViews({super.key, required this.habits});
 
-  static const openKey = 'smartViewsOpen';
-
   final List<Habit> habits;
-
-  @override
-  State<SmartViews> createState() => _SmartViewsState();
-}
-
-class _SmartViewsState extends State<SmartViews> {
-  late bool _open = LocalStore.setting(SmartViews.openKey, false);
-
-  void _toggle() {
-    setState(() => _open = !_open);
-    LocalStore.writeSetting(SmartViews.openKey, _open);
-  }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final today = AppClock.now();
-    final done =
-        widget.habits.where((h) => h.isCompletedOn(today)).length;
-    final header = Card(
+    final done = habits.where((h) => h.isCompletedOn(today)).length;
+    return Card(
       margin: const EdgeInsets.only(bottom: 12),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: _toggle,
+        onTap: () => AppNavigator.push(const SmartViewsPage()),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+          padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
           child: Row(
             children: [
               Icon(LucideIcons.sparkles, size: 18, color: scheme.primary),
               const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l.smart_views,
-                      style: const TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    Text(
-                      l.smart_views_done('$done', '${widget.habits.length}'),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: context.tokens.muted,
-                      ),
-                    ),
-                  ],
+              Text(
+                l.smart_views,
+                style: const TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
-              for (final h in widget.habits)
-                Padding(
-                  padding: const EdgeInsets.only(left: 6),
-                  child: _SmartDot(habit: h, done: h.isCompletedOn(today)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l.smart_views_done('$done', '${habits.length}'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: context.tokens.muted),
                 ),
-              const SizedBox(width: 6),
-              AnimatedRotation(
-                turns: _open ? 0.5 : 0,
-                duration: const Duration(milliseconds: 220),
-                child: Icon(
-                  LucideIcons.chevronDown,
-                  size: 20,
-                  color: context.tokens.muted,
-                ),
+              ),
+              Icon(
+                LucideIcons.chevronRight,
+                size: 20,
+                color: context.tokens.muted,
               ),
             ],
           ),
         ),
       ),
     );
-    return Semantics(
-      expanded: _open,
-      child: AnimatedSize(
-        duration: const Duration(milliseconds: 260),
-        curve: Curves.easeOutCubic,
-        alignment: Alignment.topCenter,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            header,
-            if (_open) for (final h in widget.habits) smartCard(h),
-          ],
-        ),
-      ),
-    );
   }
 }
 
-class _SmartDot extends StatelessWidget {
-  const _SmartDot({required this.habit, required this.done});
-
-  final Habit habit;
-  final bool done;
+/// All smart habit cards, one under the other.
+class SmartViewsPage extends StatelessWidget {
+  const SmartViewsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final color = habit.color;
-    return Tooltip(
-      message: habit.name,
-      child: Container(
-        width: 30,
-        height: 30,
-        decoration: BoxDecoration(
-          color: done ? color : color.withValues(alpha: 0.16),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(
-          done ? LucideIcons.check : smartIcon(habit),
-          size: 15,
-          color: done ? color.ink : color,
-        ),
+    final smart = [
+      for (final h in context.watch<HabitsController>().habits)
+        if (hasSmartCard(h)) h,
+    ];
+    return Scaffold(
+      appBar: AppBar(title: Text(context.l10n.smart_views)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 32),
+        children: [for (final h in smart) smartCard(h)],
       ),
     );
   }
