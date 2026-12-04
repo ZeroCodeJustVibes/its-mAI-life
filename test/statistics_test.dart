@@ -249,7 +249,7 @@ void main() {
       expectSteady(scheduled(HabitInterval.everyXDays, (i) => i % 5 == 0));
     });
 
-    test('a twice a week habit keeps a day streak between completions', () {
+    test('a twice a week habit counts whole weeks and does not drop', () {
       expectSteady(scheduled(HabitInterval.weekly, (i) => i % 3 == 0));
     });
   });

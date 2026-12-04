@@ -81,10 +81,10 @@ class MinimalStreakTiles extends StatelessWidget {
   final Habit habit;
   final HeatmapMode mode;
 
-  String _format(BuildContext context, int value) => switch (habit.interval) {
-    HabitInterval.weekly => context.l10n.count_weeks(value),
-    HabitInterval.monthly => context.l10n.count_months(value),
-    _ => context.l10n.count_days(value),
+  String _format(BuildContext context, int value) => switch (habit.streakUnit) {
+    StreakUnit.week => context.l10n.count_weeks(value),
+    StreakUnit.month => context.l10n.count_months(value),
+    StreakUnit.day => context.l10n.count_days(value),
   };
 
   @override

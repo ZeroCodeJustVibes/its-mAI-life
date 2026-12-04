@@ -58,6 +58,9 @@ enum DayCardAsk { none, start, end }
 /// skipped (it neither keeps nor breaks the streak), or as [Habit.unansweredValue].
 enum Unanswered { missed, skipped, value }
 
+/// What a streak counts: days, or whole weeks/months that met the rule.
+enum StreakUnit { day, week, month }
+
 class Habit {
   Habit({
     required this.id,
@@ -699,24 +702,99 @@ class Habit {
   /// limit counts the days since the last day that broke it (the day after
   /// a slip is day 1 again). A target with a rolling window only counts
   /// while the last 7/30 days reach the rule, and then from the first day
-  /// done after the last break. A calendar week/month counts from a day
-  /// done while its period can still reach the rule, and breaks as soon as
-  /// it no longer can (at the latest when it ends with too few).
-  bool get _countsDays =>
-      hasPeriodGoal ||
-      (kind != HabitKind.negative &&
-          (interval == HabitInterval.weekly ||
-              interval == HabitInterval.monthly));
+  /// done after the last break.
+  bool get _frequencyRule =>
+      !hasPeriodGoal &&
+      kind != HabitKind.negative &&
+      (interval == HabitInterval.weekly || interval == HabitInterval.monthly);
 
-  /// Whether the streak label shows days rather than weeks or months.
+  /// Streaks counted in days by a rule: limits with a period, and rolling
+  /// 7/30-day windows.
+  bool get _countsDays =>
+      (hasPeriodGoal && (_periodIsLimit || rollingWindow)) ||
+      (_frequencyRule && rollingWindow);
+
+  /// Calendar weeks/months: the streak counts whole periods that met the
+  /// rule.
+  bool get _countsPeriods =>
+      !_countsDays && (hasPeriodGoal || _frequencyRule);
+
+  StreakUnit get streakUnit {
+    if (!_countsPeriods) return StreakUnit.day;
+    final weekly = hasPeriodGoal
+        ? goalPeriod == GoalPeriod.week
+        : interval == HabitInterval.weekly;
+    return weekly ? StreakUnit.week : StreakUnit.month;
+  }
+
+  /// Whether the streak counts days under a weekly/monthly rule.
   bool get streakInDays => _countsDays;
+
+  /// Whether a streak series per day can come from [eachDayRun].
+  bool get hasRuleStreak => _countsDays || _countsPeriods;
+
+  late final ({int current, int best}) _periodRun = _computePeriodRun();
+
+  /// Calendar weeks/months: a period that met the rule adds one; the
+  /// current one adds one once it is met, keeps the streak while it still
+  /// can be met, and ends it as soon as it no longer can.
+  ({int current, int best}) _computePeriodRun({
+    void Function(DateTime day, int run)? onDay,
+  }) {
+    final today = AppClock.today();
+    final period = streakUnit == StreakUnit.week
+        ? GoalPeriod.week
+        : GoalPeriod.month;
+    final counts = !hasPeriodGoal;
+    var best = 0;
+    var closed = 0;
+    var inPeriod = 0;
+    DateTime? periodStart;
+    var run = 0;
+    for (var d = startedAt; !d.isAfter(today); d = d.addDays(1)) {
+      final (pStart, pEnd) = _calendarPeriod(d, period);
+      if (pStart != periodStart) {
+        if (periodStart != null) {
+          final previousEnd = pStart.addDays(-1);
+          final met = counts
+              ? inPeriod >= targetFrequency
+              : goalMetOn(previousEnd, whole: true);
+          closed = met ? closed + 1 : 0;
+        }
+        periodStart = pStart;
+        inPeriod = 0;
+      }
+      final isDone = _doneForCount(d, counts);
+      if (isDone) inPeriod++;
+      final metSoFar = counts ? inPeriod >= targetFrequency : goalMetOn(d);
+      if (metSoFar) {
+        run = closed + 1;
+      } else {
+        final open = d == today && !isDone;
+        final reachable = counts
+            ? inPeriod + pEnd.epochDay - d.epochDay + (open ? 1 : 0) >=
+                  targetFrequency
+            : d != pEnd || open;
+        if (!reachable) closed = 0;
+        run = closed;
+      }
+      if (run > best) best = run;
+      onDay?.call(d, run);
+    }
+    return (current: run, best: best);
+  }
+
+  bool _doneForCount(DateTime d, bool counts) =>
+      counts ? isCompletedOn(d) : (amountOn(d) ?? 0) > 0;
 
   late final ({int current, int best}) _dayRun = _computeDayRun();
 
   /// Calls [onDay] with the streak each day from the start up to today
   /// (for habits whose [streakInDays] is true).
   void eachDayRun(void Function(DateTime day, int run) onDay) =>
-      _computeDayRun(onDay: onDay);
+      _countsPeriods
+          ? _computePeriodRun(onDay: onDay)
+          : _computeDayRun(onDay: onDay);
 
   ({int current, int best}) _computeDayRun({
     void Function(DateTime day, int run)? onDay,
@@ -775,36 +853,18 @@ class Habit {
       final isDone = done[e - first];
       // Today still has time unless it is already done.
       final open = e == today.epochDay && !isDone;
-      final bool holds;
-      final bool met;
-      if (rollingWindow) {
-        // The rule holds while the last 7/30 days reached it.
-        final from = e - span + 1;
-        met = counts
-            ? doneIn(from, e) >= targetFrequency
-            : goalMetOn(d);
-        holds = met ||
-            (open &&
-                (counts ? doneIn(from, e) + 1 >= targetFrequency : true));
-      } else {
-        // A calendar week/month holds while it can still reach the rule.
-        final (pStart, pEnd) = _calendarPeriod(d, period);
-        if (counts) {
-          final left = pEnd.epochDay - e + (open ? 1 : 0);
-          holds = doneIn(pStart.epochDay, e) + left >= targetFrequency;
-        } else {
-          holds = e != pEnd.epochDay || open || goalMetOn(d, whole: true);
-        }
-        met = holds && isDone;
-      }
+      // The rule holds while the last 7/30 days reached it.
+      final from = e - span + 1;
+      final met =
+          counts ? doneIn(from, e) >= targetFrequency : goalMetOn(d);
+      final holds = met ||
+          (open &&
+              (counts ? doneIn(from, e) + 1 >= targetFrequency : true));
       if (start == null) {
-        // A rolling rule starts once it is met, counted from the first day
-        // done after the last break; a calendar rule on a day done while
-        // its period can still make it.
+        // It starts once the rule is met, counted from the first day done
+        // after the last break.
         if (met) {
-          start = rollingWindow
-              ? firstDoneIn(math.max(e - span + 1, breakDay + 1), e) ?? e
-              : e;
+          start = firstDoneIn(math.max(e - span + 1, breakDay + 1), e) ?? e;
         }
       } else if (!holds) {
         best = math.max(best, e - start);
@@ -1294,6 +1354,7 @@ class Habit {
 
   int _currentStreak() {
     if (_countsDays) return _dayRun.current;
+    if (_countsPeriods) return _periodRun.current;
     if (_chances case final chances?) return chances.current;
     final floor = startedAt;
 
@@ -1449,6 +1510,7 @@ class Habit {
 
   int _longestStreak() {
     if (_countsDays) return _dayRun.best;
+    if (_countsPeriods) return _periodRun.best;
     if (_chances case final chances?) return chances.best;
     if (kind == HabitKind.negative) return _dailyBest();
 

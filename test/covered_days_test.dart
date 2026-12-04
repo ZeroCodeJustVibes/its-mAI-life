@@ -130,7 +130,7 @@ void main() {
       expect(habit.isDoneForNow, isTrue);
     });
 
-    test('covered days keep the day streak while the week can still make it',
+    test('a met week counts while this week can still make it',
         () {
       final last = monday.addDays(-7);
       final habit = _habit(
@@ -140,10 +140,7 @@ void main() {
       );
       // This week needs three more days; once fewer are left, it is lost.
       final left = monday.addDays(6).difference(today).inDays + 1;
-      expect(
-        habit.currentStreak,
-        left >= 3 ? today.difference(last).inDays + 1 : 0,
-      );
+      expect(habit.currentStreak, left >= 3 ? 1 : 0);
     });
   });
 }

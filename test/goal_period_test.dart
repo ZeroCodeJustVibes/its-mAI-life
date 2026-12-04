@@ -76,10 +76,11 @@ void main() {
     );
     final lastWeek = AppClock.today().addDays(-ago(1, 7));
     expect(h.goalMetOn(lastWeek, whole: true), isTrue);
-    // Two weeks ago missed the target, so the streak starts again on the
-    // first day logged after it and counts days. This week is still open.
-    expect(h.currentStreak, ago(1, 2) + 1);
-    expect(h.longestStreak, ago(1, 2) + 1);
+    // Calendar weeks count whole weeks: last week met it, two weeks ago
+    // did not, and this week can still make it.
+    expect(h.streakUnit, StreakUnit.week);
+    expect(h.currentStreak, 1);
+    expect(h.longestStreak, 1);
   });
 
   test('a quit habit with one slip a month', () {
@@ -228,6 +229,7 @@ void main() {
   test('a rolling frequency keeps a day streak while the window holds', () {
     final h = doIt([50, 45, 40, 35, 25, 20, 15, 10, 5]);
     expect(h.streakInDays, isTrue);
+    expect(h.streakUnit, StreakUnit.day);
     expect(h.currentStreak, 51);
   });
 
@@ -239,28 +241,43 @@ void main() {
     expect(h.longestStreak, 21);
   });
 
-  test('a calendar month breaks once it can no longer reach the count', () {
+  test('a calendar month counts whole months that met the rule', () {
     final today = AppClock.today();
-    final thisMonth = DateTime(today.year, today.month, 1);
-    final lastMonth = DateTime(today.year, today.month - 1, 1);
-    final lastEnd = DateTime(today.year, today.month, 0);
-    int agoOf(DateTime d) => today.difference(d).inDays;
-    // Four times a month, but last month only once (on the 1st).
-    final h = testHabit(id: 'm', name: 'M', daysOld: 70).copyWith(
-      interval: HabitInterval.monthly,
-      targetFrequency: 4,
-      completions: {
-        for (final d in [lastMonth, thisMonth])
-          d.dayKey: Completion(date: d.dayKey, count: 1),
-      },
-    );
-    expect(h.streakInDays, isTrue);
-    // Last month was lost on the day only two days were left after it;
-    // this month starts a new run on its 1st.
-    final lost = lastEnd.addDays(-2);
-    expect(h.longestStreak, agoOf(lastMonth) - agoOf(lost));
-    expect(h.currentStreak, agoOf(thisMonth) + 1);
+    DateTime monthDay(int back, int day) =>
+        DateTime(today.year, today.month - back, day);
+    Habit monthly(List<DateTime> days) =>
+        testHabit(id: 'm', name: 'M', daysOld: 120).copyWith(
+          interval: HabitInterval.monthly,
+          targetFrequency: 4,
+          completions: {
+            for (final d in days) d.dayKey: Completion(date: d.dayKey, count: 1),
+          },
+        );
+    final twoFull = [
+      for (final back in [1, 2])
+        for (final day in [2, 9, 16, 23]) monthDay(back, day),
+    ];
+    final h = monthly(twoFull);
+    expect(h.streakUnit, StreakUnit.month);
+    expect(h.streakInDays, isFalse);
+    // Two full months; this one is still open and can make it.
+    final daysLeft = DateTime(today.year, today.month + 1, 0).day - today.day + 1;
+    expect(h.currentStreak, daysLeft >= 4 ? 2 : 0);
+    // Four this month as well: three months.
+    final three = monthly([
+      ...twoFull,
+      for (var i = 0; i < 4 && i < today.day; i++) monthDay(0, 1 + i),
+    ]);
+    if (today.day >= 4) expect(three.currentStreak, 3);
+    // A month in between with only one: the streak starts over after it.
+    final gap = monthly([
+      for (final day in [2, 9, 16, 23]) monthDay(3, day),
+      monthDay(2, 5),
+      for (final day in [2, 9, 16, 23]) monthDay(1, day),
+    ]);
+    expect(gap.longestStreak, 1);
   });
+
 
   test('a rolling frequency never counts while the rule was not met', () {
     // Twice in the last 30 days is not four: no streak at all.
@@ -275,7 +292,7 @@ void main() {
     expect(doIt([12, 8, 3, 0]).currentStreak, 13);
   });
 
-  test('a calendar month that can no longer make it does not start', () {
+  test('a calendar month with too few is no streak', () {
     final today = AppClock.today();
     final lastEnd = DateTime(today.year, today.month, 0);
     final h = testHabit(id: 'c', name: 'C', daysOld: 70).copyWith(
@@ -286,8 +303,7 @@ void main() {
           d.dayKey: Completion(date: d.dayKey, count: 1),
       },
     );
-    // Done on the last two days of last month: that month could not reach
-    // four any more, so neither day started a streak.
+    // Only twice last month: no month met the rule.
     expect(h.longestStreak, 0);
   });
 }

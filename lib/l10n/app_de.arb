@@ -1091,6 +1091,7 @@
   "app_lock_delay_sub": "Wann es dich wieder fragt, nachdem du die App verlassen hast",
   "just_tracking_sub": "Behalte das eigene Raster und Zahlen bei, aber schließe es aus dem Fortschritt und der Tageszählung aus",
   "check_no_time": "Keine Zeit gespart",
+  "streak_unit_day": "{count}T",
   "streak_unit_week": "{count}W",
   "@streak_unit_week": {
     "placeholders": {
@@ -1339,7 +1340,7 @@
   "goal_window_rolling_week": "Letzte 7 Tage",
   "goal_window_fixed_month": "Kalendermonat",
   "goal_window_rolling_month": "Letzte 30 Tage",
-  "goal_window_sub_fixed": "Beginnt jede Woche oder jeden Monat neu. Die Serie zählt Tage, bis eine Woche oder ein Monat das Ziel nicht mehr schaffen kann.",
+  "goal_window_sub_fixed": "Beginnt jede Woche oder jeden Monat neu. Die Serie zählt ganze Wochen oder Monate, die das Ziel erreicht haben.",
   "goal_window_sub_rolling": "Schaut immer von heute zurück, ohne Neustart. Die Serie zählt Tage.",
   "ask_in": "In der Tageskarte fragen",
   "ask_in_sub": "Zeigt die Gewohnheit zum Abhaken in der Karte „Tag starten“ oder „Tag beenden“",

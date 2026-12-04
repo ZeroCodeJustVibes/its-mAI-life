@@ -27,6 +27,15 @@ String trackedLabel(BuildContext context, Habit habit, HeatmapMode mode) {
   };
 }
 
-/// Streaks are always counted in days, weekly and monthly rules included.
-String streakLabel(BuildContext context, Habit habit) =>
-    '${habit.currentStreak}';
+/// Calendar weeks/months count whole periods; a rolling 7/30-day rule
+/// counts days and says so; a daily habit shows the plain number.
+String streakLabel(BuildContext context, Habit habit) {
+  final value = '${habit.currentStreak}';
+  return switch (habit.streakUnit) {
+    StreakUnit.week => context.l10n.streak_unit_week(value),
+    StreakUnit.month => context.l10n.streak_unit_month(value),
+    StreakUnit.day when habit.streakInDays =>
+      context.l10n.streak_unit_day(value),
+    StreakUnit.day => value,
+  };
+}

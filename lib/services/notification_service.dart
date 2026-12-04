@@ -364,10 +364,10 @@ class NotificationService {
     }
     final streak = habit.currentStreak;
     if (streak > 0) {
-      final line = switch (habit.interval) {
-        HabitInterval.weekly => strings.notif_streak_week('$streak'),
-        HabitInterval.monthly => strings.notif_streak_month('$streak'),
-        _ => strings.notif_streak('$streak'),
+      final line = switch (habit.streakUnit) {
+        StreakUnit.week => strings.notif_streak_week('$streak'),
+        StreakUnit.month => strings.notif_streak_month('$streak'),
+        StreakUnit.day => strings.notif_streak('$streak'),
       };
       body = '$body\n$line';
     }

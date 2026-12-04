@@ -124,8 +124,9 @@ class HabitStats {
     final series = List<double>.filled(window, 0);
 
     for (final habit in habits) {
-      // Weekly/monthly rules and period goals keep their own day streak.
-      if (habit.streakInDays) {
+      // Weekly/monthly rules and period goals keep their own streak (days
+      // for a rolling window, whole weeks/months for calendar ones).
+      if (habit.hasRuleStreak) {
         habit.eachDayRun((day, run) {
           final i = day.epochDay - start.epochDay;
           if (i >= 0 && run > series[i]) series[i] = run.toDouble();
