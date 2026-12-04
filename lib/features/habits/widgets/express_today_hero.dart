@@ -25,7 +25,11 @@ class ExpressTodayHero extends StatelessWidget {
     required this.total,
     required this.ratio,
     required this.showProgress,
+    this.footer,
   });
+
+  /// Shown under the progress inside the same card, e.g. today's agenda.
+  final Widget? footer;
 
   final List<Habit> habits;
   final int done;
@@ -146,6 +150,7 @@ class ExpressTodayHero extends StatelessWidget {
                   ),
                 ],
               ),
+              ?footer,
             ],
           ),
         ),
@@ -339,8 +344,15 @@ class ExpressTodayHeader extends StatelessWidget {
     required this.filtered,
     required this.onFilter,
     required this.allDone,
+    this.part = ExpressHeaderPart.all,
+    this.footer,
   });
 
+  /// Passed on to the hero's progress card.
+  final Widget? footer;
+
+  /// Which half to build: the hero, the filters, or both.
+  final ExpressHeaderPart part;
   final List<Habit> habits;
   final int done;
   final int total;
@@ -356,6 +368,9 @@ class ExpressTodayHeader extends StatelessWidget {
   final VoidCallback onFilter;
   final bool allDone;
 
+  bool get _top => part != ExpressHeaderPart.filters;
+  bool get _filters => part != ExpressHeaderPart.top;
+
   @override
   Widget build(BuildContext context) =>
       TodayHeaderSwitch(wide: _wide(context), narrow: _narrow(context));
@@ -364,14 +379,19 @@ class ExpressTodayHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ExpressTodayHero(
-          habits: habits,
-          done: done,
-          total: total,
-          ratio: ratio,
-          showProgress: showProgress,
-        ),
+        if (_top)
+          ExpressTodayHero(
+            habits: habits,
+            done: done,
+            total: total,
+            ratio: ratio,
+            showProgress: showProgress,
+            footer: footer,
+          ),
+        if (_top && _filters) ...[
         const SizedBox(height: 18),
+        ],
+        if (_filters) ...[
         Row(
           children: [
             if (showModes) ...[
@@ -423,6 +443,7 @@ class ExpressTodayHeader extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         if (allDone) const TodayAllDone(),
+        ],
       ],
     );
   }
@@ -431,15 +452,18 @@ class ExpressTodayHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ExpressTodayHero(
-          habits: habits,
-          done: done,
-          total: total,
-          ratio: ratio,
-          showProgress: showProgress,
-        ),
+        if (_top)
+          ExpressTodayHero(
+            habits: habits,
+            done: done,
+            total: total,
+            ratio: ratio,
+            showProgress: showProgress,
+            footer: footer,
+          ),
+        if (_top && _filters) const SizedBox(height: 18),
+        if (_filters) ...[
         if (showModes) ...[
-          const SizedBox(height: 18),
           ExpressTabs(
             labels: [
               context.l10n.week,
@@ -485,7 +509,10 @@ class ExpressTodayHeader extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         if (allDone) const TodayAllDone(),
+        ],
       ],
     );
   }
 }
+
+enum ExpressHeaderPart { all, top, filters }

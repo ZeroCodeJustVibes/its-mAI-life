@@ -191,9 +191,19 @@ class WorkoutsController extends ChangeNotifier {
         await habits.extendStart(h.id, first.atMidnight);
       }
     }
-    final known = {for (final w in _workouts) w.healthId};
+    final known = {
+      for (final w in _workouts)
+        if (w.healthId.isNotEmpty) w.healthId: w,
+    };
     for (final s in sessions) {
-      if (s.id.isEmpty || known.contains(s.id)) continue;
+      if (s.id.isEmpty) continue;
+      if (known[s.id] case final old?) {
+        // Watches often write the session first and its distance and heart
+        // rate later: fill in what was missing on the first import.
+        final filled = enrichFromHealth(old, s);
+        if (filled != null) await save(filled, habits);
+        continue;
+      }
       if (_overlapsOwn(s)) continue;
       final sport = Sport.fromHealthType(s.type);
       await save(
@@ -210,12 +220,50 @@ class WorkoutsController extends ChangeNotifier {
           kcal: s.kcal != null && s.kcal! > 0 ? s.kcal : null,
           avgHr: s.avgHr,
           maxHr: s.maxHr,
+          elevation: _positive(s.elevation),
+          laps: s.laps != null && s.laps! > 0 ? s.laps : null,
         ),
         habits,
       );
       _lastImported++;
     }
     if (force) await backfill(habits);
+  }
+
+  static double? _positive(double? v) => v != null && v > 0 ? v : null;
+
+  /// [old], an imported workout, with what [s] now knows and it lacked: the
+  /// sport, title, distance, energy, steps, heart rate, climb and laps. Null
+  /// when nothing changes. What the user typed in stays.
+  static Workout? enrichFromHealth(Workout old, ExerciseSession s) {
+    if (old.source != WorkoutSource.health) return null;
+    final sport = Sport.fromHealthType(s.type);
+    final next = old.copyWith(
+      sport: old.sport == Sport.other ? sport : null,
+      title: old.title.isEmpty && s.title.isNotEmpty ? s.title : null,
+      duration: old.duration == Duration.zero && s.duration > Duration.zero
+          ? s.duration
+          : null,
+      meters: old.meters == null ? _positive(s.meters) : null,
+      kcal: old.kcal == null ? _positive(s.kcal) : null,
+      steps: old.steps == null && (s.steps ?? 0) > 0 ? s.steps : null,
+      avgHr: old.avgHr ?? s.avgHr,
+      maxHr: old.maxHr ?? s.maxHr,
+      elevation: old.elevation == null ? _positive(s.elevation) : null,
+      laps: old.laps == null && (s.laps ?? 0) > 0 ? s.laps : null,
+    );
+    return next.sport == old.sport &&
+            next.title == old.title &&
+            next.duration == old.duration &&
+            next.meters == old.meters &&
+            next.kcal == old.kcal &&
+            next.steps == old.steps &&
+            next.avgHr == old.avgHr &&
+            next.maxHr == old.maxHr &&
+            next.elevation == old.elevation &&
+            next.laps == old.laps
+        ? null
+        : next;
   }
 
   /// A workout recorded in the app that the watch also recorded: keep ours.

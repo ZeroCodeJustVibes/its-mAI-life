@@ -113,6 +113,8 @@ class ExerciseSession {
     this.steps,
     this.avgHr,
     this.maxHr,
+    this.elevation,
+    this.laps,
   });
 
   final String id;
@@ -128,6 +130,8 @@ class ExerciseSession {
   final int? steps;
   final int? avgHr;
   final int? maxHr;
+  final double? elevation;
+  final int? laps;
 
   Duration get duration => end.difference(start);
 
@@ -146,6 +150,8 @@ class ExerciseSession {
       steps: (map['steps'] as num?)?.toInt(),
       avgHr: (map['avgHr'] as num?)?.toInt(),
       maxHr: (map['maxHr'] as num?)?.toInt(),
+      elevation: (map['elevation'] as num?)?.toDouble(),
+      laps: (map['laps'] as num?)?.toInt(),
     );
   }
 }

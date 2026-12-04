@@ -583,17 +583,92 @@ class _ActionButton extends StatelessWidget {
             );
           case QuantKind.generic:
             final color = progress.solidColor(habit.color.shownIn(context));
-            return _ArtButton(
-              size: const Size(36, 36),
-              painter: (t) => DialPainter(fill: t, color: color),
-              color: color,
+            return _AmountButton(
+              color: habit.color.shownIn(context),
+              fill: color,
               ratio: ratio.clamp(0.0, 1.0),
-              done: false,
+              circle: circle,
               onTap: addProgress,
               onLongPress: addCustom,
             );
         }
     }
+  }
+}
+
+/// An amount habit's button: the same tile as the check button, filling
+/// from the bottom as the day's amount grows, with a plus to add more.
+class _AmountButton extends StatelessWidget {
+  const _AmountButton({
+    required this.color,
+    required this.fill,
+    required this.ratio,
+    required this.circle,
+    required this.onTap,
+    this.onLongPress,
+  });
+
+  final Color color;
+  final Color fill;
+  final double ratio;
+  final bool circle;
+  final VoidCallback onTap;
+  final VoidCallback? onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(circle ? 22 : 14);
+    return GestureDetector(
+      onTap: onTap,
+      onLongPress: onLongPress,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: ratio),
+        duration: const Duration(milliseconds: 700),
+        curve: Curves.easeOutCubic,
+        builder: (context, t, _) {
+          final full = t >= 1;
+          return Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.14),
+              borderRadius: radius,
+              border: full
+                  ? null
+                  : Border.all(
+                      color: color.withValues(alpha: 0.5),
+                      width: 1.6,
+                    ),
+            ),
+            child: ClipRRect(
+              borderRadius: radius,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: FractionallySizedBox(
+                      heightFactor: t,
+                      widthFactor: 1,
+                      child: ColoredBox(
+                        color: full ? fill : fill.withValues(alpha: 0.55),
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    full ? LucideIcons.check : LucideIcons.plus,
+                    size: 22,
+                    color: full || t > 0.5
+                        ? fill.ink
+                        : color.withValues(alpha: 0.75),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 }
 

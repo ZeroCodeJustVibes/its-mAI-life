@@ -52,6 +52,7 @@ import 'package:its_mai_life/features/habits/widgets/habit_heatmap.dart';
 import 'package:its_mai_life/features/habits/widgets/minimal_habit_list.dart';
 import 'package:its_mai_life/features/habits/widgets/slot_transition.dart';
 import 'package:its_mai_life/features/habits/widgets/today_progress.dart';
+import 'package:its_mai_life/features/today/today_agenda.dart';
 import 'package:its_mai_life/features/habits/widgets/today_tiles.dart';
 import 'package:its_mai_life/features/habits/widgets/focus_only_dialog.dart';
 import 'package:its_mai_life/features/habits/widgets/unscheduled_day_dialog.dart';
@@ -761,65 +762,106 @@ class _HomePageState extends State<HomePage> with ShortcutHost {
                   hidingDone && visible.isEmpty && filtered.isNotEmpty;
               void openFilter() => _openFilter(settings);
 
-              final header = _reordering
+              final filtering = todayFiltered(settings) || _search.isNotEmpty;
+              // Today's agenda joins the date and progress card.
+              final agendaInCard = !_reordering &&
+                  !minimal &&
+                  settings.showTodayProgress;
+              final progress = TodayProgress(
+                done: done,
+                total: total,
+                ratio: ratio,
+                footer: agendaInCard
+                    ? const TodayAgenda(embedded: true)
+                    : null,
+              );
+              final showModes = settings.cardActivity && settings.viewSwitcher;
+              ExpressTodayHeader expressPart(ExpressHeaderPart part) =>
+                  ExpressTodayHeader(
+                    part: part,
+                    footer: agendaInCard && part == ExpressHeaderPart.top
+                        ? const TodayAgenda(embedded: true)
+                        : null,
+                    habits: counted,
+                    done: done,
+                    total: total,
+                    ratio: ratio,
+                    showProgress: settings.showTodayProgress,
+                    mode: _mode,
+                    onMode: _changeMode,
+                    showModes: showModes,
+                    categories: categories,
+                    category: _category,
+                    onCategory: _pickCategory,
+                    filtered: filtering,
+                    onFilter: openFilter,
+                    allDone: allDone,
+                  );
+
+              final Widget top = _reordering
                   ? _ReorderBanner(text: context.l10n.reorder_hint)
                   : express
-                  ? ExpressTodayHeader(
-                      habits: counted,
-                      done: done,
-                      total: total,
-                      ratio: ratio,
-                      showProgress: settings.showTodayProgress,
-                      mode: _mode,
-                      onMode: _changeMode,
-                      showModes:
-                          settings.cardActivity && settings.viewSwitcher,
-                      categories: categories,
-                      category: _category,
-                      onCategory: _pickCategory,
-                      filtered: todayFiltered(settings) || _search.isNotEmpty,
-                      onFilter: openFilter,
-                      allDone: allDone,
-                    )
+                  ? expressPart(ExpressHeaderPart.top)
+                  : minimal
+                  ? const SizedBox.shrink()
+                  : TodayHeaderSwitch(
+                      wide: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const DailyQuote(),
+                          const SizedBox(height: 12),
+                          if (settings.showTodayProgress) ...[
+                            IntrinsicHeight(
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Expanded(flex: 3, child: progress),
+                                  if (settings.focusEnabled) ...[
+                                    const SizedBox(width: 12),
+                                    const Expanded(
+                                      flex: 2,
+                                      child: FocusTodayTile(),
+                                    ),
+                                  ],
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    flex: 2,
+                                    child: PerfectStreakTile(habits: all),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                        ],
+                      ),
+                      narrow: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const DailyQuote(),
+                          const SizedBox(height: 8),
+                          if (settings.showTodayProgress) ...[
+                            progress,
+                            const SizedBox(height: 12),
+                          ],
+                        ],
+                      ),
+                    );
+
+              final Widget filters = _reordering
+                  ? const SizedBox.shrink()
+                  : express
+                  ? expressPart(ExpressHeaderPart.filters)
                   : TodayHeaderSwitch(
                       wide: minimal
                           ? null
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const DailyQuote(),
-                                const SizedBox(height: 12),
-                                if (settings.showTodayProgress) ...[
-                                  IntrinsicHeight(
-                                    child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                                      children: [
-                                        Expanded(
-                                          flex: 3,
-                                          child: TodayProgress(
-                                            done: done,
-                                            total: total,
-                                            ratio: ratio,
-                                          ),
-                                        ),
-                                        if (settings.focusEnabled) ...[
-                                          const SizedBox(width: 12),
-                                          const Expanded(flex: 2, child: FocusTodayTile()),
-                                        ],
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          flex: 2,
-                                          child: PerfectStreakTile(habits: all),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(height: 18),
-                                ],
+                                const SizedBox(height: 6),
                                 Row(
                                   children: [
-                                    if (settings.cardActivity &&
-                                        settings.viewSwitcher) ...[
+                                    if (showModes) ...[
                                       SizedBox(
                                         width: 380,
                                         child: _ViewSelector(
@@ -834,8 +876,7 @@ class _HomePageState extends State<HomePage> with ShortcutHost {
                                         categories: categories,
                                         selected: _category,
                                         onSelected: _pickCategory,
-                                        filtered: todayFiltered(settings) ||
-                                            _search.isNotEmpty,
+                                        filtered: filtering,
                                         onFilter: openFilter,
                                       ),
                                     ),
@@ -846,32 +887,26 @@ class _HomePageState extends State<HomePage> with ShortcutHost {
                               ],
                             ),
                       narrow: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (!minimal) const DailyQuote(),
-                        if (!minimal) const SizedBox(height: 8),
-                        if (!minimal && settings.showTodayProgress)
-                          TodayProgress(done: done, total: total, ratio: ratio),
-                        if (!minimal &&
-                            settings.cardActivity &&
-                            settings.viewSwitcher) ...[
-                          SizedBox(height: settings.showTodayProgress ? 20 : 6),
-                          _ViewSelector(mode: _mode, onChanged: _changeMode),
-                        ],
-                        if (!minimal || categories.isNotEmpty) ...[
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (!minimal && showModes) ...[
+                            const SizedBox(height: 6),
+                            _ViewSelector(mode: _mode, onChanged: _changeMode),
+                          ],
+                          if (!minimal || categories.isNotEmpty) ...[
+                            const SizedBox(height: 14),
+                            _CategoryBar(
+                              categories: categories,
+                              selected: _category,
+                              onSelected: _pickCategory,
+                              filtered: filtering,
+                              onFilter: minimal ? null : openFilter,
+                            ),
+                          ],
                           const SizedBox(height: 14),
-                          _CategoryBar(
-                            categories: categories,
-                            selected: _category,
-                            onSelected: _pickCategory,
-                            filtered: todayFiltered(settings) || _search.isNotEmpty,
-                            onFilter: minimal ? null : openFilter,
-                          ),
+                          if (allDone) const TodayAllDone(),
                         ],
-                        const SizedBox(height: 14),
-                        if (allDone) const TodayAllDone(),
-                      ],
-                    ),
+                      ),
                     );
 
               final strip = settings.todayWeekStrip && !_reordering
@@ -884,12 +919,15 @@ class _HomePageState extends State<HomePage> with ShortcutHost {
                       ),
                     )
                   : null;
+              // Progress and agenda, the day's cards and smart views, then
+              // the view and filters right above the habits.
               final headed = Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (strip != null) strip,
-                  header,
-                  if (!_reordering) const TodayLife(),
+                  top,
+                  if (!_reordering) TodayLife(agenda: !agendaInCard),
+                  filters,
                 ],
               );
 

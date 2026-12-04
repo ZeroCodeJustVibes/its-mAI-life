@@ -20,6 +20,8 @@ import 'package:its_mai_life/features/special/state/workout_recorder.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/special/widgets/special_card.dart';
 import 'package:its_mai_life/features/special/widgets/workout_format.dart';
+import 'package:its_mai_life/services/health_connect.dart';
+import 'package:its_mai_life/services/health_steps.dart';
 
 class WorkoutCard extends StatefulWidget {
   const WorkoutCard({super.key, required this.habit});
@@ -326,6 +328,12 @@ Future<void> importWorkouts(BuildContext context) async {
   final habits = context.read<HabitsController>();
   final messenger = ScaffoldMessenger.maybeOf(context);
   final text = context.l10n.workout_imported;
+  // Asks only for what is missing, such as heart rate for workouts
+  // connected before it was part of the request.
+  if (await HealthConnect.access([HealthKind.exercise]) ==
+      HealthAccess.granted) {
+    await HealthConnect.request([HealthKind.exercise]);
+  }
   final count = await workouts.importFromHealth(habits);
   if (count > 0) {
     messenger?.showSnackBar(SnackBar(content: Text(text(count))));

@@ -3747,5 +3747,93 @@
         "type": "int"
       }
     }
+  },
+  "smart_views": "Smart views",
+  "smart_views_done": "{done} of {total} done today",
+  "@smart_views_done": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "recap_title": "Monthly recaps",
+  "recap_so_far_short": "Now",
+  "recap_so_far": "Your {month} so far",
+  "@recap_so_far": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recap_your_month": "Your {month}",
+  "@recap_your_month": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recap_in_review": "in review",
+  "recap_checkins": "check-ins",
+  "recap_active_days": "active days",
+  "recap_perfect_days": "perfect days",
+  "recap_frequent": "Kept up often",
+  "recap_days": "{count, plural, =1{day} other{days}}",
+  "@recap_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recap_best_run": "{count, plural, =1{Longest run: 1 day} other{Longest run: {count} days}}",
+  "@recap_best_run": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recap_total": "{amount} in total",
+  "@recap_total": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "recap_change": "{change} days vs {month}",
+  "@recap_change": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recap_same": "As many days as in {month}",
+  "@recap_same": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recap_most_kept": "Kept up most",
+  "recap_best_day": "Your strongest day",
+  "recap_next": "On to {month}!",
+  "@recap_next": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
   }
 }

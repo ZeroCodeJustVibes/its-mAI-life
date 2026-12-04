@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -26,6 +27,22 @@ import 'package:uuid/uuid.dart';
 class HabitsController extends ChangeNotifier {
   HabitsController() {
     _habits = LocalStore.readHabits();
+    _nameCategoriesById();
+  }
+
+  /// Early check-in templates saved the category's id, not its name, so
+  /// Today showed the raw id as a filter chip. Swaps it for the name.
+  void _nameCategoriesById() {
+    final names = {
+      for (final c in LocalStore.readCategories()) c.id: c.name,
+    };
+    for (final habit in _habits.values.toList()) {
+      final name = names[habit.category];
+      if (name == null || name == habit.category) continue;
+      final fixed = habit.copyWith(category: name);
+      _habits[habit.id] = fixed;
+      unawaited(LocalStore.writeHabit(fixed));
+    }
   }
 
   final _uuid = const Uuid();

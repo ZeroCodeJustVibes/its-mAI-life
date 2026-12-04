@@ -89,6 +89,11 @@ void main() {
       testHabit(id: 'read', name: 'Read', order: 2),
     ]);
     await pumpScreen(tester, const HomePage());
+    // Folded into Smart views until opened.
+    expect(find.byType(WorkoutCard), findsNothing);
+    expect(find.text('0 of 2 done today'), findsOneWidget);
+    await tester.tap(find.text('Smart views'));
+    await tester.pumpAndSettle();
     expect(find.byType(WorkoutCard), findsOneWidget);
     expect(find.byType(SleepCard), findsOneWidget);
     expect(find.text('0 of 3 this week'), findsOneWidget);
@@ -104,7 +109,11 @@ void main() {
   testWidgets('recommended habits create smart habits from the profile', (
     tester,
   ) async {
-    await pumpScreen(tester, const HomePage());
+    await pumpScreen(
+      tester,
+      const HomePage(),
+      settings: const {'smartViewsOpen': true},
+    );
     await tester.tap(find.text('Recommended habits').first);
     await tester.pumpAndSettle();
     expect(find.text('Add 4'), findsOneWidget);

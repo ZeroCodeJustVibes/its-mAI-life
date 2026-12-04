@@ -14,7 +14,10 @@ import 'package:its_mai_life/features/todos/data/todo.dart';
 import 'package:its_mai_life/features/todos/state/todos_controller.dart';
 
 class TodayAgenda extends StatelessWidget {
-  const TodayAgenda({super.key});
+  const TodayAgenda({super.key, this.embedded = false});
+
+  /// Shown inside the day's progress card: no card or heading of its own.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -35,14 +38,10 @@ class TodayAgenda extends StatelessWidget {
 
     Widget badge(String text, Color color) => agendaBadge(text, color);
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-        child: Column(
+    final rows = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
+            if (!embedded) Row(
               children: [
                 Icon(LucideIcons.calendarDays, size: 18, color: scheme.primary),
                 const SizedBox(width: 8),
@@ -104,7 +103,25 @@ class TodayAgenda extends StatelessWidget {
                 onChanged: (_) => todos.toggle(t.id),
               ),
           ],
+        );
+    if (embedded) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Divider(height: 1, color: scheme.outlineVariant.withValues(alpha: 0.4)),
+            const SizedBox(height: 4),
+            rows,
+          ],
         ),
+      );
+    }
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+        child: rows,
       ),
     );
   }

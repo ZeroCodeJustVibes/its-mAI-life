@@ -230,7 +230,11 @@ void main() {
   testWidgets('the smart card shows on Today with the recommended tier',
       (tester) async {
     await seedHabits(tester, [_checkin()]);
-    await pumpScreen(tester, const HomePage());
+    await pumpScreen(
+      tester,
+      const HomePage(),
+      settings: const {'smartViewsOpen': true},
+    );
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Start Focus check'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));

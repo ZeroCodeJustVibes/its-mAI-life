@@ -19,6 +19,7 @@ import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/habits/widgets/saved_money.dart';
 import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 import 'package:its_mai_life/features/statistics/data/habit_stats.dart';
+import 'package:its_mai_life/features/statistics/widgets/monthly_recaps.dart';
 import 'package:its_mai_life/features/statistics/pages/express_statistics_page.dart';
 import 'package:its_mai_life/features/statistics/pages/minimal_statistics_page.dart';
 import 'package:its_mai_life/features/statistics/widgets/consistency_period.dart';
@@ -124,6 +125,8 @@ class _StatisticsPageState extends State<StatisticsPage> {
             ),
             children: spanned(context, [
               const MotivationBanner(),
+              MonthlyRecaps(habits: all),
+              const SizedBox(height: 16),
               HabitFilter(
                 habits: all,
                 selected: _habitId,

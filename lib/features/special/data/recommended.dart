@@ -344,7 +344,7 @@ class RecommendedHabit {
           kind: HabitKind.quantitative,
           target: 1,
           anyAmount: true,
-          category: category.id,
+          category: category.name,
           reminders: checkinReminders(
             blank,
             on: true,

@@ -13,7 +13,11 @@ class TodayProgress extends StatefulWidget {
     required this.done,
     required this.total,
     required this.ratio,
+    this.footer,
   });
+
+  /// Shown under the progress inside the same card, e.g. today's agenda.
+  final Widget? footer;
 
   final int done;
   final int total;
@@ -93,7 +97,10 @@ class _TodayProgressState extends State<TodayProgress>
     return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+        Row(
           children: [
             Expanded(
               child: Column(
@@ -154,6 +161,9 @@ class _TodayProgressState extends State<TodayProgress>
                 },
               ),
             ),
+          ],
+        ),
+            ?widget.footer,
           ],
         ),
       ),

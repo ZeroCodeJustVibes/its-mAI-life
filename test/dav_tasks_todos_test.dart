@@ -103,7 +103,7 @@ void main() {
     await pumpScreen(
       tester,
       const HomePage(),
-      settings: {AgendaController.storeKey: _agenda},
+      settings: {AgendaController.storeKey: _agenda, 'smartViewsOpen': true},
     );
     final ctx = tester.element(find.byType(HomePage));
     final habits = Provider.of<HabitsController>(ctx, listen: false);

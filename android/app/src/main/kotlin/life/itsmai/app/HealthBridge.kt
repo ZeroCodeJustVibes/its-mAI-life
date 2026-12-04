@@ -14,6 +14,7 @@ import android.health.connect.ReadRecordsResponse
 import android.health.connect.datatypes.ActiveCaloriesBurnedRecord
 import android.health.connect.datatypes.AggregationType
 import android.health.connect.datatypes.DistanceRecord
+import android.health.connect.datatypes.ElevationGainedRecord
 import android.health.connect.datatypes.ExerciseSessionRecord
 import android.health.connect.datatypes.HeartRateRecord
 import android.health.connect.datatypes.RestingHeartRateRecord
@@ -42,7 +43,7 @@ object HealthBridge {
                 return@setMethodCallHandler
             }
             when (call.method) {
-                "status" -> result.success(status(activity, kindsOf(call.argument<List<String>>("kinds"))))
+                "status" -> result.success(status(activity, kindsOf(call.argument<List<String>>("kinds"), extras = false)))
                 "request" -> request(activity, kindsOf(call.argument<List<String>>("kinds")), result)
                 "openSettings" -> result.success(openSettings(activity))
                 "readSteps" -> readSteps(activity, call.argument<List<List<Number>>>("ranges").orEmpty(), result)
@@ -73,11 +74,19 @@ object HealthBridge {
 
     /// Permissions per data kind. Without kinds only steps are asked for, as
     /// in Streak.
+    /// [extras] adds what makes a kind richer but is not needed for it to
+    /// work: a workout's heart rate, steps and climb. Status leaves them out,
+    /// so a workout import granted before they were asked keeps running.
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-    private fun kindsOf(kinds: List<String>?): Array<String> {
+    private fun kindsOf(kinds: List<String>?, extras: Boolean = true): Array<String> {
         val list = kinds ?: listOf("steps")
         return list.flatMap { kind ->
-            when (kind) {
+            val more = if (extras && kind == "exercise") listOf(
+                HealthPermissions.READ_HEART_RATE,
+                HealthPermissions.READ_STEPS,
+                HealthPermissions.READ_ELEVATION_GAINED,
+            ) else emptyList()
+            more + when (kind) {
                 "steps" -> listOf(HealthPermissions.READ_STEPS)
                 "sleep" -> listOf(HealthPermissions.READ_SLEEP)
                 "heart" -> listOf(HealthPermissions.READ_HEART_RATE, HealthPermissions.READ_RESTING_HEART_RATE)
@@ -250,9 +259,11 @@ object HealthBridge {
                     "type" to r.exerciseType,
                     "title" to r.title?.toString(),
                     "source" to r.metadata.dataOrigin.packageName,
+                    "laps" to r.laps.size,
+                    "modified" to r.metadata.lastModifiedTime.toEpochMilli(),
                 )
             }
-            val perSession = 6
+            val perSession = 7
             val left = AtomicInteger(sessions.size * perSession)
             fun finish() {
                 if (left.decrementAndGet() == 0) result.success(out)
@@ -279,6 +290,12 @@ object HealthBridge {
                 opt(HealthPermissions.READ_ACTIVE_CALORIES_BURNED) {
                     aggregate(activity, manager, ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL, s, e) { v ->
                         map["activeKcal"] = v?.inCalories?.div(1000.0)
+                        finish()
+                    }
+                }
+                opt(HealthPermissions.READ_ELEVATION_GAINED) {
+                    aggregate(activity, manager, ElevationGainedRecord.ELEVATION_GAINED_TOTAL, s, e) { v ->
+                        map["elevation"] = v?.inMeters
                         finish()
                     }
                 }
