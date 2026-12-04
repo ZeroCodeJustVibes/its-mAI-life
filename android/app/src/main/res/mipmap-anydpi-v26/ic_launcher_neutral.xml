@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Green" variant: the exact default grid, recoloured green, same dark bg. -->
+<!-- "Green" variant: the wavy ring and spark in green, same dark bg. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
   <background android:drawable="@color/ic_launcher_background"/>
   <foreground>
