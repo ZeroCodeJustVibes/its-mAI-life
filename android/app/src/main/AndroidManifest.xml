@@ -22,6 +22,10 @@
     <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
     <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
     <uses-permission android:name="android.permission.health.READ_ELEVATION_GAINED" />
+    <!-- its mAI life: screen time for the Screen time smart habit. Granted
+         by the user in Settings > Usage access, never asked for silently. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
 
     <!-- Keeps a running focus session alive and visible while the app is in the
          background. Started only while a session is running, stopped with it. -->
@@ -335,5 +339,10 @@
         <!-- its mAI life: task apps DAVx5 syncs into. -->
         <provider android:authorities="org.dmfs.tasks" />
         <provider android:authorities="org.tasks.opentasks" />
+        <!-- its mAI life: app names in the screen time card. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 </manifest>

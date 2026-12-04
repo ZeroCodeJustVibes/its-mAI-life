@@ -1,6 +1,7 @@
 // its mAI life: fills the special Sleep and Resting-heart-rate habits from
 // Health Connect.
 // SPDX-License-Identifier: GPL-3.0-only
+import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
@@ -65,13 +66,18 @@ class HealthSync {
         await HealthConnect.access([HealthKind.heart]) ==
             HealthAccess.granted) {
       final values = <DateTime, double>{};
+      final heartDays = <String, HeartDay>{};
       for (var i = days - 1; i >= 0; i--) {
         final day = today.addDays(-i);
         final end = i == 0 ? DateTime.now() : day.addDays(1);
         final summary = await HealthConnect.heart(day, end);
         final bpm = summary?.resting ?? summary?.min;
         if (bpm != null && bpm > 0) values[day] = bpm.toDouble();
+        if (summary != null && !summary.isEmpty) {
+          heartDays[day.dayKey] = HeartDay.of(summary);
+        }
       }
+      await HeartDays.save(heartDays);
       for (final h in heart) {
         await log(h, values);
       }
@@ -100,5 +106,61 @@ class HealthSync {
       out[day] = (out[day] ?? 0) + s.asleep.inMinutes;
     }
     return out;
+  }
+}
+
+/// One day's heart rate: lowest, mean and highest, and resting.
+class HeartDay {
+  const HeartDay({this.min, this.avg, this.max, this.resting});
+
+  final int? min;
+  final int? avg;
+  final int? max;
+  final int? resting;
+
+  factory HeartDay.of(HeartSummary s) =>
+      HeartDay(min: s.min, avg: s.avg, max: s.max, resting: s.resting);
+
+  Map<String, int> toMap() => {
+        if (min != null) 'min': min!,
+        if (avg != null) 'avg': avg!,
+        if (max != null) 'max': max!,
+        if (resting != null) 'resting': resting!,
+      };
+
+  factory HeartDay.fromMap(Map<dynamic, dynamic> m) => HeartDay(
+        min: (m['min'] as num?)?.toInt(),
+        avg: (m['avg'] as num?)?.toInt(),
+        max: (m['max'] as num?)?.toInt(),
+        resting: (m['resting'] as num?)?.toInt(),
+      );
+}
+
+/// Daily heart rate summaries kept on the phone, the last [keep] days.
+class HeartDays {
+  const HeartDays._();
+
+  static const key = 'lifeHeartDays';
+  static const keep = 60;
+
+  static Map<String, HeartDay> all() {
+    final raw = LocalStore.setting<Map<dynamic, dynamic>>(key, const {});
+    return {
+      for (final e in raw.entries)
+        if (e.value is Map) '${e.key}': HeartDay.fromMap(e.value as Map),
+    };
+  }
+
+  static HeartDay? on(DateTime day) => all()[day.dayKey];
+
+  /// Merges [days] in and drops days older than [keep].
+  static Future<void> save(Map<String, HeartDay> days) async {
+    if (days.isEmpty) return;
+    final floor = AppClock.today().addDays(-keep).epochDay;
+    final merged = {...all(), ...days}
+      ..removeWhere((k, _) => dayKeyEpoch(k) < floor);
+    await LocalStore.writeSetting(key, {
+      for (final e in merged.entries) e.key: e.value.toMap(),
+    });
   }
 }

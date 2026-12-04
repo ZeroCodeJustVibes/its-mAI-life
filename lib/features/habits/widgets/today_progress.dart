@@ -6,6 +6,7 @@ import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/habits/widgets/today_intro.dart';
+import 'package:its_mai_life/features/weather/weather_widgets.dart';
 
 class TodayProgress extends StatefulWidget {
   const TodayProgress({
@@ -106,13 +107,20 @@ class _TodayProgressState extends State<TodayProgress>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    _today(context),
-                    style: TextStyle(
-                      color: context.tokens.muted,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  Wrap(
+                    spacing: 10,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        _today(context),
+                        style: TextStyle(
+                          color: context.tokens.muted,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const WeatherChip(),
+                    ],
                   ),
                   const SizedBox(height: 4),
                   Text(

@@ -34,6 +34,7 @@ class MainActivity : FlutterFragmentActivity() {
         HealthBridge.attach(this, MethodChannel(flutterEngine.dartExecutor.binaryMessenger, HealthBridge.CHANNEL))
         WorkoutBridge.attach(this, MethodChannel(flutterEngine.dartExecutor.binaryMessenger, WorkoutBridge.CHANNEL))
         DavBridge.attach(this, MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DavBridge.CHANNEL))
+        LifeBridge.attach(this, MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LifeBridge.CHANNEL))
         SoundBridge.attach(applicationContext, MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SoundBridge.CHANNEL))
         live = this
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName).apply {
@@ -127,6 +128,7 @@ class MainActivity : FlutterFragmentActivity() {
         if (HealthBridge.onPermissionResult(requestCode, grantResults)) return
         if (WorkoutBridge.onPermissionResult(requestCode, permissions, grantResults)) return
         if (DavBridge.onPermissionResult(requestCode, grantResults)) return
+        if (LifeBridge.onPermissionResult(requestCode, grantResults)) return
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 

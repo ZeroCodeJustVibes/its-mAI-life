@@ -10,6 +10,7 @@ import 'package:its_mai_life/features/profile/pages/profile_page.dart';
 import 'package:its_mai_life/features/special/pages/workouts_page.dart';
 import 'package:its_mai_life/features/special/widgets/recommended_sheet.dart';
 import 'package:its_mai_life/features/sync/pages/webdav_page.dart';
+import 'package:its_mai_life/features/weather/weather_widgets.dart';
 
 /// One row of the "Your life" settings group. Each app style (Classic,
 /// Minimal, Express, Neon) draws these with its own row widget.
@@ -58,6 +59,12 @@ List<LifeSettingsEntry> lifeSettingsEntries(BuildContext context) {
       title: l.day_cards_title,
       subtitle: l.day_cards_sub,
       page: () => const DayCardsPage(),
+    ),
+    (
+      icon: LucideIcons.cloudSun,
+      title: l.weather_title,
+      subtitle: l.weather_sub,
+      page: () => const WeatherPage(),
     ),
     (
       icon: LucideIcons.trophy,

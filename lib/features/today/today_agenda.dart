@@ -12,6 +12,7 @@ import 'package:its_mai_life/features/agenda/state/agenda_controller.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/todos/data/todo.dart';
 import 'package:its_mai_life/features/todos/state/todos_controller.dart';
+import 'package:its_mai_life/features/weather/weather_widgets.dart';
 
 class TodayAgenda extends StatelessWidget {
   const TodayAgenda({super.key, this.embedded = false});
@@ -52,6 +53,8 @@ class TodayAgenda extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
+                const Spacer(),
+                const WeatherChip(),
               ],
             ),
             if (events.isEmpty && tasks.isEmpty && local.isEmpty)

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_delete.dart';
 import 'package:its_mai_life/core/shortcuts/app_shortcuts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -266,6 +267,12 @@ class _HomePageState extends State<HomePage> with ShortcutHost {
             () => run(() => _confirmDelete(controller, habit)),
             true,
           ),
+          (
+            LucideIcons.trash2,
+            context.l10n.delete_forever,
+            () => run(() => deleteHabitForever(context, habit)),
+            true,
+          ),
         ];
 
         return SafeArea(
@@ -360,6 +367,8 @@ class _HomePageState extends State<HomePage> with ShortcutHost {
       message: context.l10n.archive_habit_body(habit.name),
       confirmLabel: context.l10n.archive,
       icon: LucideIcons.archive,
+      extraLabel: context.l10n.delete_forever,
+      onExtra: () => deleteHabitForever(context, habit),
     );
     if (confirmed == true) {
       await controller.archive(habit.id);

@@ -13,6 +13,7 @@ import 'package:its_mai_life/features/profile/widgets/health_history_sync.dart';
 import 'package:its_mai_life/features/special/pages/sleep_settings_page.dart';
 import 'package:its_mai_life/features/special/pages/workout_settings_page.dart';
 import 'package:its_mai_life/features/special/pages/workouts_page.dart';
+import 'package:its_mai_life/services/life_bridge.dart';
 
 typedef SmartAction = ({IconData icon, String label, VoidCallback onTap});
 
@@ -70,6 +71,13 @@ List<SmartAction> smartActions(BuildContext context, Habit habit) {
         icon: LucideIcons.slidersHorizontal,
         label: l.checkin_settings,
         onTap: () => AppNavigator.push(const CheckinSettingsPage()),
+      ),
+    ],
+    'screen' => [
+      (
+        icon: LucideIcons.shieldCheck,
+        label: l.screen_card_allow,
+        onTap: LifeBridge.openScreenAccess,
       ),
     ],
     _ => const [],

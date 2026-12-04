@@ -3835,5 +3835,87 @@
         "type": "String"
       }
     }
+  },
+  "heart_today": "Today",
+  "heart_min": "Min",
+  "heart_mean": "Mean",
+  "heart_max": "Max",
+  "heart_range_title": "Lowest, mean and highest per day",
+  "weather_title": "Weather",
+  "weather_sub": "A few words about today's weather on Today",
+  "weather_on": "Weather on Today",
+  "weather_on_sub": "Temperature, low and high, and the chance of rain next to the date",
+  "weather_place": "Place",
+  "weather_no_place": "Not set yet",
+  "weather_here": "Where I am",
+  "weather_use_location": "Use my location",
+  "weather_no_location": "No location. Allow it, or search for your town below.",
+  "weather_search": "Search a town",
+  "weather_privacy": "The forecast comes from Open-Meteo, without an account. Only the place, rounded to about a kilometre, is sent, at most once an hour.",
+  "weather_a11y": "Weather: {temp} degrees, low {low}, high {high}, {rain} percent chance of rain",
+  "@weather_a11y": {
+    "placeholders": {
+      "temp": {
+        "type": "int"
+      },
+      "low": {
+        "type": "int"
+      },
+      "high": {
+        "type": "int"
+      },
+      "rain": {
+        "type": "int"
+      }
+    }
+  },
+  "rec_screen": "Screen time",
+  "rec_screen_sub": "Stay under a daily limit, read from Digital Wellbeing",
+  "screen_card_no_access": "Needs usage access",
+  "screen_card_access_why": "Android keeps screen time behind \"Usage access\". Turn it on for its mAI life; the numbers stay on your phone.",
+  "screen_card_allow": "Open usage access",
+  "screen_card_today": "{time} today",
+  "screen_card_today_of": "{time} of {limit} today",
+  "screen_card_left": "{time} left",
+  "screen_card_over": "{time} over the limit",
+  "screen_card_hint": "Counted like Digital Wellbeing, without the home screen",
+  "screen_card_unlocks": "{count, plural, =1{Unlocked once today} other{Unlocked {count} times today}}",
+  "@screen_card_today": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@screen_card_today_of": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "@screen_card_left": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@screen_card_over": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@screen_card_unlocks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

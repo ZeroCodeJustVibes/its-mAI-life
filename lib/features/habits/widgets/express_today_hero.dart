@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:its_mai_life/features/weather/weather_widgets.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/express/express_motion.dart';
 import 'package:its_mai_life/core/express/express_surface.dart';
@@ -86,13 +87,20 @@ class ExpressTodayHero extends StatelessWidget {
                       color: scheme.onSurface,
                     ),
                   ),
-                  Text(
-                    _date(context),
-                    style: ExpressType.body.at(
-                      12,
-                      weight: 600,
-                      color: context.tokens.muted,
-                    ),
+                  Wrap(
+                    spacing: 10,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        _date(context),
+                        style: ExpressType.body.at(
+                          12,
+                          weight: 600,
+                          color: context.tokens.muted,
+                        ),
+                      ),
+                      const WeatherChip(fontSize: 12),
+                    ],
                   ),
                 ],
               ),

@@ -2,18 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_delete.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/extensions/inset_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
 import 'package:its_mai_life/core/icons/habit_glyph.dart';
 import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/core/utils/app_snackbar.dart';
-import 'package:its_mai_life/core/widgets/app_confirm_dialog.dart';
 import 'package:its_mai_life/core/widgets/app_empty_state.dart';
-import 'package:its_mai_life/features/focus/state/focus_controller.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
-import 'package:its_mai_life/features/habits/state/notes_controller.dart';
 import 'package:its_mai_life/core/express/express_page.dart';
 import 'package:its_mai_life/core/minimal/minimal_kit.dart';
 import 'package:its_mai_life/core/express/express_shapes.dart';
@@ -25,21 +23,8 @@ import 'package:its_mai_life/core/extensions/color_extensions.dart';
 class ArchivedHabitsPage extends StatelessWidget {
   const ArchivedHabitsPage({super.key});
 
-  Future<void> _deleteForever(BuildContext context, Habit habit) async {
-    final confirmed = await showAppConfirmDialog(
-      context,
-      title: context.l10n.delete_forever,
-      message: context.l10n.delete_forever_body(habit.name),
-      confirmLabel: context.l10n.delete,
-    );
-    if (confirmed != true || !context.mounted) return;
-    context.read<HabitsController>().remove(habit.id);
-    context.read<NotesController>().reload();
-    context.read<FocusController>().reload();
-    if (context.mounted) {
-      AppSnackbar.success(context, context.l10n.deleted_forever);
-    }
-  }
+  Future<void> _deleteForever(BuildContext context, Habit habit) =>
+      deleteHabitForever(context, habit);
 
   @override
   Widget build(BuildContext context) {

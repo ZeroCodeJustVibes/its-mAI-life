@@ -1,6 +1,7 @@
 // its mAI life: smart cards fed by Health Connect: steps and heart rate.
 // SPDX-License-Identifier: GPL-3.0-only
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
@@ -104,16 +105,35 @@ class _HeartCardState extends State<HeartCard> {
     final l = context.l10n;
     final habit = widget.habit;
     final today = AppClock.today();
-    final days = [
+    final resting = [
       for (var i = 13; i >= 0; i--) habit.amountOn(today.addDays(-i)) ?? 0,
     ];
-    final known = days.where((v) => v > 0).toList();
-    final now = days.last;
-    final week = days.sublist(7).where((v) => v > 0).toList();
+    final stored = HeartDays.all();
+    final ranges = [
+      for (var i = 13; i >= 0; i--) stored[today.addDays(-i).dayKey],
+    ];
+    final now = resting.last;
+    final week = resting.sublist(7).where((v) => v > 0).toList();
     final avg = week.isEmpty ? 0.0 : week.reduce((a, b) => a + b) / week.length;
+    final known = resting.where((v) => v > 0).toList();
     final lo = known.isEmpty ? 0.0 : known.reduce((a, b) => a < b ? a : b);
-    final hi = known.isEmpty ? 1.0 : known.reduce((a, b) => a > b ? a : b);
+    final hi = known.isEmpty ? 0.0 : known.reduce((a, b) => a > b ? a : b);
+    // The newest day with a min, mean and max, today if there is one.
+    var shown = -1;
+    for (var i = ranges.length - 1; i >= 0; i--) {
+      if (ranges[i]?.avg != null) {
+        shown = i;
+        break;
+      }
+    }
+    final day = shown < 0 ? null : ranges[shown];
     final muted = context.tokens.muted;
+    final locale = Localizations.localeOf(context).toString();
+    final dayLabel = shown == ranges.length - 1
+        ? l.heart_today
+        : shown < 0
+        ? ''
+        : DateFormat.MMMd(locale).format(today.addDays(shown - 13));
     return SpecialCard(
       habit: habit,
       icon: LucideIcons.heartPulse,
@@ -122,35 +142,52 @@ class _HeartCardState extends State<HeartCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (known.isNotEmpty)
-            SizedBox(
-              height: 36,
+          if (day != null) ...[
+            Padding(
+              padding: const EdgeInsets.only(right: 8, top: 4, bottom: 10),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  for (final v in days)
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: Container(
-                          height: v <= 0
-                              ? 3
-                              : 8 +
-                                    28 *
-                                        ((v - lo) /
-                                            ((hi - lo) == 0 ? 1 : hi - lo)),
-                          decoration: BoxDecoration(
-                            color: v <= 0
-                                ? muted.withValues(alpha: 0.25)
-                                : habit.color,
-                            borderRadius: BorderRadius.circular(3),
-                          ),
-                        ),
-                      ),
-                    ),
+                  _HeartStat(label: l.heart_min, value: day.min, color: habit.color),
+                  const SizedBox(width: 8),
+                  _HeartStat(label: l.heart_mean, value: day.avg, color: habit.color, strong: true),
+                  const SizedBox(width: 8),
+                  _HeartStat(label: l.heart_max, value: day.max, color: habit.color),
                 ],
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Row(
+                children: [
+                  Text(
+                    l.heart_range_title,
+                    style: TextStyle(fontSize: 12, color: muted),
+                  ),
+                  const Spacer(),
+                  Text(
+                    dayLabel,
+                    style: TextStyle(fontSize: 12, color: muted),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 6),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: SizedBox(
+                height: 64,
+                child: CustomPaint(
+                  painter: _HeartRangePainter(
+                    days: ranges,
+                    color: habit.color,
+                    track: muted.withValues(alpha: 0.25),
+                    highlight: shown,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+          ],
           Row(
             children: [
               Expanded(
@@ -177,4 +214,112 @@ class _HeartCardState extends State<HeartCard> {
       ),
     );
   }
+}
+
+class _HeartStat extends StatelessWidget {
+  const _HeartStat({
+    required this.label,
+    required this.value,
+    required this.color,
+    this.strong = false,
+  });
+
+  final String label;
+  final int? value;
+  final Color color;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: strong ? 0.2 : 0.1),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Column(
+            children: [
+              Text(
+                value == null ? '–' : '$value',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: strong ? color : null,
+                ),
+              ),
+              Text(
+                '$label · bpm',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 11, color: context.tokens.muted),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+/// Fourteen days of heart rate: a bar from the day's lowest to highest
+/// beat with a dot at the mean.
+class _HeartRangePainter extends CustomPainter {
+  _HeartRangePainter({
+    required this.days,
+    required this.color,
+    required this.track,
+    required this.highlight,
+  });
+
+  final List<HeartDay?> days;
+  final Color color;
+  final Color track;
+  final int highlight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final values = [
+      for (final d in days)
+        if (d != null) ...[?d.min, ?d.max, ?d.avg],
+    ];
+    if (values.isEmpty) return;
+    final lo = values.reduce((a, b) => a < b ? a : b).toDouble();
+    final hi = values.reduce((a, b) => a > b ? a : b).toDouble();
+    final span = (hi - lo) == 0 ? 1.0 : hi - lo;
+    double y(int v) => size.height - 4 - (v - lo) / span * (size.height - 8);
+    final step = size.width / days.length;
+    for (var i = 0; i < days.length; i++) {
+      final d = days[i];
+      final x = step * i + step / 2;
+      final min = d?.min;
+      final max = d?.max;
+      final mean = d?.avg;
+      if (min == null || max == null) {
+        canvas.drawCircle(
+          Offset(x, size.height - 4),
+          2,
+          Paint()..color = track,
+        );
+        continue;
+      }
+      final strong = i == highlight;
+      canvas.drawLine(
+        Offset(x, y(min)),
+        Offset(x, y(max)),
+        Paint()
+          ..color = color.withValues(alpha: strong ? 0.9 : 0.45)
+          ..strokeWidth = step * 0.42
+          ..strokeCap = StrokeCap.round,
+      );
+      if (mean != null) {
+        canvas.drawCircle(
+          Offset(x, y(mean)),
+          step * 0.17,
+          Paint()..color = strong ? Colors.white : color,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_HeartRangePainter old) =>
+      old.days != days || old.color != color || old.highlight != highlight;
 }

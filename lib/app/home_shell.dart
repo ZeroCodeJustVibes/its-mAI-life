@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import 'package:its_mai_life/services/screen_time_sync.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/app/classic_nav_bar.dart';
 import 'package:its_mai_life/core/express/express_nav.dart';
@@ -152,6 +153,7 @@ class _HomeShellState extends State<HomeShell>
     WidgetsBinding.instance.addPostFrameCallback((_) => _announceChances());
     unawaited(HealthSteps.sync(habits));
     unawaited(HealthSync.sync(habits));
+    unawaited(ScreenTimeSync.sync(habits));
     unawaited(context.read<WorkoutsController>().importFromHealth(habits));
     unawaited(context.read<AgendaController>().refresh(habits: habits));
     final settings = context.read<SettingsController>();
@@ -345,6 +347,7 @@ class _HomeShellState extends State<HomeShell>
         _announceChances();
         HomeWidgetService.sync(habits.asMap);
         unawaited(HealthSync.sync(habits));
+        unawaited(ScreenTimeSync.sync(habits));
         unawaited(workouts.importFromHealth(habits));
         unawaited(agenda.refresh(habits: habits));
         return HealthSteps.sync(habits);

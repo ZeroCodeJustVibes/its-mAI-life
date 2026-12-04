@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_delete.dart';
 import 'package:its_mai_life/core/shortcuts/app_shortcuts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -973,6 +974,12 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       message: context.l10n.archive_habit_body(widget.habit!.name),
       confirmLabel: context.l10n.archive,
       icon: LucideIcons.archive,
+      extraLabel: context.l10n.delete_forever,
+      onExtra: () async {
+        if (await deleteHabitForever(context, widget.habit!) && mounted) {
+          AppNavigator.pop(true);
+        }
+      },
     );
     if (confirmed == true && mounted) {
       await context.read<HabitsController>().archive(widget.habit!.id);

@@ -14,6 +14,7 @@ import 'package:its_mai_life/features/checkin/widgets/checkin_card.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/special/widgets/recommended_sheet.dart';
+import 'package:its_mai_life/features/special/widgets/screen_time_card.dart';
 import 'package:its_mai_life/features/special/widgets/sleep_card.dart';
 import 'package:its_mai_life/features/special/widgets/workout_card.dart';
 import 'package:its_mai_life/features/special/widgets/quick_cards.dart';
@@ -27,7 +28,7 @@ bool hasSmartCard(Habit h) =>
     ((h.special == 'workout' && h.kind == HabitKind.positive) ||
         (h.special == 'sleep' && h.kind == HabitKind.quantitative) ||
         (h.kind == HabitKind.quantitative &&
-            const {'tasks', 'steps', 'heart', 'checkin'}.contains(h.special)));
+            const {'tasks', 'steps', 'heart', 'checkin', 'screen'}.contains(h.special)));
 
 class TodayLife extends StatelessWidget {
   const TodayLife({super.key, this.agenda = true});
@@ -67,6 +68,7 @@ IconData smartIcon(Habit h) => switch (h.special) {
       'steps' => LucideIcons.footprints,
       'heart' => LucideIcons.heartPulse,
       'checkin' => LucideIcons.brain,
+      'screen' => LucideIcons.smartphone,
       _ => LucideIcons.moon,
     };
 
@@ -76,6 +78,7 @@ Widget smartCard(Habit h) => switch (h.special) {
       'steps' => StepsCard(key: ValueKey('p-${h.id}'), habit: h),
       'heart' => HeartCard(key: ValueKey('h-${h.id}'), habit: h),
       'checkin' => CheckinCard(key: ValueKey('c-${h.id}'), habit: h),
+      'screen' => ScreenTimeCard(key: ValueKey('st-${h.id}'), habit: h),
       _ => SleepCard(key: ValueKey('s-${h.id}'), habit: h),
     };
 
