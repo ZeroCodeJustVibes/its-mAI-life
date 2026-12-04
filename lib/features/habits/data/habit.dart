@@ -697,10 +697,11 @@ class Habit {
 
   /// Streaks of weekly/monthly habits and period goals count days. A
   /// limit counts the days since the last day that broke it (the day after
-  /// a slip is day 1 again). A target starts on the first day it was done
-  /// and keeps going until its rule is broken or can no longer be met:
-  /// the last 7/30 days held too few, or a calendar week/month ended (or
-  /// can no longer end) with too few. It starts again on the next day done.
+  /// a slip is day 1 again). A target with a rolling window only counts
+  /// while the last 7/30 days reach the rule, and then from the first day
+  /// done after the last break. A calendar week/month counts from a day
+  /// done while its period can still reach the rule, and breaks as soon as
+  /// it no longer can (at the latest when it ends with too few).
   bool get _countsDays =>
       hasPeriodGoal ||
       (kind != HabitKind.negative &&
@@ -740,52 +741,79 @@ class Habit {
               ? GoalPeriod.week
               : GoalPeriod.month);
     final span = period == GoalPeriod.week ? 7 : 30;
-    // Counting habits can only add one day at a time, so a calendar period
-    // is lost early once too few days are left; an amount goal is only
-    // judged when its period ends.
     final counts = !hasPeriodGoal;
-    bool done(DateTime d) =>
-        counts ? isCompletedOn(d) : (amountOn(d) ?? 0) > 0;
-    bool held(DateTime start, DateTime end) => counts
-        ? _countInRange(start, end) >= targetFrequency
-        : goalMetOn(end, whole: true);
-
-    DateTime? start;
-    for (var d = startedAt; !d.isAfter(today); d = d.addDays(1)) {
-      final isDone = done(d);
-      if (start == null) {
-        if (isDone) start = d;
-        onDay?.call(d, isDone ? 1 : 0);
-        continue;
-      }
-      // Today still has time unless it is already done.
-      final open = d == today && !isDone;
-      bool breaks;
-      if (rollingWindow) {
-        // Checked once a full window lies inside the run.
-        breaks = d.epochDay - start.epochDay + 1 >= span &&
-            !open &&
-            !held(d.addDays(1 - span), d);
-      } else {
-        // A calendar period counts if it began inside the run.
-        final (pStart, pEnd) = _calendarPeriod(d, period);
-        if (pStart.isBefore(start)) {
-          breaks = false;
-        } else if (counts) {
-          final left = pEnd.epochDay - d.epochDay + (open ? 1 : 0);
-          breaks = _countInRange(pStart, d) + left < targetFrequency;
-        } else {
-          breaks = d == pEnd && !open && !held(pStart, d);
-        }
-      }
-      if (breaks) {
-        best = math.max(best, d.epochDay - start.epochDay);
-        start = isDone ? d : null;
-      }
-      onDay?.call(d, start == null ? 0 : d.epochDay - start.epochDay + 1);
+    final first = startedAt.epochDay;
+    final days = today.epochDay - first + 1;
+    if (days <= 0) return (current: 0, best: 0);
+    // done[i]: day first + i was done (counting) or had an amount logged.
+    final done = List<bool>.generate(days, (i) {
+      final d = epochDayDate(first + i);
+      return counts ? isCompletedOn(d) : (amountOn(d) ?? 0) > 0;
+    });
+    // tally[i]: done days before index i, so a range sums in one step.
+    final tally = List<int>.filled(days + 1, 0);
+    for (var i = 0; i < days; i++) {
+      tally[i + 1] = tally[i] + (done[i] ? 1 : 0);
     }
-    final current =
-        start == null ? 0 : today.epochDay - start.epochDay + 1;
+    int doneIn(int from, int to) {
+      final a = math.max(from - first, 0);
+      final b = math.min(to - first, days - 1);
+      return b < a ? 0 : tally[b + 1] - tally[a];
+    }
+
+    int? firstDoneIn(int from, int to) {
+      for (var e = math.max(from, first); e <= to; e++) {
+        if (done[e - first]) return e;
+      }
+      return null;
+    }
+
+    int? start;
+    var breakDay = first - 1;
+    for (var e = first; e <= today.epochDay; e++) {
+      final d = epochDayDate(e);
+      final isDone = done[e - first];
+      // Today still has time unless it is already done.
+      final open = e == today.epochDay && !isDone;
+      final bool holds;
+      final bool met;
+      if (rollingWindow) {
+        // The rule holds while the last 7/30 days reached it.
+        final from = e - span + 1;
+        met = counts
+            ? doneIn(from, e) >= targetFrequency
+            : goalMetOn(d);
+        holds = met ||
+            (open &&
+                (counts ? doneIn(from, e) + 1 >= targetFrequency : true));
+      } else {
+        // A calendar week/month holds while it can still reach the rule.
+        final (pStart, pEnd) = _calendarPeriod(d, period);
+        if (counts) {
+          final left = pEnd.epochDay - e + (open ? 1 : 0);
+          holds = doneIn(pStart.epochDay, e) + left >= targetFrequency;
+        } else {
+          holds = e != pEnd.epochDay || open || goalMetOn(d, whole: true);
+        }
+        met = holds && isDone;
+      }
+      if (start == null) {
+        // A rolling rule starts once it is met, counted from the first day
+        // done after the last break; a calendar rule on a day done while
+        // its period can still make it.
+        if (met) {
+          start = rollingWindow
+              ? firstDoneIn(math.max(e - span + 1, breakDay + 1), e) ?? e
+              : e;
+        }
+      } else if (!holds) {
+        best = math.max(best, e - start);
+        start = null;
+        breakDay = e;
+      }
+      onDay?.call(d, start == null ? 0 : e - start + 1);
+    }
+    final current = start == null ? 0 : today.epochDay - start + 1;
     return (current: current, best: math.max(best, current));
   }
 

@@ -232,9 +232,11 @@ void main() {
   });
 
   test('a broken rolling frequency restarts on the next done day', () {
+    // 50 and 45 days ago never made four in any 30 days, so they never
+    // counted; the streak starts on the first of the four that did.
     final h = doIt([50, 45, 20, 15, 10, 5]);
     expect(h.currentStreak, 21);
-    expect(h.longestStreak, 29);
+    expect(h.longestStreak, 21);
   });
 
   test('a calendar month breaks once it can no longer reach the count', () {
@@ -258,5 +260,34 @@ void main() {
     final lost = lastEnd.addDays(-2);
     expect(h.longestStreak, agoOf(lastMonth) - agoOf(lost));
     expect(h.currentStreak, agoOf(thisMonth) + 1);
+  });
+
+  test('a rolling frequency never counts while the rule was not met', () {
+    // Twice in the last 30 days is not four: no streak at all.
+    expect(doIt([20, 19]).currentStreak, 0);
+    expect(doIt([20, 19]).longestStreak, 0);
+    // Four in a row 60 days ago held for 30 days, until the first dropped
+    // out of the window.
+    final old = doIt([60, 59, 58, 57]);
+    expect(old.currentStreak, 0);
+    expect(old.longestStreak, 30);
+    // Four in the last 30 days today: counted from the first of them.
+    expect(doIt([12, 8, 3, 0]).currentStreak, 13);
+  });
+
+  test('a calendar month that can no longer make it does not start', () {
+    final today = AppClock.today();
+    final lastEnd = DateTime(today.year, today.month, 0);
+    final h = testHabit(id: 'c', name: 'C', daysOld: 70).copyWith(
+      interval: HabitInterval.monthly,
+      targetFrequency: 4,
+      completions: {
+        for (final d in [lastEnd.addDays(-1), lastEnd])
+          d.dayKey: Completion(date: d.dayKey, count: 1),
+      },
+    );
+    // Done on the last two days of last month: that month could not reach
+    // four any more, so neither day started a streak.
+    expect(h.longestStreak, 0);
   });
 }

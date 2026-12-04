@@ -108,10 +108,11 @@ void main() {
           createdAt: sunday.addDays(-30),
         );
 
-    // Monday weeks split the two days: the run from Sunday ends a week
-    // later, when the week of the Monday can no longer reach two.
+    // Monday weeks split the two days: the Sunday ends a week that can no
+    // longer reach two, so the run starts on the Monday and ends on the
+    // next Sunday, when that week can no longer reach two either.
     Habit.weekStart = DateTime.monday;
-    expect(weekly().longestStreak, 7);
+    expect(weekly().longestStreak, 6);
     expect(weekly().currentStreak, 0);
 
     // Sunday weeks hold both: the next week, with nothing done, is lost
