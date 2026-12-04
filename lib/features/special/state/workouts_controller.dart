@@ -205,6 +205,13 @@ class WorkoutsController extends ChangeNotifier {
         continue;
       }
       if (_overlapsOwn(s)) continue;
+      // The same activity written by two apps, e.g. the watch's own app
+      // and Strava: keep the first, fill in what it lacks from the other.
+      if (duplicateOf(_workouts, s) case final twin?) {
+        final filled = enrichFromHealth(twin, s);
+        if (filled != null) await save(filled, habits);
+        continue;
+      }
       final sport = Sport.fromHealthType(s.type);
       await save(
         Workout(
@@ -214,6 +221,7 @@ class WorkoutsController extends ChangeNotifier {
           duration: s.duration,
           source: WorkoutSource.health,
           healthId: s.id,
+          app: s.source,
           title: s.title,
           meters: s.meters != null && s.meters! > 0 ? s.meters : null,
           steps: s.steps != null && s.steps! > 0 ? s.steps : null,
@@ -240,6 +248,9 @@ class WorkoutsController extends ChangeNotifier {
     final sport = Sport.fromHealthType(s.type);
     final next = old.copyWith(
       sport: old.sport == Sport.other ? sport : null,
+      app: old.app.isEmpty && old.healthId == s.id && s.source.isNotEmpty
+          ? s.source
+          : null,
       title: old.title.isEmpty && s.title.isNotEmpty ? s.title : null,
       duration: old.duration == Duration.zero && s.duration > Duration.zero
           ? s.duration
@@ -253,6 +264,7 @@ class WorkoutsController extends ChangeNotifier {
       laps: old.laps == null && (s.laps ?? 0) > 0 ? s.laps : null,
     );
     return next.sport == old.sport &&
+            next.app == old.app &&
             next.title == old.title &&
             next.duration == old.duration &&
             next.meters == old.meters &&
@@ -264,6 +276,25 @@ class WorkoutsController extends ChangeNotifier {
             next.laps == old.laps
         ? null
         : next;
+  }
+
+  /// An imported workout from another app that is the same activity as
+  /// [s]: the sports agree and the two overlap for most of the shorter one.
+  static Workout? duplicateOf(Iterable<Workout> workouts, ExerciseSession s) {
+    final sport = Sport.fromHealthType(s.type);
+    for (final w in workouts) {
+      if (w.source != WorkoutSource.health || w.healthId == s.id) continue;
+      if (w.sport != sport && w.sport != Sport.other && sport != Sport.other) {
+        continue;
+      }
+      final from = w.start.isAfter(s.start) ? w.start : s.start;
+      final to = w.end.isBefore(s.end) ? w.end : s.end;
+      final shared = to.difference(from);
+      final shorter = w.duration < s.duration ? w.duration : s.duration;
+      if (shorter <= Duration.zero || shared <= Duration.zero) continue;
+      if (shared.inSeconds >= shorter.inSeconds * 0.6) return w;
+    }
+    return null;
   }
 
   /// A workout recorded in the app that the watch also recorded: keep ours.

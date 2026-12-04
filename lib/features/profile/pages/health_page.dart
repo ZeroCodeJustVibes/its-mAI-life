@@ -147,6 +147,14 @@ class _HealthPageState extends State<HealthPage> {
                 onTap: () => pickHealthHistory(context),
               ),
             ),
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                leading: const Icon(LucideIcons.bike),
+                title: Text(l.health_strava),
+                subtitle: Text(l.health_strava_sub),
+              ),
+            ),
             const SizedBox(height: 16),
             SectionLabel(l.health_links),
             Padding(

@@ -1554,5 +1554,8 @@
   "screen_card_left": "Noch {time}",
   "screen_card_over": "{time} über dem Limit",
   "screen_card_hint": "Gezählt wie in Digital Wellbeing, ohne Startbildschirm",
-  "screen_card_unlocks": "{count, plural, =1{Heute einmal entsperrt} other{Heute {count}-mal entsperrt}}"
+  "screen_card_unlocks": "{count, plural, =1{Heute einmal entsperrt} other{Heute {count}-mal entsperrt}}",
+  "health_strava": "Workouts aus Strava",
+  "health_strava_sub": "Verbinde in den Strava-Einstellungen Health Connect und erlaube das Schreiben von Workouts. Deine Aktivitäten kommen dann mit Titel, Distanz und Herzfrequenz an. Schreibt die App deiner Uhr dieselbe Aktivität auch, zählt sie nur einmal.",
+  "workout_source_app": "Von {app} über Health Connect"
 }

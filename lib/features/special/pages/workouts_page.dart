@@ -131,6 +131,9 @@ class _SportGroup extends StatelessWidget {
                   DateFormat.yMMMEd().add_Hm().format(w.start),
                   if (w.kcal != null) '${w.kcal!.round()} kcal',
                   if (w.avgHr != null) 'Ø ${w.avgHr} bpm',
+                  if (workoutAppName(w.app) case final app
+                      when app.isNotEmpty)
+                    app,
                 ].join(' · '),
               ),
               trailing: w.source == WorkoutSource.health

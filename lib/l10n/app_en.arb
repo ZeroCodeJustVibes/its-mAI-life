@@ -2115,7 +2115,7 @@
   "health_steps_denied": "its mAI life can't read your steps without permission",
   "health_permission": "Permission",
   "health_unit_steps": "steps",
-  "health_intro": "Health Connect gathers data from your watch or band and other apps, for example Gadgetbridge (in versions that support it), Fitbit, Garmin Connect or Samsung Health. Each kind is only read after you allow it, and nothing leaves your phone.",
+  "health_intro": "Health Connect gathers data from your watch or band and other apps, for example Gadgetbridge (in versions that support it), Strava, Fitbit, Garmin Connect or Samsung Health. Each kind is only read after you allow it, and nothing leaves your phone.",
   "health_point_read": "It only reads steps. It never reads anything else and never writes to Health Connect.",
   "health_point_local": "Your health data stays on your phone. It is only sent anywhere if you turn on sync.",
   "health_point_off": "You can turn it off at any time, in the habit or in Health Connect.",
@@ -3911,6 +3911,16 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "health_strava": "Workouts from Strava",
+  "health_strava_sub": "In Strava's settings, connect Health Connect and let it write workouts. Your activities then come in with their title, distance and heart rate. When your watch's app writes the same activity too, it is only counted once.",
+  "workout_source_app": "From {app} via Health Connect",
+  "@workout_source_app": {
+    "placeholders": {
+      "app": {
+        "type": "String"
       }
     }
   }

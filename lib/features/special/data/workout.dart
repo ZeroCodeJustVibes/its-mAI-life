@@ -12,6 +12,7 @@ class Workout {
     required this.duration,
     this.source = WorkoutSource.manual,
     this.healthId = '',
+    this.app = '',
     this.title = '',
     this.meters,
     this.elevation,
@@ -35,6 +36,9 @@ class Workout {
 
   /// The Health Connect record this came from, so it is imported once.
   final String healthId;
+
+  /// The app that wrote it to Health Connect (a package name), e.g. Strava.
+  final String app;
   final String title;
   final double? meters;
   final double? elevation;
@@ -69,6 +73,7 @@ class Workout {
     DateTime? start,
     Duration? duration,
     WorkoutSource? source,
+    String? app,
     String? title,
     double? meters,
     double? elevation,
@@ -89,6 +94,7 @@ class Workout {
     duration: duration ?? this.duration,
     source: source ?? this.source,
     healthId: healthId,
+    app: app ?? this.app,
     title: title ?? this.title,
     meters: meters ?? this.meters,
     elevation: elevation ?? this.elevation,
@@ -112,6 +118,7 @@ class Workout {
     duration: duration,
     source: source,
     healthId: healthId,
+    app: app,
     title: title,
     meters: sport.has(SportMetric.distance) ? meters : null,
     elevation: sport.has(SportMetric.elevation) ? elevation : null,
@@ -134,6 +141,7 @@ class Workout {
     'seconds': duration.inSeconds,
     'source': source.name,
     if (healthId.isNotEmpty) 'healthId': healthId,
+    if (app.isNotEmpty) 'app': app,
     if (title.isNotEmpty) 'title': title,
     if (meters != null) 'meters': meters,
     if (elevation != null) 'elevation': elevation,
@@ -161,6 +169,7 @@ class Workout {
           WorkoutSource.values.asNameMap()[map['source']] ??
           WorkoutSource.manual,
       healthId: '${map['healthId'] ?? ''}',
+      app: '${map['app'] ?? ''}',
       title: '${map['title'] ?? ''}',
       meters: d(map['meters']),
       elevation: d(map['elevation']),
@@ -236,3 +245,26 @@ class WorkoutPrefs {
     },
   );
 }
+
+/// Names of apps that write workouts to Health Connect. Empty when unknown.
+String workoutAppName(String package) => switch (package) {
+  'com.strava' => 'Strava',
+  'com.garmin.android.apps.connectmobile' => 'Garmin Connect',
+  'com.google.android.apps.fitness' => 'Google Fit',
+  'com.samsung.android.app.health' ||
+  'com.sec.android.app.shealth' => 'Samsung Health',
+  'com.fitbit.FitbitMobile' => 'Fitbit',
+  'fi.polar.polarflow' => 'Polar Flow',
+  'com.stt.android.suunto' => 'Suunto',
+  'com.huawei.health' => 'Huawei Health',
+  'com.mi.health' || 'com.xiaomi.wearable' => 'Mi Fitness',
+  'com.huami.watch.hmwatchmanager' => 'Zepp',
+  'com.withings.wiscale2' => 'Withings',
+  'com.wahoofitness.fitness' => 'Wahoo',
+  'com.komoot.android' => 'komoot',
+  'com.nike.plusgps' => 'Nike Run Club',
+  'com.runtastic.android' => 'adidas Running',
+  'com.google.android.apps.fitness.wear' ||
+  'com.google.android.wearable.healthservices' => 'Pixel Watch',
+  _ => '',
+};

@@ -6,6 +6,7 @@
 // turns on a tracker that needs it.
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:its_mai_life/services/health_steps.dart';
 
@@ -167,7 +168,12 @@ class HealthConnect {
   static List<String> _names(Iterable<HealthKind> kinds) =>
       [for (final k in kinds) k.name];
 
+  /// Stands in for the platform's answer in tests.
+  @visibleForTesting
+  static HealthAccess? debugAccess;
+
   static Future<HealthAccess> access(Iterable<HealthKind> kinds) async {
+    if (debugAccess case final access?) return access;
     if (!Platform.isAndroid) return HealthAccess.unsupported;
     try {
       final status = await _channel
