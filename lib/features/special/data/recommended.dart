@@ -2,7 +2,11 @@
 // profile (sleep goal, step goal, water goal, workouts per week).
 // SPDX-License-Identifier: GPL-3.0-only
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/features/checkin/data/checkin_reminders.dart';
+import 'package:its_mai_life/features/habits/data/reminder.dart';
+import 'package:its_mai_life/features/habits/state/categories_controller.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/profile/data/user_profile.dart';
@@ -43,6 +47,7 @@ class RecommendedHabit {
       'heart' => l.rec_heart,
       'tasks' => l.agenda_task_habit_name,
       'mood' => l.rec_mood,
+      'checkin' => l.rec_checkin,
       _ => l.rec_tidy,
     };
   }
@@ -64,6 +69,7 @@ class RecommendedHabit {
       'heart' => l.rec_heart_sub,
       'tasks' => l.rec_tasks_sub,
       'mood' => l.rec_mood_sub,
+      'checkin' => l.rec_checkin_sub,
       _ => l.rec_tidy_sub,
     };
   }
@@ -99,6 +105,13 @@ class RecommendedHabit {
       color: 0xFF0A84FF,
       areas: {FocusArea.health},
       preselected: true,
+    ),
+    RecommendedHabit(
+      key: 'checkin',
+      icon: 'brain',
+      color: 0xFF7E57C2,
+      areas: {FocusArea.mind, FocusArea.sleep},
+      special: 'checkin',
     ),
     RecommendedHabit(
       key: 'mood',
@@ -215,15 +228,17 @@ class RecommendedHabit {
       bool anyAmount = false,
       double minimum = 0,
       int startMinute = -1,
+      String category = '',
+      List<Reminder> reminders = const [],
     }) => habits.create(
       name: name,
       icon: icon,
-      category: '',
+      category: category,
       description: description,
       color: color,
       interval: interval,
       targetFrequency: frequency,
-      reminders: const [],
+      reminders: reminders,
       kind: kind,
       perDayTarget: target,
       unitLabel: unit,
@@ -312,6 +327,33 @@ class RecommendedHabit {
         unit: l.tasks_unit,
         increment: 1,
       ),
+      'checkin' => () async {
+        final category = await context.read<CategoriesController>().create(
+          name: l.checkin_category,
+          color: Color(color),
+          icon: 'brain',
+        );
+        final blank = Habit(
+          id: '',
+          name: name,
+          color: Color(color),
+          order: 0,
+          createdAt: DateTime.now(),
+        );
+        await make(
+          kind: HabitKind.quantitative,
+          target: 1,
+          anyAmount: true,
+          category: category.id,
+          reminders: checkinReminders(
+            blank,
+            on: true,
+            wakeMinute: profile.wakeMinute,
+            main: l.checkin_remind_main,
+            fallback: l.checkin_remind_fallback,
+          ),
+        );
+      }(),
       'tidy' => make(
         startMinute: 20 * 60,
       ),

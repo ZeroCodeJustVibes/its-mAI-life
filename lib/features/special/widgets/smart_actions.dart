@@ -5,6 +5,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
 import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/features/agenda/pages/agenda_page.dart';
+import 'package:its_mai_life/features/checkin/pages/checkin_page.dart';
+import 'package:its_mai_life/features/checkin/pages/checkin_settings_page.dart';
+import 'package:its_mai_life/features/checkin/pages/checkin_stats_page.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/profile/widgets/health_history_sync.dart';
 import 'package:its_mai_life/features/special/pages/sleep_settings_page.dart';
@@ -50,6 +53,23 @@ List<SmartAction> smartActions(BuildContext context, Habit habit) {
         icon: LucideIcons.calendarSync,
         label: l.agenda_title,
         onTap: () => AppNavigator.push(const AgendaPage()),
+      ),
+    ],
+    'checkin' => [
+      (
+        icon: LucideIcons.play,
+        label: l.checkin_title,
+        onTap: () => AppNavigator.push(CheckinPage(habitId: habit.id)),
+      ),
+      (
+        icon: LucideIcons.chartLine,
+        label: l.checkin_card_trends,
+        onTap: () => AppNavigator.push(const CheckinStatsPage()),
+      ),
+      (
+        icon: LucideIcons.slidersHorizontal,
+        label: l.checkin_settings,
+        onTap: () => AppNavigator.push(const CheckinSettingsPage()),
       ),
     ],
     _ => const [],

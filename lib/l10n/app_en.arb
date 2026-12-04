@@ -3464,5 +3464,280 @@
       }
     }
   },
-  "heart_card_hint": "Comes from your watch or band via Health Connect"
+  "heart_card_hint": "Comes from your watch or band via Health Connect",
+  "kss_question": "How sleepy are you right now?",
+  "kss_hint": "Karolinska Sleepiness Scale: how you feel this minute, not overall.",
+  "kss_1": "Extremely alert",
+  "kss_2": "Very alert",
+  "kss_3": "Alert",
+  "kss_4": "Rather alert",
+  "kss_5": "Neither alert nor sleepy",
+  "kss_6": "Some signs of sleepiness",
+  "kss_7": "Sleepy, no effort to stay awake",
+  "kss_8": "Sleepy, some effort to stay awake",
+  "kss_9": "Very sleepy, fighting sleep",
+  "clarity_question": "How clear is your head?",
+  "clarity_hint": "Focus and distractibility right now.",
+  "clarity_1": "Foggy, can't hold a thought",
+  "clarity_2": "Scattered, easily pulled away",
+  "clarity_3": "Okay",
+  "clarity_4": "Clear",
+  "clarity_5": "Sharp, fully focused",
+  "checkin_back_to_kss": "Back (sleepiness {kss})",
+  "@checkin_back_to_kss": {
+    "placeholders": {
+      "kss": {
+        "type": "int"
+      }
+    }
+  },
+  "pvt_too_early": "Too early",
+  "pvt_hint": "Tap anywhere the moment the counter appears.",
+  "stroop_red": "Red",
+  "stroop_green": "Green",
+  "stroop_blue": "Blue",
+  "stroop_yellow": "Yellow",
+  "stroop_hint": "Tap the colour of the ink, not the word.",
+  "nback_hint": "Tap Match when the letter is the same as two letters before.",
+  "nback_match": "Match",
+  "checkin_title": "Morning check-in",
+  "checkin_pre_title": "Before you start",
+  "checkin_pre_caffeine": "No caffeine yet",
+  "checkin_pre_quiet": "Sitting, nothing else open",
+  "checkin_flagged_note": "It still saves, but marked: trends can leave it out.",
+  "checkin_today_done": "Done today: {tier}. Pick a longer one to add the missing tasks.",
+  "@checkin_today_done": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "checkin_tier_pulse": "Pulse",
+  "checkin_tier_focus": "Focus check",
+  "checkin_tier_audit": "Executive audit",
+  "checkin_tier_pulse_sub": "How sleepy, how clear · 15 s",
+  "checkin_tier_focus_sub": "Pulse + reaction test · 90 s",
+  "checkin_tier_audit_sub": "Pulse + reaction test + Stroop + 2-Back · 3 min",
+  "checkin_recommended": "Recommended",
+  "checkin_reason_short_sleep": "Short night ({duration})",
+  "@checkin_reason_short_sleep": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "checkin_reason_poor_sleep": "Restless night ({pct}% asleep)",
+  "@checkin_reason_poor_sleep": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "checkin_reason_trigger": "{name} last evening",
+  "@checkin_reason_trigger": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "checkin_reason_workout": "Late hard workout ({name})",
+  "@checkin_reason_workout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pvt_intro_title": "Reaction test",
+  "pvt_intro": "Tap the moment the counter appears. Don't guess: early taps count against you. Keep the phone flat and use the same finger every day.",
+  "stroop_intro_title": "Colour test",
+  "stroop_intro": "A colour word appears in some ink. Tap the button with the ink's colour, not the colour the word names. Fast, but right.",
+  "nback_intro_title": "2-Back",
+  "nback_intro": "Letters appear one by one. Tap Match when a letter is the same as the one two letters before it.",
+  "checkin_start": "Start",
+  "checkin_done_title": "Check-in saved",
+  "checkin_result_pulse": "Sleepiness {kss}/9 · clarity {clarity}/5",
+  "@checkin_result_pulse": {
+    "placeholders": {
+      "kss": {
+        "type": "int"
+      },
+      "clarity": {
+        "type": "int"
+      }
+    }
+  },
+  "checkin_result_pvt": "Reaction {median} ms · {lapses} lapses · {early} early taps",
+  "@checkin_result_pvt": {
+    "placeholders": {
+      "median": {
+        "type": "String"
+      },
+      "lapses": {
+        "type": "int"
+      },
+      "early": {
+        "type": "int"
+      }
+    }
+  },
+  "checkin_result_stroop": "Stroop {accuracy}% right · interference {delay} ms",
+  "@checkin_result_stroop": {
+    "placeholders": {
+      "accuracy": {
+        "type": "String"
+      },
+      "delay": {
+        "type": "String"
+      }
+    }
+  },
+  "checkin_result_nback": "2-Back {accuracy}% right",
+  "@checkin_result_nback": {
+    "placeholders": {
+      "accuracy": {
+        "type": "String"
+      }
+    }
+  },
+  "checkin_avg7": "Your 7-day average: {lapses} lapses, {median} ms",
+  "@checkin_avg7": {
+    "placeholders": {
+      "lapses": {
+        "type": "String"
+      },
+      "median": {
+        "type": "String"
+      }
+    }
+  },
+  "checkin_calibrating": "Calibrating: session {n} of {total}. Scores still improve from practice, so they stay out of your baseline.",
+  "@checkin_calibrating": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "checkin_add_focus": "Add the reaction test",
+  "checkin_add_audit": "Add Stroop and 2-Back",
+  "checkin_finish": "Done",
+  "checkin_card_sub": "Before coffee, at breakfast",
+  "checkin_card_start": "Start {tier}",
+  "@checkin_card_start": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "checkin_card_more": "Other tier",
+  "checkin_card_trends": "Trends",
+  "checkin_remind_main": "Breakfast check-in ☕✋ Before your coffee: 90 seconds, phone flat, nothing else open.",
+  "checkin_remind_escalated": "{reason}. Good morning for the 3-minute audit, before coffee.",
+  "@checkin_remind_escalated": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "checkin_remind_fallback": "Quick pulse? 15 seconds keeps your baseline: how sleepy, how clear.",
+  "checkin_stats_title": "Cognitive baseline",
+  "checkin_stats_trend": "7-day averages: how tired you feel vs how impaired you are",
+  "checkin_stats_kss": "Sleepiness (KSS)",
+  "checkin_stats_lapses": "Lapses (> 355 ms)",
+  "checkin_stats_median": "Median reaction (ms)",
+  "checkin_stats_corr": "What goes with it",
+  "checkin_stats_corr_hint": "Correlation r over your check-ins: +1 rises together, −1 moves opposite, near 0 no link. Shown from 7 days; it shows links, not causes.",
+  "checkin_stats_n": "{n} days",
+  "@checkin_stats_n": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "checkin_stats_few": "Not enough days yet",
+  "checkin_stats_empty": "No check-ins yet. Your trends start here.",
+  "checkin_corr_sleep": "Sleep last night",
+  "checkin_corr_water": "Water yesterday",
+  "checkin_corr_workout": "Workout minutes yesterday",
+  "checkin_corr_trigger": "{name} last evening",
+  "@checkin_corr_trigger": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "checkin_corr_kss": "Sleepiness you felt",
+  "checkin_corr_vs": "vs {metric}",
+  "@checkin_corr_vs": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
+  "checkin_export": "Export CSV",
+  "checkin_settings": "Check-in settings",
+  "checkin_set_lengths": "Task lengths",
+  "checkin_set_pvt_focus": "Reaction test in the Focus check",
+  "checkin_set_pvt_audit": "Reaction test in the Executive audit",
+  "checkin_set_stroop": "Stroop",
+  "checkin_set_nback": "2-Back",
+  "checkin_seconds": "{s} s",
+  "@checkin_seconds": {
+    "placeholders": {
+      "s": {
+        "type": "int"
+      }
+    }
+  },
+  "checkin_set_advice": "When to recommend the audit",
+  "checkin_set_sleep": "Short night below",
+  "checkin_set_eff": "Restless night below",
+  "checkin_set_eff_sub": "Share of time in bed asleep (Health Connect)",
+  "checkin_set_triggers": "Evening warning signs",
+  "checkin_set_triggers_sub": "Your habits that, logged the evening before, recommend the audit (drinks, late meal, …)",
+  "checkin_set_triggers_none": "None picked",
+  "checkin_set_trigger_hour": "Counts from",
+  "checkin_set_trigger_hour_sub": "For entries with a time; entries without one always count",
+  "checkin_set_workout": "Late workout after",
+  "checkin_set_hr": "Hard from average heart rate",
+  "checkin_set_hr_sub": "Without heart rate: an hour or longer",
+  "checkin_set_clean": "Trends only from clean check-ins",
+  "checkin_set_clean_sub": "Leave out check-ins after caffeine or with distractions",
+  "checkin_set_reminders": "Reminders",
+  "checkin_set_reminders_sub": "Check-in at {main}, quick pulse at {fallback}: wake time + 60 and + 90 min. They follow last night's sleep from Health Connect when the app has it.",
+  "@checkin_set_reminders_sub": {
+    "placeholders": {
+      "main": {
+        "type": "String"
+      },
+      "fallback": {
+        "type": "String"
+      }
+    }
+  },
+  "checkin_set_reminders_on": "Remind me",
+  "rec_checkin": "Morning check-in",
+  "rec_checkin_sub": "Sleepiness, focus and reaction before coffee, in 15 s to 3 min",
+  "checkin_category": "Cognitive baseline",
+  "checkin_card_done": "Done today: {tier}",
+  "@checkin_card_done": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  }
 }

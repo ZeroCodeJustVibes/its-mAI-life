@@ -12,6 +12,8 @@ const backupSettingKeys = {
   'lifeMotivation',
   'lifeWorkouts',
   'lifeWorkoutPrefs',
+  'lifeCheckins',
+  'lifeCheckinPrefs',
   'lifeAgenda',
   'lifeDayCards',
   'accentColor',

@@ -39,6 +39,9 @@ class MainActivity : FlutterFragmentActivity() {
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName).apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "deviceModel" -> result.success(
+                        "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
+                    )
                     "setIcon" -> {
                         setIcon(call.argument<String>("icon") ?: "default")
                         result.success(true)

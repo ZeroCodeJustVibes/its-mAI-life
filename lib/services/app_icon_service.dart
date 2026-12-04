@@ -18,6 +18,16 @@ class AppIconService {
     }
   }
 
+  /// The phone's maker and model (Android), or '' elsewhere.
+  static Future<String> deviceModel() async {
+    if (!hasAppIcons) return '';
+    try {
+      return await _channel.invokeMethod<String>('deviceModel') ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
+
   static Future<void> apply(int index) async {
     if (!hasAppIcons) return;
     final name = _names[index.clamp(0, _names.length - 1)];

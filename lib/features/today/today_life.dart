@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/features/checkin/widgets/checkin_card.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/special/widgets/recommended_sheet.dart';
@@ -23,7 +24,7 @@ bool hasSmartCard(Habit h) =>
     ((h.special == 'workout' && h.kind == HabitKind.positive) ||
         (h.special == 'sleep' && h.kind == HabitKind.quantitative) ||
         (h.kind == HabitKind.quantitative &&
-            const {'tasks', 'steps', 'heart'}.contains(h.special)));
+            const {'tasks', 'steps', 'heart', 'checkin'}.contains(h.special)));
 
 class TodayLife extends StatelessWidget {
   const TodayLife({super.key});
@@ -52,6 +53,7 @@ class TodayLife extends StatelessWidget {
               'tasks' => TasksCard(key: ValueKey('t-${h.id}'), habit: h),
               'steps' => StepsCard(key: ValueKey('p-${h.id}'), habit: h),
               'heart' => HeartCard(key: ValueKey('h-${h.id}'), habit: h),
+              'checkin' => CheckinCard(key: ValueKey('c-${h.id}'), habit: h),
               _ => SleepCard(key: ValueKey('s-${h.id}'), habit: h),
             },
           if (suggest) const RecommendedPrompt(),
