@@ -3739,5 +3739,13 @@
         "type": "String"
       }
     }
+  },
+  "workout_group_count": "{count, plural, =1{1 workout} other{{count} workouts}}",
+  "@workout_group_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

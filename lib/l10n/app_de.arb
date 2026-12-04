@@ -1506,5 +1506,6 @@
   "rec_checkin": "Morgen-Check-in",
   "rec_checkin_sub": "Schläfrigkeit, Fokus und Reaktion vor dem Kaffee, in 15 s bis 3 Min.",
   "checkin_category": "Kognitive Basis",
-  "checkin_card_done": "Heute erledigt: {tier}"
+  "checkin_card_done": "Heute erledigt: {tier}",
+  "workout_group_count": "{count, plural, =1{1 Training} other{{count} Trainings}}"
 }
