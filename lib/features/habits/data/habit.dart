@@ -125,6 +125,7 @@ class Habit {
     this.restDays = const [],
     this.pastRestDays = const {},
     this.missReasons = const {},
+    this.failedDays = const {},
     this.pastGoals = const {},
     this.archivedAt,
     this.scheduleStart,
@@ -486,6 +487,12 @@ class Habit {
 
   final Map<String, String> missReasons;
 
+  /// Days marked as failed by hand (day keys). They count as missed even
+  /// when unanswered days are skipped or filled in.
+  final Set<String> failedDays;
+
+  bool isFailedOn(DateTime date) => failedDays.contains(date.dayKey);
+
   final Map<String, double> pastGoals;
 
   late final List<(int, double)> _goalSteps = [
@@ -550,7 +557,7 @@ class Habit {
   bool isNeutralOn(DateTime date) =>
       !date.atMidnight.isBefore(startedAt) &&
       !completions.containsKey(date.dayKey) &&
-      (isPausedOn(date) || _skipsUnanswered(date));
+      (isPausedOn(date) || (_skipsUnanswered(date) && !isFailedOn(date)));
 
   bool _skipsUnanswered(DateTime date) =>
       unanswered == Unanswered.skipped &&
@@ -563,6 +570,7 @@ class Habit {
   double? amountOn(DateTime date) {
     final entry = completions[date.dayKey];
     if (entry != null) return entry.count;
+    if (isFailedOn(date)) return null;
     if (unanswered == Unanswered.value &&
         kind == HabitKind.quantitative &&
         date.atMidnight.isBefore(AppClock.today()) &&
@@ -687,15 +695,15 @@ class Habit {
       completions.containsKey(date.dayKey) &&
       !isFailDayOn(date);
 
-  /// Streaks counted in days for period goals and rolling frequencies.
-  /// A limit counts the days since the last day that broke it (the day
-  /// after a slip is day 1 again). A target starts on the first day it was
-  /// done and keeps going while every full window since then held enough.
+  /// Streaks of weekly/monthly habits and period goals count days. A
+  /// limit counts the days since the last day that broke it (the day after
+  /// a slip is day 1 again). A target starts on the first day it was done
+  /// and keeps going until its rule is broken or can no longer be met:
+  /// the last 7/30 days held too few, or a calendar week/month ended (or
+  /// can no longer end) with too few. It starts again on the next day done.
   bool get _countsDays =>
-      (hasPeriodGoal && !isScale) ||
-      (!hasPeriodGoal &&
-          kind != HabitKind.negative &&
-          rollingWindow &&
+      hasPeriodGoal ||
+      (kind != HabitKind.negative &&
           (interval == HabitInterval.weekly ||
               interval == HabitInterval.monthly));
 
@@ -704,15 +712,24 @@ class Habit {
 
   late final ({int current, int best}) _dayRun = _computeDayRun();
 
-  ({int current, int best}) _computeDayRun() {
+  /// Calls [onDay] with the streak each day from the start up to today
+  /// (for habits whose [streakInDays] is true).
+  void eachDayRun(void Function(DateTime day, int run) onDay) =>
+      _computeDayRun(onDay: onDay);
+
+  ({int current, int best}) _computeDayRun({
+    void Function(DateTime day, int run)? onDay,
+  }) {
     final today = AppClock.today();
     var best = 0;
     if (hasPeriodGoal && _periodIsLimit) {
       var start = startedAt;
       for (var d = startedAt; !d.isAfter(today); d = d.addDays(1)) {
-        if (!isFailDayOn(d)) continue;
-        best = math.max(best, d.epochDay - start.epochDay);
-        start = d.addDays(1);
+        if (isFailDayOn(d)) {
+          best = math.max(best, d.epochDay - start.epochDay);
+          start = d.addDays(1);
+        }
+        onDay?.call(d, math.max(0, d.epochDay - start.epochDay + 1));
       }
       final current = math.max(0, today.epochDay - start.epochDay + 1);
       return (current: current, best: math.max(best, current));
@@ -723,46 +740,49 @@ class Habit {
               ? GoalPeriod.week
               : GoalPeriod.month);
     final span = period == GoalPeriod.week ? 7 : 30;
-    bool done(DateTime d) => hasPeriodGoal
-        ? (amountOn(d) ?? 0) > 0
-        : isCompletedOn(d);
-    bool held(DateTime d) {
-      if (hasPeriodGoal) return goalMetOn(d, whole: true);
-      final start = rollingWindow
-          ? d.addDays(1 - span)
-          : (period == GoalPeriod.week
-                ? d.startOfWeek(weekStart)
-                : DateTime(d.year, d.month, 1));
-      return _countInRange(start, d) >= targetFrequency;
-    }
+    // Counting habits can only add one day at a time, so a calendar period
+    // is lost early once too few days are left; an amount goal is only
+    // judged when its period ends.
+    final counts = !hasPeriodGoal;
+    bool done(DateTime d) =>
+        counts ? isCompletedOn(d) : (amountOn(d) ?? 0) > 0;
+    bool held(DateTime start, DateTime end) => counts
+        ? _countInRange(start, end) >= targetFrequency
+        : goalMetOn(end, whole: true);
 
     DateTime? start;
     for (var d = startedAt; !d.isAfter(today); d = d.addDays(1)) {
       final isDone = done(d);
       if (start == null) {
         if (isDone) start = d;
+        onDay?.call(d, isDone ? 1 : 0);
         continue;
       }
+      // Today still has time unless it is already done.
+      final open = d == today && !isDone;
       bool breaks;
       if (rollingWindow) {
-        // Checked once a full window lies inside the run; today still has
-        // time unless it is already done.
+        // Checked once a full window lies inside the run.
         breaks = d.epochDay - start.epochDay + 1 >= span &&
-            !(d == today && !isDone) &&
-            !held(d);
+            !open &&
+            !held(d.addDays(1 - span), d);
       } else {
-        // A calendar period is checked when it ends, if it began inside
-        // the run.
+        // A calendar period counts if it began inside the run.
         final (pStart, pEnd) = _calendarPeriod(d, period);
-        breaks = d == pEnd &&
-            d != today &&
-            !pStart.isBefore(start) &&
-            !held(d);
+        if (pStart.isBefore(start)) {
+          breaks = false;
+        } else if (counts) {
+          final left = pEnd.epochDay - d.epochDay + (open ? 1 : 0);
+          breaks = _countInRange(pStart, d) + left < targetFrequency;
+        } else {
+          breaks = d == pEnd && !open && !held(pStart, d);
+        }
       }
       if (breaks) {
         best = math.max(best, d.epochDay - start.epochDay);
-        start = rollingWindow && isDone ? d : null;
+        start = isDone ? d : null;
       }
+      onDay?.call(d, start == null ? 0 : d.epochDay - start.epochDay + 1);
     }
     final current =
         start == null ? 0 : today.epochDay - start.epochDay + 1;
@@ -778,60 +798,6 @@ class Habit {
       DateTime(day.year, day.month, 1),
       DateTime(day.year, day.month + 1, 0),
     );
-  }
-
-  int _periodCurrentStreak() {
-    final today = AppClock.today();
-    var streak = 0;
-    if (rollingWindow) {
-      var day = today;
-      if (!goalMetOn(day)) day = day.addDays(-1);
-      while (!day.isBefore(startedAt) && goalMetOn(day)) {
-        streak++;
-        day = day.addDays(-1);
-      }
-      return streak;
-    }
-    var (start, _) = goalWindow(today);
-    if (goalMetOn(today)) streak++;
-    while (true) {
-      final previous = start.addDays(-1);
-      if (previous.isBefore(startedAt)) break;
-      if (!goalMetOn(previous, whole: true)) break;
-      streak++;
-      start = goalWindow(previous).$1;
-    }
-    return streak;
-  }
-
-  int _periodLongestStreak() {
-    final today = AppClock.today();
-    var best = 0;
-    var run = 0;
-    if (rollingWindow) {
-      for (var day = startedAt; !day.isAfter(today); day = day.addDays(1)) {
-        if (goalMetOn(day)) {
-          run++;
-          if (run > best) best = run;
-        } else if (!day.isAtSameMomentAs(today)) {
-          run = 0;
-        }
-      }
-      return best;
-    }
-    var day = goalWindow(startedAt).$1;
-    while (!day.isAfter(today)) {
-      final end = goalWindow(day).$2;
-      final current = !end.isBefore(today);
-      if (goalMetOn(current ? today : day, whole: !current)) {
-        run++;
-        if (run > best) best = run;
-      } else if (!current) {
-        run = 0;
-      }
-      day = end.addDays(1);
-    }
-    return best;
   }
 
   /// A daily streak that honours skipped and filled-in unanswered days.
@@ -1300,7 +1266,6 @@ class Habit {
 
   int _currentStreak() {
     if (_countsDays) return _dayRun.current;
-    if (hasPeriodGoal) return _periodCurrentStreak();
     if (_chances case final chances?) return chances.current;
     final floor = startedAt;
 
@@ -1456,7 +1421,6 @@ class Habit {
 
   int _longestStreak() {
     if (_countsDays) return _dayRun.best;
-    if (hasPeriodGoal) return _periodLongestStreak();
     if (_chances case final chances?) return chances.best;
     if (kind == HabitKind.negative) return _dailyBest();
 
@@ -1585,6 +1549,7 @@ class Habit {
     List<int>? restDays,
     Map<String, List<int>>? pastRestDays,
     Map<String, String>? missReasons,
+    Set<String>? failedDays,
     Map<String, double>? pastGoals,
     DateTime? archivedAt,
     bool clearArchived = false,
@@ -1660,6 +1625,7 @@ class Habit {
       restDays: restDays ?? this.restDays,
       pastRestDays: pastRestDays ?? this.pastRestDays,
       missReasons: missReasons ?? this.missReasons,
+      failedDays: failedDays ?? this.failedDays,
       pastGoals: pastGoals ?? this.pastGoals,
       archivedAt: clearArchived ? null : (archivedAt ?? this.archivedAt),
       scheduleStart: clearScheduleStart
@@ -1750,6 +1716,7 @@ class Habit {
         'restDays': restDays,
         if (pastRestDays.isNotEmpty) 'pastRestDays': pastRestDays,
         if (missReasons.isNotEmpty) 'missReasons': missReasons,
+        if (failedDays.isNotEmpty) 'failedDays': failedDays.toList(),
         if (pastGoals.isNotEmpty) 'pastGoals': pastGoals,
         if (archivedAt != null) 'archivedAt': archivedAt!.toIso8601String(),
       };
@@ -1878,6 +1845,9 @@ class Habit {
         missReasons: map['missReasons'] == null
             ? const {}
             : Map<String, String>.from(map['missReasons'] as Map),
+        failedDays: map['failedDays'] == null
+            ? const {}
+            : {for (final d in map['failedDays'] as List) d as String},
         pastGoals: map['pastGoals'] == null
             ? const {}
             : (map['pastGoals'] as Map).map(

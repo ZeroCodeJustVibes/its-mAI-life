@@ -70,8 +70,11 @@ class _CheckTile extends StatelessWidget {
     }
     final negative = habit.kind == HabitKind.negative;
     final relapsed = negative && isRelapse(habit, AppClock.now());
-    final marked = negative ? relapsed : done;
-    final tint = relapsed ? context.tokens.danger : habit.color.shownIn(context);
+    final failed = !negative && !done && habit.isFailedOn(AppClock.now());
+    final marked = negative ? relapsed : done || failed;
+    final tint = relapsed || failed
+        ? context.tokens.danger
+        : habit.color.shownIn(context);
 
     return Semantics(
       button: true,
@@ -79,8 +82,10 @@ class _CheckTile extends StatelessWidget {
           ? (relapsed
               ? context.l10n.a11y_clear_relapse(habit.name)
               : context.l10n.a11y_log_relapse(habit.name))
-          : (done
-              ? context.l10n.a11y_mark_not_done(habit.name)
+          : (failed
+              ? context.l10n.a11y_clear_failed(habit.name)
+              : done
+              ? context.l10n.a11y_mark_failed(habit.name)
               : context.l10n.a11y_mark_done(habit.name)),
       child: GestureDetector(
         onTap: () {
@@ -98,7 +103,11 @@ class _CheckTile extends StatelessWidget {
             ),
           ),
           child: Icon(
-            negative ? LucideIcons.ban : Icons.check_rounded,
+            negative
+                ? LucideIcons.ban
+                : failed
+                ? LucideIcons.x
+                : Icons.check_rounded,
             size: size * 0.5,
             color: marked ? tint.ink : context.tokens.muted,
           ),

@@ -465,8 +465,11 @@ class _ActionButton extends StatelessWidget {
   String _label(BuildContext context) {
     switch (habit.kind) {
       case HabitKind.positive:
+        if (habit.isFailedOn(AppClock.now())) {
+          return context.l10n.a11y_clear_failed(habit.name);
+        }
         return doneToday
-            ? context.l10n.a11y_mark_not_done(habit.name)
+            ? context.l10n.a11y_mark_failed(habit.name)
             : context.l10n.a11y_mark_done(habit.name);
       case HabitKind.negative:
         return doneToday
@@ -492,6 +495,7 @@ class _ActionButton extends StatelessWidget {
         return _TodayButton(
           color: habit.color.shownIn(context),
           done: doneToday,
+          failed: !doneToday && habit.isFailedOn(AppClock.now()),
           circle: circle,
           onTap: () {
             onToggleToday();
@@ -688,12 +692,14 @@ class _TodayButton extends StatefulWidget {
     required this.color,
     required this.done,
     required this.onTap,
+    this.failed = false,
     this.circle = false,
   });
 
   final Color color;
   final bool done;
   final VoidCallback onTap;
+  final bool failed;
   final bool circle;
 
   @override
@@ -733,7 +739,9 @@ class _TodayButtonState extends State<_TodayButton>
           final scale = 1 + 0.18 * (t < 0.5 ? t * 2 : (1 - t) * 2);
           return Transform.scale(scale: scale, child: child);
         },
-        child: flame
+        child: widget.failed
+            ? _failedMark(context)
+            : flame
             ? SizedBox.square(
                 dimension: 44,
                 child: Center(
@@ -770,6 +778,21 @@ class _TodayButtonState extends State<_TodayButton>
           ),
         ),
       ),
+    );
+  }
+
+  /// Marked as failed by hand: a red cross, tapped again to clear.
+  Widget _failedMark(BuildContext context) {
+    final danger = context.tokens.danger;
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: danger.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(widget.circle ? 22 : 14),
+        border: Border.all(color: danger, width: 1.6),
+      ),
+      child: Icon(LucideIcons.x, size: 22, color: danger),
     );
   }
 }

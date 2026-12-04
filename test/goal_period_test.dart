@@ -236,4 +236,27 @@ void main() {
     expect(h.currentStreak, 21);
     expect(h.longestStreak, 29);
   });
+
+  test('a calendar month breaks once it can no longer reach the count', () {
+    final today = AppClock.today();
+    final thisMonth = DateTime(today.year, today.month, 1);
+    final lastMonth = DateTime(today.year, today.month - 1, 1);
+    final lastEnd = DateTime(today.year, today.month, 0);
+    int agoOf(DateTime d) => today.difference(d).inDays;
+    // Four times a month, but last month only once (on the 1st).
+    final h = testHabit(id: 'm', name: 'M', daysOld: 70).copyWith(
+      interval: HabitInterval.monthly,
+      targetFrequency: 4,
+      completions: {
+        for (final d in [lastMonth, thisMonth])
+          d.dayKey: Completion(date: d.dayKey, count: 1),
+      },
+    );
+    expect(h.streakInDays, isTrue);
+    // Last month was lost on the day only two days were left after it;
+    // this month starts a new run on its 1st.
+    final lost = lastEnd.addDays(-2);
+    expect(h.longestStreak, agoOf(lastMonth) - agoOf(lost));
+    expect(h.currentStreak, agoOf(thisMonth) + 1);
+  });
 }

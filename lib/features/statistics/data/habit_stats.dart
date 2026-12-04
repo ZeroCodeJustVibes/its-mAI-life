@@ -124,32 +124,21 @@ class HabitStats {
     final series = List<double>.filled(window, 0);
 
     for (final habit in habits) {
+      // Weekly/monthly rules and period goals keep their own day streak.
+      if (habit.streakInDays) {
+        habit.eachDayRun((day, run) {
+          final i = day.epochDay - start.epochDay;
+          if (i >= 0 && run > series[i]) series[i] = run.toDouble();
+        });
+        continue;
+      }
       final negative = habit.kind == HabitKind.negative;
-      final periodic = !negative &&
-          (habit.interval == HabitInterval.weekly ||
-              habit.interval == HabitInterval.monthly);
       final daySpecific = !negative && habit.interval.isDaySpecific;
       var run = 0;
-      var closed = 0;
-      var inPeriod = 0;
-      DateTime? period;
       for (var day = habit.startedAt;
           !day.isAfter(today);
           day = day.addDays(1)) {
-        if (periodic) {
-          final key = habit.interval == HabitInterval.weekly
-              ? day.startOfWeek(Habit.weekStart)
-              : DateTime(day.year, day.month);
-          if (key != period) {
-            if (period != null) {
-              closed = inPeriod >= habit.targetFrequency ? closed + 1 : 0;
-            }
-            period = key;
-            inPeriod = 0;
-          }
-          if (habit.isCompletedOn(day)) inPeriod++;
-          run = closed + (inPeriod >= habit.targetFrequency ? 1 : 0);
-        } else if (habit.isNeutralOn(day) ||
+        if (habit.isNeutralOn(day) ||
             (daySpecific && !habit.isScheduledOn(day))) {
         } else if (daySpecific
             ? habit.isSatisfiedOn(day)

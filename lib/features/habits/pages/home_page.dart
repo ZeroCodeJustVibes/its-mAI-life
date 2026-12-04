@@ -1019,9 +1019,20 @@ class _HomePageState extends State<HomePage> with ShortcutHost {
       await controller.logRelapse(habit.id, date, spent: spent);
       return;
     }
+    // A check cycles: not set -> done -> failed -> not set again.
+    final cycles = habit.kind == HabitKind.positive && !habit.tracking;
+    if (cycles && habit.isFailedOn(date)) {
+      await controller.setFailed(habit.id, date, false);
+      return;
+    }
     if (!await allowManualCheck(context, habit: habit, date: date)) return;
     if (!mounted) return;
     if (!await confirmUnscheduledDay(context, habit: habit, date: date)) return;
+    if (cycles && habit.isCompletedOn(date)) {
+      _stopMoving(habit.id);
+      await controller.setFailed(habit.id, date, true);
+      return;
+    }
 
     final id = habit.id;
     final wasSettled = habit.isDoneForNow;

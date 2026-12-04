@@ -27,19 +27,6 @@ String trackedLabel(BuildContext context, Habit habit, HeatmapMode mode) {
   };
 }
 
-String streakLabel(BuildContext context, Habit habit) {
-  final value = '${habit.currentStreak}';
-  // Period goals and rolling windows count days.
-  if (habit.streakInDays) return value;
-  // A fixed weekly/monthly goal counts good weeks or months.
-  if (habit.hasPeriodGoal && !habit.rollingWindow && !habit.isScale) {
-    return habit.goalPeriod == GoalPeriod.week
-        ? context.l10n.streak_unit_week(value)
-        : context.l10n.streak_unit_month(value);
-  }
-  return switch (habit.interval) {
-    HabitInterval.weekly => context.l10n.streak_unit_week(value),
-    HabitInterval.monthly => context.l10n.streak_unit_month(value),
-    _ => value,
-  };
-}
+/// Streaks are always counted in days, weekly and monthly rules included.
+String streakLabel(BuildContext context, Habit habit) =>
+    '${habit.currentStreak}';

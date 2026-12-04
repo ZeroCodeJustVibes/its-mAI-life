@@ -1288,7 +1288,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       ],
       if (_kind != HabitKind.negative && !_periodGoal) ...[
         const SizedBox(height: 26),
-        SectionLabel(context.l10n.frequency),
+        SectionLabel(context.l10n.streak_rule),
         IntervalSelector(
           interval: _interval,
           frequency: _frequency,
@@ -1634,7 +1634,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
       ],
       if (_kind != HabitKind.negative && !_periodGoal) ...[
         const SizedBox(height: 16),
-        SectionLabel(context.l10n.frequency),
+        SectionLabel(context.l10n.streak_rule),
         Wrap(
           spacing: 7,
           runSpacing: 7,
@@ -2073,7 +2073,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
             ],
             if (_kind != HabitKind.negative && !_periodGoal) ...[
               const SizedBox(height: 20),
-              SectionLabel(context.l10n.frequency),
+              SectionLabel(context.l10n.streak_rule),
               IntervalSelector(
                 interval: _interval,
                 frequency: _frequency,

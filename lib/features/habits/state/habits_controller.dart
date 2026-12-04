@@ -109,7 +109,8 @@ class HabitsController extends ChangeNotifier {
   Future<void> _rescheduleChanged(Map<String, Habit> before) async {
     String plan(Habit habit) => jsonEncode(habit.toMap()
       ..remove('completions')
-      ..remove('missReasons'));
+      ..remove('missReasons')
+      ..remove('failedDays'));
     try {
       for (final id in before.keys) {
         if (!_habits.containsKey(id)) await _notifications.cancelFor(id);
@@ -307,6 +308,18 @@ class HabitsController extends ChangeNotifier {
     if (habit == null) return;
     if (habit.blocksManualCheck(date, fromFocus: fromFocus)) return;
     await _apply(habit, CompletionOps.toggle(habit, date), chime: !fromFocus);
+  }
+
+  /// Marks [date] as failed (dropping its entry) or clears the mark, so
+  /// the day falls back to how unanswered days count.
+  Future<void> setFailed(String id, DateTime date, bool failed) async {
+    final habit = _habits[id];
+    if (habit == null) return;
+    final key = date.dayKey;
+    final completions = {...habit.completions}..remove(key);
+    final days = {...habit.failedDays};
+    failed ? days.add(key) : days.remove(key);
+    await _apply(habit, completions, failedDays: days);
   }
 
   Future<void> creditTodo(Todo? before, Todo? after, List<Todo> todos) async {
@@ -530,8 +543,17 @@ class HabitsController extends ChangeNotifier {
     Habit habit,
     Map<String, Completion> completions, {
     bool chime = false,
+    Set<String>? failedDays,
   }) async {
-    final updated = habit.copyWith(completions: completions);
+    // A day with an entry is no longer marked as failed.
+    final failed = {
+      for (final key in failedDays ?? habit.failedDays)
+        if (!completions.containsKey(key)) key,
+    };
+    final updated = habit.copyWith(
+      completions: completions,
+      failedDays: failed,
+    );
     if (chime &&
         !habit.tracking &&
         !habit.isCompletedOn(AppClock.now()) &&
@@ -756,6 +778,7 @@ class HabitsController extends ChangeNotifier {
               completions:
                   FolderSync.mergeCompletions(ours.completions, theirs.completions),
               missReasons: {...theirs.missReasons, ...ours.missReasons},
+              failedDays: {...theirs.failedDays, ...ours.failedDays},
             );
       _habits[habit.id] = habit;
       await LocalStore.writeHabit(habit);

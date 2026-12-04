@@ -29,7 +29,7 @@ void main() {
     await _seed(tester);
     await pumpScreen(tester, const HomePage());
 
-    expect(find.bySemanticsLabel('Mark Read as not done'), findsOneWidget);
+    expect(find.bySemanticsLabel('Mark Read as failed'), findsOneWidget);
     expect(find.bySemanticsLabel('Add to Water'), findsOneWidget);
     // Quits sit in the "When it happens" section further down.
     await tester.scrollUntilVisible(

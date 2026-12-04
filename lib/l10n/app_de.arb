@@ -193,6 +193,7 @@
   },
   "onb1_title": "Baue echte Serien auf",
   "frequency": "Frequenz",
+  "streak_rule": "Streak-Regel",
   "import_replace": "Alle überschreiben",
   "no_habits_yet": "Noch keine Gewohnheiten",
   "reminder_message_hint": "Leer lassen für ein motivierendes Zitat",
@@ -746,6 +747,8 @@
     }
   },
   "a11y_mark_not_done": "Markiere {name} als offen",
+  "a11y_mark_failed": "Markiere {name} als nicht geschafft",
+  "a11y_clear_failed": "Entferne die Markierung „nicht geschafft“ bei {name}",
   "@a11y_mark_not_done": {
     "description": "Screen reader label for the button that undoes a habit",
     "placeholders": {
@@ -1336,7 +1339,7 @@
   "goal_window_rolling_week": "Letzte 7 Tage",
   "goal_window_fixed_month": "Kalendermonat",
   "goal_window_rolling_month": "Letzte 30 Tage",
-  "goal_window_sub_fixed": "Beginnt jede Woche oder jeden Monat neu. Die Serie zählt gute Wochen oder Monate.",
+  "goal_window_sub_fixed": "Beginnt jede Woche oder jeden Monat neu. Die Serie zählt Tage, bis eine Woche oder ein Monat das Ziel nicht mehr schaffen kann.",
   "goal_window_sub_rolling": "Schaut immer von heute zurück, ohne Neustart. Die Serie zählt Tage.",
   "ask_in": "In der Tageskarte fragen",
   "ask_in_sub": "Zeigt die Gewohnheit zum Abhaken in der Karte „Tag starten“ oder „Tag beenden“",

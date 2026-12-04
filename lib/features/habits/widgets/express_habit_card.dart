@@ -374,10 +374,11 @@ class ExpressAction extends StatelessWidget {
   }
 
   String _label(BuildContext context) => switch (habit.kind) {
-    HabitKind.positive =>
-      done
-          ? context.l10n.a11y_mark_not_done(habit.name)
-          : context.l10n.a11y_mark_done(habit.name),
+    HabitKind.positive => habit.isFailedOn(AppClock.now())
+        ? context.l10n.a11y_clear_failed(habit.name)
+        : done
+        ? context.l10n.a11y_mark_failed(habit.name)
+        : context.l10n.a11y_mark_done(habit.name),
     HabitKind.negative =>
       done
           ? context.l10n.a11y_log_relapse(habit.name)
@@ -388,7 +389,15 @@ class ExpressAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final today = AppClock.now();
+    final failed = habit.kind == HabitKind.positive &&
+        !done &&
+        habit.isFailedOn(today);
     final (icon, color, onTap) = switch (habit.kind) {
+      HabitKind.positive when failed => (
+        LucideIcons.x,
+        context.tokens.danger,
+        onToggleToday,
+      ),
       HabitKind.positive => (LucideIcons.check, habit.color.shownIn(context), onToggleToday),
       HabitKind.negative => (
         done ? LucideIcons.shieldCheck : LucideIcons.ban,
@@ -409,13 +418,14 @@ class ExpressAction extends StatelessWidget {
       label: _label(context),
       excludeSemantics: true,
       child: ExpressCheck(
-        done: done,
+        done: done || failed,
         color: color,
         icon: icon,
         size: size,
         circle: context.watch<SettingsController>().isCircleCheck,
         restAlpha: habit.kind == HabitKind.positive ? 0.3 : 0.7,
         flame: habit.kind == HabitKind.positive &&
+            !failed &&
             !habit.needsFocusSession &&
             context.watch<SettingsController>().isFlameCheck,
         onTap: onTap,

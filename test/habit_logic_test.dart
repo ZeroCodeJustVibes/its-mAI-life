@@ -93,7 +93,7 @@ void main() {
 
   test('a weekly goal counts the week the way the settings start it', () {
     addTearDown(() => Habit.weekStart = DateTime.monday);
-    final sunday = today.atMidnight.startOfWeek(DateTime.sunday).addDays(-7);
+    final sunday = today.atMidnight.startOfWeek(DateTime.sunday).addDays(-14);
     Habit weekly() => Habit(
           id: 'w',
           name: 'Gym',
@@ -108,12 +108,17 @@ void main() {
           createdAt: sunday.addDays(-30),
         );
 
+    // Monday weeks split the two days: the run from Sunday ends a week
+    // later, when the week of the Monday can no longer reach two.
     Habit.weekStart = DateTime.monday;
-    expect(weekly().longestStreak, 0);
+    expect(weekly().longestStreak, 7);
+    expect(weekly().currentStreak, 0);
 
+    // Sunday weeks hold both: the next week, with nothing done, is lost
+    // on its Friday, twelve days after the start.
     Habit.weekStart = DateTime.sunday;
-    expect(weekly().longestStreak, 1);
-    expect(weekly().currentStreak, 1);
+    expect(weekly().longestStreak, 12);
+    expect(weekly().currentStreak, 0);
   });
 
   group('vacation', () {

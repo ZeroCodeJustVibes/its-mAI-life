@@ -77,7 +77,7 @@ void main() {
       ),
     );
 
-    await tester.tap(_button('Mark Read as not done'));
+    await tester.tap(_button('Mark Read as failed'));
     await tester.pumpAndSettle();
     expect(find.text(_warning), findsNothing);
   });
