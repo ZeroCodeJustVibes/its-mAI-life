@@ -60,20 +60,10 @@ class HabitGoalCards extends StatelessWidget {
     final l = context.l10n;
     final current = goalOf(kind, atMost);
     final options = [
-      (HabitGoal.doIt, LucideIcons.circleCheck, l.goal_do, l.goal_do_example),
-      (HabitGoal.quitIt, LucideIcons.shieldBan, l.goal_quit, l.goal_quit_example),
-      (
-        HabitGoal.reachAtLeast,
-        LucideIcons.trendingUp,
-        l.goal_at_least,
-        l.goal_at_least_example,
-      ),
-      (
-        HabitGoal.stayUnder,
-        LucideIcons.trendingDown,
-        l.goal_stay_under,
-        l.goal_stay_under_example,
-      ),
+      (HabitGoal.doIt, LucideIcons.circleCheck, l.goal_do),
+      (HabitGoal.quitIt, LucideIcons.shieldBan, l.goal_quit),
+      (HabitGoal.reachAtLeast, LucideIcons.trendingUp, l.goal_at_least),
+      (HabitGoal.stayUnder, LucideIcons.trendingDown, l.goal_stay_under),
     ];
     Widget card(int i) {
       final o = options[i];
@@ -81,7 +71,6 @@ class HabitGoalCards extends StatelessWidget {
         child: _GoalCard(
           icon: o.$2,
           title: o.$3,
-          example: o.$4,
           active: o.$1 == current,
           dimmed: locked && !_sameKind(o.$1, current),
           color: color,
@@ -138,7 +127,6 @@ class _GoalCard extends StatelessWidget {
   const _GoalCard({
     required this.icon,
     required this.title,
-    required this.example,
     required this.active,
     required this.dimmed,
     required this.color,
@@ -147,7 +135,6 @@ class _GoalCard extends StatelessWidget {
 
   final IconData icon;
   final String title;
-  final String example;
   final bool active;
   final bool dimmed;
   final Color color;
@@ -201,11 +188,6 @@ class _GoalCard extends StatelessWidget {
                       ),
                     ),
                   ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  example,
-                  style: TextStyle(fontSize: 12, color: context.tokens.muted),
                 ),
               ],
             ),
