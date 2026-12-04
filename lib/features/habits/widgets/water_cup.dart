@@ -394,8 +394,10 @@ class StopwatchPainter extends CustomPainter {
       old.fill != fill || old.color != color || old.under != under;
 }
 
-class DialPainter extends CustomPainter {
-  DialPainter({required this.fill, required this.color, this.under});
+/// A rounded tile that fills up from the bottom, like the + button on the
+/// habit card. [under] colours the empty part once the goal is passed.
+class LevelPainter extends CustomPainter {
+  LevelPainter({required this.fill, required this.color, this.under});
 
   final double fill;
   final Color color;
@@ -403,77 +405,44 @@ class DialPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final r = size.shortestSide / 2;
-    final center = size.center(Offset.zero);
-    final light = color.computeLuminance() > 0.82;
-    final pale = light
-        ? Color.lerp(color, Colors.black, 0.30)!
-        : Color.lerp(color, Colors.white, 0.80)!;
-    final face = Color.lerp(color, Colors.white, 0.93)!;
-    final ink = Color.lerp(color, Colors.black, 0.30)!;
-    final unlit = under ??
-        (light
-            ? Colors.black.withValues(alpha: 0.18)
-            : Colors.white.withValues(alpha: 0.75));
-    final needle = light ? Color.lerp(color, Colors.black, 0.45)! : color;
+    final side = size.shortestSide;
+    final rect = Rect.fromCenter(
+      center: size.center(Offset.zero),
+      width: side,
+      height: side,
+    );
+    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(side * 0.3));
     final amount = fill.clamp(0.0, 1.0);
-
-    canvas.drawCircle(center, r, Paint()..color = pale);
-
-    final small = r <= 30;
-    final count = small ? 12 : 28;
-    final tick = Paint()
-      ..strokeWidth = small ? math.max(2.0, r * 0.16) : r * 0.10
-      ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < count; i++) {
-      final lit = (amount * count - i).clamp(0.0, 1.0);
-      final a = 2 * math.pi * (i + 0.5) / count;
-      final dir = Offset(math.sin(a), -math.cos(a));
-      tick.color = Color.lerp(unlit, color, lit)!;
-      canvas.drawLine(
-        center + dir * r * (small ? 0.70 : 0.74),
-        center + dir * r * (small ? 0.84 : 0.86),
-        tick,
+    canvas.drawRRect(
+      rrect,
+      Paint()..color = under ?? color.withValues(alpha: 0.16),
+    );
+    if (amount > 0) {
+      canvas.save();
+      canvas.clipRRect(rrect);
+      canvas.drawRect(
+        Rect.fromLTRB(
+          rect.left,
+          rect.bottom - rect.height * amount,
+          rect.right,
+          rect.bottom,
+        ),
+        Paint()..color = amount >= 1 ? color : color.withValues(alpha: 0.7),
+      );
+      canvas.restore();
+    }
+    if (amount < 1) {
+      canvas.drawRRect(
+        rrect.deflate(math.max(0.8, side * 0.012)),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(1.6, side * 0.024)
+          ..color = color.withValues(alpha: 0.5),
       );
     }
-
-    final knob = r * (small ? 0.50 : 0.60);
-    final knobPath = Path()
-      ..addOval(Rect.fromCircle(center: center, radius: knob));
-    canvas.drawShadow(knobPath, ink, math.max(1.5, r * 0.08), false);
-    canvas.drawCircle(
-      center,
-      knob,
-      Paint()
-        ..shader = RadialGradient(
-          center: const Alignment(-0.4, -0.5),
-          radius: 1.1,
-          colors: [Colors.white, face, Color.lerp(face, pale, 0.6)!],
-          stops: const [0.0, 0.55, 1.0],
-        ).createShader(Rect.fromCircle(center: center, radius: knob)),
-    );
-    canvas.drawCircle(
-      center,
-      knob * 0.86,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(0.8, r * 0.025)
-        ..color = pale,
-    );
-
-    final angle = -math.pi / 2 + 2 * math.pi * amount;
-    final dir = Offset(math.cos(angle), math.sin(angle));
-    canvas.drawLine(
-      center + dir * knob * 0.56,
-      center + dir * knob * 0.76,
-      Paint()
-        ..color = amount > 0 ? needle : pale
-        ..strokeWidth = math.max(1.8, r * 0.11)
-        ..strokeCap = StrokeCap.round,
-    );
   }
 
   @override
-  bool shouldRepaint(covariant DialPainter old) =>
+  bool shouldRepaint(covariant LevelPainter old) =>
       old.fill != fill || old.color != color || old.under != under;
 }

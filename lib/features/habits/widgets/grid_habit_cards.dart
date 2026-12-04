@@ -347,8 +347,8 @@ class _DayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final negative = habit.kind == HabitKind.negative;
     final relapsed = negative && isRelapse(habit, date);
-    final done = relapsed || habit.isCompletedOn(date);
-    final covered = !done && habit.isCoveredOn(date);
+    final covered = habit.isQuietOn(date);
+    final done = !covered && (relapsed || habit.isCompletedOn(date));
     final tint = relapsed ? context.tokens.danger : habit.color.shownIn(context);
     final quant = habit.kind == HabitKind.quantitative;
     final today = date.atMidnight == AppClock.today();

@@ -569,7 +569,7 @@ class _GenericRing extends StatelessWidget {
             children: [
               Positioned.fill(
                 child: CustomPaint(
-                  painter: DialPainter(
+                  painter: LevelPainter(
                     fill: t,
                     color: solid,
                     under: progress.exceededGoal ? progress.reachedColor(color) : null,
@@ -585,7 +585,9 @@ class _GenericRing extends StatelessWidget {
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.5,
-                    color: Color.lerp(solid, Colors.black, 0.25),
+                    color: t > 0.55
+                        ? solid.ink
+                        : Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
             ],

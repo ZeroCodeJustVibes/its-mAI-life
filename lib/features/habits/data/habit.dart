@@ -970,6 +970,30 @@ class Habit {
     return false;
   }
 
+  /// A day the streak runs through without anything logged on it, shown
+  /// with a light shade: [isCoveredOn] days, and for amount habits a quiet
+  /// day under a limit that still holds or in a period whose goal was
+  /// reached.
+  bool isQuietOn(DateTime date) {
+    if (kind != HabitKind.quantitative) {
+      return !isCompletedOn(date) && isCoveredOn(date);
+    }
+    final day = date.atMidnight;
+    if (day.isAfter(AppClock.today()) || day.isBefore(startedAt)) {
+      return false;
+    }
+    if ((amountOn(day) ?? 0) > 0 || isNeutralOn(day) || isPausedOn(day)) {
+      return false;
+    }
+    if (hasPeriodGoal) {
+      return _periodIsLimit
+          ? isCompletedOn(day)
+          : goalMetOn(day, whole: true);
+    }
+    if (capsAmount) return isCompletedOn(day);
+    return isCoveredOn(day);
+  }
+
   late final DateTime startedAt = _startedAt();
 
   DateTime _startedAt() {

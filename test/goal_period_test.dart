@@ -199,6 +199,24 @@ void main() {
     expect(h.isFailDayOn(day(ago(1, 5))), isTrue);
   });
 
+  test('quiet days of amount habits are shaded when the streak runs through',
+      () {
+    final today = AppClock.today();
+    DateTime day(int a) => today.addDays(-a);
+    final under = _habit(atMost: true, logged: {ago(1, 1): 1, ago(2, 2): 4});
+    // A quiet day while the weekly limit holds keeps the streak.
+    expect(under.isQuietOn(day(ago(1, 2))), isTrue);
+    // A day with an amount logged is not quiet.
+    expect(under.isQuietOn(day(ago(1, 1))), isFalse);
+    // Neither is a day after the limit broke.
+    expect(under.isQuietOn(day(ago(2, 2))), isFalse);
+    final target = _habit(target: 10, logged: {ago(1, 2): 6, ago(1, 5): 5});
+    // Last week reached its 10: its quiet days count.
+    expect(target.isQuietOn(day(ago(1, 3))), isTrue);
+    // Two weeks ago had nothing: no shade.
+    expect(target.isQuietOn(day(ago(2, 3))), isFalse);
+  });
+
   test('a calendar month quit habit counts months', () {
     final today = AppClock.today();
     final lastMonth = DateTime(today.year, today.month - 1, 10);

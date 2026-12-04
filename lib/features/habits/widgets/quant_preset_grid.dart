@@ -263,7 +263,7 @@ class _PresetArt extends StatelessWidget {
         ),
       _Preset.generic => CustomPaint(
           size: const Size(32, 32),
-          painter: DialPainter(fill: fill, color: color),
+          painter: LevelPainter(fill: fill, color: color),
         ),
       _Preset.scale => CustomPaint(
           size: const Size(30, 30),

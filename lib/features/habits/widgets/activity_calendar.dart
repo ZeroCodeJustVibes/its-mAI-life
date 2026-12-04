@@ -209,7 +209,7 @@ class _CalendarCell extends StatelessWidget {
       );
     } else if (isCurrentMonth && !negative && !ratioFill && completed) {
       fillColor = habit.color.shownIn(context);
-    } else if (isCurrentMonth && !outOfScope && habit.isCoveredOn(date)) {
+    } else if (isCurrentMonth && !outOfScope && habit.isQuietOn(date)) {
       fillColor = habit.color.shownIn(context).withValues(alpha: 0.22);
     } else {
       fillColor = null;

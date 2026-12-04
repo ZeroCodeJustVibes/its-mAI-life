@@ -72,6 +72,7 @@ class _ExpressMonthCalendarState extends State<ExpressMonthCalendar>
     if (date.month != _month.month) return ExpressDayState.blank;
     if (date.isAfter(_today)) return ExpressDayState.future;
     if (widget.habit.isRelapseOn(date)) return ExpressDayState.relapse;
+    if (widget.habit.isQuietOn(date)) return ExpressDayState.covered;
     if (widget.habit.isCompletedOn(date)) return ExpressDayState.done;
     final marked = expressMarkState(widget.habit, date);
     if (marked != null) return marked;
@@ -215,6 +216,7 @@ class ExpressMonthStrip extends StatelessWidget {
       if (date.month != today.month) return ExpressDayState.blank;
       if (date.isAfter(today)) return ExpressDayState.future;
       if (habit.isRelapseOn(date)) return ExpressDayState.relapse;
+      if (habit.isQuietOn(date)) return ExpressDayState.covered;
       if (habit.isCompletedOn(date)) return ExpressDayState.done;
       final marked = expressMarkState(habit, date);
       if (marked != null) return marked;

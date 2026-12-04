@@ -67,6 +67,7 @@ class _ExpressStreakRowState extends State<ExpressStreakRow>
   ExpressDayState _stateOf(DateTime date, DateTime today) {
     if (date.isAfter(today)) return ExpressDayState.future;
     if (widget.habit.isRelapseOn(date)) return ExpressDayState.relapse;
+    if (widget.habit.isQuietOn(date)) return ExpressDayState.covered;
     if (widget.habit.isCompletedOn(date)) return ExpressDayState.done;
     final marked = expressMarkState(widget.habit, date);
     if (marked != null) return marked;
