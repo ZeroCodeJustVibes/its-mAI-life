@@ -698,24 +698,23 @@ class Habit {
       completions.containsKey(date.dayKey) &&
       !isFailDayOn(date);
 
-  /// Streaks of weekly/monthly habits and period goals count days. A
-  /// limit counts the days since the last day that broke it (the day after
-  /// a slip is day 1 again). A target with a rolling window only counts
-  /// while the last 7/30 days reach the rule, and then from the first day
-  /// done after the last break.
+  /// Streaks of weekly/monthly habits and period goals: with calendar
+  /// weeks/months they count whole periods. With a rolling window they
+  /// count days: a limit the days since the last day that broke it (the
+  /// day after a slip is day 1 again), a target only while the last 7/30
+  /// days reach the rule, and then from the first day done after the last
+  /// break.
   bool get _frequencyRule =>
       !hasPeriodGoal &&
       kind != HabitKind.negative &&
       (interval == HabitInterval.weekly || interval == HabitInterval.monthly);
 
-  /// Streaks counted in days by a rule: limits with a period, and rolling
-  /// 7/30-day windows.
+  /// Streaks counted in days by a rule: rolling 7/30-day windows.
   bool get _countsDays =>
-      (hasPeriodGoal && (_periodIsLimit || rollingWindow)) ||
-      (_frequencyRule && rollingWindow);
+      rollingWindow && (hasPeriodGoal || _frequencyRule);
 
-  /// Calendar weeks/months: the streak counts whole periods that met the
-  /// rule.
+  /// Calendar weeks/months, targets and limits alike: the streak counts
+  /// whole periods that met the rule.
   bool get _countsPeriods =>
       !_countsDays && (hasPeriodGoal || _frequencyRule);
 
@@ -771,10 +770,11 @@ class Habit {
         run = closed + 1;
       } else {
         final open = d == today && !isDone;
+        // A limit that is over cannot come back within its period.
         final reachable = counts
             ? inPeriod + pEnd.epochDay - d.epochDay + (open ? 1 : 0) >=
                   targetFrequency
-            : d != pEnd || open;
+            : !_periodIsLimit && (d != pEnd || open);
         if (!reachable) closed = 0;
         run = closed;
       }

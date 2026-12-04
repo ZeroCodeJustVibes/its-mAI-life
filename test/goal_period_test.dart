@@ -65,8 +65,11 @@ void main() {
     // The day it went over is red, the days before are fine.
     expect(h.isCompletedOn(AppClock.today().addDays(-ago(2, 1))), isTrue);
     expect(h.isCompletedOn(AppClock.today().addDays(-ago(2, 2))), isFalse);
-    // The streak counts the days since the day that went over.
-    expect(h.currentStreak, ago(2, 2));
+    // Calendar weeks count whole weeks: two weeks ago went over, last week
+    // kept it and this week still does.
+    expect(h.streakUnit, StreakUnit.week);
+    expect(h.currentStreak, 2);
+    expect(h.longestStreak, greaterThanOrEqualTo(2));
   });
 
   test('a weekly target counts weeks that reached it', () {
@@ -194,6 +197,41 @@ void main() {
     expect(h.isFailDayOn(day(ago(1, 3))), isTrue);
     expect(h.isFailDayOn(day(ago(1, 4))), isFalse);
     expect(h.isFailDayOn(day(ago(1, 5))), isTrue);
+  });
+
+  test('a calendar month quit habit counts months', () {
+    final today = AppClock.today();
+    final lastMonth = DateTime(today.year, today.month - 1, 10);
+    final slip = today.difference(lastMonth).inDays;
+    final ok = _habit(
+      kind: HabitKind.negative,
+      period: GoalPeriod.month,
+      allowance: 1,
+      daysOld: 120,
+      logged: {slip: 1},
+    );
+    expect(ok.streakUnit, StreakUnit.month);
+    expect(ok.streakInDays, isFalse);
+    // Last month used its one slip and still counts; so does this month.
+    expect(ok.currentStreak, greaterThanOrEqualTo(2));
+    final broken = _habit(
+      kind: HabitKind.negative,
+      period: GoalPeriod.month,
+      allowance: 1,
+      daysOld: 120,
+      logged: {slip: 1, slip - 1: 1},
+    );
+    // Two slips broke last month: only this month counts.
+    expect(broken.currentStreak, 1);
+    final now = _habit(
+      kind: HabitKind.negative,
+      period: GoalPeriod.month,
+      allowance: 0,
+      daysOld: 120,
+      logged: {0: 1},
+    );
+    // A slip today breaks this month at once.
+    expect(now.currentStreak, 0);
   });
 
   test('a quit streak counts the days since the slip that broke it', () {
