@@ -1,9 +1,10 @@
-// its mAI life: fills the special Sleep and Resting-heart-rate habits from
-// Health Connect.
+// its mAI life: fills the smart trackers (sleep, heart rate, weight,
+// glucose, temperature, vitals, activity) from Health Connect.
 // SPDX-License-Identifier: GPL-3.0-only
 import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/services/health_connect.dart';
@@ -88,6 +89,105 @@ class HealthSync {
         await log(h, values);
       }
     }
+    await _trackers(habits, days, log);
+  }
+
+  /// Readings for the measurement trackers, the night's vitals and the
+  /// day's activity, for the trackers you have.
+  static Future<void> _trackers(
+    HabitsController habits,
+    int days,
+    Future<void> Function(Habit, Map<DateTime, double>) log,
+  ) async {
+    List<Habit> having(String special) => [
+      for (final h in habits.habits)
+        if (h.special == special && !h.isArchived) h,
+    ];
+    final today = AppClock.today();
+    final from = today.addDays(-days);
+    final now = DateTime.now();
+    Future<bool> allowed(HealthKind kind) async =>
+        await HealthConnect.access([kind]) == HealthAccess.granted;
+
+    /// The day's last reading on the tracker habit, for its calendar.
+    Future<void> logLast(List<Habit> list, List<HealthSample> samples) async {
+      final values = {for (final s in samples) s.time.atMidnight: s.value};
+      for (final h in list) {
+        await log(h, values);
+      }
+    }
+
+    final weight = having('weight');
+    if (weight.isNotEmpty && await allowed(HealthKind.body)) {
+      final w = await HealthConnect.samples('weight', from, now);
+      if (w != null) {
+        await Measurements.mergeHealth(MeasureType.weight, from, w);
+        await logLast(weight, w);
+      }
+      final fat = await HealthConnect.samples('bodyFat', from, now);
+      if (fat != null) {
+        await Measurements.mergeHealth(MeasureType.bodyFat, from, fat);
+      }
+    }
+    final glucose = having('glucose');
+    if (glucose.isNotEmpty && await allowed(HealthKind.glucose)) {
+      final g = await HealthConnect.samples('glucose', from, now);
+      if (g != null) {
+        await Measurements.mergeHealth(
+          MeasureType.glucose,
+          from,
+          g,
+          tag: (s) => GlucoseContext.fromHealth(s.meal).name,
+        );
+        await logLast(glucose, g);
+      }
+    }
+    final temp = having('temp');
+    if (temp.isNotEmpty && await allowed(HealthKind.temperature)) {
+      final t = await HealthConnect.samples('temperature', from, now);
+      if (t != null) {
+        await Measurements.mergeHealth(MeasureType.temperature, from, t);
+        await logLast(temp, t);
+      }
+    }
+    if (having('heart').isNotEmpty && await allowed(HealthKind.fitness)) {
+      final v = await HealthConnect.samples('vo2max', from, now);
+      if (v != null) {
+        await Measurements.mergeHealth(MeasureType.vo2max, from, v);
+      }
+    }
+    if (having('sleep').isNotEmpty && await allowed(HealthKind.vitals)) {
+      final start = from.subtract(const Duration(hours: 12));
+      final spo2 = await HealthConnect.samples('spo2', start, now) ?? const [];
+      final breathing =
+          await HealthConnect.samples('respiration', start, now) ?? const [];
+      final nights = SleepNights.all();
+      final out = <String, VitalsNight>{};
+      for (var i = days; i >= 0; i--) {
+        final day = today.addDays(-i);
+        final n = nights[day.dayKey];
+        // The night's session, or the usual night hours without one.
+        final v = VitalsNight.of(
+          spo2,
+          breathing,
+          n?.start.subtract(const Duration(minutes: 30)) ??
+              day.subtract(const Duration(hours: 3)),
+          n?.end.add(const Duration(minutes: 30)) ??
+              day.add(const Duration(hours: 9)),
+        );
+        if (!v.isEmpty) out[day.dayKey] = v;
+      }
+      await vitalsNights.save(out);
+    }
+    if (having('steps').isNotEmpty && await allowed(HealthKind.activity)) {
+      final list = await HealthConnect.activity(from, days + 1);
+      if (list != null) {
+        await activityDays.save({
+          for (final (i, a) in list.indexed)
+            if (!a.isEmpty) from.addDays(i).dayKey: a,
+        });
+      }
+    }
   }
 
   static Map<DateTime, double> _since(
@@ -130,28 +230,28 @@ class HeartDay {
   bool get hasRange => min != null && max != null;
 
   factory HeartDay.of(HeartSummary s, {double? hrv}) => HeartDay(
-        min: s.min,
-        avg: s.avg,
-        max: s.max,
-        resting: s.resting,
-        hrv: hrv,
-      );
+    min: s.min,
+    avg: s.avg,
+    max: s.max,
+    resting: s.resting,
+    hrv: hrv,
+  );
 
   Map<String, num> toMap() => {
-        if (min != null) 'min': min!,
-        if (avg != null) 'avg': avg!,
-        if (max != null) 'max': max!,
-        if (resting != null) 'resting': resting!,
-        if (hrv != null) 'hrv': hrv!,
-      };
+    if (min != null) 'min': min!,
+    if (avg != null) 'avg': avg!,
+    if (max != null) 'max': max!,
+    if (resting != null) 'resting': resting!,
+    if (hrv != null) 'hrv': hrv!,
+  };
 
   factory HeartDay.fromMap(Map<dynamic, dynamic> m) => HeartDay(
-        min: (m['min'] as num?)?.toInt(),
-        avg: (m['avg'] as num?)?.toInt(),
-        max: (m['max'] as num?)?.toInt(),
-        resting: (m['resting'] as num?)?.toInt(),
-        hrv: (m['hrv'] as num?)?.toDouble(),
-      );
+    min: (m['min'] as num?)?.toInt(),
+    avg: (m['avg'] as num?)?.toInt(),
+    max: (m['max'] as num?)?.toInt(),
+    resting: (m['resting'] as num?)?.toInt(),
+    hrv: (m['hrv'] as num?)?.toDouble(),
+  );
 }
 
 /// Daily heart rate summaries kept on the phone, the last [keep] days.

@@ -17,7 +17,10 @@ import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/profile/data/user_profile.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/pages/sleep_settings_page.dart';
+import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
+import 'package:its_mai_life/features/trackers/widgets/log_trackers.dart'
+    show caffeineCutoffHour;
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
 import 'package:its_mai_life/services/health_connect.dart';
 
@@ -497,8 +500,246 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
                     ],
                   ),
           ),
+          _VitalsSection(
+            first: first,
+            days: _range.days,
+            color: color,
+            selected: selected,
+            onSelect: (i) =>
+                setState(() => _selected = i == _selected ? null : i),
+          ),
+          _FactorsSection(nights: nights, goals: goals, color: color),
         ],
       ),
+    );
+  }
+}
+
+/// Blood oxygen and breathing rate per night, when a watch measures them.
+class _VitalsSection extends StatelessWidget {
+  const _VitalsSection({
+    required this.first,
+    required this.days,
+    required this.color,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final DateTime first;
+  final int days;
+  final Color color;
+  final int? selected;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final all = vitalsNights.all();
+    final list = [for (var i = 0; i < days; i++) all[first.addDays(i).dayKey]];
+    final spo2 = [for (final v in list) v?.spo2];
+    final low = [for (final v in list) v?.spo2Min];
+    final breathing = [for (final v in list) v?.breathing];
+    if (spo2.every((v) => v == null) && breathing.every((v) => v == null)) {
+      return const SizedBox.shrink();
+    }
+    final last = list.lastWhere((v) => v != null, orElse: () => null);
+    String f(double? v) => v == null ? '–' : v.toStringAsFixed(1);
+    return Column(
+      children: [
+        if (spo2.any((v) => v != null))
+          TrackerSection(
+            title: l.vitals_spo2,
+            subtitle: l.vitals_spo2_sub(f(last?.spo2), f(last?.spo2Min)),
+            child: LineSeriesChart(
+              values: spo2,
+              secondary: low,
+              firstDay: first,
+              color: color,
+              selected: selected,
+              onSelect: onSelect,
+              guides: [
+                (value: 90, label: '90 %', color: const Color(0xFFFF9500)),
+              ],
+              height: 140,
+            ),
+          ),
+        if (breathing.any((v) => v != null))
+          TrackerSection(
+            title: l.vitals_breathing,
+            subtitle: l.vitals_breathing_sub(f(last?.breathing)),
+            child: LineSeriesChart(
+              values: breathing,
+              firstDay: first,
+              color: Color.lerp(color, const Color(0xFF64D2FF), 0.6)!,
+              selected: selected,
+              onSelect: onSelect,
+              height: 130,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// A factor of the day before and the nights with and without it.
+typedef SleepFactor = ({String label, IconData icon, Set<String> days});
+
+/// Mean quality of the nights after days with and without [factor].
+({double withIt, double without, int n})? factorEffect(
+  List<SleepNight> nights,
+  SleepGoals goals,
+  Set<String> factorDays,
+  Set<String> knownDays,
+) {
+  final yes = <int>[];
+  final no = <int>[];
+  for (final n in nights) {
+    final before = parseDayKey(n.day).addDays(-1).dayKey;
+    if (!knownDays.contains(before)) continue;
+    (factorDays.contains(before) ? yes : no).add(
+      SleepQuality.of(n, goals).score,
+    );
+  }
+  if (yes.length < 3 || no.length < 3) return null;
+  double mean(List<int> v) => v.reduce((a, b) => a + b) / v.length;
+  return (withIt: mean(yes), without: mean(no), n: yes.length + no.length);
+}
+
+/// What goes with better or worse sleep: workouts, steps, screen time,
+/// late caffeine and alcohol on the day before.
+class _FactorsSection extends StatelessWidget {
+  const _FactorsSection({
+    required this.nights,
+    required this.goals,
+    required this.color,
+  });
+
+  final List<SleepNight> nights;
+  final SleepGoals goals;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final habits = context.watch<HabitsController>().habits;
+    final muted = context.tokens.muted;
+    final rows = <(String, IconData, double, double)>[];
+    void add(String label, IconData icon, Set<String> yes, Set<String> known) {
+      final e = factorEffect(nights, goals, yes, known);
+      if (e != null) rows.add((label, icon, e.withIt, e.without));
+    }
+
+    final allDays = {
+      for (final n in nights) parseDayKey(n.day).addDays(-1).dayKey,
+    };
+    for (final h in habits) {
+      if (h.isArchived) continue;
+      final known = {
+        for (final d in allDays)
+          if (!parseDayKey(d).isBefore(h.createdAt.atMidnight)) d,
+      };
+      switch (h.special) {
+        case 'workout':
+          add(l.factor_workout, LucideIcons.dumbbell, {
+            for (final d in known)
+              if (h.isCompletedOn(parseDayKey(d))) d,
+          }, known);
+        case 'steps':
+          add(l.factor_steps, LucideIcons.footprints, {
+            for (final d in known)
+              if (h.isCompletedOn(parseDayKey(d))) d,
+          }, known);
+        case 'screen':
+          final measured = {
+            for (final d in known)
+              if (h.amountOn(parseDayKey(d)) != null) d,
+          };
+          add(l.factor_screen, LucideIcons.smartphone, {
+            for (final d in measured)
+              if ((h.amountOn(parseDayKey(d)) ?? 0) > h.perDayTarget) d,
+          }, measured);
+        case 'drinks':
+          final drinks = Measurements.of(MeasureType.drink);
+          add(
+            l.factor_late_caffeine(caffeineCutoffHour),
+            LucideIcons.coffee,
+            {
+              for (final d in known)
+                if (drinksOn(drinks, parseDayKey(d)).lastCaffeine case final t?
+                    when t.hour >= caffeineCutoffHour)
+                  d,
+            },
+            known,
+          );
+          add(
+            l.factor_alcohol,
+            LucideIcons.wine,
+            {
+              for (final d in known)
+                if (drinksOn(drinks, parseDayKey(d)).alcohol > 0) d,
+            },
+            known,
+          );
+      }
+    }
+    return TrackerSection(
+      title: l.factor_title,
+      subtitle: l.factor_sub,
+      child: rows.isEmpty
+          ? Text(l.factor_none, style: TextStyle(fontSize: 12.5, color: muted))
+          : Column(
+              children: [
+                for (final (label, icon, yes, no) in rows)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    child: Row(
+                      children: [
+                        Icon(icon, size: 17, color: color),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            label,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        Text('${no.round()}', style: TextStyle(fontSize: 12, color: muted)),
+                        Icon(LucideIcons.arrowRight, size: 12, color: muted),
+                        Text('${yes.round()}', style: TextStyle(fontSize: 12, color: muted)),
+                        const SizedBox(width: 10),
+                        Container(
+                          width: 48,
+                          padding: const EdgeInsets.symmetric(vertical: 3),
+                          decoration: BoxDecoration(
+                            color:
+                                (yes >= no
+                                        ? const Color(0xFF30D158)
+                                        : const Color(0xFFFF5722))
+                                    .withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            switch ((yes - no).round()) {
+                              0 => '±0',
+                              final d when d > 0 => '+$d',
+                              final d => '−${-d}',
+                            },
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: yes >= no
+                                  ? const Color(0xFF30D158)
+                                  : const Color(0xFFFF5722),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
     );
   }
 }

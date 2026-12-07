@@ -21,6 +21,9 @@ import 'package:its_mai_life/features/special/widgets/quick_cards.dart';
 import 'package:its_mai_life/features/special/widgets/tasks_card.dart';
 import 'package:its_mai_life/features/today/day_cards.dart';
 import 'package:its_mai_life/features/trackers/widgets/blood_pressure_card.dart';
+import 'package:its_mai_life/features/trackers/widgets/log_trackers.dart';
+import 'package:its_mai_life/features/trackers/widgets/measure_tracker.dart';
+import 'package:its_mai_life/features/trackers/widgets/recovery_card.dart';
 import 'package:its_mai_life/features/today/today_agenda.dart';
 
 /// Habits that are shown as their own card instead of a list row.
@@ -36,6 +39,12 @@ bool hasSmartCard(Habit h) =>
               'checkin',
               'screen',
               'bp',
+              'weight',
+              'glucose',
+              'temp',
+              'symptoms',
+              'drinks',
+              'recovery',
             }.contains(h.special)));
 
 class TodayLife extends StatelessWidget {
@@ -78,6 +87,12 @@ IconData smartIcon(Habit h) => switch (h.special) {
   'checkin' => LucideIcons.brain,
   'screen' => LucideIcons.smartphone,
   'bp' => LucideIcons.activity,
+  'weight' => LucideIcons.scale,
+  'glucose' => LucideIcons.droplet,
+  'temp' => LucideIcons.thermometer,
+  'symptoms' => LucideIcons.stethoscope,
+  'drinks' => LucideIcons.coffee,
+  'recovery' => LucideIcons.batteryCharging,
   _ => LucideIcons.moon,
 };
 
@@ -89,6 +104,12 @@ Widget smartCard(Habit h) => switch (h.special) {
   'checkin' => CheckinCard(key: ValueKey('c-${h.id}'), habit: h),
   'screen' => ScreenTimeCard(key: ValueKey('st-${h.id}'), habit: h),
   'bp' => BloodPressureCard(key: ValueKey('bp-${h.id}'), habit: h),
+  'weight' ||
+  'glucose' ||
+  'temp' => MeasureCard(key: ValueKey('m-${h.id}'), habit: h),
+  'symptoms' => SymptomsCard(key: ValueKey('sy-${h.id}'), habit: h),
+  'drinks' => DrinksCard(key: ValueKey('dr-${h.id}'), habit: h),
+  'recovery' => RecoveryCard(key: ValueKey('rc-${h.id}'), habit: h),
   _ => SleepCard(key: ValueKey('s-${h.id}'), habit: h),
 };
 

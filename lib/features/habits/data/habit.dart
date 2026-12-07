@@ -604,7 +604,19 @@ class Habit {
 
   /// Smart types that measure something rather than ask for a tick: they
   /// are trackers, shown apart and left out of the day's count.
-  static const trackerTypes = {'sleep', 'steps', 'heart', 'screen', 'bp'};
+  static const trackerTypes = {
+    'sleep',
+    'steps',
+    'heart',
+    'screen',
+    'bp',
+    'weight',
+    'glucose',
+    'temp',
+    'symptoms',
+    'drinks',
+    'recovery',
+  };
 
   bool get isTracker => trackerTypes.contains(special);
 

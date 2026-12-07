@@ -12,6 +12,14 @@ import android.health.connect.TimeInstantRangeFilter
 import android.health.connect.ReadRecordsRequestUsingFilters
 import android.health.connect.ReadRecordsResponse
 import android.health.connect.datatypes.ActiveCaloriesBurnedRecord
+import android.health.connect.datatypes.BloodGlucoseRecord
+import android.health.connect.datatypes.BodyFatRecord
+import android.health.connect.datatypes.BodyTemperatureRecord
+import android.health.connect.datatypes.FloorsClimbedRecord
+import android.health.connect.datatypes.OxygenSaturationRecord
+import android.health.connect.datatypes.RespiratoryRateRecord
+import android.health.connect.datatypes.Vo2MaxRecord
+import android.health.connect.datatypes.WeightRecord
 import android.health.connect.datatypes.AggregationType
 import android.health.connect.datatypes.DistanceRecord
 import android.health.connect.datatypes.ElevationGainedRecord
@@ -52,6 +60,8 @@ object HealthBridge {
                 "readSleep" -> readSleep(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
                 "readHeart" -> readHeart(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
                 "readHrv" -> readHrv(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
+                "readSamples" -> readSamples(activity, call.argument<String>("type").orEmpty(), millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
+                "readActivity" -> readActivity(activity, call.argument<List<List<Number>>>("ranges").orEmpty(), result)
                 "readExercise" -> readExercise(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
                 else -> result.notImplemented()
             }
@@ -91,10 +101,19 @@ object HealthBridge {
                 )
                 // Heart rate variability, for the heart tracker.
                 "heart" -> listOf(HealthPermissions.READ_HEART_RATE_VARIABILITY)
+                "body" -> listOf(HealthPermissions.READ_BODY_FAT)
+                "vitals" -> listOf(HealthPermissions.READ_RESPIRATORY_RATE)
+                "activity" -> listOf(HealthPermissions.READ_DISTANCE, HealthPermissions.READ_FLOORS_CLIMBED)
                 else -> emptyList()
             }
             more + when (kind) {
                 "steps" -> listOf(HealthPermissions.READ_STEPS)
+                "body" -> listOf(HealthPermissions.READ_WEIGHT)
+                "vitals" -> listOf(HealthPermissions.READ_OXYGEN_SATURATION)
+                "fitness" -> listOf(HealthPermissions.READ_VO2_MAX)
+                "temperature" -> listOf(HealthPermissions.READ_BODY_TEMPERATURE)
+                "glucose" -> listOf(HealthPermissions.READ_BLOOD_GLUCOSE)
+                "activity" -> listOf(HealthPermissions.READ_ACTIVE_CALORIES_BURNED)
                 "sleep" -> listOf(HealthPermissions.READ_SLEEP)
                 "heart" -> listOf(HealthPermissions.READ_HEART_RATE, HealthPermissions.READ_RESTING_HEART_RATE)
                 "exercise" -> listOf(
@@ -193,6 +212,128 @@ object HealthBridge {
             )
         } catch (e: Exception) {
             done(null)
+        }
+    }
+
+    /// Every record of a type in the range, following pages up to a limit,
+    /// since some watches write a reading every few minutes.
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun <T : android.health.connect.datatypes.Record> readAll(
+        activity: Activity,
+        manager: HealthConnectManager,
+        type: Class<T>,
+        start: Long,
+        end: Long,
+        done: (List<T>?) -> Unit,
+    ) {
+        val out = ArrayList<T>()
+        fun page(token: Long, left: Int) {
+            val builder = ReadRecordsRequestUsingFilters.Builder(type)
+                .setTimeRangeFilter(range(start, end))
+                .setPageSize(1000)
+            if (token != -1L) builder.setPageToken(token)
+            try {
+                manager.readRecords(
+                    builder.build(),
+                    activity.mainExecutor,
+                    object : OutcomeReceiver<ReadRecordsResponse<T>, HealthConnectException> {
+                        override fun onResult(response: ReadRecordsResponse<T>) {
+                            out.addAll(response.records)
+                            val next = response.nextPageToken
+                            if (next != -1L && left > 1) page(next, left - 1) else done(out)
+                        }
+
+                        override fun onError(error: HealthConnectException) {
+                            done(if (out.isEmpty()) null else out)
+                        }
+                    },
+                )
+            } catch (e: Exception) {
+                done(if (out.isEmpty()) null else out)
+            }
+        }
+        page(-1L, 20)
+    }
+
+    /// Point readings of one kind: weight (kg), body fat (%), blood oxygen
+    /// (%), breathing rate (per minute), VO2 max (ml/kg/min), body
+    /// temperature (°C) and blood glucose (mmol/l, with the meal relation).
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun readSamples(activity: Activity, type: String, start: Long, end: Long, result: MethodChannel.Result) {
+        val manager = activity.getSystemService(HealthConnectManager::class.java) ?: return result.success(null)
+        fun <T : android.health.connect.datatypes.Record> go(
+            permission: String,
+            cls: Class<T>,
+            map: (T) -> Map<String, Any?>,
+        ) {
+            if (!granted(activity, permission)) return result.success(null)
+            readAll(activity, manager, cls, start, end) { records ->
+                result.success(records?.map(map))
+            }
+        }
+        when (type) {
+            "weight" -> go(HealthPermissions.READ_WEIGHT, WeightRecord::class.java) {
+                mapOf("time" to it.time.toEpochMilli(), "value" to it.weight.inGrams / 1000.0)
+            }
+            "bodyFat" -> go(HealthPermissions.READ_BODY_FAT, BodyFatRecord::class.java) {
+                mapOf("time" to it.time.toEpochMilli(), "value" to it.percentage.value)
+            }
+            "spo2" -> go(HealthPermissions.READ_OXYGEN_SATURATION, OxygenSaturationRecord::class.java) {
+                mapOf("time" to it.time.toEpochMilli(), "value" to it.percentage.value)
+            }
+            "respiration" -> go(HealthPermissions.READ_RESPIRATORY_RATE, RespiratoryRateRecord::class.java) {
+                mapOf("time" to it.time.toEpochMilli(), "value" to it.rate)
+            }
+            "vo2max" -> go(HealthPermissions.READ_VO2_MAX, Vo2MaxRecord::class.java) {
+                mapOf("time" to it.time.toEpochMilli(), "value" to it.vo2MillilitersPerMinuteKilogram)
+            }
+            "temperature" -> go(HealthPermissions.READ_BODY_TEMPERATURE, BodyTemperatureRecord::class.java) {
+                mapOf("time" to it.time.toEpochMilli(), "value" to it.temperature.inCelsius)
+            }
+            "glucose" -> go(HealthPermissions.READ_BLOOD_GLUCOSE, BloodGlucoseRecord::class.java) {
+                mapOf(
+                    "time" to it.time.toEpochMilli(),
+                    "value" to it.level.inMillimolesPerLiter,
+                    "meal" to it.relationToMeal,
+                )
+            }
+            else -> result.success(null)
+        }
+    }
+
+    /// Active energy (kcal), distance (m) and floors climbed per range.
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun readActivity(activity: Activity, ranges: List<List<Number>>, result: MethodChannel.Result) {
+        val manager = activity.getSystemService(HealthConnectManager::class.java)
+        if (manager == null || ranges.isEmpty() || !granted(activity, HealthPermissions.READ_ACTIVE_CALORIES_BURNED)) {
+            return result.success(null)
+        }
+        val distance = granted(activity, HealthPermissions.READ_DISTANCE)
+        val floors = granted(activity, HealthPermissions.READ_FLOORS_CLIMBED)
+        val out = List(ranges.size) { HashMap<String, Any?>() }
+        val left = AtomicInteger(ranges.size * (1 + (if (distance) 1 else 0) + (if (floors) 1 else 0)))
+        fun finish() {
+            if (left.decrementAndGet() == 0) result.success(out)
+        }
+        ranges.forEachIndexed { i, r ->
+            val start = r[0].toLong()
+            val end = r[1].toLong()
+            aggregate(activity, manager, ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL, start, end) { v ->
+                out[i]["kcal"] = v?.inCalories?.div(1000.0)
+                finish()
+            }
+            if (distance) {
+                aggregate(activity, manager, DistanceRecord.DISTANCE_TOTAL, start, end) { v ->
+                    out[i]["meters"] = v?.inMeters
+                    finish()
+                }
+            }
+            if (floors) {
+                aggregate(activity, manager, FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL, start, end) { v ->
+                    out[i]["floors"] = v
+                    finish()
+                }
+            }
         }
     }
 

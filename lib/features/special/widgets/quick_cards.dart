@@ -11,6 +11,7 @@ import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/special/widgets/special_card.dart';
+import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/pages/heart_tracker_page.dart';
 import 'package:its_mai_life/services/health_steps.dart';
 import 'package:its_mai_life/services/health_sync.dart';
@@ -46,6 +47,7 @@ class _StepsCardState extends State<StepsCard> {
       for (var i = 1; i <= 7; i++) habit.amountOn(today.addDays(-i)) ?? 0,
     ];
     final avg = week.reduce((a, b) => a + b) / week.length;
+    final activity = activityDays.on(today);
     return SpecialCard(
       habit: habit,
       icon: LucideIcons.footprints,
@@ -55,31 +57,111 @@ class _StepsCardState extends State<StepsCard> {
         habit.amountText(goal),
       ),
       progress: goal <= 0 ? null : (steps / goal).clamp(0, 1).toDouble(),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: Text(
-              l.steps_card_detail(
-                km.toStringAsFixed(1),
-                habit.amountText(avg.roundToDouble()),
-              ),
-              style: TextStyle(fontSize: 13, color: context.tokens.muted),
+          if (activity != null && !activity.isEmpty) ...[
+            Row(
+              children: [
+                if (activity.kcal != null)
+                  _HeartStat(
+                    label: l.activity_active_kcal,
+                    unit: 'kcal',
+                    value: activity.kcal!.round(),
+                    color: habit.color,
+                    strong: true,
+                  ),
+                if (activity.meters != null) ...[
+                  const SizedBox(width: 8),
+                  _ActivityStat(
+                    label: l.activity_distance,
+                    value: (activity.meters! / 1000).toStringAsFixed(1),
+                    unit: 'km',
+                    color: habit.color,
+                  ),
+                ],
+                if (activity.floors != null) ...[
+                  const SizedBox(width: 8),
+                  _HeartStat(
+                    label: l.activity_floors,
+                    unit: '',
+                    value: activity.floors!.round(),
+                    color: habit.color,
+                  ),
+                ],
+              ],
             ),
-          ),
-          TextButton.icon(
-            onPressed: _syncing || !habit.healthSteps ? null : _sync,
-            icon: _syncing
-                ? const SizedBox.square(
-                    dimension: 14,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(LucideIcons.refreshCw, size: 16),
-            label: Text(l.steps_card_sync),
+            const SizedBox(height: 8),
+          ],
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l.steps_card_detail(
+                    (activity?.meters != null ? activity!.meters! / 1000 : km)
+                        .toStringAsFixed(1),
+                    habit.amountText(avg.roundToDouble()),
+                  ),
+                  style: TextStyle(fontSize: 13, color: context.tokens.muted),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: _syncing || !habit.healthSteps ? null : _sync,
+                icon: _syncing
+                    ? const SizedBox.square(
+                        dimension: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(LucideIcons.refreshCw, size: 16),
+                label: Text(l.steps_card_sync),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
+}
+
+class _ActivityStat extends StatelessWidget {
+  const _ActivityStat({
+    required this.label,
+    required this.value,
+    required this.unit,
+    required this.color,
+  });
+
+  final String label;
+  final String value;
+  final String unit;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '$label · $unit',
+              maxLines: 1,
+              style: TextStyle(fontSize: 11, color: context.tokens.muted),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Resting heart rate from Health Connect: today, the last two weeks and a
@@ -277,7 +359,7 @@ class _HeartStat extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              '$label · $unit',
+              unit.isEmpty ? label : '$label · $unit',
               maxLines: 1,
               style: TextStyle(fontSize: 11, color: context.tokens.muted),
             ),

@@ -14,6 +14,7 @@ import 'package:its_mai_life/core/i18n/l10n.dart';
 import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/features/habits/pages/habit_details_page.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
 import 'package:its_mai_life/services/health_sync.dart';
 
@@ -88,6 +89,9 @@ class _HeartTrackerPageState extends State<HeartTrackerPage> {
                 if (focus?.hrv != null) '${l.heart_hrv} ${fmt(focus!.hrv)} ms',
               ].join(' · ')}';
     final hasRanges = days.any((d) => d?.hasRange ?? false);
+    final vo2All = Measurements.of(MeasureType.vo2max);
+    final vo2 = dailyMeans(vo2All, first, _range.days);
+    final vo2Last = vo2All.isEmpty ? null : vo2All.last;
     return Scaffold(
       appBar: AppBar(
         title: Text(habit.name),
@@ -216,6 +220,20 @@ class _HeartTrackerPageState extends State<HeartTrackerPage> {
                     ],
                   ),
           ),
+          if (vo2.any((v) => v != null))
+            TrackerSection(
+              title: l.vo2_title,
+              subtitle: vo2Last == null
+                  ? null
+                  : l.vo2_sub(vo2Last.value.toStringAsFixed(1)),
+              child: LineSeriesChart(
+                values: vo2,
+                firstDay: first,
+                color: Color.lerp(color, const Color(0xFF30D158), 0.6)!,
+                bridge: true,
+                height: 130,
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
             child: Text(

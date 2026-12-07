@@ -10,7 +10,60 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:its_mai_life/services/health_steps.dart';
 
-enum HealthKind { steps, sleep, heart, exercise }
+enum HealthKind {
+  steps,
+  sleep,
+  heart,
+  exercise,
+
+  /// Active energy, distance and floors.
+  activity,
+
+  /// Weight and body fat.
+  body,
+
+  /// Blood oxygen and breathing rate.
+  vitals,
+
+  /// VO2 max.
+  fitness,
+  temperature,
+  glucose,
+}
+
+/// A point reading from Health Connect.
+class HealthSample {
+  const HealthSample(this.time, this.value, {this.meal = 0});
+
+  final DateTime time;
+  final double value;
+
+  /// Blood glucose only: 1 general, 2 fasting, 3 before, 4 after a meal.
+  final int meal;
+}
+
+/// One day's movement besides steps.
+class ActivityDay {
+  const ActivityDay({this.kcal, this.meters, this.floors});
+
+  final double? kcal;
+  final double? meters;
+  final double? floors;
+
+  bool get isEmpty => kcal == null && meters == null && floors == null;
+
+  Map<String, num> toMap() => {
+    if (kcal != null) 'kcal': kcal!,
+    if (meters != null) 'm': meters!,
+    if (floors != null) 'floors': floors!,
+  };
+
+  factory ActivityDay.fromMap(Map<dynamic, dynamic> m) => ActivityDay(
+    kcal: (m['kcal'] as num?)?.toDouble(),
+    meters: (m['m'] as num? ?? m['meters'] as num?)?.toDouble(),
+    floors: (m['floors'] as num?)?.toDouble(),
+  );
+}
 
 /// Health Connect sleep stage types.
 class SleepStage {
@@ -67,19 +120,19 @@ class SleepSession {
   }
 
   factory SleepSession.fromMap(Map<dynamic, dynamic> map) => SleepSession(
-        start: _time(map['start']),
-        end: _time(map['end']),
-        source: '${map['source'] ?? ''}',
-        stages: [
-          for (final s in (map['stages'] as List? ?? const []))
-            if (s is Map)
-              SleepStage(
-                _time(s['start']),
-                _time(s['end']),
-                (s['type'] as num?)?.toInt() ?? 0,
-              ),
-        ],
-      );
+    start: _time(map['start']),
+    end: _time(map['end']),
+    source: '${map['source'] ?? ''}',
+    stages: [
+      for (final s in (map['stages'] as List? ?? const []))
+        if (s is Map)
+          SleepStage(
+            _time(s['start']),
+            _time(s['end']),
+            (s['type'] as num?)?.toInt() ?? 0,
+          ),
+    ],
+  );
 }
 
 class HeartSummary {
@@ -93,11 +146,11 @@ class HeartSummary {
   bool get isEmpty => avg == null && resting == null;
 
   factory HeartSummary.fromMap(Map<dynamic, dynamic> map) => HeartSummary(
-        avg: (map['avg'] as num?)?.toInt(),
-        min: (map['min'] as num?)?.toInt(),
-        max: (map['max'] as num?)?.toInt(),
-        resting: (map['resting'] as num?)?.toInt(),
-      );
+    avg: (map['avg'] as num?)?.toInt(),
+    min: (map['min'] as num?)?.toInt(),
+    max: (map['max'] as num?)?.toInt(),
+    resting: (map['resting'] as num?)?.toInt(),
+  );
 }
 
 /// A workout recorded by a watch, band or another app.
@@ -165,8 +218,9 @@ class HealthConnect {
 
   static const _channel = MethodChannel('streak/health');
 
-  static List<String> _names(Iterable<HealthKind> kinds) =>
-      [for (final k in kinds) k.name];
+  static List<String> _names(Iterable<HealthKind> kinds) => [
+    for (final k in kinds) k.name,
+  ];
 
   /// Stands in for the platform's answer in tests.
   @visibleForTesting
@@ -176,8 +230,9 @@ class HealthConnect {
     if (debugAccess case final access?) return access;
     if (!Platform.isAndroid) return HealthAccess.unsupported;
     try {
-      final status = await _channel
-          .invokeMethod<String>('status', {'kinds': _names(kinds)});
+      final status = await _channel.invokeMethod<String>('status', {
+        'kinds': _names(kinds),
+      });
       return HealthAccess.values.asNameMap()[status] ??
           HealthAccess.unsupported;
     } on PlatformException {
@@ -190,8 +245,9 @@ class HealthConnect {
   static Future<bool> request(Iterable<HealthKind> kinds) async {
     if (!Platform.isAndroid) return false;
     try {
-      return await _channel
-              .invokeMethod<bool>('request', {'kinds': _names(kinds)}) ??
+      return await _channel.invokeMethod<bool>('request', {
+            'kinds': _names(kinds),
+          }) ??
           false;
     } on PlatformException {
       return false;
@@ -255,5 +311,69 @@ class HealthConnect {
       for (final m in list)
         if (m is Map) ExerciseSession.fromMap(m),
     ]..sort((a, b) => a.start.compareTo(b.start));
+  }
+
+  /// Point readings of one type: weight, bodyFat, spo2, respiration,
+  /// vo2max, temperature or glucose. Null without access.
+  static Future<List<HealthSample>?> samples(
+    String type,
+    DateTime start,
+    DateTime end,
+  ) async {
+    if (!Platform.isAndroid) return null;
+    try {
+      final list = await _channel.invokeMethod<List<dynamic>>('readSamples', {
+        'type': type,
+        'start': start.millisecondsSinceEpoch,
+        'end': end.millisecondsSinceEpoch,
+      });
+      if (list == null) return null;
+      return [
+        for (final m in list)
+          if (m is Map && m['value'] is num)
+            HealthSample(
+              _time(m['time']),
+              (m['value'] as num).toDouble(),
+              meal: (m['meal'] as num?)?.toInt() ?? 0,
+            ),
+      ]..sort((a, b) => a.time.compareTo(b.time));
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
+  /// Active energy, distance and floors for each day from [first].
+  static Future<List<ActivityDay>?> activity(DateTime first, int days) async {
+    if (!Platform.isAndroid) return null;
+    try {
+      final list = await _channel.invokeMethod<List<dynamic>>('readActivity', {
+        'ranges': [
+          for (var i = 0; i < days; i++)
+            [
+              DateTime(
+                first.year,
+                first.month,
+                first.day + i,
+              ).millisecondsSinceEpoch,
+              DateTime(
+                first.year,
+                first.month,
+                first.day + i + 1,
+              ).millisecondsSinceEpoch,
+            ],
+        ],
+      });
+      if (list == null) return null;
+      return [
+        for (final m in list)
+          m is Map ? ActivityDay.fromMap(m) : const ActivityDay(),
+      ];
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
   }
 }

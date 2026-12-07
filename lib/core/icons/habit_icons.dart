@@ -38,7 +38,7 @@ class HabitIcons {
       'meh', 'eclipse', 'moonStar',
     ],
     'Food': [
-      'apple', 'salad', 'glassWater', 'droplet', 'coffee', 'pill', 'egg',
+      'apple', 'salad', 'glassWater', 'droplet', 'coffee', 'pill', 'stethoscope', 'egg',
       'fish', 'carrot', 'cookie', 'utensils', 'wine', 'banana', 'beef',
       'cake', 'candy', 'cherry', 'citrus', 'croissant', 'cupSoda',
       'dessert', 'drumstick', 'grape', 'iceCreamCone', 'milk', 'nut',
@@ -217,6 +217,7 @@ class HabitIcons {
     'glassWater': LucideIcons.glassWater,
     'droplet': LucideIcons.droplet,
     'pill': LucideIcons.pill,
+    'stethoscope': LucideIcons.stethoscope,
     'egg': LucideIcons.egg,
     'fish': LucideIcons.fish,
     'carrot': LucideIcons.carrot,

@@ -4138,5 +4138,283 @@
         "type": "int"
       }
     }
+  },
+  "activity_active_kcal": "Active",
+  "activity_distance": "Distance",
+  "activity_floors": "Floors",
+  "health_kind_activity": "Activity",
+  "health_kind_activity_sub": "Active energy, distance and floors, on the Steps card",
+  "health_kind_body": "Weight",
+  "health_kind_body_sub": "Weight and body fat from your scale",
+  "health_kind_vitals": "Night vitals",
+  "health_kind_vitals_sub": "Blood oxygen and breathing rate, on the Sleep page",
+  "health_kind_fitness": "VO₂ max",
+  "health_kind_fitness_sub": "Fitness level, on the Heart rate page",
+  "health_kind_temperature": "Body temperature",
+  "health_kind_temperature_sub": "For the temperature tracker",
+  "health_kind_glucose": "Blood glucose",
+  "health_kind_glucose_sub": "From glucose meters and sensors",
+  "rec_weight": "Weight",
+  "rec_weight_sub": "Trend, weekly change and a goal weight",
+  "rec_glucose": "Blood glucose",
+  "rec_glucose_sub": "Readings by meal with target ranges",
+  "rec_temp": "Body temperature",
+  "rec_temp_sub": "Spot a fever early",
+  "rec_symptoms": "Symptoms",
+  "rec_symptoms_sub": "Headache, pain and more, rated 0–10",
+  "rec_drinks": "Caffeine & alcohol",
+  "rec_drinks_sub": "One tap per drink, see what it does to your sleep",
+  "rec_recovery": "Recovery",
+  "rec_recovery_sub": "A morning score from sleep, HRV and resting heart rate",
+  "measure_avg_range": "Ø in range",
+  "measure_chart_sub": "Daily average, tap a day for details",
+  "measure_connect": "Read from Health Connect",
+  "measure_connect_sub": "Fills in readings from your devices",
+  "weight_add": "Weight",
+  "weight_body_fat": "Body fat",
+  "weight_chart": "Weight",
+  "weight_chart_sub": "Daily weight, the wide line is the 7-day average",
+  "weight_goal": "Goal weight",
+  "weight_goal_short": "Goal",
+  "weight_hint": "Weigh yourself in the morning for comparable values.",
+  "weight_week_short": "kg / week",
+  "weight_per_week": "{change} per week over 4 weeks",
+  "@weight_per_week": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "weight_to_goal": "{diff} to goal",
+  "@weight_to_goal": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      }
+    }
+  },
+  "glucose_add": "Blood glucose",
+  "glucose_chart": "Blood glucose",
+  "glucose_general": "Any time",
+  "glucose_fasting": "Fasting",
+  "glucose_before": "Before meal",
+  "glucose_after": "After meal",
+  "glucose_hint": "Tag readings by meal to compare them.",
+  "glucose_in_range_week": "{percent} % in range · {count} readings this week",
+  "@glucose_in_range_week": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "glucose_by_context": "By meal",
+  "glucose_by_context_sub": "Usual ranges without diabetes; ask your doctor for yours",
+  "temp_add": "Temperature",
+  "temp_chart": "Body temperature",
+  "temp_hint": "37.5 °C and above counts as raised.",
+  "temp_raised": "Raised temperature, take it easy.",
+  "symptom_headache": "Headache",
+  "symptom_back": "Back pain",
+  "symptom_stomach": "Stomach",
+  "symptom_fatigue": "Fatigue",
+  "symptom_cold": "Cold",
+  "symptom_joints": "Joint pain",
+  "symptom_allergy": "Allergy",
+  "symptom_add": "Log symptom",
+  "symptom_edit": "Edit symptom",
+  "symptom_name": "Symptom",
+  "symptom_severity": "How bad",
+  "symptom_mild": "mild",
+  "symptom_severe": "severe",
+  "symptom_when": "When",
+  "symptom_none_today": "Nothing logged today",
+  "symptom_today": "{count, plural, =1{1 symptom today} other{{count} symptoms today}}",
+  "@symptom_today": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "symptom_hint": "Log when something hurts to see patterns later.",
+  "symptom_week": "{days, plural, =1{1 day with symptoms this week} other{{days} days with symptoms this week}}",
+  "@symptom_week": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "symptom_days": "Days",
+  "symptom_entries": "Entries",
+  "symptom_avg_severity": "Ø severity",
+  "symptom_all": "All",
+  "symptom_chart": "Severity per day",
+  "symptom_chart_sub": "The day's strongest entry",
+  "symptom_most": "Most frequent",
+  "symptom_times": "{count, plural, =1{once} other{{count} times}}",
+  "@symptom_times": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "drink_coffee": "Coffee",
+  "drink_espresso": "Espresso",
+  "drink_tea": "Tea",
+  "drink_energy": "Energy drink",
+  "drink_cola": "Cola",
+  "drink_beer": "Beer",
+  "drink_wine": "Wine",
+  "drink_spirits": "Spirits",
+  "drink_cocktail": "Cocktail",
+  "drink_unit": "drinks",
+  "drink_units": "{count} std. drinks",
+  "@drink_units": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "drink_added": "{drink} added",
+  "@drink_added": {
+    "placeholders": {
+      "drink": {
+        "type": "String"
+      }
+    }
+  },
+  "drink_none_today": "No drinks logged today",
+  "drink_today": "{mg} mg caffeine · {alcohol} std. drinks today",
+  "@drink_today": {
+    "placeholders": {
+      "mg": {
+        "type": "int"
+      },
+      "alcohol": {
+        "type": "String"
+      }
+    }
+  },
+  "drink_caffeine_of": "{mg} of {limit} mg caffeine",
+  "@drink_caffeine_of": {
+    "placeholders": {
+      "mg": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "drink_last_caffeine": "last at {time}",
+  "@drink_last_caffeine": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "drink_avg_caffeine": "Ø mg caffeine / day",
+  "drink_late_days": "Days with caffeine after 14:00",
+  "drink_week_alcohol": "Std. drinks, last 7 days",
+  "drink_sober_days": "Days without alcohol",
+  "drink_quick_add": "Add a drink",
+  "drink_caffeine_chart": "Caffeine per day",
+  "drink_caffeine_chart_sub": "Up to {limit} mg a day is considered safe; after {hour}:00 it can cost sleep",
+  "@drink_caffeine_chart_sub": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      },
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "drink_alcohol_chart": "Alcohol per day",
+  "drink_alcohol_chart_sub": "Standard drinks of 10 g alcohol",
+  "drink_list": "Drinks",
+  "vitals_spo2": "Blood oxygen at night",
+  "vitals_spo2_sub": "Last night Ø {avg} %, lowest {low} %, the faint line is the lowest",
+  "@vitals_spo2_sub": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      },
+      "low": {
+        "type": "String"
+      }
+    }
+  },
+  "vitals_breathing": "Breathing rate",
+  "vitals_breathing_sub": "Last night {rate} breaths per minute",
+  "@vitals_breathing_sub": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "vo2_title": "VO₂ max",
+  "vo2_sub": "Latest {value} ml/kg/min, rises as your endurance improves",
+  "@vo2_sub": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "factor_title": "What goes with better sleep",
+  "factor_sub": "Ø sleep quality after days without, then with it",
+  "factor_none": "Needs at least three nights with and without each factor (workouts, steps goal, screen time, caffeine, alcohol).",
+  "factor_workout": "Workout",
+  "factor_steps": "Steps goal reached",
+  "factor_screen": "Screen time over limit",
+  "factor_late_caffeine": "Caffeine after {hour}:00",
+  "@factor_late_caffeine": {
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "factor_alcohol": "Alcohol",
+  "recovery_high": "Well recovered",
+  "recovery_normal": "Partly recovered",
+  "recovery_low": "Low recovery",
+  "recovery_high_sub": "Ready for a hard workout.",
+  "recovery_normal_sub": "A normal day; keep training moderate.",
+  "recovery_low_sub": "Take it easy: rest, a walk or light stretching.",
+  "recovery_none": "No data for today yet",
+  "recovery_hint": "Needs last night's sleep, and for HRV and resting heart rate at least five days to learn your baseline.",
+  "recovery_sleep": "Sleep",
+  "recovery_alcohol": "{count} std. drinks yesterday lower the score",
+  "@recovery_alcohol": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "recovery_today": "Today",
+  "recovery_avg_7": "Ø 7 days",
+  "recovery_high_days": "Days well recovered",
+  "recovery_chart": "Recovery per day",
+  "recovery_explain": "Sleep quality counts 40 %, HRV 35 % and resting heart rate 25 %, each compared with your own last 30 days. Alcohol the evening before lowers the score. Not a medical assessment.",
+  "drink_today_caffeine": "{mg} mg caffeine today",
+  "@drink_today_caffeine": {
+    "placeholders": {
+      "mg": {
+        "type": "int"
+      }
+    }
   }
 }

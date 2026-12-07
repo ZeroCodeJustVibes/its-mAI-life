@@ -58,8 +58,12 @@ typedef RangePoint = ({double low, double high, double? mid});
 typedef ChartGuide = ({double value, String label, Color color});
 
 class _Axis {
-  _Axis(double lo, double hi) {
-    if (hi - lo < 4) {
+  /// With [zero] the axis starts at 0 however small the values are.
+  _Axis(double lo, double hi, {bool zero = false}) {
+    if (zero) {
+      lo = 0;
+      if (hi <= 0) hi = 1;
+    } else if (hi - lo < 4) {
       final mid = (hi + lo) / 2;
       lo = mid - 2;
       hi = mid + 2;
@@ -90,9 +94,9 @@ const _left = 34.0;
 /// The theme's font for text drawn on the canvas; set when a chart builds.
 String? _font;
 
-void _useThemeFont(BuildContext context) =>
-    _font = DefaultTextStyle.of(context).style.fontFamily ??
-        Theme.of(context).textTheme.bodyMedium?.fontFamily;
+void _useThemeFont(BuildContext context) => _font =
+    DefaultTextStyle.of(context).style.fontFamily ??
+    Theme.of(context).textTheme.bodyMedium?.fontFamily;
 const _bottom = 18.0;
 
 void _text(
@@ -413,9 +417,17 @@ class LineSeriesChart extends StatelessWidget {
     this.guides = const [],
     this.height = 150,
     this.fill = true,
+    this.secondary,
+    this.bridge = false,
   });
 
+  /// Joins readings across days without one, for sparse measurements.
+  final bool bridge;
+
   final List<double?> values;
+
+  /// A second, faint line on the same axis, e.g. a 7-day average.
+  final List<double?>? secondary;
   final DateTime firstDay;
   final Color color;
   final int? selected;
@@ -437,6 +449,8 @@ class LineSeriesChart extends StatelessWidget {
           size: Size.infinite,
           painter: _LinePainter(
             values: values,
+            secondary: secondary,
+            bridge: bridge,
             color: color,
             selected: selected,
             guides: guides,
@@ -457,6 +471,8 @@ class LineSeriesChart extends StatelessWidget {
 class _LinePainter extends CustomPainter {
   _LinePainter({
     required this.values,
+    this.secondary,
+    this.bridge = false,
     required this.color,
     required this.selected,
     required this.guides,
@@ -468,6 +484,8 @@ class _LinePainter extends CustomPainter {
   });
 
   final List<double?> values;
+  final List<double?>? secondary;
+  final bool bridge;
   final Color color;
   final int? selected;
   final List<ChartGuide> guides;
@@ -481,12 +499,32 @@ class _LinePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final present = [
       for (final v in values) ?v,
+      for (final v in secondary ?? const <double?>[]) ?v,
       for (final g in guides) g.value,
     ];
     if (present.isEmpty) return;
     final axis = _Axis(present.reduce(math.min), present.reduce(math.max));
     final r = _frame(canvas, size, axis, muted, grid, first: first, last: last);
     _guides(canvas, r, axis, guides);
+    if (secondary case final sec?) {
+      final w2 = r.width / sec.length;
+      final faint = Paint()
+        ..color = color.withValues(alpha: 0.4)
+        ..strokeWidth = 5
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round
+        ..strokeCap = StrokeCap.round;
+      final path = Path();
+      var on = false;
+      for (var i = 0; i < sec.length; i++) {
+        final v = sec[i];
+        if (v == null) continue;
+        final p = Offset(r.left + w2 * (i + 0.5), axis.y(v, r));
+        on ? path.lineTo(p.dx, p.dy) : path.moveTo(p.dx, p.dy);
+        on = true;
+      }
+      canvas.drawPath(path, faint);
+    }
     final w = r.width / values.length;
     final stroke = Paint()
       ..color = color
@@ -522,7 +560,7 @@ class _LinePainter extends CustomPainter {
         canvas.drawPath(path, stroke);
       }
       for (final p in segment) {
-        if (values.length <= 31) {
+        if (values.length <= 31 || segment.length == 1 || bridge && values.where((v) => v != null).length <= 40) {
           canvas.drawCircle(p, 2.6, Paint()..color = color);
         }
       }
@@ -532,7 +570,7 @@ class _LinePainter extends CustomPainter {
     for (var i = 0; i < values.length; i++) {
       final v = values[i];
       if (v == null) {
-        flush();
+        if (!bridge) flush();
         continue;
       }
       segment.add(Offset(r.left + w * (i + 0.5), axis.y(v, r)));
@@ -570,7 +608,11 @@ class GoalBarChart extends StatelessWidget {
     this.onSelect,
     this.height = 160,
     this.label,
+    this.overIsBad = false,
   });
+
+  /// The goal is a limit: bars above it are marked instead.
+  final bool overIsBad;
 
   final List<double?> values;
   final DateTime firstDay;
@@ -595,6 +637,7 @@ class GoalBarChart extends StatelessWidget {
           size: Size.infinite,
           painter: _BarPainter(
             values: values,
+            overIsBad: overIsBad,
             color: color,
             goal: goal,
             goalLabel: goalLabel,
@@ -614,8 +657,11 @@ class GoalBarChart extends StatelessWidget {
 }
 
 class _BarPainter extends CustomPainter {
+  final bool overIsBad;
+
   _BarPainter({
     required this.values,
+    this.overIsBad = false,
     required this.color,
     required this.goal,
     required this.goalLabel,
@@ -646,7 +692,7 @@ class _BarPainter extends CustomPainter {
       present.isEmpty ? goal : present.reduce(math.max),
     );
     if (top <= 0) return;
-    final axis = _Axis(0, top * 1.08);
+    final axis = _Axis(0, top * 1.08, zero: true);
     final r = _frame(
       canvas,
       size,
@@ -664,7 +710,8 @@ class _BarPainter extends CustomPainter {
       if (v == null || v <= 0) continue;
       final x = r.left + w * (i + 0.5);
       final strong = selected == null || selected == i;
-      final met = goal <= 0 || v >= goal;
+      final met = goal <= 0 || (overIsBad ? v <= goal : v >= goal);
+      final barColor = overIsBad && !met ? const Color(0xFFFF9500) : color;
       final rr = RRect.fromRectAndCorners(
         Rect.fromLTRB(x - bar / 2, axis.y(v, r), x + bar / 2, r.bottom),
         topLeft: Radius.circular(bar / 3),
@@ -673,8 +720,8 @@ class _BarPainter extends CustomPainter {
       canvas.drawRRect(
         rr,
         Paint()
-          ..color = color.withValues(
-            alpha: (met ? 0.95 : 0.45) * (strong ? 1 : 0.45),
+          ..color = barColor.withValues(
+            alpha: (met || overIsBad ? 0.95 : 0.45) * (strong ? 1 : 0.45),
           ),
       );
     }

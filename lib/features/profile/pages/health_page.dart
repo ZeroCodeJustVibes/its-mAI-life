@@ -85,18 +85,36 @@ class _HealthPageState extends State<HealthPage> {
       HealthKind.sleep => l.health_kind_sleep,
       HealthKind.heart => l.health_kind_heart,
       HealthKind.exercise => l.health_kind_exercise,
+      HealthKind.activity => l.health_kind_activity,
+      HealthKind.body => l.health_kind_body,
+      HealthKind.vitals => l.health_kind_vitals,
+      HealthKind.fitness => l.health_kind_fitness,
+      HealthKind.temperature => l.health_kind_temperature,
+      HealthKind.glucose => l.health_kind_glucose,
     };
     String sub(HealthKind k) => switch (k) {
       HealthKind.steps => l.health_kind_steps_sub,
       HealthKind.sleep => l.health_kind_sleep_sub,
       HealthKind.heart => l.health_kind_heart_sub,
       HealthKind.exercise => l.health_kind_exercise_sub,
+      HealthKind.activity => l.health_kind_activity_sub,
+      HealthKind.body => l.health_kind_body_sub,
+      HealthKind.vitals => l.health_kind_vitals_sub,
+      HealthKind.fitness => l.health_kind_fitness_sub,
+      HealthKind.temperature => l.health_kind_temperature_sub,
+      HealthKind.glucose => l.health_kind_glucose_sub,
     };
     IconData icon(HealthKind k) => switch (k) {
       HealthKind.steps => LucideIcons.footprints,
       HealthKind.sleep => LucideIcons.moon,
       HealthKind.heart => LucideIcons.heartPulse,
       HealthKind.exercise => LucideIcons.dumbbell,
+      HealthKind.activity => LucideIcons.flame,
+      HealthKind.body => LucideIcons.scale,
+      HealthKind.vitals => LucideIcons.wind,
+      HealthKind.fitness => LucideIcons.gauge,
+      HealthKind.temperature => LucideIcons.thermometer,
+      HealthKind.glucose => LucideIcons.droplet,
     };
 
     return Scaffold(
@@ -164,8 +182,8 @@ class _HealthPageState extends State<HealthPage> {
             Card(
               child: Column(
                 children: [
-                  for (final k in HealthKind.values) ...[
-                    if (k != HealthKind.values.first) settingsDivider(context),
+                  for (final k in _LinkRow.kinds) ...[
+                    if (k != _LinkRow.kinds.first) settingsDivider(context),
                     _LinkRow(kind: k, icon: icon(k), title: title(k)),
                   ],
                 ],
@@ -257,11 +275,31 @@ class _LinkRow extends StatelessWidget {
   final IconData icon;
   final String title;
 
+  /// Kinds that fill a habit or tracker of their own; the others add to
+  /// one of these (activity to steps, vitals to sleep, VO2 max to heart).
+  static const kinds = [
+    HealthKind.steps,
+    HealthKind.sleep,
+    HealthKind.heart,
+    HealthKind.exercise,
+    HealthKind.body,
+    HealthKind.glucose,
+    HealthKind.temperature,
+  ];
+
+  static String _special(HealthKind kind) => switch (kind) {
+    HealthKind.steps || HealthKind.activity => 'steps',
+    HealthKind.sleep || HealthKind.vitals => 'sleep',
+    HealthKind.heart || HealthKind.fitness => 'heart',
+    HealthKind.exercise => 'workout',
+    HealthKind.body => 'weight',
+    HealthKind.glucose => 'glucose',
+    HealthKind.temperature => 'temp',
+  };
+
   static bool linked(HealthKind kind, Habit h) => switch (kind) {
     HealthKind.steps => h.readsSteps,
-    HealthKind.sleep => h.special == 'sleep',
-    HealthKind.heart => h.special == 'heart',
-    HealthKind.exercise => h.special == 'workout',
+    _ => h.special == _special(kind),
   };
 
   static bool fits(HealthKind kind, Habit h) {
@@ -274,24 +312,18 @@ class _LinkRow extends StatelessWidget {
           HealthKind.sleep => amount && h.isTimeAmount,
           HealthKind.heart => amount && !h.isTimeAmount,
           HealthKind.exercise => h.kind == HabitKind.positive,
+          _ => amount && !h.isTimeAmount,
         };
   }
 
-  static String _template(HealthKind kind) => switch (kind) {
-    HealthKind.steps => 'steps',
-    HealthKind.sleep => 'sleep',
-    HealthKind.heart => 'heart',
-    HealthKind.exercise => 'workout',
-  };
+  static String _template(HealthKind kind) => _special(kind);
 
   Habit _link(Habit h, bool on) => switch (kind) {
     HealthKind.steps => h.copyWith(
       healthSteps: on,
       quantKind: on ? QuantKind.generic : h.quantKind,
     ),
-    HealthKind.sleep => h.copyWith(special: on ? 'sleep' : ''),
-    HealthKind.heart => h.copyWith(special: on ? 'heart' : ''),
-    HealthKind.exercise => h.copyWith(special: on ? 'workout' : ''),
+    _ => h.copyWith(special: on ? _special(kind) : ''),
   };
 
   Future<void> _pick(BuildContext context) async {
@@ -333,7 +365,7 @@ class _LinkRow extends StatelessWidget {
       case HealthKind.exercise:
         await workouts.backfill(habits);
         await workouts.importFromHealth(habits);
-      case HealthKind.sleep || HealthKind.heart:
+      default:
         await HealthSync.sync(habits);
     }
   }
