@@ -102,7 +102,7 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
 
     private fun finish() {
         HrSensor.Recording.stop()
-        HrSensor.disconnect()
+        HrSensor.release()
         try {
             (getSystemService(Context.LOCATION_SERVICE) as? LocationManager)?.removeUpdates(this)
         } catch (_: Exception) {}

@@ -288,6 +288,13 @@ class HealthConnect {
     return map == null ? null : HeartSummary.fromMap(map);
   }
 
+  /// Every heart rate sample in the range as a flat [time ms, bpm, ...]
+  /// list; null without access.
+  static Future<List<num>?> heartSamples(DateTime start, DateTime end) async {
+    final list = await _read<List<dynamic>>('readHeartSamples', start, end);
+    return list?.whereType<num>().toList();
+  }
+
   /// Mean heart rate variability (RMSSD, ms) of the readings in the range,
   /// or null without any.
   static Future<double?> hrv(DateTime start, DateTime end) async {

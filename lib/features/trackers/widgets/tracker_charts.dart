@@ -1185,6 +1185,8 @@ class CourseChart extends StatelessWidget {
     this.guides = const [],
     this.zero = false,
     this.height = 150,
+    this.timeLabel = clockLabel,
+    this.gap,
   });
 
   /// (seconds, value), sorted by time.
@@ -1204,6 +1206,12 @@ class CourseChart extends StatelessWidget {
   final List<ChartGuide> guides;
   final bool zero;
   final double height;
+
+  /// How a time on the x axis and under the cursor reads.
+  final String Function(double) timeLabel;
+
+  /// Seconds between two points beyond which the line breaks.
+  final double? gap;
 
   void _move(double dx, double width) {
     final w = width - _left - 4;
@@ -1237,6 +1245,8 @@ class CourseChart extends StatelessWidget {
               zero: zero,
               muted: context.tokens.muted,
               grid: context.tokens.muted.withValues(alpha: 0.15),
+              timeLabel: timeLabel,
+              gap: gap,
             ),
           ),
         ),
@@ -1247,6 +1257,8 @@ class CourseChart extends StatelessWidget {
 
 class _CoursePainter extends CustomPainter {
   _CoursePainter({
+    this.timeLabel = clockLabel,
+    this.gap,
     required this.points,
     required this.length,
     required this.color,
@@ -1271,6 +1283,8 @@ class _CoursePainter extends CustomPainter {
   final bool zero;
   final Color muted;
   final Color grid;
+  final String Function(double) timeLabel;
+  final double? gap;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1292,8 +1306,8 @@ class _CoursePainter extends CustomPainter {
       axis,
       muted,
       grid,
-      first: '0:00',
-      last: clockLabel(length),
+      first: timeLabel(0),
+      last: timeLabel(length),
       label: (v) => format(v),
     );
     double y(double v) {
@@ -1317,12 +1331,21 @@ class _CoursePainter extends CustomPainter {
     }
     final path = Path();
     final area = Path();
+    final gap = this.gap;
     for (final (i, p) in points.indexed) {
       final o = Offset(x(p.$1), y(p.$2));
       if (i == 0) {
         path.moveTo(o.dx, o.dy);
         area.moveTo(o.dx, r.bottom);
         area.lineTo(o.dx, o.dy);
+      } else if (gap != null && p.$1 - points[i - 1].$1 > gap) {
+        // No readings for a while: break the line.
+        final prev = x(points[i - 1].$1);
+        area
+          ..lineTo(prev, r.bottom)
+          ..lineTo(o.dx, r.bottom)
+          ..lineTo(o.dx, o.dy);
+        path.moveTo(o.dx, o.dy);
       } else {
         path.lineTo(o.dx, o.dy);
         area.lineTo(o.dx, o.dy);
@@ -1376,7 +1399,7 @@ class _CoursePainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5,
     );
-    final text = '${format(best.$2)} · ${clockLabel(best.$1)}';
+    final text = '${format(best.$2)} · ${timeLabel(best.$1)}';
     final right = math.min(
       r.right,
       math.max(r.left + 90, cx + 45),

@@ -191,6 +191,11 @@
                 android:value="A user-started workout recording that counts steps and time while the app is in the background." />
         </service>
 
+        <service
+            android:name=".MonitorService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
         <!-- Home Widget -->
         <receiver
             android:name=".HabitWidgetProvider"

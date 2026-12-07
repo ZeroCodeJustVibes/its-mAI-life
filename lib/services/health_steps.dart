@@ -90,6 +90,26 @@ class HealthSteps {
     }
   }
 
+  /// Steps of each of [days], read from Health Connect; null without
+  /// access.
+  static Future<List<int>?> counts(List<DateTime> days) async {
+    if (!Platform.isAndroid || await access() != HealthAccess.granted) return null;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    try {
+      final counts = await _channel.invokeListMethod<int>('readSteps', {
+        'ranges': [
+          for (final day in days)
+            [_start(day), math.max(_start(day) + 1, math.min(_start(day.addDays(1)), now))],
+        ],
+      });
+      return counts == null || counts.length != days.length ? null : counts;
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
   static int _start(DateTime day) =>
       DateTime(day.year, day.month, day.day, AppClock.cutoffHour)
           .millisecondsSinceEpoch;

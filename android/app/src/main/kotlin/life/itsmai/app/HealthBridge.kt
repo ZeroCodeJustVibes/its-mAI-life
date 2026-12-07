@@ -63,6 +63,7 @@ object HealthBridge {
                 // its mAI life: sleep, heart rate and workouts.
                 "readSleep" -> readSleep(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
                 "readHeart" -> readHeart(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
+                "readHeartSamples" -> readHeartSamples(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
                 "readHrv" -> readHrv(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
                 "readSamples" -> readSamples(activity, call.argument<String>("type").orEmpty(), millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
                 "readActivity" -> readActivity(activity, call.argument<List<List<Number>>>("ranges").orEmpty(), result)
@@ -396,6 +397,28 @@ object HealthBridge {
                 out["resting"] = value
                 finish()
             }
+        }
+    }
+
+    /// Every heart rate sample in the range, from any app, as a flat
+    /// [time, bpm, time, bpm, ...] list, for the course of a day.
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun readHeartSamples(activity: Activity, start: Long, end: Long, result: MethodChannel.Result) {
+        val manager = activity.getSystemService(HealthConnectManager::class.java)
+        if (manager == null || !granted(activity, HealthPermissions.READ_HEART_RATE)) return result.success(null)
+        readAll(activity, manager, HeartRateRecord::class.java, start, end) { records ->
+            if (records == null) return@readAll result.success(null)
+            val out = ArrayList<Number>()
+            for (r in records) {
+                for (x in r.samples) {
+                    val t = x.time.toEpochMilli()
+                    if (t in start..end) {
+                        out.add(t)
+                        out.add(x.beatsPerMinute)
+                    }
+                }
+            }
+            result.success(out)
         }
     }
 

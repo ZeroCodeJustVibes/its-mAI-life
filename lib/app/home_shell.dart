@@ -39,6 +39,8 @@ import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 import 'package:its_mai_life/features/statistics/pages/statistics_page.dart';
 import 'package:its_mai_life/features/todos/pages/todos_page.dart';
 import 'package:its_mai_life/features/special/pages/workout_hub_page.dart';
+import 'package:its_mai_life/features/wearables/pages/wearables_page.dart';
+import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
 import 'package:its_mai_life/features/todos/state/todos_controller.dart';
 import 'package:its_mai_life/services/auto_sync.dart';
 import 'package:its_mai_life/services/health_steps.dart';
@@ -71,7 +73,7 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-enum _Tab { today, workout, plan, stats, settings }
+enum _Tab { today, workout, wearables, plan, stats, settings }
 
 final _paneTab = ValueNotifier(_Tab.today);
 
@@ -150,7 +152,10 @@ class _HomeShellState extends State<HomeShell>
     habits.tellMilestones();
     WidgetsBinding.instance.addPostFrameCallback((_) => _announceChances());
     unawaited(HealthSteps.sync(habits));
-    unawaited(HealthSync.sync(habits));
+    unawaited(WearableSync.take().then((_) => HealthSync.sync(habits)));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(resumeMonitoring(context));
+    });
     unawaited(ScreenTimeSync.sync(habits));
     unawaited(context.read<WorkoutsController>().importFromHealth(habits));
     unawaited(context.read<AgendaController>().refresh(habits: habits));
@@ -339,7 +344,7 @@ class _HomeShellState extends State<HomeShell>
       habits.refresh().then((_) {
         _announceChances();
         HomeWidgetService.sync(habits.asMap);
-        unawaited(HealthSync.sync(habits));
+        unawaited(WearableSync.take().then((_) => HealthSync.sync(habits)));
         unawaited(ScreenTimeSync.sync(habits));
         unawaited(workouts.importFromHealth(habits));
         unawaited(agenda.refresh(habits: habits));
@@ -386,6 +391,7 @@ class _HomeShellState extends State<HomeShell>
       _Tab.today,
       _Tab.stats,
       _Tab.workout,
+      _Tab.wearables,
       if (settings.planningEnabled) _Tab.plan,
       _Tab.settings,
     ];
@@ -510,6 +516,7 @@ Widget _framed(BuildContext context, _Tab tab) =>
 Widget _pageOf(_Tab tab) => switch (tab) {
       _Tab.today => const HomePage(),
       _Tab.workout => const WorkoutHubPage(),
+      _Tab.wearables => const WearablesPage(),
       _Tab.plan => const DayTimelinePage(),
       _Tab.stats => const StatisticsPage(),
       _Tab.settings => const SettingsPage(),
@@ -518,6 +525,7 @@ Widget _pageOf(_Tab tab) => switch (tab) {
 IconData _iconOf(_Tab tab) => switch (tab) {
       _Tab.today => LucideIcons.house,
       _Tab.workout => LucideIcons.dumbbell,
+      _Tab.wearables => LucideIcons.watch,
       _Tab.plan => LucideIcons.calendarClock,
       _Tab.stats => LucideIcons.chartColumn,
       _Tab.settings => LucideIcons.settings,
@@ -526,6 +534,7 @@ IconData _iconOf(_Tab tab) => switch (tab) {
 String _labelOf(BuildContext context, _Tab tab) => switch (tab) {
       _Tab.today => context.l10n.today,
       _Tab.workout => context.l10n.workout_tab,
+      _Tab.wearables => context.l10n.wear_tab,
       _Tab.plan => context.l10n.plan_tab,
       _Tab.stats => context.l10n.stats,
       _Tab.settings => context.l10n.settings,

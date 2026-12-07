@@ -183,6 +183,12 @@ object HrSensor {
         }
     }
 
+    /// Lets go of the sensor unless a recording or all-day monitoring still
+    /// uses it.
+    fun release() {
+        if (!Recording.active && !Monitor.active) disconnect()
+    }
+
     fun disconnect() {
         wanted = null
         try { gatt?.disconnect() } catch (_: Exception) {}
@@ -221,7 +227,12 @@ object HrSensor {
             if (newState == BluetoothProfile.STATE_CONNECTED) {
                 connected = true
                 name = try { g.device.name ?: name } catch (_: SecurityException) { name }
-                g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH)
+                // A workout wants every beat at once; all-day monitoring
+                // spares the battery.
+                g.requestConnectionPriority(
+                    if (Recording.active) BluetoothGatt.CONNECTION_PRIORITY_HIGH
+                    else BluetoothGatt.CONNECTION_PRIORITY_LOW_POWER,
+                )
                 main.postDelayed({ try { g.discoverServices() } catch (_: Exception) {} }, 300)
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                 connected = false
@@ -346,6 +357,7 @@ object HrSensor {
             }
         }
         Recording.heart(bpm, rr, energyKj)
+        if (contact != 0) Monitor.heart(bpm, rr)
     }
 
     /// RSC Measurement: speed (1/256 m/s), cadence (/min), stride length

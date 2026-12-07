@@ -43,11 +43,41 @@ object SensorBridge {
                     }
                 }
                 "disconnect" -> {
-                    // A running recording keeps its sensor.
-                    if (!HrSensor.Recording.active) HrSensor.disconnect()
+                    // A running recording or monitoring keeps its sensor.
+                    HrSensor.release()
                     result.success(true)
                 }
-                "state" -> result.success(HrSensor.state())
+                "state" -> result.success(HrSensor.state() + mapOf("monitoring" to Monitor.active))
+                // its mAI life: all-day monitoring.
+                "monitorStart" -> {
+                    val address = call.argument<String>("address")
+                    if (address == null || !HrSensor.allowed(context)) {
+                        result.success(false)
+                    } else {
+                        call.argument<String>("title")?.let { MonitorService.title = it }
+                        call.argument<String>("waiting")?.let { MonitorService.waiting = it }
+                        val intent = Intent(context, MonitorService::class.java)
+                            .putExtra(MonitorService.EXTRA_ADDRESS, address)
+                        try {
+                            context.startForegroundService(intent)
+                            result.success(true)
+                        } catch (_: Exception) {
+                            result.success(false)
+                        }
+                    }
+                }
+                "monitorStop" -> {
+                    if (MonitorService.running) {
+                        try {
+                            context.startService(
+                                Intent(context, MonitorService::class.java).setAction(MonitorService.ACTION_STOP),
+                            )
+                        } catch (_: Exception) {}
+                    }
+                    result.success(true)
+                }
+                "monitorActive" -> result.success(MonitorService.running)
+                "monitorTake" -> result.success(Monitor.take(context))
                 else -> result.notImplemented()
             }
         }

@@ -179,6 +179,35 @@ class HrSensor {
 
   static Future<void> disconnect() => _call<bool>('disconnect');
 
+  /// Starts all-day monitoring of the sensor at [address] in a background
+  /// service; [title] and [waiting] are its notification's texts.
+  static Future<bool> monitorStart(
+    String address, {
+    required String title,
+    required String waiting,
+  }) async =>
+      await _call<bool>('monitorStart', {
+        'address': address,
+        'title': title,
+        'waiting': waiting,
+      }) ??
+      false;
+
+  static Future<void> monitorStop() => _call<bool>('monitorStop');
+
+  static Future<bool> monitorActive() async =>
+      await _call<bool>('monitorActive') ?? false;
+
+  /// The minutes monitored since the last call: [epoch minute, mean, low,
+  /// high, rmssd or -1].
+  static Future<List<List<num>>> monitorTake() async {
+    final list = await _call<List<dynamic>>('monitorTake') ?? const [];
+    return [
+      for (final r in list)
+        if (r is List && r.every((x) => x is num)) r.cast<num>(),
+    ];
+  }
+
   static Future<SensorState?> state() async {
     final m = await _call<Map<dynamic, dynamic>>('state');
     return m == null ? null : SensorState.fromMap(m);

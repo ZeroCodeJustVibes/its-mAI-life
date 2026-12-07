@@ -46,7 +46,7 @@ object WorkoutBridge {
                 "stop" -> {
                     val state = state() + mapOf("sensorSeries" to HrSensor.Recording.result())
                     HrSensor.Recording.stop()
-                    HrSensor.disconnect()
+                    HrSensor.release()
                     try {
                         activity.startService(
                             Intent(activity, WorkoutService::class.java).setAction(WorkoutService.ACTION_STOP),

@@ -4631,5 +4631,48 @@
         "type": "int"
       }
     }
-  }
+  },
+  "wear_title": "Wearables",
+  "wear_tab": "Wearables",
+  "wear_sync": "Sync now",
+  "wear_devices": "Devices",
+  "wear_sensor_pair": "Pair a strap or band that sends heart rate",
+  "wear_sensor_idle": "Not connected",
+  "wear_monitor": "All-day heart rate",
+  "wear_monitor_sub": "Keeps the sensor connected in the background and saves every minute. Uses some battery on the phone and the sensor.",
+  "wear_monitor_title": "Heart rate monitoring",
+  "wear_hc_on": "Connected: sleep, heart rate, steps, vitals and body readings from your watch or band",
+  "wear_hc_off": "Not connected yet",
+  "wear_hc_unsupported": "Needs Android 14 or newer",
+  "wear_hc_connect": "Connect",
+  "wear_prev_day": "Previous day",
+  "wear_next_day": "Next day",
+  "wear_hr_day": "Heart rate through the day",
+  "wear_coverage": "{minutes} minutes measured · {own} from your sensor",
+  "@wear_coverage": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "own": {
+        "type": "int"
+      }
+    }
+  },
+  "wear_open_tracker": "Open tracker",
+  "wear_hr_none": "No heart rate for this day yet. Turn on all-day heart rate or connect Health Connect.",
+  "wear_sleep": "Sleep",
+  "wear_sleep_none": "No sleep recorded for this night",
+  "wear_efficiency": "Efficiency",
+  "wear_breathing": "Breaths/min",
+  "wear_body": "Activity and body",
+  "wear_steps": "Steps",
+  "wear_distance": "Distance",
+  "wear_energy": "Active energy",
+  "wear_floors": "Floors",
+  "wear_weight": "Weight",
+  "wear_week_steps": "Steps, last 7 days",
+  "wear_week_sleep": "Sleep, last 7 days (hours)",
+  "wear_week_heart": "Heart rate, last 7 days",
+  "wear_help": "Straps and bands with the standard Bluetooth heart rate profile (Amazfit Helio Strap, Polar, Garmin HRM, many arm bands) connect directly. Watches with their own protocol (Mi Band, Amazfit watches, Fitbit, Garmin watches) share their data through Health Connect: with Gadgetbridge, Zepp, Fitbit or Garmin Connect writing into Health Connect, everything appears here."
 }

@@ -8,6 +8,7 @@ import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/services/health_connect.dart';
+import 'package:its_mai_life/features/wearables/data/hr_minutes.dart';
 import 'package:its_mai_life/services/health_steps.dart';
 
 class HealthSync {
@@ -17,21 +18,26 @@ class HealthSync {
   static Future<void>? _running;
 
   /// Reads the last [days] days of sleep and resting heart rate. With
-  /// [history] a habit's start moves back to the oldest day found.
+  /// [history] a habit's start moves back to the oldest day found. With
+  /// [everything] all kinds that are allowed are kept, trackers or not, for
+  /// the Wearables tab.
   static Future<void> sync(
     HabitsController habits, {
     int days = _days,
     bool history = false,
+    bool everything = false,
   }) => _running ??= _sync(
     habits,
     days,
     history,
+    everything,
   ).whenComplete(() => _running = null);
 
   static Future<void> _sync(
     HabitsController habits,
     int days,
     bool history,
+    bool everything,
   ) async {
     Future<void> log(Habit h, Map<DateTime, double> values) async {
       if (history && values.isNotEmpty) {
@@ -50,7 +56,7 @@ class HealthSync {
         if (h.special == 'heart' && h.kind == HabitKind.quantitative) h,
     ];
     final today = AppClock.today();
-    if (sleep.isNotEmpty &&
+    if ((everything || sleep.isNotEmpty) &&
         await HealthConnect.access([HealthKind.sleep]) ==
             HealthAccess.granted) {
       final sessions = await HealthConnect.sleep(
@@ -65,7 +71,7 @@ class HealthSync {
         }
       }
     }
-    if (heart.isNotEmpty &&
+    if ((everything || heart.isNotEmpty) &&
         await HealthConnect.access([HealthKind.heart]) ==
             HealthAccess.granted) {
       final values = <DateTime, double>{};
@@ -81,7 +87,9 @@ class HealthSync {
           heartDays[day.dayKey] = HeartDay.of(
             summary ?? const HeartSummary(),
             hrv: hrv,
-          );
+          ).fill(HrMinutes.summary(day));
+        } else if (HrMinutes.summary(day) case final own?) {
+          heartDays[day.dayKey] = own;
         }
       }
       await HeartDays.save(heartDays);
@@ -89,7 +97,7 @@ class HealthSync {
         await log(h, values);
       }
     }
-    await _trackers(habits, days, log);
+    await _trackers(habits, days, log, everything);
   }
 
   /// Readings for the measurement trackers, the night's vitals and the
@@ -98,11 +106,13 @@ class HealthSync {
     HabitsController habits,
     int days,
     Future<void> Function(Habit, Map<DateTime, double>) log,
+    bool everything,
   ) async {
     List<Habit> having(String special) => [
       for (final h in habits.habits)
         if (h.special == special && !h.isArchived) h,
     ];
+    bool wanted(String special) => everything || having(special).isNotEmpty;
     final today = AppClock.today();
     final from = today.addDays(-days);
     final now = DateTime.now();
@@ -118,7 +128,7 @@ class HealthSync {
     }
 
     final weight = having('weight');
-    if (weight.isNotEmpty && await allowed(HealthKind.body)) {
+    if (wanted('weight') && await allowed(HealthKind.body)) {
       final w = await HealthConnect.samples('weight', from, now);
       if (w != null) {
         await Measurements.mergeHealth(MeasureType.weight, from, w);
@@ -130,7 +140,7 @@ class HealthSync {
       }
     }
     final glucose = having('glucose');
-    if (glucose.isNotEmpty && await allowed(HealthKind.glucose)) {
+    if (wanted('glucose') && await allowed(HealthKind.glucose)) {
       final g = await HealthConnect.samples('glucose', from, now);
       if (g != null) {
         await Measurements.mergeHealth(
@@ -143,20 +153,20 @@ class HealthSync {
       }
     }
     final temp = having('temp');
-    if (temp.isNotEmpty && await allowed(HealthKind.temperature)) {
+    if (wanted('temp') && await allowed(HealthKind.temperature)) {
       final t = await HealthConnect.samples('temperature', from, now);
       if (t != null) {
         await Measurements.mergeHealth(MeasureType.temperature, from, t);
         await logLast(temp, t);
       }
     }
-    if (having('heart').isNotEmpty && await allowed(HealthKind.fitness)) {
+    if (wanted('heart') && await allowed(HealthKind.fitness)) {
       final v = await HealthConnect.samples('vo2max', from, now);
       if (v != null) {
         await Measurements.mergeHealth(MeasureType.vo2max, from, v);
       }
     }
-    if (having('sleep').isNotEmpty && await allowed(HealthKind.vitals)) {
+    if (wanted('sleep') && await allowed(HealthKind.vitals)) {
       final start = from.subtract(const Duration(hours: 12));
       final spo2 = await HealthConnect.samples('spo2', start, now) ?? const [];
       final breathing =
@@ -179,7 +189,7 @@ class HealthSync {
       }
       await vitalsNights.save(out);
     }
-    if (having('steps').isNotEmpty && await allowed(HealthKind.activity)) {
+    if (wanted('steps') && await allowed(HealthKind.activity)) {
       final list = await HealthConnect.activity(from, days + 1);
       if (list != null) {
         await activityDays.save({
@@ -228,6 +238,21 @@ class HeartDay {
   final double? hrv;
 
   bool get hasRange => min != null && max != null;
+
+  /// What this day lacks, taken from [other] (the strap's own minutes);
+  /// the range covers both.
+  HeartDay fill(HeartDay? other) {
+    if (other == null) return this;
+    int? lower(int? a, int? b) => a == null ? b : (b == null ? a : (a < b ? a : b));
+    int? higher(int? a, int? b) => a == null ? b : (b == null ? a : (a > b ? a : b));
+    return HeartDay(
+      min: lower(min, other.min),
+      avg: avg ?? other.avg,
+      max: higher(max, other.max),
+      resting: resting ?? other.resting,
+      hrv: hrv ?? other.hrv,
+    );
+  }
 
   factory HeartDay.of(HeartSummary s, {double? hrv}) => HeartDay(
     min: s.min,
