@@ -1969,5 +1969,14 @@
   "src_off_body": "Die App liest sofort nichts mehr aus Health Connect. Alles bereits Gespeicherte bleibt. Du kannst auch die Berechtigungen zurückgeben; Android entfernt sie, sobald die App geschlossen ist.",
   "src_off_pause": "Nur nicht mehr lesen",
   "src_off_revoke": "Beenden und Zugriff entfernen",
-  "health_off_note": "Health Connect ist ausgeschaltet. Schalte es oben ein, um zu wählen, was die App lesen darf."
+  "health_off_note": "Health Connect ist ausgeschaltet. Schalte es oben ein, um zu wählen, was die App lesen darf.",
+  "sensor_why_rr": "Dieser Sensor sendet keine Schlagabstände, daher gibt es von ihm keine HRV.",
+  "sensor_why_battery_none": "Der Sensor bietet keinen Akku-Dienst an.",
+  "sensor_why_battery_failed": "Der Sensor hat die Akku-Abfrage nicht beantwortet.",
+  "sensor_feat_wait": "Hört noch zu: Gurt mit feuchten Elektroden ein paar Sekunden tragen.",
+  "sensor_feat_note": "Abgehakt ist, was dieser Sensor seit dem Verbinden gesendet hat. Den Rest sendet er nicht; das liegt am Sensor, viele einfache Gurte senden nur den Puls.",
+  "sensor_details": "Technische Details",
+  "sensor_details_services": "Dienste",
+  "sensor_details_packets": "Pulspakete",
+  "sensor_details_flags": "Letzte Flags"
 }

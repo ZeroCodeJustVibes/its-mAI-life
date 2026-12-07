@@ -158,12 +158,29 @@ object HrSensor {
     @Volatile var bikeRpm = -1.0
     private val recentRr = ArrayDeque<Int>()
 
+    // What the sensor offers and sends, to show on the sensor page.
+    @Volatile var services: List<String> = emptyList()
+    @Volatile var hrFlags = -1
+    @Volatile var packets = 0
+    @Volatile var rrPackets = 0
+    @Volatile var batteryRead = "" // "", "ok", "failed", "none"
+
     fun connect(context: Context, target: String) {
         appContext = context.applicationContext
         if (wanted == target && gatt != null) return
         disconnect()
         wanted = target
         address = target
+        services = emptyList()
+        hrFlags = -1
+        packets = 0
+        rrPackets = 0
+        batteryRead = ""
+        hasRr = false
+        hasRsc = false
+        hasCsc = false
+        battery = -1
+        energyKj = -1
         open(false)
     }
 
@@ -249,6 +266,11 @@ object HrSensor {
 
         override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
             val services = g.services.associateBy { it.uuid }
+            this@HrSensor.services = g.services.map { s ->
+                val u = s.uuid.toString()
+                if (u.endsWith("-0000-1000-8000-00805f9b34fb")) "0x" + u.substring(4, 8).uppercase() else u
+            }
+            batteryRead = if (services[BATTERY]?.getCharacteristic(BATTERY_LEVEL) == null) "none" else ""
             fun ch(service: UUID, c: UUID) = services[service]?.getCharacteristic(c)
             for (c in listOf(MANUFACTURER, MODEL, FIRMWARE)) {
                 ch(DEVICE_INFO, c)?.let { x -> enqueue { g.readCharacteristic(x) } }
@@ -265,12 +287,14 @@ object HrSensor {
         }
 
         override fun onCharacteristicRead(g: BluetoothGatt, c: BluetoothGattCharacteristic, value: ByteArray, status: Int) {
+            if (c.uuid == BATTERY_LEVEL) batteryRead = if (status == BluetoothGatt.GATT_SUCCESS) "ok" else "failed"
             if (status == BluetoothGatt.GATT_SUCCESS) handle(c.uuid, value)
             next(true)
         }
 
         @Deprecated("Deprecated in Android 13")
         override fun onCharacteristicRead(g: BluetoothGatt, c: BluetoothGattCharacteristic, status: Int) {
+            if (c.uuid == BATTERY_LEVEL) batteryRead = if (status == BluetoothGatt.GATT_SUCCESS) "ok" else "failed"
             @Suppress("DEPRECATION")
             if (status == BluetoothGatt.GATT_SUCCESS) handle(c.uuid, c.value ?: ByteArray(0))
             next(true)
@@ -332,6 +356,9 @@ object HrSensor {
     /// (kJ) and RR intervals in 1/1024 s.
     private fun heartRate(b: ByteArray) {
         val flags = u8(b, 0)
+        hrFlags = flags
+        packets++
+        if (flags and 0x10 != 0 && b.size > 3) rrPackets++
         var i = 1
         val bpm = if (flags and 0x01 != 0) u16(b, i).also { i += 2 } else u8(b, i).also { i += 1 }
         contact = if (flags and 0x04 != 0) (if (flags and 0x02 != 0) 1 else 0) else -1
@@ -442,6 +469,11 @@ object HrSensor {
         "rscMeters" to rscMeters,
         "csc" to hasCsc,
         "bikeRpm" to bikeRpm,
+        "services" to services,
+        "hrFlags" to hrFlags,
+        "packets" to packets,
+        "rrPackets" to rrPackets,
+        "batteryRead" to batteryRead,
     )
 
     /// What the sensor sends during a recording, by seconds since its start:

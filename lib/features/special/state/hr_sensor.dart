@@ -28,7 +28,28 @@ class SensorState {
     this.strideCm = -1,
     this.hasCsc = false,
     this.bikeRpm = -1,
+    this.services = const [],
+    this.hrFlags = -1,
+    this.packets = 0,
+    this.rrPackets = 0,
+    this.batteryRead = '',
   });
+
+  /// The GATT services the sensor offers, short (0x180D) where standard.
+  final List<String> services;
+
+  /// Flags of the last heart rate packet: bit 0 16-bit rate, bits 1-2 skin
+  /// contact, bit 3 energy, bit 4 beat intervals. -1 before the first.
+  final int hrFlags;
+
+  /// Heart rate packets since connecting, and of them with beat intervals.
+  final int packets;
+  final int rrPackets;
+
+  /// The battery read: '' not yet, 'ok', 'failed' or 'none' (no service).
+  final String batteryRead;
+
+  bool get hasBattery => services.contains('0x180F');
 
   final String? address;
   final bool connected;
@@ -90,6 +111,11 @@ class SensorState {
       strideCm: i(m['stride']),
       hasCsc: m['csc'] == true,
       bikeRpm: d(m['bikeRpm']),
+      services: [for (final s in (m['services'] as List? ?? const [])) '$s'],
+      hrFlags: i(m['hrFlags']),
+      packets: i(m['packets'], 0),
+      rrPackets: i(m['rrPackets'], 0),
+      batteryRead: '${m['batteryRead'] ?? ''}',
     );
   }
 }

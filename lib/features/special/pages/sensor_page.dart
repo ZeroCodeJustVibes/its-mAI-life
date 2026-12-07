@@ -297,15 +297,26 @@ class _Info extends StatelessWidget {
       if (s.firmware.isNotEmpty) (l.sensor_firmware, s.firmware),
       if (s.location > 0) (l.sensor_location, sensorLocation(context, s.location)),
     ];
-    final features = [
-      l.wd_hr_chart,
-      if (s.hasRr) l.sensor_feat_rr,
-      if (s.contact >= 0) l.sensor_feat_contact,
-      if (s.energyKj >= 0) l.sensor_feat_energy,
-      if (s.battery >= 0) l.sensor_feat_battery,
-      if (s.hasRsc) l.sensor_feat_rsc,
-      if (s.hasCsc) l.sensor_feat_csc,
+    // Everything a heart rate sensor can send, ticked when this one did.
+    final waiting = s.packets < 10;
+    final features = <(String, bool, String?)>[
+      (l.wd_hr_chart, s.packets > 0, null),
+      (l.sensor_feat_rr, s.hasRr, waiting ? null : l.sensor_why_rr),
+      (l.sensor_feat_contact, s.contact >= 0, null),
+      (l.sensor_feat_energy, s.energyKj >= 0, null),
+      (
+        l.sensor_feat_battery,
+        s.battery >= 0,
+        switch (s.batteryRead) {
+          'none' => l.sensor_why_battery_none,
+          'failed' => l.sensor_why_battery_failed,
+          _ => null,
+        },
+      ),
+      (l.sensor_feat_rsc, s.hasRsc, null),
+      (l.sensor_feat_csc, s.hasCsc, null),
     ];
+    final muted = context.tokens.muted;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -330,18 +341,71 @@ class _Info extends StatelessWidget {
           style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 4),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final f in features)
-              Chip(
-                visualDensity: VisualDensity.compact,
-                label: Text(f, style: const TextStyle(fontSize: 12)),
+        for (final (name, has, why) in features)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  has ? LucideIcons.circleCheck : LucideIcons.circleMinus,
+                  size: 16,
+                  color: has ? const Color(0xFF30D158) : muted,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      text: name,
+                      style: TextStyle(fontSize: 13, color: has ? null : muted),
+                      children: [
+                        if (!has && why != null)
+                          TextSpan(
+                            text: '\n$why',
+                            style: TextStyle(fontSize: 11.5, color: muted),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        const SizedBox(height: 6),
+        Text(
+          waiting ? l.sensor_feat_wait : l.sensor_feat_note,
+          style: TextStyle(fontSize: 11.5, color: muted),
+        ),
+        Theme(
+          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            childrenPadding: const EdgeInsets.only(bottom: 8),
+            title: Text(l.sensor_details, style: const TextStyle(fontSize: 13)),
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SelectableText(
+                [
+                  '${l.sensor_details_services}: ${s.services.isEmpty ? '–' : s.services.join(', ')}',
+                  '${l.sensor_details_packets}: ${s.packets} (${l.sensor_feat_rr}: ${s.rrPackets})',
+                  if (s.hrFlags >= 0)
+                    '${l.sensor_details_flags}: 0x${s.hrFlags.toRadixString(16).padLeft(2, '0')} = ${hrFlagsText(s.hrFlags)}',
+                  'Battery: ${s.batteryRead.isEmpty ? '…' : s.batteryRead}',
+                ].join('\n'),
+                style: TextStyle(fontSize: 11.5, color: muted, fontFamily: 'monospace'),
               ),
-          ],
+            ],
+          ),
         ),
       ],
     );
   }
 }
+
+/// The flags of a heart rate packet in words, for the details.
+String hrFlagsText(int f) => [
+  if (f & 0x01 != 0) '16-bit' else '8-bit',
+  if (f & 0x04 == 0) 'no contact info' else if (f & 0x02 != 0) 'contact' else 'no contact',
+  if (f & 0x08 != 0) 'energy',
+  if (f & 0x10 != 0) 'RR',
+].join(', ');

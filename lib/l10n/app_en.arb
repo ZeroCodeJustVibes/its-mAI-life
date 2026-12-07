@@ -4707,5 +4707,14 @@
   "src_off_body": "The app stops reading from Health Connect right away. Everything already kept stays. You can also give the permissions back; Android removes them once the app is closed.",
   "src_off_pause": "Only stop reading",
   "src_off_revoke": "Stop and remove access",
-  "health_off_note": "Health Connect is switched off. Turn it on above to choose what the app may read."
+  "health_off_note": "Health Connect is switched off. Turn it on above to choose what the app may read.",
+  "sensor_why_rr": "This sensor sends no beat intervals, so there is no HRV from it.",
+  "sensor_why_battery_none": "The sensor has no battery service.",
+  "sensor_why_battery_failed": "The sensor did not answer the battery request.",
+  "sensor_feat_wait": "Still listening: wear the strap with moist electrodes for a few seconds.",
+  "sensor_feat_note": "Ticked is what this sensor sent since connecting. The rest it does not send; that is down to the sensor, many simple straps only send the pulse.",
+  "sensor_details": "Technical details",
+  "sensor_details_services": "Services",
+  "sensor_details_packets": "Heart rate packets",
+  "sensor_details_flags": "Last flags"
 }

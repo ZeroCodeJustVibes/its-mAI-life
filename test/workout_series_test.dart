@@ -4,6 +4,7 @@ import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
 import 'package:its_mai_life/features/special/data/workout_plan.dart';
 import 'package:its_mai_life/features/special/data/workout_series.dart';
+import 'package:its_mai_life/features/special/pages/sensor_page.dart';
 import 'package:its_mai_life/features/special/state/hr_sensor.dart';
 import 'package:its_mai_life/features/special/state/workout_recorder.dart';
 import 'package:its_mai_life/features/trackers/data/recovery.dart';
@@ -225,6 +226,23 @@ void main() {
       expect(hrv.first.v, closeTo(20, 0.01));
       final back = WorkoutSeries.fromMap(course.toMap());
       expect(back.rr.length, 900);
+    });
+
+    test('what the sensor offers and sends', () {
+      final s = SensorState.fromMap({
+        'connected': true,
+        'services': ['0x1800', '0x180D', '0x180A'],
+        'hrFlags': 0x00,
+        'packets': 42,
+        'rrPackets': 0,
+        'batteryRead': 'none',
+      });
+      expect(s.hasBattery, isFalse);
+      expect(s.packets, 42);
+      expect(s.batteryRead, 'none');
+      expect(hrFlagsText(0x00), '8-bit, no contact info');
+      expect(hrFlagsText(0x16), '8-bit, contact, RR');
+      expect(const SensorState().services, isEmpty);
     });
 
     test('RMSSD leaves out artefacts', () {
