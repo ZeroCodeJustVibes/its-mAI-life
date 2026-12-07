@@ -6,6 +6,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:its_mai_life/core/database/health_db.dart';
 import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/services/health_connect.dart';
@@ -231,30 +232,27 @@ class VitalsNight {
 
 /// Day summaries kept on the phone for [keep] days, by day key.
 class DayStore<T> {
-  DayStore(this.key, this.toMap, this.fromMap, {this.keep = 400});
+  DayStore(this.key, this.toMap, this.fromMap);
 
+  /// The stream's name in the health database.
   final String key;
   final Map<String, num> Function(T) toMap;
   final T Function(Map<dynamic, dynamic>) fromMap;
-  final int keep;
 
-  Map<String, T> all() {
-    final raw = LocalStore.setting<Map<dynamic, dynamic>>(key, const {});
-    return {
-      for (final e in raw.entries)
-        if (e.value is Map) '${e.key}': fromMap(e.value as Map),
-    };
-  }
+  Map<String, T> all() => {
+    for (final e in HealthDb.days(key).entries) e.key: fromMap(e.value),
+  };
 
-  T? on(DateTime day) => all()[day.dayKey];
+  T? on(DateTime day) => switch (HealthDb.day(key, day.dayKey)) {
+    final m? => fromMap(m),
+    null => null,
+  };
 
+  /// Writes [days]; every day is kept.
   Future<void> save(Map<String, T> days) async {
     if (days.isEmpty) return;
-    final floor = AppClock.today().addDays(-keep).epochDay;
-    final merged = {...all(), ...days}
-      ..removeWhere((k, _) => dayKeyEpoch(k) < floor);
-    await LocalStore.writeSetting(key, {
-      for (final e in merged.entries) e.key: toMap(e.value),
+    await HealthDb.putDays(key, {
+      for (final e in days.entries) e.key: Map<String, Object>.from(toMap(e.value)),
     });
     Measurements.revision.value++;
   }

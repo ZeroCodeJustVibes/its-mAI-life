@@ -81,7 +81,7 @@ Future<void> seedWorkouts(WidgetTester tester) async {
     await LocalStore.writeSetting(WorkoutsController.storeKey, {
       'workouts': [for (final w in [run, ...more]) w.toMap()],
     });
-    await LocalStore.writeSetting(WorkoutSeriesStore.key, {'run1': series.toMap()});
+    await WorkoutSeriesStore.save('run1', series);
     await LocalStore.writeSetting('lifeProfile', {
       'birthDate': DateTime(1992, 5, 4).toIso8601String(),
       'weeklyWorkouts': 4,

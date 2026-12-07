@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
@@ -36,6 +38,20 @@ class WorkoutsController extends ChangeNotifier {
         if (m is Map) Workout.fromMap(m),
     ]..sort((a, b) => b.start.compareTo(a.start));
     _prefs = WorkoutPrefs.fromMap(LocalStore.settingMap(prefsKey));
+    notifyListeners();
+    unawaited(_preload());
+  }
+
+  /// Reads the courses of the last five weeks, which the training load
+  /// and the plan use.
+  Future<void> _preload() async {
+    final since = DateTime.now().subtract(const Duration(days: 36));
+    final recent = [
+      for (final w in _workouts)
+        if (w.start.isAfter(since) && WorkoutSeriesStore.of(w.id) == null) w.id,
+    ];
+    if (recent.isEmpty) return;
+    await WorkoutSeriesStore.preload(recent);
     notifyListeners();
   }
 
@@ -78,7 +94,7 @@ class WorkoutsController extends ChangeNotifier {
   /// phone's own distance and steps for recordings. Falls back to what was
   /// kept before.
   Future<WorkoutSeries?> loadSeries(Workout w) async {
-    final kept = WorkoutSeriesStore.of(w.id);
+    final kept = await WorkoutSeriesStore.load(w.id);
     final raw = await HealthConnect.workoutSeries(w.start, w.end);
     if (raw == null) return kept;
     var fresh = WorkoutSeries.fromHealth(raw, w.start, w.end);

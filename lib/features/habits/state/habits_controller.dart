@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:its_mai_life/core/database/health_db.dart';
 import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/utils/cover_storage.dart';
@@ -825,6 +826,10 @@ class HabitsController extends ChangeNotifier {
     for (final tag in data.todoTags) {
       if (!tags.contains(tag.id)) await LocalStore.writeTodoTag(tag);
     }
+    // Health data adds up: days and records of the backup are taken in,
+    // what is only here stays.
+    await HealthDb.import(data.health);
+    await HealthDb.importLegacy(data.settings);
     if (replace) {
       for (final entry in data.settings.entries) {
         final value = entry.value;

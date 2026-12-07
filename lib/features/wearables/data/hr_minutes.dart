@@ -5,7 +5,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/database/health_codec.dart';
+import 'package:its_mai_life/core/database/health_db.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/services/health_sync.dart';
 
@@ -136,46 +137,70 @@ HrDayStats? statsOfMinutes(List<HrMinute> course, {int own = 0}) {
   );
 }
 
-/// Minute courses kept on the phone for [keep] days: the app's own ('own',
-/// [minute, mean, low, high, hrv or -1] each) and Health Connect's ('hc',
-/// [minute, mean] each), by day key.
+/// Minute courses in the health database, kept for good: the app's own
+/// (minute, mean, low, high, HRV) and Health Connect's (minute, mean), one
+/// compact record per day each. Reading is async; what was read is held,
+/// so the screens can draw it at once.
 class HrMinutes {
   const HrMinutes._();
 
-  static const key = 'lifeHrMinutes';
-  static const keep = 60;
   static final revision = ValueNotifier(0);
+  static final _decodedMap = <String, List<HrMinute>>{};
+  static int _generation = -1;
 
-  static Map<dynamic, dynamic> _raw() =>
-      LocalStore.setting<Map<dynamic, dynamic>>(key, const {});
+  static Map<String, List<HrMinute>> get _decoded {
+    if (_generation != HealthDb.generation) {
+      _decodedMap.clear();
+      _generation = HealthDb.generation;
+    }
+    return _decodedMap;
+  }
 
-  static List<HrMinute> _decode(Object? list, int width) {
-    if (list is! List) return const [];
+  static List<HrMinute> _decode(Uint8List? bytes, RowCodec codec) {
+    if (bytes == null) return const [];
     return [
-      for (var i = 0; i + width - 1 < list.length; i += width)
-        HrMinute(
-          (list[i] as num).toInt(),
-          (list[i + 1] as num).toDouble(),
-          low: width > 2 ? (list[i + 2] as num).toInt() : null,
-          high: width > 3 ? (list[i + 3] as num).toInt() : null,
-          hrv: width > 4 && (list[i + 4] as num) >= 0
-              ? (list[i + 4] as num).toDouble()
-              : null,
-        ),
+      for (final r in codec.decode(bytes))
+        if (r[0] != null && r[1] != null)
+          HrMinute(
+            r[0]!.round(),
+            r[1]!,
+            low: r.length > 2 ? r[2]?.round() : null,
+            high: r.length > 3 ? r[3]?.round() : null,
+            hrv: r.length > 4 ? r[4] : null,
+          ),
     ];
   }
 
-  static List<HrMinute> own(DateTime day) => _decode(
-    (_raw()[day.dayKey] as Map?)?['own'],
-    5,
-  );
+  static List<HrMinute> _held(String key, RowCodec codec) =>
+      _decoded[key] ??= _decode(HealthDb.cached(key), codec);
 
-  static List<HrMinute> health(DateTime day) => _decode(
-    (_raw()[day.dayKey] as Map?)?['hc'],
-    2,
-  );
+  static Future<List<HrMinute>> _read(String key, RowCodec codec) async {
+    if (_decoded[key] case final held? when held.isNotEmpty || !HealthDb.hasRaw(key)) {
+      return held;
+    }
+    final list = _decode(await HealthDb.raw(key), codec);
+    if (_decoded.length > 120) _decoded.clear();
+    return _decoded[key] = list;
+  }
 
-  /// The day's merged course, sorted by minute.
+  /// Reads [day] from the database, so [course] and [stats] have it.
+  static Future<void> load(DateTime day) async {
+    await _read(HealthDb.hrOwnKey(day.dayKey), HealthDb.hrOwn);
+    await _read(HealthDb.hrHealthKey(day.dayKey), HealthDb.hrHealth);
+  }
+
+  /// The day keys with any minutes kept.
+  static Set<String> dayKeys() => {
+    for (final k in HealthDb.rawKeys('hr.')) k.substring(k.indexOf('|') + 1),
+  };
+
+  static List<HrMinute> own(DateTime day) =>
+      _held(HealthDb.hrOwnKey(day.dayKey), HealthDb.hrOwn);
+
+  static List<HrMinute> health(DateTime day) =>
+      _held(HealthDb.hrHealthKey(day.dayKey), HealthDb.hrHealth);
+
+  /// The day's merged course, sorted by minute, as far as it was loaded.
   static List<HrMinute> course(DateTime day) =>
       mergeMinutes(own(day), health(day));
 
@@ -186,23 +211,19 @@ class HrMinutes {
 
   /// The strap's own minutes summed up as a heart day, for the heart
   /// tracker; null without any.
-  static HeartDay? summary(DateTime day) =>
-      statsOfMinutes(own(day))?.toHeartDay();
+  static Future<HeartDay?> summary(DateTime day) async => statsOfMinutes(
+    await _read(HealthDb.hrOwnKey(day.dayKey), HealthDb.hrOwn),
+  )?.toHeartDay();
 
-  static Future<void> _write(Map<String, Map<String, List<num>>> changes) async {
-    if (changes.isEmpty) return;
-    final floor = AppClock.today().addDays(-keep).epochDay;
-    final all = <String, Object>{
-      for (final e in _raw().entries) '${e.key}': e.value,
-    };
-    for (final e in changes.entries) {
-      final old = all[e.key] is Map
-          ? Map<String, Object>.from(all[e.key] as Map)
-          : <String, Object>{};
-      all[e.key] = {...old, ...e.value};
-    }
-    all.removeWhere((k, _) => dayKeyEpoch(k) < floor);
-    await LocalStore.writeSetting(key, all);
+  static Future<void> _write(String key, RowCodec codec, List<HrMinute> list) async {
+    final sorted = list.toList()..sort((a, b) => a.minute.compareTo(b.minute));
+    await HealthDb.putRaw(
+      key,
+      codec.encode([
+        for (final x in sorted) [x.minute, x.avg, x.low, x.high, x.hrv],
+      ]),
+    );
+    _decoded[key] = _decode(HealthDb.cached(key), codec);
     revision.value++;
   }
 
@@ -216,42 +237,19 @@ class HrMinutes {
       final day = t.atMidnight;
       final m = t.hour * 60 + t.minute;
       final hrv = r.length > 4 && r[4] >= 0 ? r[4].toDouble() : null;
-      (byDay[day] ??= {for (final x in own(day)) x.minute: x})[m] = HrMinute(
-        m,
-        r[1].toDouble(),
-        low: r[2].toInt(),
-        high: r[3].toInt(),
-        hrv: hrv,
-      );
+      final held = byDay[day] ??= {
+        for (final x in await _read(HealthDb.hrOwnKey(day.dayKey), HealthDb.hrOwn))
+          x.minute: x,
+      };
+      held[m] = HrMinute(m, r[1].toDouble(), low: r[2].toInt(), high: r[3].toInt(), hrv: hrv);
     }
-    await _write({
-      for (final e in byDay.entries)
-        e.key.dayKey: {
-          'own': [
-            for (final x in e.value.values.toList()
-              ..sort((a, b) => a.minute.compareTo(b.minute))) ...[
-              x.minute,
-              double.parse(x.avg.toStringAsFixed(1)),
-              x.low,
-              x.high,
-              x.hrv == null ? -1 : double.parse(x.hrv!.toStringAsFixed(1)),
-            ],
-          ],
-        },
-    });
+    for (final e in byDay.entries) {
+      await _write(HealthDb.hrOwnKey(e.key.dayKey), HealthDb.hrOwn, e.value.values.toList());
+    }
     return byDay.keys.toSet();
   }
 
   /// Keeps Health Connect's minutes of [day].
   static Future<void> setHealth(DateTime day, List<HrMinute> minutes) =>
-      _write({
-        day.dayKey: {
-          'hc': [
-            for (final x in minutes) ...[
-              x.minute,
-              double.parse(x.avg.toStringAsFixed(1)),
-            ],
-          ],
-        },
-      });
+      _write(HealthDb.hrHealthKey(day.dayKey), HealthDb.hrHealth, minutes);
 }

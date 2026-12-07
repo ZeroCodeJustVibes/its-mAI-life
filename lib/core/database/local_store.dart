@@ -5,6 +5,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:its_mai_life/core/database/health_db.dart';
 import 'package:its_mai_life/core/database/data_location.dart';
 import 'package:its_mai_life/core/utils/app_dirs.dart';
 import 'package:its_mai_life/features/habits/data/category.dart';
@@ -201,6 +202,7 @@ class LocalStore {
     _todos = await Hive.openBox(_todosBox);
     _todosStamp = _stampOf(_todos);
     _todoTags = await Hive.openBox(_todoTagsBox);
+    await HealthDb.init();
     final movedFrom = DataLocation.rewriteFrom;
     if (movedFrom != null) await _followMove(movedFrom);
   }
@@ -507,6 +509,8 @@ class LocalStore {
   static Future<void> writeSetting(String key, Object value) =>
       _settings.put(key, value);
 
+  static Future<void> removeSetting(String key) => _settings.delete(key);
+
   static Future<void> clearProgress() async {
     final habits = readHabits().values.toList();
     for (final habit in habits) {
@@ -541,6 +545,7 @@ class LocalStore {
     await _todoTags.clear();
     await _categories.clear();
     await _settings.clear();
+    await HealthDb.wipe();
     _changes = null;
     _deleted = null;
     _cleared = null;

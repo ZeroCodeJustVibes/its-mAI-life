@@ -3,8 +3,10 @@
 // zones and training load.
 // SPDX-License-Identifier: GPL-3.0-only
 import 'dart:math' as math;
+import 'dart:typed_data';
 
-import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/database/health_codec.dart';
+import 'package:its_mai_life/core/database/health_db.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
 
@@ -455,46 +457,83 @@ double workoutLoad(Workout w, WorkoutSeries? series, int maxHr) {
 
 /// Courses of workouts on the phone, by workout id, for the newest
 /// [keep] workouts.
+/// Workout courses in the health database, one compact record each, kept
+/// for as long as the workout exists. Reading is async; what was read is
+/// held for the screens.
 class WorkoutSeriesStore {
   const WorkoutSeriesStore._();
 
-  static const key = 'lifeWorkoutSeries';
-  static const keep = 150;
+  static final _heldMap = <String, WorkoutSeries>{};
+  static int _generation = -1;
 
-  static Map<dynamic, dynamic> _raw() =>
-      LocalStore.setting<Map<dynamic, dynamic>>(key, const {});
-
-  static WorkoutSeries? of(String id) {
-    final m = _raw()[id];
-    return m is Map ? WorkoutSeries.fromMap(m) : null;
+  static Map<String, WorkoutSeries> get _held {
+    if (_generation != HealthDb.generation) {
+      _heldMap.clear();
+      _generation = HealthDb.generation;
+    }
+    return _heldMap;
   }
 
-  static Map<String, WorkoutSeries> all() => {
-    for (final e in _raw().entries)
-      if (e.value is Map) '${e.key}': WorkoutSeries.fromMap(e.value as Map),
+  static WorkoutSeries? _decode(Uint8List? bytes) {
+    if (bytes == null) return null;
+    return WorkoutSeries.fromMap({
+      for (final e in SeriesCodec.decode(bytes).entries)
+        // Back from 32-bit floats to the two decimals they were kept with.
+        e.key: [for (final v in e.value) (v * 100).roundToDouble() / 100],
+    });
+  }
+
+  /// The course of [id] if it was read or written lately.
+  static WorkoutSeries? of(String id) {
+    if (_held[id] case final s?) return s;
+    final s = _decode(HealthDb.cached(HealthDb.workoutKey(id)));
+    if (s != null) _held[id] = s;
+    return s;
+  }
+
+  /// Reads the course of [id].
+  static Future<WorkoutSeries?> load(String id) async {
+    if (_held[id] case final s?) return s;
+    final s = _decode(await HealthDb.raw(HealthDb.workoutKey(id)));
+    if (s != null) _held[id] = s;
+    return s;
+  }
+
+  /// Reads the courses of [ids], for the load of the last weeks.
+  static Future<void> preload(Iterable<String> ids) async {
+    for (final id in ids) {
+      await load(id);
+    }
+  }
+
+  /// The courses read so far, by workout id.
+  static Map<String, WorkoutSeries> all() => Map.unmodifiable(_held);
+
+  /// The ids of all kept courses.
+  static Set<String> ids() => {
+    for (final k in HealthDb.rawKeys('workout|')) k.substring('workout|'.length),
   };
 
   /// Saves [series] for [id]; [live] are the workouts that exist, the
-  /// courses of the others go.
+  /// courses of deleted ones go.
   static Future<void> save(
     String id,
     WorkoutSeries series, {
     Iterable<Workout>? live,
   }) async {
-    final map = {..._raw(), id: series.toMap()};
+    await HealthDb.putRaw(HealthDb.workoutKey(id), SeriesCodec.encode(series.toMap()));
+    _held[id] = series;
     if (live != null) {
-      final ids = [
-        for (final w in live.toList()..sort((a, b) => b.start.compareTo(a.start)))
-          w.id,
-      ].take(keep).toSet()..add(id);
-      map.removeWhere((k, _) => !ids.contains(k));
+      final keep = {for (final w in live) w.id, id};
+      for (final old in ids()) {
+        if (!keep.contains(old)) await remove(old);
+      }
     }
-    await LocalStore.writeSetting(key, map);
   }
 
   static Future<void> remove(String id) async {
-    final map = {..._raw()}..remove(id);
-    await LocalStore.writeSetting(key, map);
+    _held.remove(id);
+    await HealthDb.deleteRaw(HealthDb.workoutKey(id));
   }
 }
 

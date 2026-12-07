@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:its_mai_life/core/utils/app_dirs.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:its_mai_life/core/database/health_db.dart';
 import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/services/backup_archive.dart';
 import 'package:its_mai_life/services/import_service.dart';
@@ -37,6 +38,7 @@ class BackupData {
     required this.skipped,
     this.exportedAt,
     this.settings = const {},
+    this.health,
     this.device = '',
     this.changes = const {},
     this.deleted = const {},
@@ -53,6 +55,9 @@ class BackupData {
   final int skipped;
   final DateTime? exportedAt;
   final Map<String, Object?> settings;
+
+  /// The health database's part: day summaries and dense records.
+  final Object? health;
   final String device;
   final Map<String, int> changes;
   final Map<String, int> deleted;
@@ -66,7 +71,7 @@ class BackupData {
 class BackupService {
   const BackupService._();
 
-  static Map<String, Object?> _payload(List<Habit> habits) => {
+  static Future<Map<String, Object?>> _payload(List<Habit> habits) async => {
         'app': 'streak',
         'version': _kBackupVersion,
         'exportedAt': DateTime.now().toIso8601String(),
@@ -88,6 +93,8 @@ class BackupService {
             if (LocalStore.setting<Object?>(key, null) case final value?)
               key: value,
         },
+        // Wearable and health data from the health database, all of it.
+        'health': await HealthDb.export(),
       };
 
   static Map<String, Object?> _habitPayload(Habit habit) => {
@@ -125,7 +132,7 @@ class BackupService {
       final stamp = DateFormat('yyyy-MM-dd_HH-mm-ss').format(DateTime.now());
       final target = '${dir.path}/streak_safety_$stamp.zip';
       await _settle(File('$target.part'), target, (part) async {
-        await BackupArchive.pack(_payload(habits), part.path);
+        await BackupArchive.pack(await _payload(habits), part.path);
       });
       _prune(dir, 'streak_safety_', '.zip', _kSafetyKeep);
     } catch (e) {
@@ -196,7 +203,7 @@ class BackupService {
 
       final stamp = DateFormat('yyyy-MM-dd_HH-mm-ss').format(DateTime.now());
       final base = '${dir.path}/streak_backup_${stamp}_${LocalStore.deviceId}';
-      final payload = _payload(habits);
+      final payload = await _payload(habits);
       final json = await Isolate.run(
         () => const JsonEncoder.withIndent('  ').convert(payload),
       );
@@ -285,7 +292,7 @@ class BackupService {
     final dir = await Directory.systemTemp.createTemp('streak_backup');
     final zip = '${dir.path}/$name';
     await BackupArchive.pack(
-      only == null ? _payload(habits) : _habitPayload(only),
+      only == null ? await _payload(habits) : _habitPayload(only),
       zip,
     );
 
@@ -406,6 +413,7 @@ class BackupService {
       settings: root['settings'] is Map
           ? Map<String, Object?>.from(root['settings'] as Map)
           : const {},
+      health: root['health'],
       device: root['device'] is String ? root['device'] as String : '',
       changes: _stamps(root['changes']),
       deleted: _stamps(root['deleted']),

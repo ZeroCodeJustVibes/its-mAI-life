@@ -4,7 +4,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/database/health_db.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/services/health_connect.dart';
 
@@ -214,43 +214,34 @@ class SleepNights {
   const SleepNights._();
 
   static const key = 'lifeSleepNights';
-  static const keep = 400;
 
   static final revision = ValueNotifier(0);
 
-  static Map<String, SleepNight> all() {
-    final raw = LocalStore.setting<Map<dynamic, dynamic>>(key, const {});
-    return {
-      for (final e in raw.entries)
-        if (SleepNight.fromMap('${e.key}', e.value) case final n?) n.day: n,
-    };
-  }
+  static Map<String, SleepNight> all() => {
+    for (final e in HealthDb.days(key).entries)
+      if (SleepNight.fromMap(e.key, e.value) case final n?) n.day: n,
+  };
 
   /// Nights, oldest first.
   static List<SleepNight> sorted() =>
       all().values.toList()
         ..sort((a, b) => dayKeyEpoch(a.day).compareTo(dayKeyEpoch(b.day)));
 
-  static SleepNight? on(DateTime day) => all()[day.dayKey];
+  static SleepNight? on(DateTime day) =>
+      SleepNight.fromMap(day.dayKey, HealthDb.day(key, day.dayKey));
 
-  /// Merges [nights] in, keeping nights logged by hand unless Health
-  /// Connect brings the same night, and drops nights older than [keep].
+  /// Writes [nights], a night of the same day replacing the old one; every
+  /// night is kept.
   static Future<void> save(Iterable<SleepNight> nights) async {
     if (nights.isEmpty) return;
-    final floor = AppClock.today().addDays(-keep).epochDay;
-    final merged = {...all(), for (final n in nights) n.day: n}
-      ..removeWhere((k, _) => dayKeyEpoch(k) < floor);
-    await LocalStore.writeSetting(key, {
-      for (final e in merged.entries) e.key: e.value.toMap(),
+    await HealthDb.putDays(key, {
+      for (final n in nights) n.day: Map<String, Object>.from(n.toMap()),
     });
     revision.value++;
   }
 
   static Future<void> remove(String day) async {
-    final rest = all()..remove(day);
-    await LocalStore.writeSetting(key, {
-      for (final e in rest.entries) e.key: e.value.toMap(),
-    });
+    await HealthDb.removeDay(key, day);
     revision.value++;
   }
 

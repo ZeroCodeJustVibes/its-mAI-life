@@ -1,7 +1,7 @@
 // its mAI life: fills the smart trackers (sleep, heart rate, weight,
 // glucose, temperature, vitals, activity) from Health Connect.
 // SPDX-License-Identifier: GPL-3.0-only
-import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/database/health_db.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
@@ -83,12 +83,13 @@ class HealthSync {
         final hrv = await HealthConnect.hrv(day, end);
         final bpm = summary?.resting ?? summary?.min;
         if (bpm != null && bpm > 0) values[day] = bpm.toDouble();
+        final own = await HrMinutes.summary(day);
         if ((summary != null && !summary.isEmpty) || hrv != null) {
           heartDays[day.dayKey] = HeartDay.of(
             summary ?? const HeartSummary(),
             hrv: hrv,
-          ).fill(HrMinutes.summary(day));
-        } else if (HrMinutes.summary(day) case final own?) {
+          ).fill(own);
+        } else if (own != null) {
           heartDays[day.dayKey] = own;
         }
       }
@@ -284,26 +285,18 @@ class HeartDays {
   const HeartDays._();
 
   static const key = 'lifeHeartDays';
-  static const keep = 400;
 
-  static Map<String, HeartDay> all() {
-    final raw = LocalStore.setting<Map<dynamic, dynamic>>(key, const {});
-    return {
-      for (final e in raw.entries)
-        if (e.value is Map) '${e.key}': HeartDay.fromMap(e.value as Map),
-    };
-  }
+  static Map<String, HeartDay> all() => {
+    for (final e in HealthDb.days(key).entries) e.key: HeartDay.fromMap(e.value),
+  };
 
-  static HeartDay? on(DateTime day) => all()[day.dayKey];
+  static HeartDay? on(DateTime day) => switch (HealthDb.day(key, day.dayKey)) {
+    final m? => HeartDay.fromMap(m),
+    null => null,
+  };
 
-  /// Merges [days] in and drops days older than [keep].
-  static Future<void> save(Map<String, HeartDay> days) async {
-    if (days.isEmpty) return;
-    final floor = AppClock.today().addDays(-keep).epochDay;
-    final merged = {...all(), ...days}
-      ..removeWhere((k, _) => dayKeyEpoch(k) < floor);
-    await LocalStore.writeSetting(key, {
-      for (final e in merged.entries) e.key: e.value.toMap(),
-    });
-  }
+  /// Writes [days]; every day is kept.
+  static Future<void> save(Map<String, HeartDay> days) => HealthDb.putDays(key, {
+    for (final e in days.entries) e.key: e.value.toMap(),
+  });
 }

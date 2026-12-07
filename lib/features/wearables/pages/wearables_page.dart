@@ -11,6 +11,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/database/health_db.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
 import 'package:its_mai_life/core/routing/app_navigator.dart';
@@ -83,6 +84,7 @@ class _WearablesPageState extends State<WearablesPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       await resumeMonitoring(context);
+      await _load();
       await _checkAccess();
       if (mounted) await _refresh();
     });
@@ -144,10 +146,16 @@ class _WearablesPageState extends State<WearablesPage> {
     unawaited(_pollLive());
   }
 
+  Future<void> _load() async {
+    await HrMinutes.load(_day);
+    if (mounted) setState(() {});
+  }
+
   void _moveDay(int by) {
     final next = _day.addDays(by);
     if (next.isAfter(AppClock.today())) return;
     setState(() => _day = next);
+    unawaited(_load());
   }
 
   @override
@@ -198,6 +206,7 @@ class _WearablesPageState extends State<WearablesPage> {
               _SleepNight(day: _day),
               _DayTiles(day: _day),
               _Week(day: _day),
+              const _Storage(),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 child: Text(
@@ -599,4 +608,38 @@ class _Week extends StatelessWidget {
       ],
     );
   }
+}
+
+/// How much the health database keeps.
+class _Storage extends StatelessWidget {
+  const _Storage();
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: HealthDb.revision,
+    builder: (context, _, _) => FutureBuilder(
+      future: HealthDb.size(),
+      builder: (context, snap) {
+        final s = snap.data;
+        if (s == null || s.days + s.records == 0) return const SizedBox.shrink();
+        final kb = s.bytes / 1024;
+        final size = kb < 1024 ? '${kb.toStringAsFixed(0)} KB' : '${(kb / 1024).toStringAsFixed(1)} MB';
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(6, 0, 6, 10),
+          child: Row(
+            children: [
+              Icon(LucideIcons.database, size: 14, color: context.tokens.muted),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  context.l10n.wear_storage(s.days, s.records, size),
+                  style: TextStyle(fontSize: 12, color: context.tokens.muted),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
 }

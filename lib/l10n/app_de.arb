@@ -1949,5 +1949,6 @@
   "wear_week_steps": "Schritte, letzte 7 Tage",
   "wear_week_sleep": "Schlaf, letzte 7 Tage (Stunden)",
   "wear_week_heart": "Puls, letzte 7 Tage",
-  "wear_help": "Gurte und Bänder mit dem Standard-Bluetooth-Pulsprofil (Amazfit Helio Strap, Polar, Garmin HRM, viele Armbänder) verbinden sich direkt. Uhren mit eigenem Protokoll (Mi Band, Amazfit-Uhren, Fitbit, Garmin-Uhren) teilen ihre Daten über Health Connect: Schreiben Gadgetbridge, Zepp, Fitbit oder Garmin Connect in Health Connect, erscheint hier alles."
+  "wear_help": "Gurte und Bänder mit dem Standard-Bluetooth-Pulsprofil (Amazfit Helio Strap, Polar, Garmin HRM, viele Armbänder) verbinden sich direkt. Uhren mit eigenem Protokoll (Mi Band, Amazfit-Uhren, Fitbit, Garmin-Uhren) teilen ihre Daten über Health Connect: Schreiben Gadgetbridge, Zepp, Fitbit oder Garmin Connect in Health Connect, erscheint hier alles.",
+  "wear_storage": "Dauerhaft auf diesem Handy: {days} Tageswerte · {records} Detail-Aufzeichnungen · {size}"
 }

@@ -4674,5 +4674,19 @@
   "wear_week_steps": "Steps, last 7 days",
   "wear_week_sleep": "Sleep, last 7 days (hours)",
   "wear_week_heart": "Heart rate, last 7 days",
-  "wear_help": "Straps and bands with the standard Bluetooth heart rate profile (Amazfit Helio Strap, Polar, Garmin HRM, many arm bands) connect directly. Watches with their own protocol (Mi Band, Amazfit watches, Fitbit, Garmin watches) share their data through Health Connect: with Gadgetbridge, Zepp, Fitbit or Garmin Connect writing into Health Connect, everything appears here."
+  "wear_help": "Straps and bands with the standard Bluetooth heart rate profile (Amazfit Helio Strap, Polar, Garmin HRM, many arm bands) connect directly. Watches with their own protocol (Mi Band, Amazfit watches, Fitbit, Garmin watches) share their data through Health Connect: with Gadgetbridge, Zepp, Fitbit or Garmin Connect writing into Health Connect, everything appears here.",
+  "wear_storage": "Kept on this phone for good: {days} day summaries · {records} detailed records · {size}",
+  "@wear_storage": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "records": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -77,7 +77,7 @@ void main() {
       [at, 62.0, 60, 64, -1],
     ]);
     expect(HrMinutes.own(day).first.avg, 62);
-    final summary = HrMinutes.summary(day)!;
+    final summary = (await HrMinutes.summary(day))!;
     expect(summary.min, 54);
     expect(summary.max, 64);
     final filled = const HeartDay(avg: 70, resting: 50).fill(summary);

@@ -44,11 +44,13 @@ class WearableSync {
     final rows = await HrSensor.monitorTake();
     if (rows.isEmpty) return;
     final days = await HrMinutes.addOwn(rows);
-    await HeartDays.save({
-      for (final day in days)
-        if (HrMinutes.summary(day) case final own?)
-          day.dayKey: (HeartDays.on(day) ?? own).fill(own),
-    });
+    final out = <String, HeartDay>{};
+    for (final day in days) {
+      if (await HrMinutes.summary(day) case final own?) {
+        out[day.dayKey] = (HeartDays.on(day) ?? own).fill(own);
+      }
+    }
+    await HeartDays.save(out);
   }
 
   /// Everything, for the last [days] days.
@@ -84,7 +86,8 @@ class WearableSync {
       await HrMinutes.setHealth(day, minutesOfSamples(samples, day));
       done[day.dayKey] = DateTime.now().millisecondsSinceEpoch;
     }
-    final floor = today.addDays(-HrMinutes.keep).epochDay;
+    // Only the last weeks matter for this; the minutes themselves stay.
+    final floor = today.addDays(-60).epochDay;
     done.removeWhere((k, _) => dayKeyEpoch(k) < floor);
     await LocalStore.writeSetting(_readKey, done);
   }
