@@ -38,14 +38,8 @@ class HealthSteps {
     }
   }
 
-  static Future<bool> openSettings() async {
-    if (!Platform.isAndroid) return false;
-    try {
-      return await _channel.invokeMethod<bool>('openSettings') ?? false;
-    } on PlatformException {
-      return false;
-    }
-  }
+  /// Opens Health Connect's page for this app.
+  static Future<bool> openSettings() => HealthConnect.openSettings();
 
   /// Reads the last [days] days. With [history] the habit's start moves
   /// back to the oldest day with steps.
