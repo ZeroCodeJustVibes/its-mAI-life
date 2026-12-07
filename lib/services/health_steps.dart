@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/services/health_connect.dart';
 
 enum HealthAccess { unsupported, denied, granted }
 
@@ -16,6 +17,7 @@ class HealthSteps {
 
   static Future<HealthAccess> access() async {
     if (!Platform.isAndroid) return HealthAccess.unsupported;
+    if (!HealthConnect.enabled) return HealthAccess.denied;
     try {
       final status = await _channel.invokeMethod<String>('status');
       return HealthAccess.values.asNameMap()[status] ?? HealthAccess.unsupported;
@@ -27,6 +29,7 @@ class HealthSteps {
   }
 
   static Future<bool> request() async {
+    if (!HealthConnect.enabled) await HealthConnect.setEnabled(true);
     if (!Platform.isAndroid) return false;
     try {
       return await _channel.invokeMethod<bool>('request') ?? false;

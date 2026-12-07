@@ -22,6 +22,7 @@ import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/services/health_connect.dart';
 import 'package:its_mai_life/services/health_steps.dart';
 import 'package:its_mai_life/services/health_sync.dart';
+import 'package:its_mai_life/features/wearables/widgets/data_sources.dart';
 
 class HealthPage extends StatefulWidget {
   const HealthPage({super.key});
@@ -126,34 +127,51 @@ class _HealthPageState extends State<HealthPage> {
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
             child: Text(unsupported ? l.health_unsupported : l.health_intro),
           ),
-          Card(
-            child: Column(
-              children: [
-                for (final k in HealthKind.values) ...[
-                  if (k != HealthKind.values.first) settingsDivider(context),
-                  SettingRow(
-                    icon: icon(k),
-                    title: title(k),
-                    subtitle: sub(k),
-                    trailing: switch (_access[k]) {
-                      HealthAccess.granted => Text(
-                        l.health_allowed,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      HealthAccess.denied => FilledButton.tonal(
-                        onPressed: () => _allow(k),
-                        child: Text(l.health_allow),
-                      ),
-                      _ => const Text('–'),
-                    },
-                  ),
-                ],
-              ],
-            ),
+          DataSourcesCard(
+            onChanged: () {
+              unawaited(_load());
+              final habits = context.read<HabitsController>();
+              unawaited(HealthSync.sync(habits));
+              unawaited(HealthSteps.sync(habits));
+            },
           ),
+          if (!HealthConnect.enabled)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+              child: Text(
+                l.health_off_note,
+                style: TextStyle(color: Theme.of(context).colorScheme.outline),
+              ),
+            )
+          else
+            Card(
+              child: Column(
+                children: [
+                  for (final k in HealthKind.values) ...[
+                    if (k != HealthKind.values.first) settingsDivider(context),
+                    SettingRow(
+                      icon: icon(k),
+                      title: title(k),
+                      subtitle: sub(k),
+                      trailing: switch (_access[k]) {
+                        HealthAccess.granted => Text(
+                          l.health_allowed,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        HealthAccess.denied => FilledButton.tonal(
+                          onPressed: () => _allow(k),
+                          child: Text(l.health_allow),
+                        ),
+                        _ => const Text('–'),
+                      },
+                    ),
+                  ],
+                ],
+              ),
+            ),
           if (!unsupported) ...[
             const SizedBox(height: 12),
             Card(

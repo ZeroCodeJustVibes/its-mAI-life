@@ -59,6 +59,9 @@ object HealthBridge {
                 "status" -> result.success(status(activity, kindsOf(call.argument<List<String>>("kinds"), extras = false)))
                 "request" -> request(activity, kindsOf(call.argument<List<String>>("kinds")), result)
                 "openSettings" -> result.success(openSettings(activity))
+                // its mAI life: gives every health permission back. Android
+                // takes them away once the app's process ends.
+                "revoke" -> result.success(revoke(activity))
                 "readSteps" -> readSteps(activity, call.argument<List<List<Number>>>("ranges").orEmpty(), result)
                 // its mAI life: sleep, heart rate and workouts.
                 "readSleep" -> readSleep(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
@@ -571,6 +574,19 @@ object HealthBridge {
     }
 
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun revoke(activity: Activity): Boolean {
+        val all = kindsOf(listOf("steps", "sleep", "heart", "exercise", "activity", "body", "vitals", "fitness", "temperature", "glucose"))
+        val granted = all.filter { activity.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+        if (granted.isEmpty()) return true
+        return try {
+            activity.revokeSelfPermissionsOnKill(granted)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     private fun openSettings(activity: Activity): Boolean = try {
         activity.startActivity(
             Intent(HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS)

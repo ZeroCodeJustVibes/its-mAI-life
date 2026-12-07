@@ -4688,5 +4688,24 @@
         "type": "String"
       }
     }
-  }
+  },
+  "src_title": "Data sources",
+  "src_sub": "Choose where heart rate, sleep and activity come from. Each source can be switched on and off on its own.",
+  "src_device": "Paired device",
+  "src_device_none": "No device paired yet",
+  "src_device_workouts": "Used during workouts",
+  "src_device_detail": "heart rate and HRV every minute, straight from the device via Bluetooth",
+  "src_device_pair": "Pair a device",
+  "src_device_manage": "Device settings",
+  "src_health_use": "Use Health Connect",
+  "src_health_detail": "sleep, steps, vitals, workouts and body readings that other apps (Gadgetbridge, Zepp, Fitbit…) share",
+  "src_health_off": "Off: nothing is read from Health Connect",
+  "src_health_not_allowed": "On, but not allowed yet",
+  "src_health_manage": "Permissions",
+  "src_nothing": "No source is on: nothing new is recorded. Data already kept stays.",
+  "src_off_title": "Stop using Health Connect?",
+  "src_off_body": "The app stops reading from Health Connect right away. Everything already kept stays. You can also give the permissions back; Android removes them once the app is closed.",
+  "src_off_pause": "Only stop reading",
+  "src_off_revoke": "Stop and remove access",
+  "health_off_note": "Health Connect is switched off. Turn it on above to choose what the app may read."
 }

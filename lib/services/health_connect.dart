@@ -8,6 +8,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/services/health_steps.dart';
 
 enum HealthKind {
@@ -226,7 +227,47 @@ class HealthConnect {
   @visibleForTesting
   static HealthAccess? debugAccess;
 
+  static const enabledKey = 'lifeHealthOn';
+
+  /// Whether the app reads from Health Connect at all. Off, every read
+  /// comes back empty and access reads as not allowed, whatever Health
+  /// Connect itself still allows.
+  static bool get enabled => LocalStore.setting<bool>(enabledKey, true);
+
+  /// Turns reading on or off. Off with [revoke] also gives the permissions
+  /// back to Health Connect; Android takes them once the app is closed.
+  static Future<void> setEnabled(bool on, {bool revoke = false}) async {
+    await LocalStore.writeSetting(enabledKey, on);
+    if (!on && revoke && Platform.isAndroid) {
+      try {
+        await _channel.invokeMethod<bool>('revoke');
+      } on PlatformException {
+        return;
+      } on MissingPluginException {
+        return;
+      }
+    }
+  }
+
+  /// Opens Health Connect's page for this app.
+  static Future<bool> openSettings() async {
+    if (!Platform.isAndroid) return false;
+    try {
+      return await _channel.invokeMethod<bool>('openSettings') ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
   static Future<HealthAccess> access(Iterable<HealthKind> kinds) async {
+    if (!enabled) return HealthAccess.denied;
+    return allowed(kinds);
+  }
+
+  /// What Health Connect itself allows, even while the app's switch is off.
+  static Future<HealthAccess> allowed(Iterable<HealthKind> kinds) async {
     if (debugAccess case final access?) return access;
     if (!Platform.isAndroid) return HealthAccess.unsupported;
     try {
@@ -242,7 +283,9 @@ class HealthConnect {
     }
   }
 
+  /// Asks for [kinds]; asking turns reading back on.
   static Future<bool> request(Iterable<HealthKind> kinds) async {
+    if (!enabled) await setEnabled(true);
     if (!Platform.isAndroid) return false;
     try {
       return await _channel.invokeMethod<bool>('request', {
@@ -261,7 +304,7 @@ class HealthConnect {
     DateTime start,
     DateTime end,
   ) async {
-    if (!Platform.isAndroid) return null;
+    if (!Platform.isAndroid || !enabled) return null;
     try {
       return await _channel.invokeMethod<T>(method, {
         'start': start.millisecondsSinceEpoch,
@@ -327,7 +370,7 @@ class HealthConnect {
     DateTime start,
     DateTime end,
   ) async {
-    if (!Platform.isAndroid) return null;
+    if (!Platform.isAndroid || !enabled) return null;
     try {
       final list = await _channel.invokeMethod<List<dynamic>>('readSamples', {
         'type': type,
@@ -359,7 +402,7 @@ class HealthConnect {
     DateTime start,
     DateTime end,
   ) async {
-    if (!Platform.isAndroid) return null;
+    if (!Platform.isAndroid || !enabled) return null;
     try {
       final map = await _channel.invokeMethod<Map<dynamic, dynamic>>(
         'readWorkoutSeries',
@@ -385,7 +428,7 @@ class HealthConnect {
   }
 
   static Future<List<ActivityDay>?> activity(DateTime first, int days) async {
-    if (!Platform.isAndroid) return null;
+    if (!Platform.isAndroid || !enabled) return null;
     try {
       final list = await _channel.invokeMethod<List<dynamic>>('readActivity', {
         'ranges': [

@@ -6,12 +6,16 @@ import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/wearables/data/hr_minutes.dart';
 import 'package:its_mai_life/features/wearables/pages/wearables_page.dart';
 import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
+import 'package:its_mai_life/features/wearables/widgets/data_sources.dart';
+import 'package:its_mai_life/services/health_connect.dart';
+import 'package:its_mai_life/services/health_steps.dart';
 import 'package:its_mai_life/services/health_sync.dart';
 
 import 'support/app_harness.dart';
 
 void main() {
   useEmptyStore();
+  sourcesTests();
 
   // Relative to today: minutes older than [HrMinutes.keep] days are dropped.
   final day = AppClock.today().addDays(-2);
@@ -120,5 +124,46 @@ void main() {
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -1500));
     await tester.pump();
     expect(find.text('Steps, last 7 days'), findsOneWidget);
+  });
+}
+
+void sourcesTests() {
+  group('data sources', () {
+    tearDown(() => HealthConnect.debugAccess = null);
+
+    test('switched off, nothing is read until it is asked for again', () async {
+      HealthConnect.debugAccess = HealthAccess.granted;
+      expect(HealthConnect.enabled, isTrue);
+      await HealthConnect.setEnabled(false);
+      expect(await HealthConnect.access(const [HealthKind.heart]), HealthAccess.denied);
+      expect(await HealthConnect.allowed(const [HealthKind.heart]), HealthAccess.granted);
+      expect(await HealthConnect.heartSamples(DateTime(2026), DateTime(2027)), isNull);
+      // Asking again turns it back on.
+      await HealthConnect.request(const [HealthKind.heart]);
+      expect(HealthConnect.enabled, isTrue);
+    });
+
+    testWidgets('Health Connect is turned off from the card', (tester) async {
+      HealthConnect.debugAccess = HealthAccess.granted;
+      await pumpScreen(tester, const Scaffold(body: SingleChildScrollView(child: DataSourcesCard())));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Data sources'), findsOneWidget);
+      expect(find.text('No device paired yet'), findsOneWidget);
+      final health = find.byType(Switch).last;
+      expect(tester.widget<Switch>(health).value, isTrue);
+      await tester.tap(health);
+      await tester.pumpAndSettle();
+      expect(find.text('Stop using Health Connect?'), findsOneWidget);
+      await tester.tap(find.text('Only stop reading'));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      }
+      await tester.pumpAndSettle();
+      expect(HealthConnect.enabled, isFalse);
+      expect(tester.widget<Switch>(find.byType(Switch).last).value, isFalse);
+      expect(find.textContaining('nothing is read from Health Connect'), findsOneWidget);
+      expect(find.textContaining('No source is on'), findsOneWidget);
+    });
   });
 }

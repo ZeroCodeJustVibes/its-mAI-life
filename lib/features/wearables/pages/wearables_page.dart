@@ -17,7 +17,6 @@ import 'package:its_mai_life/core/i18n/l10n.dart';
 import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
-import 'package:its_mai_life/features/special/pages/sensor_page.dart';
 import 'package:its_mai_life/features/special/state/hr_sensor.dart';
 import 'package:its_mai_life/features/special/state/workout_recorder.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
@@ -30,24 +29,12 @@ import 'package:its_mai_life/features/trackers/widgets/recovery_card.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
 import 'package:its_mai_life/features/wearables/data/hr_minutes.dart';
 import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
-import 'package:its_mai_life/services/health_connect.dart';
-import 'package:its_mai_life/services/health_steps.dart';
+import 'package:its_mai_life/features/wearables/widgets/data_sources.dart';
 import 'package:its_mai_life/services/health_sync.dart';
 
 const heartColor = Color(0xFFFF375F);
 const sleepColor = Color(0xFF5E5CE6);
 const stepsColor = Color(0xFF30D158);
-
-/// The kinds the Wearables tab reads from Health Connect.
-const wearableKinds = [
-  HealthKind.heart,
-  HealthKind.sleep,
-  HealthKind.steps,
-  HealthKind.activity,
-  HealthKind.vitals,
-  HealthKind.body,
-  HealthKind.fitness,
-];
 
 /// Starts the monitoring service again if it is wanted and the system or
 /// an update stopped it.
@@ -74,8 +61,6 @@ class _WearablesPageState extends State<WearablesPage> {
   DateTime _day = AppClock.today();
   Timer? _poll;
   SensorState? _live;
-  bool _monitoring = WearableSync.monitoring;
-  HealthAccess? _access;
   final _cursor = ValueNotifier<double?>(null);
 
   @override
@@ -85,7 +70,6 @@ class _WearablesPageState extends State<WearablesPage> {
       if (!mounted) return;
       await resumeMonitoring(context);
       await _load();
-      await _checkAccess();
       if (mounted) await _refresh();
     });
     _poll = Timer.periodic(const Duration(seconds: 3), (_) => _pollLive());
@@ -100,7 +84,7 @@ class _WearablesPageState extends State<WearablesPage> {
   }
 
   Future<void> _pollLive() async {
-    if (!_monitoring && !_recording) {
+    if (!WearableSync.monitoring && !_recording) {
       if (_live != null && mounted) setState(() => _live = null);
       return;
     }
@@ -110,40 +94,9 @@ class _WearablesPageState extends State<WearablesPage> {
 
   bool get _recording => context.read<WorkoutRecorder>().isRecording;
 
-  Future<void> _checkAccess() async {
-    final a = await HealthConnect.access(const [HealthKind.heart]);
-    if (mounted) setState(() => _access = a);
-  }
-
   Future<void> _refresh() async {
     await WearableSync.refresh(context.read<HabitsController>());
     if (mounted) setState(() {});
-  }
-
-  Future<void> _connectHealth() async {
-    await HealthConnect.request(wearableKinds);
-    await _checkAccess();
-    if (mounted) await _refresh();
-  }
-
-  Future<void> _setMonitoring(bool on) async {
-    final l = context.l10n;
-    final address = context.read<WorkoutsController>().prefs.sensorAddress;
-    if (on) {
-      if (address.isEmpty || !await HrSensor.permissions()) return;
-      final ok = await HrSensor.monitorStart(
-        address,
-        title: l.wear_monitor_title,
-        waiting: l.sensor_connecting,
-      );
-      if (!ok) return;
-    } else {
-      await HrSensor.monitorStop();
-      await WearableSync.take();
-    }
-    await WearableSync.setMonitoring(on);
-    if (mounted) setState(() => _monitoring = on);
-    unawaited(_pollLive());
   }
 
   Future<void> _load() async {
@@ -194,8 +147,13 @@ class _WearablesPageState extends State<WearablesPage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 32),
             children: [
-              _devices(context),
-              if (_live case final live? when live.connected || _monitoring)
+              DataSourcesCard(
+                onChanged: () {
+                  unawaited(_pollLive());
+                  unawaited(_refresh());
+                },
+              ),
+              if (_live case final live? when live.connected || WearableSync.monitoring)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: LiveHeart(sensor: live),
@@ -217,64 +175,6 @@ class _WearablesPageState extends State<WearablesPage> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _devices(BuildContext context) {
-    final l = context.l10n;
-    final prefs = context.watch<WorkoutsController>().prefs;
-    final live = _live;
-    final muted = context.tokens.muted;
-    final paired = prefs.sensorAddress.isNotEmpty;
-    final status = !paired
-        ? l.wear_sensor_pair
-        : live == null || !live.connected
-        ? (_monitoring ? l.sensor_connecting : l.wear_sensor_idle)
-        : [
-            l.sensor_connected,
-            if (live.battery >= 0) '${live.battery} %',
-          ].join(' · ');
-    return TrackerSection(
-      title: l.wear_devices,
-      child: Column(
-        children: [
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(LucideIcons.heartPulse, color: heartColor),
-            title: Text(paired ? prefs.sensorName : l.sensor_none),
-            subtitle: Text(status),
-            trailing: const Icon(LucideIcons.chevronRight),
-            onTap: () => AppNavigator.push(const SensorPage()),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            secondary: const Icon(LucideIcons.activity),
-            title: Text(l.wear_monitor),
-            subtitle: Text(l.wear_monitor_sub),
-            value: _monitoring && paired,
-            onChanged: paired ? _setMonitoring : null,
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(LucideIcons.watch),
-            title: const Text('Health Connect'),
-            subtitle: Text(
-              switch (_access) {
-                HealthAccess.granted => l.wear_hc_on,
-                HealthAccess.unsupported => l.wear_hc_unsupported,
-                _ => l.wear_hc_off,
-              },
-              style: TextStyle(color: muted),
-            ),
-            trailing: _access == HealthAccess.denied
-                ? FilledButton.tonal(
-                    onPressed: _connectHealth,
-                    child: Text(l.wear_hc_connect),
-                  )
-                : null,
-          ),
-        ],
       ),
     );
   }
