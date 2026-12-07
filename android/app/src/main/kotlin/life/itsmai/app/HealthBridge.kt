@@ -574,7 +574,6 @@ object HealthBridge {
     }
 
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     private fun revoke(activity: Activity): Boolean {
         val all = kindsOf(listOf("steps", "sleep", "heart", "exercise", "activity", "body", "vitals", "fitness", "temperature", "glucose"))
         val granted = all.filter { activity.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
@@ -587,6 +586,7 @@ object HealthBridge {
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     private fun openSettings(activity: Activity): Boolean = try {
         activity.startActivity(
             Intent(HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS)
