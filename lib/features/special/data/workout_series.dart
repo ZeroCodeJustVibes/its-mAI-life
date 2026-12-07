@@ -56,7 +56,11 @@ class WorkoutSeries {
     this.distance = const [],
     this.steps = const [],
     this.elevation = const [],
+    this.rr = const [],
   });
+
+  /// Time between heart beats, ms, from a chest or arm strap.
+  final List<Pt> rr;
 
   /// Beats per minute.
   final List<Pt> hr;
@@ -94,6 +98,7 @@ class WorkoutSeries {
     'distance',
     'steps',
     'elevation',
+    'rr',
   ];
 
   List<List<Pt>> get _all => [
@@ -106,6 +111,7 @@ class WorkoutSeries {
     distance,
     steps,
     elevation,
+    rr,
   ];
 
   bool get isEmpty => _all.every((l) => l.isEmpty);
@@ -120,6 +126,7 @@ class WorkoutSeries {
     distance: l[6],
     steps: l[7],
     elevation: l[8],
+    rr: l[9],
   );
 
   /// Kinds missing here are taken from [other].
@@ -209,6 +216,27 @@ class WorkoutSeries {
     return r.length < 4 ? const [] : [for (final p in r) if (p.v > 0) p];
   }
 
+  /// Heart rate variability (RMSSD, ms) of the whole workout.
+  double? get rmssd => rmssdOf([for (final p in rr) p.v]);
+
+  /// RMSSD over a trailing [window] seconds, every [every] seconds.
+  List<Pt> hrvCourse({double window = 60, double every = 15}) {
+    if (rr.length < 20) return const [];
+    final out = <Pt>[];
+    var j = 0;
+    var next = rr.first.t + window;
+    for (var i = 0; i < rr.length; i++) {
+      if (rr[i].t < next) continue;
+      while (rr[i].t - rr[j].t > window) {
+        j++;
+      }
+      final v = rmssdOf([for (var k = j; k <= i; k++) rr[k].v]);
+      if (v != null) out.add(Pt(rr[i].t, v));
+      next = rr[i].t + every;
+    }
+    return out;
+  }
+
   /// Time to cover each kilometre, from the distance over time.
   List<KmSplit> splits() {
     if (distance.length < 2) return const [];
@@ -262,6 +290,22 @@ class WorkoutSeries {
     }
     return out;
   }
+}
+
+/// RMSSD of beat intervals in ms; beats outside 300–2000 ms or more than
+/// 25 % off the one before are artefacts and left out.
+double? rmssdOf(List<double> rr) {
+  var sum = 0.0;
+  var n = 0;
+  for (var k = 1; k < rr.length; k++) {
+    final a = rr[k - 1];
+    final b = rr[k];
+    if (a < 300 || a > 2000 || b < 300 || b > 2000) continue;
+    if ((b - a).abs() > a * 0.25) continue;
+    sum += (b - a) * (b - a);
+    n++;
+  }
+  return n < 5 ? null : math.sqrt(sum / n);
 }
 
 /// Zone index 0–4 of a heart rate.

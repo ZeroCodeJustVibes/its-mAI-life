@@ -4,6 +4,8 @@ import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
 import 'package:its_mai_life/features/special/data/workout_plan.dart';
 import 'package:its_mai_life/features/special/data/workout_series.dart';
+import 'package:its_mai_life/features/special/state/hr_sensor.dart';
+import 'package:its_mai_life/features/special/state/workout_recorder.dart';
 import 'package:its_mai_life/features/trackers/data/recovery.dart';
 
 Workout run(String id, DateTime start, int minutes, {Sport sport = Sport.running, int? avgHr}) => Workout(
@@ -171,6 +173,74 @@ void main() {
       );
       expect(spike.load.status, LoadStatus.veryHigh);
       expect(spike.today.intensity, isIn([Intensity.rest, Intensity.easy]));
+    });
+  });
+
+  group('heart rate sensor', () {
+    test('the Helio Strap and the H59 come first', () {
+      final list = sortSensors(const [
+        FoundSensor(name: 'Speaker', address: 'a', rssi: -40, heartRate: false),
+        FoundSensor(name: 'Polar H10', address: 'b', rssi: -60, heartRate: true),
+        FoundSensor(name: 'H59 12AB', address: 'c', rssi: -80, heartRate: true),
+        FoundSensor(name: 'Amazfit Helio Strap', address: 'd', rssi: -70, heartRate: true),
+      ]);
+      expect(list.map((f) => f.address), ['d', 'c', 'b', 'a']);
+      expect(preferredSensor('helio strap pro'), isTrue);
+    });
+
+    test('state from the native side', () {
+      final s = SensorState.fromMap({
+        'address': 'AA',
+        'connected': true,
+        'ready': true,
+        'name': 'Helio Strap',
+        'battery': 82,
+        'hr': 151,
+        'contact': 0,
+        'rr': true,
+        'rmssd': 31.5,
+        'speed': -1.0,
+        'cadence': -1,
+      });
+      expect(s.hr, 151);
+      expect(s.noContact, isTrue);
+      expect(s.rmssd, 31.5);
+      expect(s.battery, 82);
+      expect(const SensorState().noContact, isFalse);
+    });
+
+    test('the strap recording becomes a course with HRV', () {
+      final course = sensorCourse({
+        'hr': [for (var t = 0; t < 600; t++) [t.toDouble(), 140 + t % 5]],
+        'rr': [for (var i = 0; i < 900; i++) [i * 0.4, i.isEven ? 400.0 : 420.0]],
+        'cadence': [[1.0, 170], [2.0, 0]],
+        'energyKj': 300,
+      });
+      expect(course.hr.length, lessThanOrEqualTo(WorkoutSeries.maxPoints));
+      expect(course.rr.length, 900, reason: 'beat intervals are kept whole');
+      expect(course.cadence, const [Pt(1, 170)]);
+      expect(course.rmssd, closeTo(20, 0.01));
+      final hrv = course.hrvCourse();
+      expect(hrv, isNotEmpty);
+      expect(hrv.first.v, closeTo(20, 0.01));
+      final back = WorkoutSeries.fromMap(course.toMap());
+      expect(back.rr.length, 900);
+    });
+
+    test('RMSSD leaves out artefacts', () {
+      expect(rmssdOf([800, 810, 800, 810, 800, 810, 800]), closeTo(10, 0.01));
+      expect(rmssdOf([800, 810, 2500, 800, 810, 800, 810, 800, 810]), closeTo(10, 0.01));
+      expect(rmssdOf([800, 810]), isNull);
+    });
+
+    test('the paired sensor is kept in the workout settings', () {
+      final p = const WorkoutPrefs().copyWith(sensorAddress: 'AA:BB', sensorName: 'H59');
+      final back = WorkoutPrefs.fromMap(p.toMap());
+      expect(back.sensorAddress, 'AA:BB');
+      expect(back.sensorName, 'H59');
+      expect(back.hasSensor, isTrue);
+      expect(back.copyWith(useSensor: false).hasSensor, isFalse);
+      expect(const WorkoutPrefs().hasSensor, isFalse);
     });
   });
 }

@@ -4570,5 +4570,66 @@
   "load_high": "Building",
   "load_high_sub": "Clearly more than usual. Good for a short block, then plan easier days.",
   "load_very_high": "Too much",
-  "load_very_high_sub": "Far more than you are used to; the risk of injury and illness rises. Take it easy for a few days."
+  "load_very_high_sub": "Far more than you are used to; the risk of injury and illness rises. Take it easy for a few days.",
+  "sensor_title": "Heart rate sensor",
+  "sensor_use": "Record with the sensor",
+  "sensor_none": "No sensor paired yet",
+  "sensor_off": "Paired, not used",
+  "sensor_paired": "{name}",
+  "@sensor_paired": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sensor_pair": "Pair HR sensor",
+  "sensor_scan": "Search again",
+  "sensor_permission": "Allow Bluetooth to find your sensor",
+  "sensor_bluetooth_off": "Bluetooth is off",
+  "sensor_allow": "Allow",
+  "sensor_open_bt": "Turn on Bluetooth",
+  "sensor_live": "Live",
+  "sensor_connecting": "Connecting…",
+  "sensor_connected": "Connected",
+  "sensor_waiting": "Waiting for pulse",
+  "sensor_no_contact": "No skin contact",
+  "sensor_forget": "Forget",
+  "sensor_use_this": "Use this sensor",
+  "sensor_in_use": "In use",
+  "sensor_found": "Nearby",
+  "sensor_found_sub": "Tap one to test it",
+  "sensor_searching": "Searching… Put the strap on: most only wake up with skin contact.",
+  "sensor_nothing": "Nothing found. Put the strap on and search again.",
+  "sensor_recommended": "Recommended",
+  "sensor_hr_service": "Heart rate",
+  "sensor_help": "Works with chest and arm straps that send heart rate over Bluetooth, tuned for the Amazfit Helio Strap and the H59. On the Helio Strap, turn on heart rate broadcast in the Zepp app first. A strap can only talk to one app at a time over Bluetooth: close other apps that use it.",
+  "sensor_maker": "Maker",
+  "sensor_model": "Model",
+  "sensor_firmware": "Firmware",
+  "sensor_location": "Worn on",
+  "sensor_features": "What it sends",
+  "sensor_feat_rr": "Beat intervals (HRV)",
+  "sensor_feat_contact": "Skin contact",
+  "sensor_feat_energy": "Energy",
+  "sensor_feat_battery": "Battery",
+  "sensor_feat_rsc": "Running speed & cadence",
+  "sensor_feat_csc": "Pedal cadence",
+  "sensor_loc_chest": "Chest",
+  "sensor_loc_wrist": "Wrist",
+  "sensor_loc_finger": "Finger",
+  "sensor_loc_hand": "Hand",
+  "sensor_loc_ear": "Ear lobe",
+  "sensor_loc_foot": "Foot",
+  "sensor_loc_other": "Other",
+  "wd_hrv": "HRV (RMSSD)",
+  "wd_hrv_chart": "Heart rate variability",
+  "wd_hrv_sub": "Ø {ms} ms RMSSD, per minute from the strap's beat intervals",
+  "@wd_hrv_sub": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  }
 }

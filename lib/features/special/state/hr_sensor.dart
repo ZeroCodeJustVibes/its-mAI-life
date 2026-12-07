@@ -1,0 +1,186 @@
+// its mAI life: talks to the Bluetooth heart rate sensor on the native
+// side: find it, test it, and read what it sends while recording.
+// SPDX-License-Identifier: GPL-3.0-only
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+
+/// What the sensor sends right now.
+class SensorState {
+  const SensorState({
+    this.address,
+    this.connected = false,
+    this.ready = false,
+    this.name = '',
+    this.manufacturer = '',
+    this.model = '',
+    this.firmware = '',
+    this.location = -1,
+    this.battery = -1,
+    this.hr = 0,
+    this.contact = -1,
+    this.energyKj = -1,
+    this.hasRr = false,
+    this.rmssd,
+    this.hasRsc = false,
+    this.speed = -1,
+    this.cadence = -1,
+    this.strideCm = -1,
+    this.hasCsc = false,
+    this.bikeRpm = -1,
+  });
+
+  final String? address;
+  final bool connected;
+
+  /// Services found and notifications on.
+  final bool ready;
+  final String name;
+  final String manufacturer;
+  final String model;
+  final String firmware;
+
+  /// Body Sensor Location: 1 chest, 2 wrist, 3 finger, 4 hand, 5 ear lobe,
+  /// 6 foot; -1 unknown.
+  final int location;
+
+  /// %, -1 unknown.
+  final int battery;
+  final int hr;
+
+  /// -1 the sensor does not tell, 0 no skin contact, 1 good contact.
+  final int contact;
+  final int energyKj;
+  final bool hasRr;
+
+  /// Heart rate variability of the last minute, ms.
+  final double? rmssd;
+  final bool hasRsc;
+
+  /// m/s and steps per minute from a sensor with running dynamics.
+  final double speed;
+  final int cadence;
+  final int strideCm;
+  final bool hasCsc;
+  final double bikeRpm;
+
+  bool get noContact => contact == 0;
+
+  factory SensorState.fromMap(Map<dynamic, dynamic> m) {
+    int i(Object? v, [int f = -1]) => (v as num?)?.toInt() ?? f;
+    double d(Object? v, [double f = -1]) => (v as num?)?.toDouble() ?? f;
+    return SensorState(
+      address: m['address'] as String?,
+      connected: m['connected'] == true,
+      ready: m['ready'] == true,
+      name: '${m['name'] ?? ''}',
+      manufacturer: '${m['manufacturer'] ?? ''}',
+      model: '${m['model'] ?? ''}',
+      firmware: '${m['firmware'] ?? ''}',
+      location: i(m['location']),
+      battery: i(m['battery']),
+      hr: i(m['hr'], 0),
+      contact: i(m['contact']),
+      energyKj: i(m['energy']),
+      hasRr: m['rr'] == true,
+      rmssd: (m['rmssd'] as num?)?.toDouble(),
+      hasRsc: m['rsc'] == true,
+      speed: d(m['speed']),
+      cadence: i(m['cadence']),
+      strideCm: i(m['stride']),
+      hasCsc: m['csc'] == true,
+      bikeRpm: d(m['bikeRpm']),
+    );
+  }
+}
+
+/// A sensor found while scanning.
+class FoundSensor {
+  const FoundSensor({
+    required this.name,
+    required this.address,
+    required this.rssi,
+    required this.heartRate,
+  });
+
+  final String name;
+  final String address;
+  final int rssi;
+
+  /// Advertises the heart rate service.
+  final bool heartRate;
+
+  /// The straps this app knows best come first, then any heart rate
+  /// sensor, then other named devices; closer ones first within a group.
+  int get rank => preferredSensor(name)
+      ? 0
+      : heartRate
+      ? 1
+      : 2;
+}
+
+/// The Amazfit Helio Strap and the H59 are the sensors this app is tuned
+/// for.
+bool preferredSensor(String name) {
+  final n = name.toLowerCase();
+  return n.contains('helio') || n.contains('h59') || n.contains('amazfit');
+}
+
+List<FoundSensor> sortSensors(Iterable<FoundSensor> list) =>
+    list.toList()..sort((a, b) {
+      final r = a.rank.compareTo(b.rank);
+      return r != 0 ? r : b.rssi.compareTo(a.rssi);
+    });
+
+class HrSensor {
+  const HrSensor._();
+
+  static const _channel = MethodChannel('itsmai/sensor');
+
+  static Future<T?> _call<T>(String method, [Object? args]) async {
+    if (!Platform.isAndroid) return null;
+    try {
+      return await _channel.invokeMethod<T>(method, args);
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
+  static Future<bool> permissions() async =>
+      await _call<bool>('permissions') ?? false;
+
+  static Future<bool> enabled() async => await _call<bool>('enabled') ?? false;
+
+  static Future<void> openBluetooth() => _call<bool>('openBluetooth');
+
+  static Future<bool> scanStart() async =>
+      await _call<bool>('scanStart') ?? false;
+
+  static Future<void> scanStop() => _call<bool>('scanStop');
+
+  static Future<List<FoundSensor>> scanResults() async {
+    final list = await _call<List<dynamic>>('scanResults') ?? const [];
+    return sortSensors([
+      for (final m in list)
+        if (m is Map)
+          FoundSensor(
+            name: '${m['name'] ?? ''}',
+            address: '${m['address']}',
+            rssi: (m['rssi'] as num?)?.toInt() ?? -100,
+            heartRate: m['hr'] == true,
+          ),
+    ]);
+  }
+
+  static Future<bool> connect(String address) async =>
+      await _call<bool>('connect', {'address': address}) ?? false;
+
+  static Future<void> disconnect() => _call<bool>('disconnect');
+
+  static Future<SensorState?> state() async {
+    final m = await _call<Map<dynamic, dynamic>>('state');
+    return m == null ? null : SensorState.fromMap(m);
+  }
+}

@@ -82,12 +82,10 @@ class WorkoutsController extends ChangeNotifier {
     final raw = await HealthConnect.workoutSeries(w.start, w.end);
     if (raw == null) return kept;
     var fresh = WorkoutSeries.fromHealth(raw, w.start, w.end);
+    // A recording keeps what the phone and the strap measured; Health
+    // Connect only fills in the rest.
     if (w.source == WorkoutSource.recorded && kept != null) {
-      fresh = WorkoutSeries(
-        distance: kept.distance,
-        steps: kept.steps,
-        elevation: kept.elevation,
-      ).merge(fresh);
+      fresh = kept.merge(fresh);
     }
     if (fresh.isEmpty) return kept;
     await WorkoutSeriesStore.save(w.id, fresh, live: _workouts);

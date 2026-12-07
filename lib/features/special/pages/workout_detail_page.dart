@@ -177,12 +177,14 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
       if (w.kcal != null) (l.workout_kcal, '${w.kcal!.round()} kcal'),
       if (power.avg != null) (l.wd_power, '${power.avg!.round()} W'),
       if (spo2.avg != null) (l.wd_spo2, '${spo2.avg!.round()} %'),
+      if (s.rmssd != null) (l.wd_hrv, '${s.rmssd!.round()} ms'),
     ];
 
     List<(double, double)> pts(List<Pt> l) => [for (final p in l) (p.t, p.v)];
     final splits = w.sport.has(SportMetric.distance) ? s.splits() : const <KmSplit>[];
     final hasCourse =
         s.hr.isNotEmpty ||
+        s.rr.isNotEmpty ||
         pace.isNotEmpty ||
         cadence.isNotEmpty ||
         s.power.isNotEmpty ||
@@ -275,6 +277,19 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
                       zoneColors[i],
                     ),
                 ],
+              ),
+            ),
+          if (s.hrvCourse() case final hrv when hrv.length >= 3)
+            TrackerSection(
+              title: l.wd_hrv_chart,
+              subtitle: l.wd_hrv_sub(s.rmssd?.round() ?? 0),
+              child: CourseChart(
+                points: pts(hrv),
+                length: length,
+                color: const Color(0xFFBF5AF2),
+                cursor: _cursor,
+                zero: true,
+                format: (v) => '${v.round()}',
               ),
             ),
           if (foot && pace.isNotEmpty)

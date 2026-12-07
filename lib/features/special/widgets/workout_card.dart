@@ -16,8 +16,10 @@ import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/pages/workout_form_page.dart';
+import 'package:its_mai_life/features/special/state/hr_sensor.dart';
 import 'package:its_mai_life/features/special/state/workout_recorder.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
+import 'package:its_mai_life/features/special/widgets/sensor_widgets.dart';
 import 'package:its_mai_life/features/special/widgets/special_card.dart';
 import 'package:its_mai_life/features/special/widgets/workout_format.dart';
 import 'package:its_mai_life/services/health_connect.dart';
@@ -154,12 +156,17 @@ Future<void> startWorkout(BuildContext context, Sport sport) async {
   if (!allowed && gps) {
     messenger.showSnackBar(SnackBar(content: Text(l.workout_permission_denied)));
   }
+  // The paired heart rate strap records along, when Bluetooth allows it.
+  final sensor = prefs.hasSensor && await HrSensor.permissions()
+      ? prefs.sensorAddress
+      : null;
   await recorder.start(
     sport,
     title: title,
     gps: gps && allowed,
     steps: steps,
     keepScreenOn: prefs.keepScreenOn,
+    sensor: sensor,
   );
   await workouts.setPrefs(prefs.copyWith(lastSport: sport));
 }
@@ -226,6 +233,11 @@ class RecordingPanel extends StatelessWidget {
       if (sport.has(SportMetric.steps)) (l.workout_steps, '${state.steps}'),
       if (sport.has(SportMetric.elevation) && sport.gps)
         (l.workout_elevation, '${state.elevation.round()} m'),
+      // A strap with running dynamics, for indoor runs without GPS.
+      if (state.sensor case final s? when s.speed > 0 && !sport.gps)
+        (l.workout_speed, '${(s.speed * 3.6).toStringAsFixed(1)} km/h'),
+      if (state.sensor case final s? when s.bikeRpm > 0)
+        (l.wd_bike_cadence, '${s.bikeRpm.round()} rpm'),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -257,6 +269,10 @@ class RecordingPanel extends StatelessWidget {
             fontFeatures: [FontFeature.tabularFigures()],
           ),
         ),
+        if (state.sensor case final s?) ...[
+          const SizedBox(height: 8),
+          LiveHeart(sensor: s, large: large),
+        ],
         if (tiles.isNotEmpty) ...[
           const SizedBox(height: 8),
           Wrap(

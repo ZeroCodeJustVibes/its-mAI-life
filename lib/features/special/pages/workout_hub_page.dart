@@ -18,6 +18,7 @@ import 'package:its_mai_life/features/special/data/workout.dart';
 import 'package:its_mai_life/features/special/data/workout_plan.dart';
 import 'package:its_mai_life/features/special/data/workout_series.dart';
 import 'package:its_mai_life/features/special/pages/workout_detail_page.dart';
+import 'package:its_mai_life/features/special/pages/sensor_page.dart';
 import 'package:its_mai_life/features/special/pages/workout_form_page.dart';
 import 'package:its_mai_life/features/special/pages/workout_settings_page.dart';
 import 'package:its_mai_life/features/special/pages/workouts_page.dart';
@@ -263,11 +264,16 @@ class _StartCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            TextButton.icon(
-              onPressed: () =>
-                  AppNavigator.push(WorkoutFormPage.blank(sport)),
-              icon: const Icon(LucideIcons.plus, size: 16),
-              label: Text(l.workout_log_past),
+            Row(
+              children: [
+                Expanded(child: _SensorChip()),
+                TextButton.icon(
+                  onPressed: () =>
+                      AppNavigator.push(WorkoutFormPage.blank(sport)),
+                  icon: const Icon(LucideIcons.plus, size: 16),
+                  label: Text(l.workout_log_past),
+                ),
+              ],
             ),
           ],
         ),
@@ -653,6 +659,32 @@ class _RecentCard extends StatelessWidget {
                   ),
               ],
             ),
+    );
+  }
+}
+
+/// The paired heart rate strap, or a way to pair one.
+class _SensorChip extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final p = context.watch<WorkoutsController>().prefs;
+    final on = p.hasSensor;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        onPressed: () => AppNavigator.push(const SensorPage()),
+        icon: Icon(
+          on ? LucideIcons.heartPulse : LucideIcons.bluetooth,
+          size: 16,
+          color: on ? hrColor : null,
+        ),
+        label: Text(
+          on ? p.sensorName : l.sensor_pair,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
     );
   }
 }

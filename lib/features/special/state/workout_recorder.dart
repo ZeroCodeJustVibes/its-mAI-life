@@ -8,6 +8,7 @@ import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
 import 'package:its_mai_life/features/special/data/workout_series.dart';
+import 'package:its_mai_life/features/special/state/hr_sensor.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 /// Live numbers of a running recording.
@@ -21,7 +22,15 @@ class RecordingState {
     this.gpsFix = false,
     this.accuracy = 0,
     this.start,
+    this.sensor,
+    this.sensorSeries = const {},
   });
+
+  /// The heart rate sensor, while one is paired for the recording.
+  final SensorState? sensor;
+
+  /// What the sensor recorded; filled when the recording stops.
+  final Map<dynamic, dynamic> sensorSeries;
 
   final bool running;
   final Duration elapsed;
@@ -43,8 +52,38 @@ class RecordingState {
       gpsFix: map['fix'] == true,
       accuracy: (map['accuracy'] as num?)?.toDouble() ?? 0,
       start: start > 0 ? DateTime.fromMillisecondsSinceEpoch(start) : null,
+      sensor: map['sensor'] is Map
+          ? SensorState.fromMap(map['sensor'] as Map)
+          : null,
+      sensorSeries: map['sensorSeries'] is Map
+          ? map['sensorSeries'] as Map
+          : const {},
     );
   }
+}
+
+/// The sensor's recording as a course: heart rate, beat intervals, speed
+/// and cadence, by seconds since the start.
+WorkoutSeries sensorCourse(Map<dynamic, dynamic> raw) {
+  List<Pt> read(String key, {bool keepAll = false}) {
+    final list = raw[key];
+    if (list is! List) return const [];
+    final pts = [
+      for (final p in list)
+        if (p is List && p.length >= 2 && p[0] is num && p[1] is num)
+          Pt((p[0] as num).toDouble(), (p[1] as num).toDouble()),
+    ];
+    if (keepAll) return pts.length > 20000 ? pts.sublist(pts.length - 20000) : pts;
+    return downsample(pts);
+  }
+
+  return WorkoutSeries(
+    hr: read('hr').where((p) => p.v > 0).toList(),
+    rr: read('rr', keepAll: true),
+    speed: read('speed').where((p) => p.v >= 0).toList(),
+    cadence: read('cadence').where((p) => p.v > 0).toList(),
+    bikeCadence: read('bikeCadence').where((p) => p.v > 0).toList(),
+  );
 }
 
 /// Starts and stops a recording in the native WorkoutService. Without the
@@ -117,6 +156,7 @@ class WorkoutRecorder extends ChangeNotifier {
     required bool gps,
     required bool steps,
     bool keepScreenOn = false,
+    String? sensor,
   }) async {
     if (isRecording) return;
     _sport = sport;
@@ -132,6 +172,7 @@ class WorkoutRecorder extends ChangeNotifier {
           'title': title,
           'gps': gps && sport.gps,
           'steps': steps && sport.has(SportMetric.steps),
+          'sensor': ?sensor,
         });
         if (ok != true) _native = false;
       } on MissingPluginException {
@@ -165,7 +206,18 @@ class WorkoutRecorder extends ChangeNotifier {
         ? state.elapsed
         : DateTime.now().difference(start);
     _sample(state, force: true);
-    final course = _course;
+    final fromSensor = sensorCourse(state.sensorSeries);
+    // The sensor's heart rate, beats, speed and cadence with the phone's
+    // distance, steps and climb.
+    final course = fromSensor.merge(_course);
+    final hrStats = statsOf(fromSensor.hr);
+    final energy = (state.sensorSeries['energyKj'] as num?)?.toDouble();
+    final rscMeters = (state.sensorSeries['rscMeters'] as num?)?.toDouble();
+    final meters = state.meters > 0
+        ? state.meters
+        : rscMeters != null && rscMeters > 0
+        ? rscMeters
+        : null;
     _resetCourse();
     _ticker?.cancel();
     _ticker = null;
@@ -181,9 +233,13 @@ class WorkoutRecorder extends ChangeNotifier {
       start: start,
       duration: elapsed,
       source: WorkoutSource.recorded,
-      meters: state.meters > 0 ? state.meters : null,
+      meters: meters,
       elevation: state.elevation > 0 ? state.elevation : null,
       steps: state.steps > 0 ? state.steps : null,
+      avgHr: hrStats.avg?.round(),
+      maxHr: hrStats.max?.round(),
+      // Energy the strap measured, kJ to kcal.
+      kcal: energy != null && energy > 0 ? energy / 4.184 : null,
     );
     if (!course.isEmpty) await WorkoutSeriesStore.save(workout.id, course);
     return workout;

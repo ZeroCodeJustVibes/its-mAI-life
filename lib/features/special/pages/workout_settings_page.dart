@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import 'package:flutter/material.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
@@ -9,6 +10,7 @@ import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/settings/widgets/settings_rows.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
+import 'package:its_mai_life/features/special/pages/sensor_page.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/special/widgets/workout_card.dart';
 import 'package:its_mai_life/services/health_connect.dart';
@@ -52,6 +54,18 @@ class WorkoutSettingsPage extends StatelessWidget {
                       ),
                     );
                   },
+                ),
+                settingsDivider(context),
+                PickerRow(
+                  icon: LucideIcons.heartPulse,
+                  title: l.sensor_title,
+                  subtitle: p.sensorAddress.isEmpty
+                      ? l.sensor_none
+                      : p.useSensor
+                      ? l.sensor_paired(p.sensorName)
+                      : l.sensor_off,
+                  value: '',
+                  onTap: () => AppNavigator.push(const SensorPage()),
                 ),
                 settingsDivider(context),
                 SettingRow(

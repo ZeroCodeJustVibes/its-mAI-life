@@ -196,7 +196,17 @@ class WorkoutPrefs {
     this.keepScreenOn = false,
     this.lastSport = Sport.running,
     this.hidden = const {},
+    this.useSensor = true,
+    this.sensorAddress = '',
+    this.sensorName = '',
   });
+
+  /// Record from the paired Bluetooth heart rate sensor.
+  final bool useSensor;
+  final String sensorAddress;
+  final String sensorName;
+
+  bool get hasSensor => useSensor && sensorAddress.isNotEmpty;
 
   /// Import workouts from Health Connect (watch, band, Gadgetbridge…).
   final bool autoImport;
@@ -215,6 +225,9 @@ class WorkoutPrefs {
     bool? keepScreenOn,
     Sport? lastSport,
     Set<Sport>? hidden,
+    bool? useSensor,
+    String? sensorAddress,
+    String? sensorName,
   }) => WorkoutPrefs(
     autoImport: autoImport ?? this.autoImport,
     useGps: useGps ?? this.useGps,
@@ -222,6 +235,9 @@ class WorkoutPrefs {
     keepScreenOn: keepScreenOn ?? this.keepScreenOn,
     lastSport: lastSport ?? this.lastSport,
     hidden: hidden ?? this.hidden,
+    useSensor: useSensor ?? this.useSensor,
+    sensorAddress: sensorAddress ?? this.sensorAddress,
+    sensorName: sensorName ?? this.sensorName,
   );
 
   Map<String, dynamic> toMap() => {
@@ -231,6 +247,9 @@ class WorkoutPrefs {
     'keepScreenOn': keepScreenOn,
     'lastSport': lastSport.name,
     'hidden': [for (final s in hidden) s.name],
+    'useSensor': useSensor,
+    if (sensorAddress.isNotEmpty) 'sensorAddress': sensorAddress,
+    if (sensorName.isNotEmpty) 'sensorName': sensorName,
   };
 
   factory WorkoutPrefs.fromMap(Map<dynamic, dynamic> map) => WorkoutPrefs(
@@ -243,6 +262,9 @@ class WorkoutPrefs {
       for (final n in (map['hidden'] as List? ?? const []))
         if (Sport.values.asNameMap()[n] case final s?) s,
     },
+    useSensor: map['useSensor'] as bool? ?? true,
+    sensorAddress: '${map['sensorAddress'] ?? ''}',
+    sensorName: '${map['sensorName'] ?? ''}',
   );
 }
 

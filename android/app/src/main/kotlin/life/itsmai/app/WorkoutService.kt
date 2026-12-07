@@ -39,6 +39,8 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
         val title = intent?.getStringExtra(EXTRA_TITLE) ?: "Workout"
         useGps = intent?.getBooleanExtra(EXTRA_GPS, false) == true && hasLocation()
         useSteps = intent?.getBooleanExtra(EXTRA_STEPS, false) == true
+        val sensor = intent?.getStringExtra(EXTRA_SENSOR)
+        useSensor = sensor != null && HrSensor.allowed(this)
         ensureChannel()
         val open = packageManager.getLaunchIntentForPackage(packageName)?.let {
             PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -54,12 +56,10 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
             .build()
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                startForeground(
-                    NOTIFICATION_ID,
-                    notification,
-                    if (useGps) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
-                    else ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
-                )
+                var type = if (useGps) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+                else ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                if (useSensor) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+                startForeground(NOTIFICATION_ID, notification, type)
             } else if (useGps && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
             } else {
@@ -70,6 +70,10 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
             try { startForeground(NOTIFICATION_ID, notification) } catch (_: Exception) {}
         }
         listen()
+        if (useSensor && sensor != null) {
+            if (!HrSensor.Recording.active) HrSensor.Recording.start(startedAt)
+            HrSensor.connect(applicationContext, sensor)
+        }
         return START_STICKY
     }
 
@@ -97,6 +101,8 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
     }
 
     private fun finish() {
+        HrSensor.Recording.stop()
+        HrSensor.disconnect()
         try {
             (getSystemService(Context.LOCATION_SERVICE) as? LocationManager)?.removeUpdates(this)
         } catch (_: Exception) {}
@@ -176,6 +182,7 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
         const val EXTRA_TITLE = "title"
         const val EXTRA_GPS = "gps"
         const val EXTRA_STEPS = "steps"
+        const val EXTRA_SENSOR = "sensor"
 
         @Volatile var running = false
         @Volatile var startedAt = 0L
@@ -188,6 +195,7 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
         @Volatile var fix = false
         @Volatile var useGps = false
         @Volatile var useSteps = false
+        @Volatile var useSensor = false
         private var listeningGps = false
         private var listeningSteps = false
         private var last: Location? = null

@@ -30,6 +30,7 @@ object WorkoutBridge {
                         .putExtra(WorkoutService.EXTRA_TITLE, call.argument<String>("title") ?: "Workout")
                         .putExtra(WorkoutService.EXTRA_GPS, call.argument<Boolean>("gps") == true)
                         .putExtra(WorkoutService.EXTRA_STEPS, call.argument<Boolean>("steps") == true)
+                        .putExtra(WorkoutService.EXTRA_SENSOR, call.argument<String>("sensor"))
                     try {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                             activity.startForegroundService(intent)
@@ -43,7 +44,9 @@ object WorkoutBridge {
                     }
                 }
                 "stop" -> {
-                    val state = state()
+                    val state = state() + mapOf("sensorSeries" to HrSensor.Recording.result())
+                    HrSensor.Recording.stop()
+                    HrSensor.disconnect()
                     try {
                         activity.startService(
                             Intent(activity, WorkoutService::class.java).setAction(WorkoutService.ACTION_STOP),
@@ -70,6 +73,7 @@ object WorkoutBridge {
         "fix" to WorkoutService.fix,
         "gps" to WorkoutService.useGps,
         "points" to synchronized(WorkoutService.points) { WorkoutService.points.size },
+        "sensor" to if (HrSensor.address != null) HrSensor.state() else null,
     )
 
     private fun permissions(activity: Activity, gps: Boolean, steps: Boolean, result: MethodChannel.Result) {
