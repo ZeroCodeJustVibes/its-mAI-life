@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
+import 'package:its_mai_life/features/special/data/workout_series.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 /// Live numbers of a running recording.
@@ -62,6 +63,13 @@ class WorkoutRecorder extends ChangeNotifier {
   DateTime? _fallbackStart;
   bool _native = Platform.isAndroid;
 
+  /// The course so far: distance, steps and climb every few seconds.
+  final _distance = <Pt>[];
+  final _steps = <Pt>[];
+  final _climb = <Pt>[];
+  double _lastSample = -1;
+  double _lastSaved = 0;
+
   Sport? get sport => _sport;
   RecordingState get state => _state;
   bool get isRecording => _sport != null;
@@ -72,6 +80,13 @@ class WorkoutRecorder extends ChangeNotifier {
     if (name == null) return;
     _sport = Sport.byName(name);
     _fallbackStart = DateTime.tryParse('${map['start'] ?? ''}');
+    if (map['series'] case final Map<dynamic, dynamic> saved) {
+      final s = WorkoutSeries.fromMap(saved);
+      _distance.addAll(s.distance);
+      _steps.addAll(s.steps);
+      _climb.addAll(s.elevation);
+      if (_distance.isNotEmpty) _lastSample = _distance.last.t;
+    }
     await _poll();
     if (_native && !_state.running) {
       // The phone restarted or the service was killed: keep what we know.
@@ -106,6 +121,7 @@ class WorkoutRecorder extends ChangeNotifier {
     if (isRecording) return;
     _sport = sport;
     _fallbackStart = DateTime.now();
+    _resetCourse();
     await LocalStore.writeSetting(_storeKey, {
       'sport': sport.name,
       'start': _fallbackStart!.toIso8601String(),
@@ -148,6 +164,9 @@ class WorkoutRecorder extends ChangeNotifier {
     final elapsed = state.elapsed > Duration.zero
         ? state.elapsed
         : DateTime.now().difference(start);
+    _sample(state, force: true);
+    final course = _course;
+    _resetCourse();
     _ticker?.cancel();
     _ticker = null;
     _sport = null;
@@ -156,7 +175,7 @@ class WorkoutRecorder extends ChangeNotifier {
     await LocalStore.writeSetting(_storeKey, <String, dynamic>{});
     unawaited(_wake(false));
     notifyListeners();
-    return Workout(
+    final workout = Workout(
       id: DateTime.now().microsecondsSinceEpoch.toRadixString(36),
       sport: sport,
       start: start,
@@ -165,6 +184,44 @@ class WorkoutRecorder extends ChangeNotifier {
       meters: state.meters > 0 ? state.meters : null,
       elevation: state.elevation > 0 ? state.elevation : null,
       steps: state.steps > 0 ? state.steps : null,
+    );
+    if (!course.isEmpty) await WorkoutSeriesStore.save(workout.id, course);
+    return workout;
+  }
+
+  WorkoutSeries get _course => WorkoutSeries(
+    distance: _distance.any((p) => p.v > 0) ? downsample(_distance) : const [],
+    steps: _steps.any((p) => p.v > 0) ? downsample(_steps) : const [],
+    elevation: _climb.any((p) => p.v > 0) ? downsample(_climb) : const [],
+  );
+
+  void _resetCourse() {
+    _distance.clear();
+    _steps.clear();
+    _climb.clear();
+    _lastSample = -1;
+    _lastSaved = 0;
+  }
+
+  /// Notes the numbers every five seconds and keeps them every half
+  /// minute, so a restart of the app loses little.
+  void _sample(RecordingState state, {bool force = false}) {
+    if (!state.running && !force) return;
+    final t = state.elapsed.inSeconds.toDouble();
+    if (!force && t - _lastSample < 5) return;
+    if (t <= _lastSample) return;
+    _lastSample = t;
+    _distance.add(Pt(t, state.meters));
+    _steps.add(Pt(t, state.steps.toDouble()));
+    _climb.add(Pt(t, state.elevation));
+    if (force || t - _lastSaved < 30 || _sport == null) return;
+    _lastSaved = t;
+    unawaited(
+      LocalStore.writeSetting(_storeKey, {
+        'sport': _sport!.name,
+        'start': _fallbackStart?.toIso8601String(),
+        'series': _course.toMap(),
+      }),
     );
   }
 
@@ -185,6 +242,7 @@ class WorkoutRecorder extends ChangeNotifier {
         final map = await _channel.invokeMethod<Map<dynamic, dynamic>>('state');
         if (map != null) {
           _state = RecordingState.fromMap(map);
+          _sample(_state);
           notifyListeners();
           return;
         }

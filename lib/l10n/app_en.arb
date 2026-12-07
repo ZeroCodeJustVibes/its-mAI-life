@@ -4416,5 +4416,159 @@
         "type": "int"
       }
     }
-  }
+  },
+  "workout_tab": "Workout",
+  "workout_start_title": "Start a workout",
+  "workout_start_sport": "Start {sport}",
+  "@workout_start_sport": {
+    "placeholders": {
+      "sport": {
+        "type": "String"
+      }
+    }
+  },
+  "workout_more_sports": "More",
+  "workout_recent": "Recent workouts",
+  "workout_all": "All",
+  "recovery_title": "Recovery",
+  "wd_time": "Time",
+  "wd_avg_pace": "Avg pace",
+  "wd_avg_speed": "Avg speed",
+  "wd_best_pace": "Best pace",
+  "wd_max_speed": "Max speed",
+  "wd_cadence": "Cadence",
+  "wd_avg_hr": "Avg heart rate",
+  "wd_max_hr": "Max heart rate",
+  "wd_power": "Power",
+  "wd_spo2": "Blood oxygen",
+  "wd_load": "Training load",
+  "wd_load_sub": "Minutes weighted by heart rate zone",
+  "wd_load_light": "Light",
+  "wd_load_moderate": "Moderate",
+  "wd_load_hard": "Hard",
+  "wd_load_very_hard": "Very hard",
+  "wd_zone_1": "Recovery",
+  "wd_zone_2": "Endurance",
+  "wd_zone_3": "Tempo",
+  "wd_zone_4": "Threshold",
+  "wd_zone_5": "Maximum",
+  "wd_zones_sub": "Zones from a max heart rate of {max} bpm (220 − age, or the highest seen).",
+  "@wd_zones_sub": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "wd_zones_none": "Heart rate zones appear when a watch or band recorded your pulse during the workout. Until then the load is estimated from the duration and the sport.",
+  "wd_hr_chart": "Heart rate",
+  "wd_pace_chart": "Pace",
+  "wd_speed_chart": "Speed",
+  "wd_cadence_chart": "Cadence",
+  "wd_cadence_sub": "Ø {spm} steps per minute",
+  "@wd_cadence_sub": {
+    "placeholders": {
+      "spm": {
+        "type": "int"
+      }
+    }
+  },
+  "wd_bike_cadence": "Pedal cadence",
+  "wd_climb_chart": "Climb",
+  "wd_splits": "Splits",
+  "wd_split_km": "km",
+  "wd_split_hr": "HR",
+  "wd_no_course": "No course data yet",
+  "wd_no_course_sub": "Heart rate, pace, cadence and blood oxygen over time appear here when a watch, band or app (Gadgetbridge, Strava…) writes them to Health Connect for this workout's time. Pull down or tap refresh after syncing.",
+  "wd_hint_drag": "Drag across a chart to see the values at any moment.",
+  "wd_source_phone": "Recorded on this phone",
+  "plan_today": "Today",
+  "plan_week": "This week",
+  "plan_week_sub": "{done} of {goal} workouts · {time}",
+  "@plan_week_sub": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "plan_rest": "Rest",
+  "plan_easy": "Easy",
+  "plan_moderate": "Moderate",
+  "plan_hard": "Hard",
+  "plan_done": "Done for today",
+  "plan_title": "{sport} · {intensity}",
+  "@plan_title": {
+    "placeholders": {
+      "intensity": {
+        "type": "String"
+      },
+      "sport": {
+        "type": "String"
+      }
+    }
+  },
+  "plan_minutes": "{from}–{to} min",
+  "@plan_minutes": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "plan_zone": "Zone {zone} ({name})",
+  "@plan_zone": {
+    "placeholders": {
+      "zone": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "plan_rest_sub": "stretching or a walk",
+  "plan_easy_sub": "you can still talk",
+  "plan_hard_sub": "intervals or tempo",
+  "plan_why_done": "You trained today. Eat, drink and sleep well to recover.",
+  "plan_why_recovery_low": "Your recovery is low today.",
+  "plan_why_recovery_high": "You are well recovered: a good day for a hard session.",
+  "plan_why_hard_yesterday": "Yesterday was hard; an easy day helps you adapt.",
+  "plan_why_load_high": "Your load this week is well above your usual; risk of overdoing it.",
+  "plan_why_goal_reached": "Weekly goal reached. Anything more is a bonus, keep it easy.",
+  "plan_why_behind": "{count, plural, =1{1 workout left this week} other{{count} workouts left this week}}, so today counts.",
+  "@plan_why_behind": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  },
+  "plan_why_rested": "A few days without training: time to get going again.",
+  "plan_why_spacing": "You trained yesterday and have time left this week: rest days make you stronger.",
+  "plan_why_steady": "On track for your weekly goal.",
+  "load_title": "Training load",
+  "load_7d": "Last 7 days",
+  "load_28d": "Ø week (4 weeks)",
+  "load_ratio": "Ratio",
+  "load_none": "No data",
+  "load_none_sub": "Log or import workouts to see your training load.",
+  "load_low": "Easing off",
+  "load_low_sub": "This week is lighter than your usual. Fine for recovery; for a while it lowers your fitness.",
+  "load_optimal": "Productive",
+  "load_optimal_sub": "This week matches what you are used to: the range where fitness grows with little risk.",
+  "load_high": "Building",
+  "load_high_sub": "Clearly more than usual. Good for a short block, then plan easier days.",
+  "load_very_high": "Too much",
+  "load_very_high_sub": "Far more than you are used to; the risk of injury and illness rises. Take it easy for a few days."
 }

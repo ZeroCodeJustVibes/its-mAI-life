@@ -15,6 +15,10 @@ import android.health.connect.datatypes.ActiveCaloriesBurnedRecord
 import android.health.connect.datatypes.BloodGlucoseRecord
 import android.health.connect.datatypes.BodyFatRecord
 import android.health.connect.datatypes.BodyTemperatureRecord
+import android.health.connect.datatypes.CyclingPedalingCadenceRecord
+import android.health.connect.datatypes.PowerRecord
+import android.health.connect.datatypes.SpeedRecord
+import android.health.connect.datatypes.StepsCadenceRecord
 import android.health.connect.datatypes.FloorsClimbedRecord
 import android.health.connect.datatypes.OxygenSaturationRecord
 import android.health.connect.datatypes.RespiratoryRateRecord
@@ -62,6 +66,7 @@ object HealthBridge {
                 "readHrv" -> readHrv(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
                 "readSamples" -> readSamples(activity, call.argument<String>("type").orEmpty(), millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
                 "readActivity" -> readActivity(activity, call.argument<List<List<Number>>>("ranges").orEmpty(), result)
+                "readWorkoutSeries" -> readWorkoutSeries(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
                 "readExercise" -> readExercise(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
                 else -> result.notImplemented()
             }
@@ -98,6 +103,10 @@ object HealthBridge {
                     HealthPermissions.READ_HEART_RATE,
                     HealthPermissions.READ_STEPS,
                     HealthPermissions.READ_ELEVATION_GAINED,
+                    // The course of a workout: pace, power and blood oxygen.
+                    HealthPermissions.READ_SPEED,
+                    HealthPermissions.READ_POWER,
+                    HealthPermissions.READ_OXYGEN_SATURATION,
                 )
                 // Heart rate variability, for the heart tracker.
                 "heart" -> listOf(HealthPermissions.READ_HEART_RATE_VARIABILITY)
@@ -402,6 +411,60 @@ object HealthBridge {
                     "ms" to r.heartRateVariabilityMillis,
                 )
             })
+        }
+    }
+
+    /// The course of a workout between [start] and [end], from whichever
+    /// app wrote it: heart rate, speed, step and pedal cadence, power and
+    /// blood oxygen as [time, value] points, steps and distance as
+    /// [start, end, value] intervals. A kind that cannot be read is left out.
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun readWorkoutSeries(activity: Activity, start: Long, end: Long, result: MethodChannel.Result) {
+        val manager = activity.getSystemService(HealthConnectManager::class.java) ?: return result.success(null)
+        val out = HashMap<String, Any?>()
+        val left = AtomicInteger(8)
+        fun finish() {
+            if (left.decrementAndGet() == 0) result.success(out)
+        }
+        fun <T : android.health.connect.datatypes.Record> go(
+            key: String,
+            cls: Class<T>,
+            clip: Boolean = true,
+            points: (T) -> List<List<Number>>,
+        ) {
+            readAll(activity, manager, cls, start, end) { records ->
+                if (records != null) {
+                    val all = records.flatMap(points)
+                    synchronized(out) {
+                        out[key] = if (clip) all.filter { it[0].toLong() in start..end } else all
+                    }
+                }
+                finish()
+            }
+        }
+        go("hr", HeartRateRecord::class.java) { r ->
+            r.samples.map { listOf(it.time.toEpochMilli(), it.beatsPerMinute) }
+        }
+        go("speed", SpeedRecord::class.java) { r ->
+            r.samples.map { listOf(it.time.toEpochMilli(), it.speed.inMetersPerSecond) }
+        }
+        go("cadence", StepsCadenceRecord::class.java) { r ->
+            r.samples.map { listOf(it.time.toEpochMilli(), it.rate) }
+        }
+        go("bikeCadence", CyclingPedalingCadenceRecord::class.java) { r ->
+            r.samples.map { listOf(it.time.toEpochMilli(), it.revolutionsPerMinute) }
+        }
+        go("power", PowerRecord::class.java) { r ->
+            r.samples.map { listOf(it.time.toEpochMilli(), it.power.inWatts) }
+        }
+        go("spo2", OxygenSaturationRecord::class.java) { r ->
+            listOf(listOf(r.time.toEpochMilli(), r.percentage.value))
+        }
+        go("steps", StepsRecord::class.java, clip = false) { r ->
+            listOf(listOf(r.startTime.toEpochMilli(), r.endTime.toEpochMilli(), r.count))
+        }
+        go("distance", DistanceRecord::class.java, clip = false) { r ->
+            listOf(listOf(r.startTime.toEpochMilli(), r.endTime.toEpochMilli(), r.distance.inMeters))
         }
     }
 

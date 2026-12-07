@@ -12,6 +12,7 @@ import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/data/recommended.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
+import 'package:its_mai_life/features/special/pages/workout_detail_page.dart';
 import 'package:its_mai_life/features/special/pages/workout_form_page.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/special/widgets/workout_card.dart';
@@ -138,7 +139,7 @@ class _SportGroup extends StatelessWidget {
               trailing: w.source == WorkoutSource.health
                   ? const Icon(LucideIcons.watch, size: 16)
                   : null,
-              onTap: () => AppNavigator.push(WorkoutFormPage(workout: w)),
+              onTap: () => openWorkout(w),
             ),
         ],
       ),

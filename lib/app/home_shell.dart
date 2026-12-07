@@ -38,6 +38,7 @@ import 'package:its_mai_life/features/settings/settings_actions.dart';
 import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 import 'package:its_mai_life/features/statistics/pages/statistics_page.dart';
 import 'package:its_mai_life/features/todos/pages/todos_page.dart';
+import 'package:its_mai_life/features/special/pages/workout_hub_page.dart';
 import 'package:its_mai_life/features/todos/state/todos_controller.dart';
 import 'package:its_mai_life/services/auto_sync.dart';
 import 'package:its_mai_life/services/health_steps.dart';
@@ -55,10 +56,10 @@ class HomeShell extends StatefulWidget {
     _toSettings.value++;
   }
 
-  /// Opens the To-Do tab when it is turned on.
+  /// Opens the To-Do list. It is no longer a tab: tasks live in the
+  /// tasks app, the list stays one tap away.
   static void showTodos() {
-    AppNavigator.key.currentState?.popUntil((route) => route.isFirst);
-    _toTodos.value++;
+    AppNavigator.push(const TodosPage());
   }
 
   static void showToday() {
@@ -70,15 +71,13 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-enum _Tab { today, todos, plan, stats, settings }
+enum _Tab { today, workout, plan, stats, settings }
 
 final _paneTab = ValueNotifier(_Tab.today);
 
 final _toSettings = ValueNotifier(0);
 
 final _toToday = ValueNotifier(0);
-
-final _toTodos = ValueNotifier(0);
 
 class _HomeShellState extends State<HomeShell>
     with WidgetsBindingObserver, SingleTickerProviderStateMixin, ShortcutHost {
@@ -130,7 +129,6 @@ class _HomeShellState extends State<HomeShell>
     WidgetsBinding.instance.addObserver(this);
     _toSettings.addListener(_openSettings);
     _toToday.addListener(_openToday);
-    _toTodos.addListener(_openTodos);
     final focus = context.read<FocusController>();
     final habits = context.read<HabitsController>();
     final todos = context.read<TodosController>();
@@ -210,7 +208,6 @@ class _HomeShellState extends State<HomeShell>
     _compact.dispose();
     _toSettings.removeListener(_openSettings);
     _toToday.removeListener(_openToday);
-    _toTodos.removeListener(_openTodos);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -232,10 +229,6 @@ class _HomeShellState extends State<HomeShell>
   }
 
   void _openToday() => _select(_tabsNow, _Tab.today);
-
-  void _openTodos() {
-    if (_tabsNow.contains(_Tab.todos)) _select(_tabsNow, _Tab.todos);
-  }
 
   void _openSettings() {
     setState(() {
@@ -392,7 +385,7 @@ class _HomeShellState extends State<HomeShell>
     final tabs = [
       _Tab.today,
       _Tab.stats,
-      if (settings.todosEnabled) _Tab.todos,
+      _Tab.workout,
       if (settings.planningEnabled) _Tab.plan,
       _Tab.settings,
     ];
@@ -516,7 +509,7 @@ Widget _framed(BuildContext context, _Tab tab) =>
 
 Widget _pageOf(_Tab tab) => switch (tab) {
       _Tab.today => const HomePage(),
-      _Tab.todos => const TodosPage(),
+      _Tab.workout => const WorkoutHubPage(),
       _Tab.plan => const DayTimelinePage(),
       _Tab.stats => const StatisticsPage(),
       _Tab.settings => const SettingsPage(),
@@ -524,7 +517,7 @@ Widget _pageOf(_Tab tab) => switch (tab) {
 
 IconData _iconOf(_Tab tab) => switch (tab) {
       _Tab.today => LucideIcons.house,
-      _Tab.todos => LucideIcons.listChecks,
+      _Tab.workout => LucideIcons.dumbbell,
       _Tab.plan => LucideIcons.calendarClock,
       _Tab.stats => LucideIcons.chartColumn,
       _Tab.settings => LucideIcons.settings,
@@ -532,7 +525,7 @@ IconData _iconOf(_Tab tab) => switch (tab) {
 
 String _labelOf(BuildContext context, _Tab tab) => switch (tab) {
       _Tab.today => context.l10n.today,
-      _Tab.todos => context.l10n.todos,
+      _Tab.workout => context.l10n.workout_tab,
       _Tab.plan => context.l10n.plan_tab,
       _Tab.stats => context.l10n.stats,
       _Tab.settings => context.l10n.settings,

@@ -345,6 +345,38 @@ class HealthConnect {
   }
 
   /// Active energy, distance and floors for each day from [first].
+  /// The course of a workout: raw [time, value] points and [start, end,
+  /// value] intervals by kind (hr, speed, cadence, bikeCadence, power, spo2,
+  /// steps, distance). Null without Health Connect.
+  static Future<Map<String, List<List<num>>>?> workoutSeries(
+    DateTime start,
+    DateTime end,
+  ) async {
+    if (!Platform.isAndroid) return null;
+    try {
+      final map = await _channel.invokeMethod<Map<dynamic, dynamic>>(
+        'readWorkoutSeries',
+        {
+          'start': start.millisecondsSinceEpoch,
+          'end': end.millisecondsSinceEpoch,
+        },
+      );
+      if (map == null) return null;
+      return {
+        for (final e in map.entries)
+          if (e.value is List)
+            '${e.key}': [
+              for (final p in e.value as List)
+                if (p is List && p.every((x) => x is num)) p.cast<num>(),
+            ],
+      };
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
   static Future<List<ActivityDay>?> activity(DateTime first, int days) async {
     if (!Platform.isAndroid) return null;
     try {

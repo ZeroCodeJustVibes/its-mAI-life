@@ -35,47 +35,11 @@ class WorkoutCard extends StatefulWidget {
 class _WorkoutCardState extends State<WorkoutCard> {
   Sport? _picked;
 
-  Future<void> _start(Sport sport) async {
-    final workouts = context.read<WorkoutsController>();
-    final recorder = context.read<WorkoutRecorder>();
-    final prefs = workouts.prefs;
-    final l = context.l10n;
-    final gps = prefs.useGps && sport.gps;
-    final steps = prefs.useStepCounter && sport.has(SportMetric.steps);
-    final messenger = ScaffoldMessenger.of(context);
-    final title = sportLabel(context, sport);
-    final allowed = await recorder.askPermissions(gps: gps, steps: steps);
-    if (!allowed && gps) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l.workout_permission_denied)),
-      );
-    }
-    await recorder.start(
-      sport,
-      title: title,
-      gps: gps && allowed,
-      steps: steps,
-      keepScreenOn: prefs.keepScreenOn,
-    );
-    await workouts.setPrefs(prefs.copyWith(lastSport: sport));
-  }
+  Future<void> _start(Sport sport) => startWorkout(context, sport);
 
-  Future<void> _stop() async {
-    final recorder = context.read<WorkoutRecorder>();
-    final workout = await recorder.stop();
-    if (workout == null || !mounted) return;
-    await AppNavigator.push(WorkoutFormPage(workout: workout, isNew: true));
-  }
+  Future<void> _stop() => finishWorkout(context);
 
-  Future<void> _discard() async {
-    final ok = await showAppConfirmDialog(
-      context,
-      title: context.l10n.workout_discard,
-      message: context.l10n.workout_discard_body,
-      confirmLabel: context.l10n.workout_discard,
-    );
-    if (ok == true && mounted) await context.read<WorkoutRecorder>().discard();
-  }
+  Future<void> _discard() => discardWorkout(context);
 
   @override
   Widget build(BuildContext context) {
@@ -103,7 +67,7 @@ class _WorkoutCardState extends State<WorkoutCard> {
       subtitle: l.workout_week(week.length, goal),
       progress: goal <= 0 ? null : (week.length / goal).clamp(0, 1).toDouble(),
       child: recorder.isRecording
-          ? _Recording(
+          ? RecordingPanel(
               sport: recorder.sport!,
               state: recorder.state,
               color: color,
@@ -175,13 +139,60 @@ class _WorkoutCardState extends State<WorkoutCard> {
   }
 }
 
-class _Recording extends StatelessWidget {
-  const _Recording({
+
+/// Starts recording [sport] with the GPS and step counter as set.
+Future<void> startWorkout(BuildContext context, Sport sport) async {
+  final workouts = context.read<WorkoutsController>();
+  final recorder = context.read<WorkoutRecorder>();
+  final prefs = workouts.prefs;
+  final l = context.l10n;
+  final gps = prefs.useGps && sport.gps;
+  final steps = prefs.useStepCounter && sport.has(SportMetric.steps);
+  final messenger = ScaffoldMessenger.of(context);
+  final title = sportLabel(context, sport);
+  final allowed = await recorder.askPermissions(gps: gps, steps: steps);
+  if (!allowed && gps) {
+    messenger.showSnackBar(SnackBar(content: Text(l.workout_permission_denied)));
+  }
+  await recorder.start(
+    sport,
+    title: title,
+    gps: gps && allowed,
+    steps: steps,
+    keepScreenOn: prefs.keepScreenOn,
+  );
+  await workouts.setPrefs(prefs.copyWith(lastSport: sport));
+}
+
+/// Stops the recording and opens the new workout to save it.
+Future<void> finishWorkout(BuildContext context) async {
+  final recorder = context.read<WorkoutRecorder>();
+  final workout = await recorder.stop();
+  if (workout == null || !context.mounted) return;
+  await AppNavigator.push(WorkoutFormPage(workout: workout, isNew: true));
+}
+
+Future<void> discardWorkout(BuildContext context) async {
+  final ok = await showAppConfirmDialog(
+    context,
+    title: context.l10n.workout_discard,
+    message: context.l10n.workout_discard_body,
+    confirmLabel: context.l10n.workout_discard,
+  );
+  if (ok == true && context.mounted) {
+    await context.read<WorkoutRecorder>().discard();
+  }
+}
+
+class RecordingPanel extends StatelessWidget {
+  const RecordingPanel({
+    super.key,
     required this.sport,
     required this.state,
     required this.color,
     required this.onStop,
     required this.onDiscard,
+    this.large = false,
   });
 
   final Sport sport;
@@ -189,6 +200,9 @@ class _Recording extends StatelessWidget {
   final Color color;
   final VoidCallback onStop;
   final VoidCallback onDiscard;
+
+  /// Bigger numbers, for the Workout tab.
+  final bool large;
 
   @override
   Widget build(BuildContext context) {
@@ -237,8 +251,8 @@ class _Recording extends StatelessWidget {
         Text(
           formatClock(state.elapsed),
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 40,
+          style: TextStyle(
+            fontSize: large ? 56 : 40,
             fontWeight: FontWeight.w900,
             fontFeatures: [FontFeature.tabularFigures()],
           ),
@@ -255,8 +269,8 @@ class _Recording extends StatelessWidget {
                   children: [
                     Text(
                       value,
-                      style: const TextStyle(
-                        fontSize: 18,
+                      style: TextStyle(
+                        fontSize: large ? 22 : 18,
                         fontWeight: FontWeight.w800,
                       ),
                     ),

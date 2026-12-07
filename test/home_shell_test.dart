@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:its_mai_life/features/special/pages/workout_hub_page.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:its_mai_life/app/home_shell.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
@@ -73,7 +74,7 @@ void main() {
     expect(find.byType(TodosPage), findsNothing);
   });
 
-  testWidgets('switching to-dos on adds the tab', (tester) async {
+  testWidgets('the Workout tab sits where the to-dos were', (tester) async {
     await seedHabits(tester, [testHabit(id: 'a', name: 'Read')]);
     await pumpScreen(
       tester,
@@ -81,9 +82,11 @@ void main() {
       settings: {'todosEnabled': true},
     );
 
-    await tester.tap(find.byIcon(LucideIcons.listChecks));
+    expect(find.byIcon(LucideIcons.listChecks), findsNothing);
+    await tester.tap(find.byIcon(LucideIcons.dumbbell).last);
     await tester.pumpAndSettle();
-    expect(find.byType(TodosPage), findsOneWidget);
+    expect(find.byType(WorkoutHubPage), findsOneWidget);
+    expect(find.byType(TodosPage), findsNothing);
   });
 
   testWidgets('swiping no longer jumps to another tab', (tester) async {

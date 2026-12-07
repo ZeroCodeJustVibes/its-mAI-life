@@ -394,3 +394,61 @@ class _RecoveryPageState extends State<RecoveryPage> {
     );
   }
 }
+
+/// Today's recovery for the Workout tab: the ring, the advice and its
+/// parts. Opens the recovery page when there is a recovery tracker.
+class RecoverySummary extends StatelessWidget {
+  const RecoverySummary({super.key, required this.recovery});
+
+  final Recovery? recovery;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final r = recovery;
+    final tracker = context
+        .watch<HabitsController>()
+        .habits
+        .where((h) => h.special == 'recovery' && !h.isArchived)
+        .firstOrNull;
+    return TrackerSection(
+      title: l.recovery_title,
+      subtitle: r == null ? l.recovery_none : _levelTitle(context, r.level),
+      trailing: tracker == null
+          ? null
+          : IconButton(
+              visualDensity: VisualDensity.compact,
+              onPressed: () =>
+                  AppNavigator.push(RecoveryPage(habitId: tracker.id)),
+              icon: const Icon(LucideIcons.chevronRight),
+            ),
+      child: r == null
+          ? Text(
+              l.recovery_hint,
+              style: TextStyle(fontSize: 13, color: context.tokens.muted),
+            )
+          : Row(
+              children: [
+                _Ring(r: r),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _levelAdvice(context, r.level),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      _Parts(r: r, day: AppClock.today()),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+}

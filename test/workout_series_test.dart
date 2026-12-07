@@ -1,0 +1,176 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/special/data/sport.dart';
+import 'package:its_mai_life/features/special/data/workout.dart';
+import 'package:its_mai_life/features/special/data/workout_plan.dart';
+import 'package:its_mai_life/features/special/data/workout_series.dart';
+import 'package:its_mai_life/features/trackers/data/recovery.dart';
+
+Workout run(String id, DateTime start, int minutes, {Sport sport = Sport.running, int? avgHr}) => Workout(
+  id: id,
+  sport: sport,
+  start: start,
+  duration: Duration(minutes: minutes),
+  avgHr: avgHr,
+);
+
+void main() {
+  final start = DateTime(2026, 12, 1, 7);
+  final ms = start.millisecondsSinceEpoch;
+
+  test('distance intervals become a running total, overlaps counted once', () {
+    final total = cumulative([
+      [ms, ms + 60000, 200],
+      [ms + 60000, ms + 120000, 210],
+      // A second app wrote the same minute again.
+      [ms + 30000, ms + 90000, 205],
+      [ms + 120000, ms + 180000, 190],
+    ], ms, 600);
+    expect(total.last, const Pt(180, 600));
+    expect(total.first, const Pt(0, 0));
+  });
+
+  test('health data become a course clipped to the workout', () {
+    final s = WorkoutSeries.fromHealth(
+      {
+        'hr': [
+          [ms - 5000, 90],
+          [ms + 10000, 120],
+          [ms + 20000, 130],
+          [ms + 999999999, 80],
+        ],
+        'distance': [
+          [ms, ms + 300000, 1000],
+        ],
+      },
+      start,
+      start.add(const Duration(minutes: 30)),
+    );
+    expect(s.hr, const [Pt(10, 120), Pt(20, 130)]);
+    expect(s.totalMeters, 1000);
+    final back = WorkoutSeries.fromMap(s.toMap());
+    expect(back.hr, s.hr);
+    expect(back.distance, s.distance);
+  });
+
+  test('pace, cadence and splits from totals', () {
+    // 5 min per km for 3.5 km, a point every 30 seconds.
+    final s = WorkoutSeries(
+      distance: [for (var t = 0; t <= 1050; t += 30) Pt(t.toDouble(), t / 300 * 1000)],
+      steps: [for (var t = 0; t <= 1050; t += 30) Pt(t.toDouble(), t * 2.8)],
+      hr: [for (var t = 0; t <= 1050; t += 10) Pt(t.toDouble(), t < 300 ? 140 : 160)],
+    );
+    expect(s.paceCourse.last.v, closeTo(5, 0.01));
+    expect(s.cadenceCourse.last.v, closeTo(168, 0.5));
+    final splits = s.splits();
+    expect(splits.length, 4);
+    expect(splits.first.seconds, closeTo(300, 0.01));
+    expect(splits.first.avgHr, closeTo(140, 1));
+    expect(splits[1].avgHr, closeTo(160, 0.5));
+    expect(splits.last.meters, closeTo(500, 0.01));
+    expect(splits.last.paceMinPerKm, closeTo(5, 0.01));
+  });
+
+  test('measured speed wins and stops do not count as pace', () {
+    final s = WorkoutSeries(
+      speed: [const Pt(0, 3), const Pt(10, 3), const Pt(40, 0), const Pt(80, 0)],
+    );
+    expect(s.paceCourse.length, lessThan(4));
+    expect(s.paceCourse.first.v, closeTo(1000 / 60 / 3, 0.01));
+  });
+
+  test('zones, load and downsampling', () {
+    final s = WorkoutSeries(
+      hr: [for (var t = 0; t < 1800; t += 60) Pt(t.toDouble(), t < 900 ? 130 : 170)],
+    );
+    final z = s.zones(200);
+    expect(z[1], 900); // 130 of 200 is 65 %
+    expect(z[3], 840 + 1); // 85 %, the last sample counts a second
+    final w = run('a', start, 30);
+    expect(workoutLoad(w, s, 200), closeTo(15 * 2 + 841 / 60 * 4, 0.1));
+    expect(workoutLoad(w, null, 200), 30 * (9.8 / 3.5).clamp(1, 3));
+    expect(workoutLoad(run('b', start, 30, avgHr: 150), null, 200), 90);
+    expect(loadLevelOf(90), LoadLevel.moderate);
+    expect(loadLevelOf(181), LoadLevel.hard);
+    final many = [for (var i = 0; i < 5000; i++) Pt(i.toDouble(), i.isEven ? 100 : 110)];
+    final d = downsample(many);
+    expect(d.length, lessThanOrEqualTo(WorkoutSeries.maxPoints));
+    expect(d.first.v, closeTo(105, 1));
+  });
+
+  test('max heart rate falls back to the highest seen', () {
+    expect(maxHrFor(185, const []), 185);
+    expect(maxHrFor(null, const []), 190);
+    expect(maxHrFor(null, [run('a', start, 30).copyWith(maxHr: 176)]), 176);
+  });
+
+  group('plan', () {
+    // A Wednesday.
+    final today = DateTime(2026, 12, 9);
+
+    WorkoutPlan plan(List<Workout> w, {RecoveryLevel? recovery, int goal = 3, Map<String, double>? loads}) =>
+        WorkoutPlan.of(
+          today: today,
+          workouts: w,
+          loads: loads ?? {for (final x in w) x.id: 60},
+          goal: goal,
+          recovery: recovery,
+        );
+
+    test('done today', () {
+      final p = plan([run('a', today.add(const Duration(hours: 7)), 40)]);
+      expect(p.today.intensity, Intensity.done);
+      expect(p.weekDone, 1);
+    });
+
+    test('low recovery rests unless the week needs it', () {
+      expect(plan(const [], recovery: RecoveryLevel.low).today.intensity, Intensity.rest);
+      final behind = plan(const [], recovery: RecoveryLevel.low, goal: 6);
+      expect(behind.today.intensity, Intensity.easy);
+      expect(behind.today.reasons, contains(PlanReason.behind));
+    });
+
+    test('easy after a hard day, hard when well recovered', () {
+      final y = run('y', today.addDays(-1).add(const Duration(hours: 18)), 60);
+      final hardYesterday = plan([y], loads: {'y': 150});
+      expect(hardYesterday.today.intensity, Intensity.easy);
+      expect(hardYesterday.today.reasons, [PlanReason.hardYesterday]);
+      final fresh = plan([run('o', today.addDays(-3), 40)], recovery: RecoveryLevel.high);
+      expect(fresh.today.intensity, Intensity.hard);
+      expect(fresh.today.zone, 4);
+    });
+
+    test('goal reached keeps it easy; the week is planned', () {
+      final done = [
+        run('m', today.addDays(-2).add(const Duration(hours: 7)), 40),
+        run('t', today.addDays(-1).add(const Duration(hours: 7)), 40),
+      ];
+      final p = plan(done, goal: 2);
+      expect(p.today.intensity, Intensity.easy);
+      expect(p.today.reasons, [PlanReason.goalReached]);
+      expect(p.week.length, 7);
+      expect(p.week.where((d) => d.done.isNotEmpty).length, 2);
+      final p4 = plan(done, goal: 5);
+      final ahead = p4.week.where((d) => d.day.isAfter(today) && d.planned != Intensity.rest);
+      // Trained two days in a row with room left: rest today, 3 to come.
+      expect(p4.today.intensity, Intensity.rest);
+      expect(p4.today.reasons, [PlanReason.spacing]);
+      expect(ahead.length, 3);
+    });
+
+    test('training load ratio', () {
+      final w = [
+        for (var i = 1; i <= 27; i += 3) run('w$i', today.addDays(-i).add(const Duration(hours: 7)), 45),
+      ];
+      final p = plan(w, loads: {for (final x in w) x.id: 80});
+      expect(p.load.daily.length, 28);
+      expect(p.load.status, isNot(LoadStatus.none));
+      final spike = plan(
+        [...w, for (var i = 1; i <= 4; i++) run('s$i', today.addDays(-i).add(const Duration(hours: 19)), 90)],
+        loads: {for (final x in w) x.id: 80, for (var i = 1; i <= 4; i++) 's$i': 200},
+      );
+      expect(spike.load.status, LoadStatus.veryHigh);
+      expect(spike.today.intensity, isIn([Intensity.rest, Intensity.easy]));
+    });
+  });
+}

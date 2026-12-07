@@ -11,6 +11,7 @@ const backupSettingKeys = {
   'lifeProfile',
   'lifeMotivation',
   'lifeWorkouts',
+  'lifeWorkoutSeries',
   'lifeWorkoutPrefs',
   'lifeCheckins',
   'lifeCheckinPrefs',

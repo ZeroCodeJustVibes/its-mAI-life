@@ -1158,3 +1158,233 @@ class TrackerStats extends StatelessWidget {
     ),
   );
 }
+
+/// Seconds as 0:00 or 1:05:00.
+String clockLabel(double seconds) {
+  final s = seconds.round();
+  final h = s ~/ 3600;
+  final m = (s % 3600) ~/ 60;
+  final sec = s % 60;
+  return h > 0
+      ? '$h:${m.toString().padLeft(2, '0')}:${sec.toString().padLeft(2, '0')}'
+      : '$m:${sec.toString().padLeft(2, '0')}';
+}
+
+/// One value over the time of a workout (heart rate, pace…). Dragging moves
+/// a [cursor] shared by all charts of the workout.
+class CourseChart extends StatelessWidget {
+  const CourseChart({
+    super.key,
+    required this.points,
+    required this.length,
+    required this.color,
+    required this.cursor,
+    required this.format,
+    this.invert = false,
+    this.bands = const [],
+    this.guides = const [],
+    this.zero = false,
+    this.height = 150,
+  });
+
+  /// (seconds, value), sorted by time.
+  final List<(double, double)> points;
+
+  /// The length of the workout in seconds.
+  final double length;
+  final Color color;
+  final ValueNotifier<double?> cursor;
+  final String Function(double) format;
+
+  /// Higher values lower down, as for pace.
+  final bool invert;
+
+  /// Coloured stripes behind the line, such as heart rate zones.
+  final List<(double, double, Color)> bands;
+  final List<ChartGuide> guides;
+  final bool zero;
+  final double height;
+
+  void _move(double dx, double width) {
+    final w = width - _left - 4;
+    cursor.value = ((dx - _left) / w * length).clamp(0, length).toDouble();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _useThemeFont(context);
+    return LayoutBuilder(
+      builder: (context, box) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (d) => _move(d.localPosition.dx, box.maxWidth),
+        onHorizontalDragStart: (d) => _move(d.localPosition.dx, box.maxWidth),
+        onHorizontalDragUpdate: (d) => _move(d.localPosition.dx, box.maxWidth),
+        onHorizontalDragEnd: (_) => cursor.value = null,
+        onTapUp: (_) {},
+        child: ValueListenableBuilder<double?>(
+          valueListenable: cursor,
+          builder: (context, at, _) => CustomPaint(
+            size: Size(box.maxWidth, height),
+            painter: _CoursePainter(
+              points: points,
+              length: length,
+              color: color,
+              at: at,
+              format: format,
+              invert: invert,
+              bands: bands,
+              guides: guides,
+              zero: zero,
+              muted: context.tokens.muted,
+              grid: context.tokens.muted.withValues(alpha: 0.15),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CoursePainter extends CustomPainter {
+  _CoursePainter({
+    required this.points,
+    required this.length,
+    required this.color,
+    required this.at,
+    required this.format,
+    required this.invert,
+    required this.bands,
+    required this.guides,
+    required this.zero,
+    required this.muted,
+    required this.grid,
+  });
+
+  final List<(double, double)> points;
+  final double length;
+  final Color color;
+  final double? at;
+  final String Function(double) format;
+  final bool invert;
+  final List<(double, double, Color)> bands;
+  final List<ChartGuide> guides;
+  final bool zero;
+  final Color muted;
+  final Color grid;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (this.points.isEmpty || length <= 0) return;
+    // Inverted values are drawn negated, so the axis labels stay right.
+    final points = invert
+        ? [for (final p in this.points) (p.$1, -p.$2)]
+        : this.points;
+    String format(double v) => this.format(invert ? -v : v);
+    // The axis leaves out the outer 2 %, so a GPS spike does not flatten
+    // the rest.
+    final sorted = [for (final p in points) p.$2]..sort();
+    final lo = sorted[(sorted.length * 0.02).floor()];
+    final hi = sorted[math.min(sorted.length - 1, (sorted.length * 0.98).ceil())];
+    final axis = _Axis(lo, hi, zero: zero);
+    final r = _frame(
+      canvas,
+      size,
+      axis,
+      muted,
+      grid,
+      first: '0:00',
+      last: clockLabel(length),
+      label: (v) => format(v),
+    );
+    double y(double v) {
+      final f = ((v.clamp(axis.min, axis.max) - axis.min) /
+              (axis.max - axis.min))
+          .toDouble();
+      return r.bottom - f * r.height;
+    }
+
+    double x(double t) => r.left + t / length * r.width;
+
+    canvas.save();
+    canvas.clipRect(r);
+    for (final (from, to, c) in bands) {
+      final a = y(invert ? -from : from);
+      final b = y(invert ? -to : to);
+      canvas.drawRect(
+        Rect.fromLTRB(r.left, math.min(a, b), r.right, math.max(a, b)),
+        Paint()..color = c.withValues(alpha: 0.08),
+      );
+    }
+    final path = Path();
+    final area = Path();
+    for (final (i, p) in points.indexed) {
+      final o = Offset(x(p.$1), y(p.$2));
+      if (i == 0) {
+        path.moveTo(o.dx, o.dy);
+        area.moveTo(o.dx, r.bottom);
+        area.lineTo(o.dx, o.dy);
+      } else {
+        path.lineTo(o.dx, o.dy);
+        area.lineTo(o.dx, o.dy);
+      }
+    }
+    area
+      ..lineTo(x(points.last.$1), r.bottom)
+      ..close();
+    canvas.drawPath(
+      area,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [color.withValues(alpha: 0.3), color.withValues(alpha: 0.02)],
+        ).createShader(r),
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.restore();
+    _guides(canvas, r, axis, guides);
+
+    final t = at;
+    if (t == null) return;
+    // The point nearest to the cursor.
+    var best = points.first;
+    for (final p in points) {
+      if ((p.$1 - t).abs() < (best.$1 - t).abs()) best = p;
+    }
+    final cx = x(best.$1);
+    final cy = y(best.$2);
+    canvas.drawLine(
+      Offset(cx, r.top),
+      Offset(cx, r.bottom),
+      Paint()
+        ..color = muted
+        ..strokeWidth = 1,
+    );
+    canvas.drawCircle(Offset(cx, cy), 4.5, Paint()..color = color);
+    canvas.drawCircle(
+      Offset(cx, cy),
+      4.5,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
+    final text = '${format(best.$2)} · ${clockLabel(best.$1)}';
+    final right = math.min(
+      r.right,
+      math.max(r.left + 90, cx + 45),
+    );
+    _pill(canvas, text, Offset(right, r.top + 8), color);
+  }
+
+  @override
+  bool shouldRepaint(_CoursePainter old) =>
+      old.at != at || old.points != points || old.color != color;
+}

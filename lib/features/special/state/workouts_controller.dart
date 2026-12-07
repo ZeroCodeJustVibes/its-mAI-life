@@ -6,6 +6,7 @@ import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
+import 'package:its_mai_life/features/special/data/workout_series.dart';
 import 'package:its_mai_life/services/health_connect.dart';
 import 'package:its_mai_life/services/health_steps.dart';
 
@@ -72,6 +73,27 @@ class WorkoutsController extends ChangeNotifier {
     ];
   }
 
+  /// The course of [w]: what Health Connect has for its time (heart rate
+  /// from a band works with a workout recorded elsewhere), with the
+  /// phone's own distance and steps for recordings. Falls back to what was
+  /// kept before.
+  Future<WorkoutSeries?> loadSeries(Workout w) async {
+    final kept = WorkoutSeriesStore.of(w.id);
+    final raw = await HealthConnect.workoutSeries(w.start, w.end);
+    if (raw == null) return kept;
+    var fresh = WorkoutSeries.fromHealth(raw, w.start, w.end);
+    if (w.source == WorkoutSource.recorded && kept != null) {
+      fresh = WorkoutSeries(
+        distance: kept.distance,
+        steps: kept.steps,
+        elevation: kept.elevation,
+      ).merge(fresh);
+    }
+    if (fresh.isEmpty) return kept;
+    await WorkoutSeriesStore.save(w.id, fresh, live: _workouts);
+    return fresh;
+  }
+
   static DateTime _dayOf(Workout w) =>
       w.start.subtract(Duration(hours: AppClock.cutoffHour)).atMidnight;
 
@@ -113,6 +135,7 @@ class WorkoutsController extends ChangeNotifier {
         if (w.id != id) w,
     ];
     await _write();
+    await WorkoutSeriesStore.remove(id);
     await _uncheck(habits, _dayOf(gone.single));
   }
 

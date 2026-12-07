@@ -1,0 +1,675 @@
+// its mAI life: one workout in full: the numbers, heart rate zones and
+// training load, the course of heart rate, pace, cadence, power and blood
+// oxygen, and the splits per kilometre.
+// SPDX-License-Identifier: GPL-3.0-only
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/core/widgets/life_dialogs.dart';
+import 'package:its_mai_life/features/profile/state/profile_controller.dart';
+import 'package:its_mai_life/features/special/data/sport.dart';
+import 'package:its_mai_life/features/special/data/workout.dart';
+import 'package:its_mai_life/features/special/data/workout_series.dart';
+import 'package:its_mai_life/features/special/pages/workout_form_page.dart';
+import 'package:its_mai_life/features/special/state/workouts_controller.dart';
+import 'package:its_mai_life/features/special/widgets/workout_format.dart';
+import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
+
+const workoutColor = Color(0xFFFF6D00);
+const hrColor = Color(0xFFFF3B30);
+const _paceColor = Color(0xFF0A84FF);
+const _cadenceColor = Color(0xFFAF52DE);
+const _powerColor = Color(0xFFFF9500);
+const _spo2Color = Color(0xFF32ADE6);
+const _climbColor = Color(0xFF34C759);
+
+const zoneColors = [
+  Color(0xFF8E8E93),
+  Color(0xFF0A84FF),
+  Color(0xFF30D158),
+  Color(0xFFFF9500),
+  Color(0xFFFF3B30),
+];
+
+String zoneName(BuildContext context, int i) {
+  final l = context.l10n;
+  return [l.wd_zone_1, l.wd_zone_2, l.wd_zone_3, l.wd_zone_4, l.wd_zone_5][i];
+}
+
+String loadName(BuildContext context, LoadLevel level) {
+  final l = context.l10n;
+  return switch (level) {
+    LoadLevel.light => l.wd_load_light,
+    LoadLevel.moderate => l.wd_load_moderate,
+    LoadLevel.hard => l.wd_load_hard,
+    LoadLevel.veryHard => l.wd_load_very_hard,
+  };
+}
+
+Color loadColor(LoadLevel level) => switch (level) {
+  LoadLevel.light => zoneColors[1],
+  LoadLevel.moderate => zoneColors[2],
+  LoadLevel.hard => zoneColors[3],
+  LoadLevel.veryHard => zoneColors[4],
+};
+
+String sourceLabel(BuildContext context, Workout w) {
+  final l = context.l10n;
+  return switch (w.source) {
+    WorkoutSource.recorded => l.wd_source_phone,
+    WorkoutSource.manual => l.workout_source_manual,
+    WorkoutSource.health => switch (workoutAppName(w.app)) {
+      '' => l.workout_source_health,
+      final app => l.workout_source_app(app),
+    },
+  };
+}
+
+class WorkoutDetailPage extends StatefulWidget {
+  const WorkoutDetailPage({super.key, required this.workoutId});
+
+  final String workoutId;
+
+  @override
+  State<WorkoutDetailPage> createState() => _WorkoutDetailPageState();
+}
+
+class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
+  WorkoutSeries? _series;
+  bool _loading = false;
+  final _cursor = ValueNotifier<double?>(null);
+
+  @override
+  void initState() {
+    super.initState();
+    _series = WorkoutSeriesStore.of(widget.workoutId);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  @override
+  void dispose() {
+    _cursor.dispose();
+    super.dispose();
+  }
+
+  Workout? get _workout => context
+      .read<WorkoutsController>()
+      .workouts
+      .where((w) => w.id == widget.workoutId)
+      .firstOrNull;
+
+  Future<void> _load() async {
+    final w = _workout;
+    if (w == null || !mounted) return;
+    setState(() => _loading = true);
+    final series = await context.read<WorkoutsController>().loadSeries(w);
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      _series = series ?? _series;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final controller = context.watch<WorkoutsController>();
+    final w = controller.workouts
+        .where((w) => w.id == widget.workoutId)
+        .firstOrNull;
+    if (w == null) return const Scaffold();
+    final profile = context.watch<ProfileController>().profile;
+    final maxHr = maxHrFor(
+      profile.maxHeartRateOn(w.start),
+      controller.workouts,
+    );
+    final s = _series ?? const WorkoutSeries();
+    final length = w.duration.inSeconds.toDouble();
+    final load = workoutLoad(w, s, maxHr);
+    final level = loadLevelOf(load);
+
+    final hrStats = statsOf(s.hr);
+    final pace = s.paceCourse;
+    final speed = s.speedCourse;
+    final cadence = s.cadenceCourse;
+    final power = statsOf(s.power);
+    final spo2 = statsOf(s.spo2);
+    final meters = w.meters ?? s.totalMeters;
+    final avgHr = w.avgHr?.toDouble() ?? hrStats.avg;
+    final maxHrSeen = w.maxHr?.toDouble() ?? hrStats.max;
+    final foot = showsPace(w.sport);
+    final speedStats = statsOf(speed);
+    final paceSorted = [for (final p in pace) p.v]..sort();
+    final bestPace = paceSorted.isEmpty
+        ? null
+        : paceSorted[(paceSorted.length * 0.05).floor()];
+    final avgPace = meters != null && meters > 0
+        ? length / 60 / (meters / 1000)
+        : null;
+    final cad = statsOf(cadence);
+    final steps = w.steps ?? s.steps.lastOrNull?.v.round();
+    final climb = w.elevation ?? s.elevation.lastOrNull?.v;
+
+    final tiles = <(String, String)>[
+      if (meters != null && meters > 0) (l.workout_distance, formatKm(meters)),
+      (l.wd_time, formatClock(w.duration)),
+      if (foot && avgPace != null) (l.wd_avg_pace, formatPace(avgPace)),
+      if (!foot && meters != null && meters > 0)
+        (
+          l.wd_avg_speed,
+          '${(meters / 1000 / (length / 3600)).toStringAsFixed(1)} km/h',
+        ),
+      if (foot && bestPace != null) (l.wd_best_pace, formatPace(bestPace)),
+      if (!foot && speedStats.max != null)
+        (l.wd_max_speed, '${(speedStats.max! * 3.6).toStringAsFixed(1)} km/h'),
+      if (climb != null && climb > 0) (l.workout_elevation, '${climb.round()} m'),
+      if (steps != null && steps > 0) (l.workout_steps, '$steps'),
+      if (cad.avg != null) (l.wd_cadence, '${cad.avg!.round()} spm'),
+      if (avgHr != null) (l.wd_avg_hr, '${avgHr.round()} bpm'),
+      if (maxHrSeen != null) (l.wd_max_hr, '${maxHrSeen.round()} bpm'),
+      if (w.kcal != null) (l.workout_kcal, '${w.kcal!.round()} kcal'),
+      if (power.avg != null) (l.wd_power, '${power.avg!.round()} W'),
+      if (spo2.avg != null) (l.wd_spo2, '${spo2.avg!.round()} %'),
+    ];
+
+    List<(double, double)> pts(List<Pt> l) => [for (final p in l) (p.t, p.v)];
+    final splits = w.sport.has(SportMetric.distance) ? s.splits() : const <KmSplit>[];
+    final hasCourse =
+        s.hr.isNotEmpty ||
+        pace.isNotEmpty ||
+        cadence.isNotEmpty ||
+        s.power.isNotEmpty ||
+        s.spo2.isNotEmpty;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(w.title.isNotEmpty ? w.title : sportLabel(context, w.sport)),
+        actions: [
+          if (_loading)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: SizedBox.square(
+                dimension: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            )
+          else
+            IconButton(
+              tooltip: l.sleep_connect,
+              onPressed: _load,
+              icon: const Icon(LucideIcons.refreshCw),
+            ),
+          IconButton(
+            tooltip: l.edit,
+            onPressed: () => AppNavigator.push(WorkoutFormPage(workout: w)),
+            icon: const Icon(LucideIcons.pencil),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 32),
+        children: [
+          _Header(workout: w),
+          const SizedBox(height: 12),
+          _StatGrid(tiles: tiles),
+          const SizedBox(height: 12),
+          TrackerSection(
+            title: l.wd_load,
+            subtitle: l.wd_load_sub,
+            trailing: _LoadBadge(load: load, level: level),
+            child: s.hr.length >= 5
+                ? _Zones(zones: s.zones(maxHr), maxHr: maxHr)
+                : Text(
+                    l.wd_zones_none,
+                    style: TextStyle(fontSize: 12.5, color: context.tokens.muted),
+                  ),
+          ),
+          if (!hasCourse)
+            TrackerSection(
+              title: l.wd_no_course,
+              child: Text(
+                l.wd_no_course_sub,
+                style: TextStyle(fontSize: 13, color: context.tokens.muted),
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+              child: Row(
+                children: [
+                  Icon(LucideIcons.moveHorizontal, size: 14, color: context.tokens.muted),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      l.wd_hint_drag,
+                      style: TextStyle(fontSize: 12, color: context.tokens.muted),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (s.hr.isNotEmpty)
+            TrackerSection(
+              title: l.wd_hr_chart,
+              subtitle: hrStats.avg == null
+                  ? null
+                  : 'Ø ${hrStats.avg!.round()} · max ${hrStats.max!.round()} bpm',
+              child: CourseChart(
+                points: pts(s.hr),
+                length: length,
+                color: hrColor,
+                cursor: _cursor,
+                format: (v) => '${v.round()}',
+                bands: [
+                  for (var i = 0; i < 5; i++)
+                    (
+                      maxHr * (0.5 + i * 0.1),
+                      maxHr * (i == 4 ? 1.1 : 0.6 + i * 0.1),
+                      zoneColors[i],
+                    ),
+                ],
+              ),
+            ),
+          if (foot && pace.isNotEmpty)
+            TrackerSection(
+              title: l.wd_pace_chart,
+              subtitle: avgPace == null ? null : 'Ø ${formatPace(avgPace)}',
+              child: CourseChart(
+                points: pts(pace),
+                length: length,
+                color: _paceColor,
+                cursor: _cursor,
+                invert: true,
+                format: (v) => formatPace(v).replaceAll(' /km', ''),
+              ),
+            ),
+          if (!foot && speed.isNotEmpty)
+            TrackerSection(
+              title: l.wd_speed_chart,
+              subtitle: speedStats.avg == null
+                  ? null
+                  : 'Ø ${(speedStats.avg! * 3.6).toStringAsFixed(1)} km/h',
+              child: CourseChart(
+                points: [for (final p in speed) (p.t, p.v * 3.6)],
+                length: length,
+                color: _paceColor,
+                cursor: _cursor,
+                zero: true,
+                format: (v) => v.toStringAsFixed(v < 10 ? 1 : 0),
+              ),
+            ),
+          if (cadence.isNotEmpty)
+            TrackerSection(
+              title: l.wd_cadence_chart,
+              subtitle: l.wd_cadence_sub(cad.avg!.round()),
+              child: CourseChart(
+                points: pts(cadence),
+                length: length,
+                color: _cadenceColor,
+                cursor: _cursor,
+                format: (v) => '${v.round()}',
+              ),
+            ),
+          if (s.bikeCadence.isNotEmpty)
+            TrackerSection(
+              title: l.wd_bike_cadence,
+              subtitle: 'Ø ${statsOf(s.bikeCadence).avg!.round()} rpm',
+              child: CourseChart(
+                points: pts(s.bikeCadence),
+                length: length,
+                color: _cadenceColor,
+                cursor: _cursor,
+                format: (v) => '${v.round()}',
+              ),
+            ),
+          if (s.power.isNotEmpty)
+            TrackerSection(
+              title: l.wd_power,
+              subtitle: 'Ø ${power.avg!.round()} · max ${power.max!.round()} W',
+              child: CourseChart(
+                points: pts(smooth(s.power, 10)),
+                length: length,
+                color: _powerColor,
+                cursor: _cursor,
+                zero: true,
+                format: (v) => '${v.round()}',
+              ),
+            ),
+          if (s.spo2.isNotEmpty)
+            TrackerSection(
+              title: l.wd_spo2,
+              subtitle: 'Ø ${spo2.avg!.round()} · min ${spo2.min!.round()} %',
+              child: CourseChart(
+                points: pts(s.spo2),
+                length: length,
+                color: _spo2Color,
+                cursor: _cursor,
+                format: (v) => '${v.round()}',
+                guides: [
+                  (value: 90, label: '90', color: zoneColors[3]),
+                ],
+              ),
+            ),
+          if (s.elevation.length > 2 && s.elevation.last.v > 0)
+            TrackerSection(
+              title: l.wd_climb_chart,
+              subtitle: '${s.elevation.last.v.round()} m',
+              child: CourseChart(
+                points: pts(s.elevation),
+                length: length,
+                color: _climbColor,
+                cursor: _cursor,
+                zero: true,
+                format: (v) => '${v.round()}',
+              ),
+            ),
+          if (splits.length >= 2)
+            TrackerSection(
+              title: l.wd_splits,
+              child: _Splits(splits: splits, foot: foot),
+            ),
+          if (w.notes.isNotEmpty)
+            TrackerSection(title: l.workout_notes, child: Text(w.notes)),
+        ],
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.workout});
+
+  final Workout workout;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = workout;
+    final locale = Localizations.localeOf(context).toString();
+    final day = DateFormat.yMMMMEEEEd(locale).format(w.start);
+    final from = DateFormat.Hm(locale).format(w.start);
+    final to = DateFormat.Hm(locale).format(w.end);
+    return Row(
+      children: [
+        Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(
+            color: workoutColor.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Icon(w.sport.icon, color: workoutColor, size: 26),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                sportLabel(context, w.sport),
+                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+              ),
+              Text(
+                '$day · $from–$to',
+                style: TextStyle(fontSize: 12.5, color: context.tokens.muted),
+              ),
+              Text(
+                sourceLabel(context, w),
+                style: TextStyle(fontSize: 12, color: context.tokens.muted),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StatGrid extends StatelessWidget {
+  const _StatGrid({required this.tiles});
+
+  final List<(String, String)> tiles;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: EdgeInsets.zero,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final width = box.maxWidth / 3;
+          return Wrap(
+            runSpacing: 14,
+            children: [
+              for (final (label, value) in tiles)
+                SizedBox(
+                  width: width,
+                  child: Column(
+                    children: [
+                      FittedBox(
+                        child: Text(
+                          value,
+                          style: const TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w800,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 11.5, color: context.tokens.muted),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    ),
+  );
+}
+
+class _LoadBadge extends StatelessWidget {
+  const _LoadBadge({required this.load, required this.level});
+
+  final double load;
+  final LoadLevel level;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = loadColor(level);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        '${load.round()} · ${loadName(context, level)}',
+        style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 13),
+      ),
+    );
+  }
+}
+
+class _Zones extends StatelessWidget {
+  const _Zones({required this.zones, required this.maxHr});
+
+  final List<double> zones;
+  final int maxHr;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final total = zones.fold(0.0, (a, b) => a + b);
+    final most = zones.reduce(math.max);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 4; i >= 0; i--)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 92,
+                  child: Text(
+                    'Z${i + 1} ${zoneName(context, i)}',
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, box) => Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        height: 14,
+                        width: most <= 0
+                            ? 0
+                            : math.max(3, box.maxWidth * zones[i] / most),
+                        decoration: BoxDecoration(
+                          color: zoneColors[i],
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: 78,
+                  child: Text(
+                    '${(zones[i] / 60).round()} min · ${total <= 0 ? 0 : (zones[i] / total * 100).round()}%',
+                    textAlign: TextAlign.right,
+                    style: TextStyle(fontSize: 11.5, color: context.tokens.muted),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        const SizedBox(height: 6),
+        Text(
+          l.wd_zones_sub(maxHr),
+          style: TextStyle(fontSize: 11.5, color: context.tokens.muted),
+        ),
+      ],
+    );
+  }
+}
+
+class _Splits extends StatelessWidget {
+  const _Splits({required this.splits, required this.foot});
+
+  final List<KmSplit> splits;
+  final bool foot;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    final full = [for (final s in splits) if (s.meters >= 999) s];
+    final fastest = full.isEmpty
+        ? null
+        : full.map((s) => s.paceMinPerKm).reduce((a, b) => math.min(a, b));
+    final slowest = full.isEmpty
+        ? null
+        : full.map((s) => s.paceMinPerKm).reduce((a, b) => math.max(a, b));
+    final head = TextStyle(fontSize: 11.5, color: muted, fontWeight: FontWeight.w600);
+    return Column(
+      children: [
+        Row(
+          children: [
+            SizedBox(width: 44, child: Text(l.wd_split_km, style: head)),
+            SizedBox(
+              width: 70,
+              child: Text(foot ? l.workout_pace : l.workout_speed, style: head),
+            ),
+            const Expanded(child: SizedBox()),
+            SizedBox(
+              width: 48,
+              child: Text(l.wd_split_hr, textAlign: TextAlign.right, style: head),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        for (final s in splits)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 44,
+                  child: Text(
+                    s.meters >= 999
+                        ? '${s.index}'
+                        : (s.meters / 1000).toStringAsFixed(2),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                SizedBox(
+                  width: 70,
+                  child: Text(
+                    foot
+                        ? formatPace(s.paceMinPerKm).replaceAll(' /km', '')
+                        : s.speedKmh.toStringAsFixed(1),
+                    style: const TextStyle(
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      // Faster splits get longer bars.
+                      final f = fastest == null || slowest == null || slowest == fastest
+                          ? 0.8
+                          : 0.35 + 0.65 * (slowest - s.paceMinPerKm) / (slowest - fastest);
+                      final best = s.meters >= 999 && s.paceMinPerKm == fastest;
+                      return Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          height: 12,
+                          width: box.maxWidth * f.clamp(0.1, 1.0),
+                          decoration: BoxDecoration(
+                            color: _paceColor.withValues(alpha: best ? 1 : 0.55),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                SizedBox(
+                  width: 48,
+                  child: Text(
+                    s.avgHr == null ? '–' : '${s.avgHr!.round()}',
+                    textAlign: TextAlign.right,
+                    style: TextStyle(color: muted),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+void openWorkout(Workout w) =>
+    unawaited(AppNavigator.push(WorkoutDetailPage(workoutId: w.id)));
+
+/// Formats a whole number of minutes as "1 h 05" or "45 min".
+String minutesLabel(BuildContext context, double minutes) => formatDuration(
+  Duration(minutes: minutes.round()),
+);
