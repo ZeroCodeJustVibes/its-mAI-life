@@ -159,12 +159,11 @@ class WorkoutsController extends ChangeNotifier {
     HabitsController habits, {
     int days = _importDays,
     bool force = false,
-  }) =>
-      (_importing ??= _import(
-        habits,
-        days,
-        force,
-      ).whenComplete(() => _importing = null)).then((_) => _lastImported);
+  }) => (_importing ??= _import(
+    habits,
+    days,
+    force,
+  ).whenComplete(() => _importing = null)).then((_) => _lastImported);
 
   int _lastImported = 0;
 

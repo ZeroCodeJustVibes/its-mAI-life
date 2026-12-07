@@ -17,6 +17,7 @@ import android.health.connect.datatypes.DistanceRecord
 import android.health.connect.datatypes.ElevationGainedRecord
 import android.health.connect.datatypes.ExerciseSessionRecord
 import android.health.connect.datatypes.HeartRateRecord
+import android.health.connect.datatypes.HeartRateVariabilityRmssdRecord
 import android.health.connect.datatypes.RestingHeartRateRecord
 import android.health.connect.datatypes.SleepSessionRecord
 import android.health.connect.datatypes.StepsRecord
@@ -50,6 +51,7 @@ object HealthBridge {
                 // its mAI life: sleep, heart rate and workouts.
                 "readSleep" -> readSleep(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
                 "readHeart" -> readHeart(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
+                "readHrv" -> readHrv(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
                 "readExercise" -> readExercise(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
                 else -> result.notImplemented()
             }
@@ -81,11 +83,16 @@ object HealthBridge {
     private fun kindsOf(kinds: List<String>?, extras: Boolean = true): Array<String> {
         val list = kinds ?: listOf("steps")
         return list.flatMap { kind ->
-            val more = if (extras && kind == "exercise") listOf(
-                HealthPermissions.READ_HEART_RATE,
-                HealthPermissions.READ_STEPS,
-                HealthPermissions.READ_ELEVATION_GAINED,
-            ) else emptyList()
+            val more = if (!extras) emptyList() else when (kind) {
+                "exercise" -> listOf(
+                    HealthPermissions.READ_HEART_RATE,
+                    HealthPermissions.READ_STEPS,
+                    HealthPermissions.READ_ELEVATION_GAINED,
+                )
+                // Heart rate variability, for the heart tracker.
+                "heart" -> listOf(HealthPermissions.READ_HEART_RATE_VARIABILITY)
+                else -> emptyList()
+            }
             more + when (kind) {
                 "steps" -> listOf(HealthPermissions.READ_STEPS)
                 "sleep" -> listOf(HealthPermissions.READ_SLEEP)
@@ -239,6 +246,21 @@ object HealthBridge {
                 out["resting"] = value
                 finish()
             }
+        }
+    }
+
+    /// Heart rate variability (RMSSD, in milliseconds) measured in the range.
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun readHrv(activity: Activity, start: Long, end: Long, result: MethodChannel.Result) {
+        val manager = activity.getSystemService(HealthConnectManager::class.java)
+        if (manager == null || !granted(activity, HealthPermissions.READ_HEART_RATE_VARIABILITY)) return result.success(null)
+        read(activity, manager, HeartRateVariabilityRmssdRecord::class.java, start, end) { records ->
+            result.success(records?.map { r ->
+                mapOf(
+                    "time" to r.time.toEpochMilli(),
+                    "ms" to r.heartRateVariabilityMillis,
+                )
+            })
         }
     }
 

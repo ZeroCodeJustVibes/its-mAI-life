@@ -241,7 +241,7 @@ class HabitStats {
   }
 
   static List<Habit> counted(List<Habit> habits) =>
-      habits.where((h) => !h.tracking).toList();
+      habits.where((h) => !h.logOnly).toList();
 
   static HabitStats compute(List<Habit> habits, int year) {
     final today = AppClock.today();

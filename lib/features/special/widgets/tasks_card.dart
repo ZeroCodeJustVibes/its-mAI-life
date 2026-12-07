@@ -29,7 +29,10 @@ class TasksCard extends StatelessWidget {
     final done = habit.amountOn(today) ?? 0;
     final goal = habit.perDayTarget;
 
-    final localOpen = [for (final t in todos.all) if (!t.done) t];
+    final localOpen = [
+      for (final t in todos.all)
+        if (!t.done) t,
+    ];
     final localDue = [
       for (final t in localOpen)
         if (t.due != null && !t.due!.isAfter(today)) t,

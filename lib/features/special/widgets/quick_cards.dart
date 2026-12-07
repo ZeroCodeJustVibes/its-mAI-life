@@ -7,9 +7,11 @@ import 'package:provider/provider.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/special/widgets/special_card.dart';
+import 'package:its_mai_life/features/trackers/pages/heart_tracker_page.dart';
 import 'package:its_mai_life/services/health_steps.dart';
 import 'package:its_mai_life/services/health_sync.dart';
 
@@ -139,6 +141,7 @@ class _HeartCardState extends State<HeartCard> {
       icon: LucideIcons.heartPulse,
       title: habit.name,
       subtitle: now > 0 ? l.heart_card_today(now.round()) : l.heart_card_none,
+      onOpen: () => AppNavigator.push(HeartTrackerPage(habitId: habit.id)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -147,11 +150,33 @@ class _HeartCardState extends State<HeartCard> {
               padding: const EdgeInsets.only(right: 8, top: 4, bottom: 10),
               child: Row(
                 children: [
-                  _HeartStat(label: l.heart_min, value: day.min, color: habit.color),
+                  _HeartStat(
+                    label: l.heart_min,
+                    value: day.min,
+                    color: habit.color,
+                  ),
                   const SizedBox(width: 8),
-                  _HeartStat(label: l.heart_mean, value: day.avg, color: habit.color, strong: true),
+                  _HeartStat(
+                    label: l.heart_mean,
+                    value: day.avg,
+                    color: habit.color,
+                    strong: true,
+                  ),
                   const SizedBox(width: 8),
-                  _HeartStat(label: l.heart_max, value: day.max, color: habit.color),
+                  _HeartStat(
+                    label: l.heart_max,
+                    value: day.max,
+                    color: habit.color,
+                  ),
+                  if (day.hrv != null) ...[
+                    const SizedBox(width: 8),
+                    _HeartStat(
+                      label: l.heart_hrv,
+                      unit: 'ms',
+                      value: day.hrv!.round(),
+                      color: habit.color,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -222,41 +247,45 @@ class _HeartStat extends StatelessWidget {
     required this.value,
     required this.color,
     this.strong = false,
+    this.unit = 'bpm',
   });
 
   final String label;
+  final String unit;
   final int? value;
   final Color color;
   final bool strong;
 
   @override
   Widget build(BuildContext context) => Expanded(
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: strong ? 0.2 : 0.1),
-            borderRadius: BorderRadius.circular(14),
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: strong ? 0.2 : 0.1),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value == null ? '–' : '$value',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: strong ? color : null,
+            ),
           ),
-          child: Column(
-            children: [
-              Text(
-                value == null ? '–' : '$value',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: strong ? color : null,
-                ),
-              ),
-              Text(
-                '$label · bpm',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 11, color: context.tokens.muted),
-              ),
-            ],
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '$label · $unit',
+              maxLines: 1,
+              style: TextStyle(fontSize: 11, color: context.tokens.muted),
+            ),
           ),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 }
 
 /// Fourteen days of heart rate: a bar from the day's lowest to highest

@@ -40,80 +40,84 @@ class TodayAgenda extends StatelessWidget {
     Widget badge(String text, Color color) => agendaBadge(text, color);
 
     final rows = Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (!embedded) Row(
-              children: [
-                Icon(LucideIcons.calendarDays, size: 18, color: scheme.primary),
-                const SizedBox(width: 8),
-                Text(
-                  l.today_agenda,
-                  style: const TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w800,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!embedded)
+          Row(
+            children: [
+              Icon(LucideIcons.calendarDays, size: 18, color: scheme.primary),
+              const SizedBox(width: 8),
+              Text(
+                l.today_agenda,
+                style: const TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const Spacer(),
+              const WeatherChip(),
+            ],
+          ),
+        if (events.isEmpty && tasks.isEmpty && local.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(l.today_nothing, style: muted),
+          ),
+        for (final e in events) _EventRow(event: e),
+        for (final t in tasks)
+          AgendaTaskRow(
+            title: t.title,
+            subtitle: t.due == null
+                ? null
+                : t.allDay
+                ? null
+                : formatMinuteOfDay(
+                    context,
+                    t.due!.hour * 60 + t.due!.minute,
                   ),
-                ),
-                const Spacer(),
-                const WeatherChip(),
-              ],
+            done: t.done,
+            badges: [
+              if (t.isOverdue(now))
+                badge(l.today_overdue, scheme.error)
+              else if (agenda.isUrgent(t, now))
+                badge(l.today_urgent, Colors.orange),
+            ],
+            onChanged: (v) => agenda.setDone(
+              t,
+              v,
+              habits: context.read<HabitsController>(),
             ),
-            if (events.isEmpty && tasks.isEmpty && local.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(l.today_nothing, style: muted),
-              ),
-            for (final e in events) _EventRow(event: e),
-            for (final t in tasks)
-              AgendaTaskRow(
-                title: t.title,
-                subtitle: t.due == null
-                    ? null
-                    : t.allDay
-                    ? null
-                    : formatMinuteOfDay(
-                        context,
-                        t.due!.hour * 60 + t.due!.minute,
-                      ),
-                done: t.done,
-                badges: [
-                  if (t.isOverdue(now))
-                    badge(l.today_overdue, scheme.error)
-                  else if (agenda.isUrgent(t, now))
-                    badge(l.today_urgent, Colors.orange),
-                ],
-                onChanged: (v) => agenda.setDone(
-                  t,
-                  v,
-                  habits: context.read<HabitsController>(),
-                ),
-              ),
-            for (final t in local)
-              AgendaTaskRow(
-                title: t.title,
-                subtitle: t.time == null
-                    ? null
-                    : formatMinuteOfDay(
-                        context,
-                        t.time!.hour * 60 + t.time!.minute,
-                      ),
-                done: false,
-                badges: [
-                  if (t.due!.isBefore(today))
-                    badge(l.today_overdue, scheme.error)
-                  else if (t.priority == TodoPriority.high)
-                    badge(l.today_urgent, Colors.orange),
-                ],
-                onChanged: (_) => todos.toggle(t.id),
-              ),
-          ],
-        );
+          ),
+        for (final t in local)
+          AgendaTaskRow(
+            title: t.title,
+            subtitle: t.time == null
+                ? null
+                : formatMinuteOfDay(
+                    context,
+                    t.time!.hour * 60 + t.time!.minute,
+                  ),
+            done: false,
+            badges: [
+              if (t.due!.isBefore(today))
+                badge(l.today_overdue, scheme.error)
+              else if (t.priority == TodoPriority.high)
+                badge(l.today_urgent, Colors.orange),
+            ],
+            onChanged: (_) => todos.toggle(t.id),
+          ),
+      ],
+    );
     if (embedded) {
       return Padding(
         padding: const EdgeInsets.only(top: 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Divider(height: 1, color: scheme.outlineVariant.withValues(alpha: 0.4)),
+            Divider(
+              height: 1,
+              color: scheme.outlineVariant.withValues(alpha: 0.4),
+            ),
             const SizedBox(height: 4),
             rows,
           ],

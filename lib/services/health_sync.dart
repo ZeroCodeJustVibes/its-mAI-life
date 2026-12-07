@@ -4,6 +4,7 @@
 import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/services/health_connect.dart';
 import 'package:its_mai_life/services/health_steps.dart';
@@ -56,6 +57,7 @@ class HealthSync {
         DateTime.now(),
       );
       if (sessions != null) {
+        await SleepNights.save(SleepNights.fromSessions(sessions));
         final minutes = sleepByWakeDay(sessions);
         for (final h in sleep) {
           await log(h, minutes);
@@ -71,10 +73,14 @@ class HealthSync {
         final day = today.addDays(-i);
         final end = i == 0 ? DateTime.now() : day.addDays(1);
         final summary = await HealthConnect.heart(day, end);
+        final hrv = await HealthConnect.hrv(day, end);
         final bpm = summary?.resting ?? summary?.min;
         if (bpm != null && bpm > 0) values[day] = bpm.toDouble();
-        if (summary != null && !summary.isEmpty) {
-          heartDays[day.dayKey] = HeartDay.of(summary);
+        if ((summary != null && !summary.isEmpty) || hrv != null) {
+          heartDays[day.dayKey] = HeartDay.of(
+            summary ?? const HeartSummary(),
+            hrv: hrv,
+          );
         }
       }
       await HeartDays.save(heartDays);
@@ -111,21 +117,32 @@ class HealthSync {
 
 /// One day's heart rate: lowest, mean and highest, and resting.
 class HeartDay {
-  const HeartDay({this.min, this.avg, this.max, this.resting});
+  const HeartDay({this.min, this.avg, this.max, this.resting, this.hrv});
 
   final int? min;
   final int? avg;
   final int? max;
   final int? resting;
 
-  factory HeartDay.of(HeartSummary s) =>
-      HeartDay(min: s.min, avg: s.avg, max: s.max, resting: s.resting);
+  /// Mean heart rate variability (RMSSD) in ms.
+  final double? hrv;
 
-  Map<String, int> toMap() => {
+  bool get hasRange => min != null && max != null;
+
+  factory HeartDay.of(HeartSummary s, {double? hrv}) => HeartDay(
+        min: s.min,
+        avg: s.avg,
+        max: s.max,
+        resting: s.resting,
+        hrv: hrv,
+      );
+
+  Map<String, num> toMap() => {
         if (min != null) 'min': min!,
         if (avg != null) 'avg': avg!,
         if (max != null) 'max': max!,
         if (resting != null) 'resting': resting!,
+        if (hrv != null) 'hrv': hrv!,
       };
 
   factory HeartDay.fromMap(Map<dynamic, dynamic> m) => HeartDay(
@@ -133,6 +150,7 @@ class HeartDay {
         avg: (m['avg'] as num?)?.toInt(),
         max: (m['max'] as num?)?.toInt(),
         resting: (m['resting'] as num?)?.toInt(),
+        hrv: (m['hrv'] as num?)?.toDouble(),
       );
 }
 
@@ -141,7 +159,7 @@ class HeartDays {
   const HeartDays._();
 
   static const key = 'lifeHeartDays';
-  static const keep = 60;
+  static const keep = 400;
 
   static Map<String, HeartDay> all() {
     final raw = LocalStore.setting<Map<dynamic, dynamic>>(key, const {});

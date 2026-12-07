@@ -30,6 +30,10 @@ class RecommendedHabit {
   final String special;
   final bool preselected;
 
+  /// Trackers record values (sleep, steps, heart rate, ...) rather than
+  /// something you do and tick off.
+  bool get isTracker => Habit.trackerTypes.contains(special);
+
   String title(BuildContext context) {
     final l = context.l10n;
     return switch (key) {
@@ -45,6 +49,7 @@ class RecommendedHabit {
       'screen_bed' => l.rec_screen_bed,
       'journal' => l.rec_journal,
       'heart' => l.rec_heart,
+      'bp' => l.rec_bp,
       'screen' => l.rec_screen,
       'tasks' => l.agenda_task_habit_name,
       'mood' => l.rec_mood,
@@ -68,6 +73,7 @@ class RecommendedHabit {
       'screen_bed' => l.rec_screen_bed_sub,
       'journal' => l.rec_journal_sub,
       'heart' => l.rec_heart_sub,
+      'bp' => l.rec_bp_sub,
       'screen' => l.rec_screen_sub,
       'tasks' => l.rec_tasks_sub,
       'mood' => l.rec_mood_sub,
@@ -176,6 +182,13 @@ class RecommendedHabit {
       color: 0xFFFF3B30,
       areas: {FocusArea.fitness, FocusArea.health},
       special: 'heart',
+    ),
+    RecommendedHabit(
+      key: 'bp',
+      icon: 'activity',
+      color: 0xFFE53935,
+      areas: {FocusArea.health},
+      special: 'bp',
     ),
     RecommendedHabit(
       key: 'tasks',
@@ -332,6 +345,12 @@ class RecommendedHabit {
       'heart' => make(
         kind: HabitKind.quantitative,
         unit: 'bpm',
+        target: 0,
+        tracking: true,
+      ),
+      'bp' => make(
+        kind: HabitKind.quantitative,
+        unit: 'mmHg',
         target: 0,
         tracking: true,
       ),

@@ -3923,5 +3923,220 @@
         "type": "String"
       }
     }
+  },
+  "tracker_card_badge": "Smart tracker",
+  "tracker_habit_details": "Calendar and history",
+  "tracker_range_2w": "2W",
+  "tracker_range_1m": "1M",
+  "tracker_range_3m": "3M",
+  "tracker_range_6m": "6M",
+  "smart_habits_section": "Smart habits",
+  "smart_trackers_section": "Smart trackers",
+  "smart_views_trackers": "{count, plural, =1{1 tracker} other{{count} trackers}}",
+  "@smart_views_trackers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "templates_habits": "Habits",
+  "templates_trackers": "Trackers",
+  "rec_bp": "Blood pressure",
+  "rec_bp_sub": "Log systolic, diastolic and pulse by hand",
+  "bp_add": "New reading",
+  "bp_edit": "Edit reading",
+  "bp_add_short": "Add",
+  "bp_systolic": "Systolic",
+  "bp_diastolic": "Diastolic",
+  "bp_pulse": "Pulse",
+  "bp_invalid": "Check the values: diastolic must be below systolic.",
+  "bp_measured_at": "Measured",
+  "bp_note": "Note (optional)",
+  "bp_none": "No readings yet",
+  "bp_latest_at": "Latest reading · {when}",
+  "@bp_latest_at": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "bp_hint": "Measure seated after five quiet minutes.",
+  "bp_week_avg": "Last 7 days Ø {sys}/{dia} · {count} readings",
+  "@bp_week_avg": {
+    "placeholders": {
+      "sys": {
+        "type": "int"
+      },
+      "dia": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bp_latest": "Latest",
+  "bp_avg_7": "Ø 7 days",
+  "bp_avg_30": "Ø 30 days",
+  "bp_chart_title": "Systolic / diastolic",
+  "bp_chart_sub": "Daily average, tap a day for details",
+  "bp_pulse_title": "Pulse during measurement",
+  "bp_categories": "Categories",
+  "bp_categories_sub": "ESC/ESH office values, mmHg",
+  "bp_readings": "Readings",
+  "bp_cat_optimal": "Optimal",
+  "bp_cat_normal": "Normal",
+  "bp_cat_high_normal": "High normal",
+  "bp_cat_grade1": "Grade 1 high",
+  "bp_cat_grade2": "Grade 2 high",
+  "bp_cat_grade3": "Grade 3 high",
+  "heart_hrv": "HRV",
+  "heart_resting": "Resting",
+  "heart_lowest": "Lowest",
+  "heart_highest": "Highest",
+  "heart_range_chart": "Daily range",
+  "heart_range_chart_sub": "Lowest to highest beat, dot is the mean",
+  "heart_resting_chart": "Resting heart rate",
+  "heart_avg_in_range": "Ø {bpm} bpm in this range",
+  "@heart_avg_in_range": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "heart_hrv_chart": "Heart rate variability",
+  "heart_hrv_sub": "RMSSD per day, ms",
+  "heart_hrv_none": "No HRV in Health Connect yet",
+  "heart_hrv_hint": "Watches that measure HRV (often at night) share it via Health Connect.",
+  "heart_hrv_up": "Last 7 days Ø {week} ms, above your Ø {avg} ms",
+  "@heart_hrv_up": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "avg": {
+        "type": "int"
+      }
+    }
+  },
+  "heart_hrv_down": "Last 7 days Ø {week} ms, below your Ø {avg} ms",
+  "@heart_hrv_down": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "avg": {
+        "type": "int"
+      }
+    }
+  },
+  "heart_hrv_explain": "A falling resting heart rate and a rising HRV usually mean good recovery. Compare with your own values, not with others.",
+  "sleep_stage_awake": "Awake",
+  "sleep_stage_rem": "REM",
+  "sleep_stage_light": "Light",
+  "sleep_stage_deep": "Deep",
+  "sleep_goal_bed_short": "Bedtime",
+  "sleep_goal_wake_short": "Wake up",
+  "sleep_log_night": "Log night",
+  "sleep_night_of": "Night to {day}",
+  "@sleep_night_of": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "sleep_went_to_bed": "Went to bed",
+  "sleep_got_up": "Got up",
+  "sleep_invalid_times": "Check the times",
+  "sleep_avg_asleep": "Ø asleep",
+  "sleep_avg_quality": "Ø quality",
+  "sleep_on_time_week": "On time, last 7",
+  "sleep_on_time_run": "On time in a row",
+  "sleep_no_nights": "No nights yet",
+  "sleep_no_nights_sub": "Connect Health Connect or log a night by hand.",
+  "sleep_last_night_title": "Last night",
+  "sleep_in_bed": "{time} in bed",
+  "@sleep_in_bed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleep_manual": "by hand",
+  "sleep_quality": "quality",
+  "sleep_quality_value": "Quality {score}",
+  "@sleep_quality_value": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "sleep_q_duration": "Duration",
+  "sleep_q_efficiency": "Asleep in bed",
+  "sleep_q_stages": "Deep + REM",
+  "sleep_q_timing": "Bedtime",
+  "sleep_no_stages": "No stages for this night: the score uses duration, time in bed and bedtime.",
+  "sleep_on_the_dot": "on time",
+  "sleep_later": "{time} late",
+  "@sleep_later": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleep_earlier": "{time} early",
+  "@sleep_earlier": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleep_length_chart": "Sleep length",
+  "sleep_goal_reached": "Goal {goal} reached on {done} of {total} nights",
+  "@sleep_goal_reached": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "sleep_times_chart": "Bedtime and wake time",
+  "sleep_times_sub": "Goals {bed} and {wake}, on time within ±{slack} min",
+  "@sleep_times_sub": {
+    "placeholders": {
+      "bed": {
+        "type": "String"
+      },
+      "wake": {
+        "type": "String"
+      },
+      "slack": {
+        "type": "int"
+      }
+    }
+  },
+  "sleep_card_on_time": "On time",
+  "sleep_card_off_time": "Off schedule",
+  "sleep_card_run": "{count} nights on time",
+  "@sleep_card_run": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -152,7 +152,7 @@ class MotivationSummary {
   }) {
     final counted = [
       for (final h in habits)
-        if (!h.tracking && h.kind != HabitKind.negative) h,
+        if (!h.logOnly && h.kind != HabitKind.negative) h,
     ];
     final active = [
       for (final h in counted)

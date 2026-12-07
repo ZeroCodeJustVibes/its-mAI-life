@@ -44,7 +44,7 @@ class _DaySheet extends StatelessWidget {
         builder: (context, controller, _) {
           final due = [
             for (final habit in controller.habits)
-              if (!habit.tracking && DayPlan.isDueOn(habit, day)) habit,
+              if (!habit.logOnly && DayPlan.isDueOn(habit, day)) habit,
           ];
           final done = due.where((h) => h.isCompletedOn(day)).length;
           return Padding(

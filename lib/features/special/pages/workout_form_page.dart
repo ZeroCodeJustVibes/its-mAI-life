@@ -377,9 +377,10 @@ class _WorkoutFormPageState extends State<WorkoutFormPage> {
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Text(
               switch (w.source) {
-                WorkoutSource.health => workoutAppName(w.app).isEmpty
-                    ? l.workout_source_health
-                    : l.workout_source_app(workoutAppName(w.app)),
+                WorkoutSource.health =>
+                  workoutAppName(w.app).isEmpty
+                      ? l.workout_source_health
+                      : l.workout_source_app(workoutAppName(w.app)),
                 WorkoutSource.recorded => l.workout_source_recorded,
                 WorkoutSource.manual => l.workout_source_manual,
               },

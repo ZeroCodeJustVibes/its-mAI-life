@@ -602,6 +602,16 @@ class Habit {
     return occasional ? HabitSection.occasional : HabitSection.daily;
   }
 
+  /// Smart types that measure something rather than ask for a tick: they
+  /// are trackers, shown apart and left out of the day's count.
+  static const trackerTypes = {'sleep', 'steps', 'heart', 'screen', 'bp'};
+
+  bool get isTracker => trackerTypes.contains(special);
+
+  /// Kept out of the day's progress, streak rewards and recaps: habits
+  /// that only track, and trackers.
+  bool get logOnly => tracking || isTracker;
+
   bool get hasPeriodGoal =>
       goalPeriod != GoalPeriod.day &&
       (kind == HabitKind.quantitative || kind == HabitKind.negative);

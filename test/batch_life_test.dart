@@ -57,7 +57,7 @@ void main() {
     final today = AppClock.today();
     await tester.runAsync(() async {
       await HeartDays.save({
-        today.addDays(-90).dayKey: const HeartDay(min: 40, avg: 60, max: 90),
+        today.addDays(-(HeartDays.keep + 10)).dayKey: const HeartDay(min: 40, avg: 60, max: 90),
         today.dayKey: const HeartDay(min: 50, avg: 70, max: 120),
       });
       await HeartDays.save({
@@ -66,7 +66,7 @@ void main() {
     });
     final all = HeartDays.all();
     expect(all.keys, containsAll([today.dayKey, today.addDays(-1).dayKey]));
-    expect(all.containsKey(today.addDays(-90).dayKey), isFalse);
+    expect(all.containsKey(today.addDays(-(HeartDays.keep + 10)).dayKey), isFalse);
     expect(HeartDays.on(today)!.max, 120);
   });
 

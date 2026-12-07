@@ -9,7 +9,7 @@ import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/pages/habit_details_page.dart';
 import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 
-/// The shell of a smart habit card (Workout, Sleep): header with the habit's
+/// The shell of a smart habit or tracker card (Workout, Sleep): header with the habit's
 /// colour, an optional progress bar and the card's own content.
 class SpecialCard extends StatelessWidget {
   const SpecialCard({
@@ -20,6 +20,7 @@ class SpecialCard extends StatelessWidget {
     required this.subtitle,
     required this.child,
     this.progress,
+    this.onOpen,
   });
 
   final Habit habit;
@@ -28,6 +29,9 @@ class SpecialCard extends StatelessWidget {
   final String subtitle;
   final double? progress;
   final Widget child;
+
+  /// Opens the card's own page; the habit's details page by default.
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -46,8 +50,9 @@ class SpecialCard extends StatelessWidget {
           children: [
             InkWell(
               borderRadius: BorderRadius.circular(12),
-              onTap: () =>
-                  AppNavigator.push(HabitDetailsPage(habitId: habit.id)),
+              onTap:
+                  onOpen ??
+                  () => AppNavigator.push(HabitDetailsPage(habitId: habit.id)),
               child: Row(
                 children: [
                   Container(
@@ -87,7 +92,9 @@ class SpecialCard extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
-                                context.l10n.special_card_badge,
+                                habit.isTracker
+                                    ? context.l10n.tracker_card_badge
+                                    : context.l10n.special_card_badge,
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,

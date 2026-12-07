@@ -15,6 +15,8 @@ const backupSettingKeys = {
   'lifeCheckins',
   'lifeCheckinPrefs',
   'lifeHeartDays',
+  'lifeSleepNights',
+  'lifeBloodPressure',
   'lifeScreenDays',
   'weatherOn',
   'weatherPlace',

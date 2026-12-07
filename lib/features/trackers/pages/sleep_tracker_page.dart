@@ -1,0 +1,737 @@
+// its mAI life: the sleep tracker's page: one night's stages and quality,
+// how long you slept over a range, and when you went to bed and got up
+// against your goals, so regular sleep times become a habit.
+// SPDX-License-Identifier: GPL-3.0-only
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/core/widgets/life_dialogs.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/pages/habit_details_page.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/profile/data/user_profile.dart';
+import 'package:its_mai_life/features/profile/state/profile_controller.dart';
+import 'package:its_mai_life/features/special/pages/sleep_settings_page.dart';
+import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
+import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
+import 'package:its_mai_life/services/health_connect.dart';
+
+/// The sleep goals: the habit's daily minutes, else the profile's, and the
+/// profile's bedtime and wake time.
+SleepGoals sleepGoalsOf(Habit habit, UserProfile profile) => SleepGoals(
+  minutes: habit.perDayTarget > 0
+      ? habit.perDayTarget.round()
+      : profile.sleepGoalMinutes,
+  bedMinute: profile.bedtimeMinute,
+  wakeMinute: profile.wakeMinute,
+);
+
+/// Asks for a night by hand: the day you woke up, bedtime and wake time.
+Future<void> logSleepNight(
+  BuildContext context,
+  Habit habit, {
+  DateTime? day,
+}) async {
+  final habits = context.read<HabitsController>();
+  final profile = context.read<ProfileController>().profile;
+  final wakeDay = day ?? AppClock.today();
+  final existing = SleepNights.on(wakeDay);
+  final result = await showDialog<SleepNight>(
+    context: context,
+    builder: (_) => _LogNightDialog(
+      day: wakeDay,
+      bed: existing == null
+          ? TimeOfDay(
+              hour: profile.bedtimeMinute ~/ 60,
+              minute: profile.bedtimeMinute % 60,
+            )
+          : TimeOfDay.fromDateTime(existing.start),
+      wake: existing == null
+          ? TimeOfDay(
+              hour: profile.wakeMinute ~/ 60,
+              minute: profile.wakeMinute % 60,
+            )
+          : TimeOfDay.fromDateTime(existing.end),
+      color: habit.color,
+    ),
+  );
+  if (result == null) return;
+  await SleepNights.save([result]);
+  await habits.setProgress(habit.id, wakeDay, result.asleepMinutes.toDouble());
+}
+
+class _LogNightDialog extends StatefulWidget {
+  const _LogNightDialog({
+    required this.day,
+    required this.bed,
+    required this.wake,
+    required this.color,
+  });
+
+  final DateTime day;
+  final TimeOfDay bed;
+  final TimeOfDay wake;
+  final Color color;
+
+  @override
+  State<_LogNightDialog> createState() => _LogNightDialogState();
+}
+
+class _LogNightDialogState extends State<_LogNightDialog> {
+  late TimeOfDay _bed = widget.bed;
+  late TimeOfDay _wake = widget.wake;
+
+  DateTime get _start {
+    final d = widget.day;
+    // A bedtime after noon was the evening before.
+    final base = _bed.hour >= 12 ? d.addDays(-1) : d;
+    return DateTime(base.year, base.month, base.day, _bed.hour, _bed.minute);
+  }
+
+  DateTime get _end => DateTime(
+    widget.day.year,
+    widget.day.month,
+    widget.day.day,
+    _wake.hour,
+    _wake.minute,
+  );
+
+  int get _minutes => _end.difference(_start).inMinutes;
+
+  Future<void> _pick(bool bed) async {
+    final t = await showTimePicker(
+      context: context,
+      initialTime: bed ? _bed : _wake,
+    );
+    if (t == null) return;
+    setState(() => bed ? _bed = t : _wake = t);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final ok = _minutes > 0 && _minutes <= 16 * 60;
+    final locale = Localizations.localeOf(context).toString();
+    return AlertDialog(
+      title: Text(l.sleep_log_night),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            l.sleep_night_of(DateFormat.MMMEd(locale).format(widget.day)),
+            style: TextStyle(color: context.tokens.muted),
+          ),
+          const SizedBox(height: 8),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(LucideIcons.bedDouble),
+            title: Text(l.sleep_went_to_bed),
+            trailing: Text(
+              _bed.format(context),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
+            onTap: () => _pick(true),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(LucideIcons.sunrise),
+            title: Text(l.sleep_got_up),
+            trailing: Text(
+              _wake.format(context),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
+            onTap: () => _pick(false),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            ok
+                ? formatDuration(Duration(minutes: _minutes))
+                : l.sleep_invalid_times,
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: ok ? widget.color : Theme.of(context).colorScheme.error,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          onPressed: ok
+              ? () => Navigator.pop(
+                  context,
+                  SleepNight(
+                    day: widget.day.dayKey,
+                    start: _start,
+                    end: _end,
+                    asleepMinutes: _minutes,
+                    manual: true,
+                  ),
+                )
+              : null,
+          child: Text(l.save),
+        ),
+      ],
+    );
+  }
+}
+
+class SleepTrackerPage extends StatefulWidget {
+  const SleepTrackerPage({super.key, required this.habitId});
+
+  final String habitId;
+
+  @override
+  State<SleepTrackerPage> createState() => _SleepTrackerPageState();
+}
+
+class _SleepTrackerPageState extends State<SleepTrackerPage> {
+  TrackerRange _range = TrackerRange.twoWeeks;
+
+  /// The night shown on top, by its index in the sorted list; the last one
+  /// when null.
+  int? _night;
+  int? _selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final habit = context.watch<HabitsController>().byId(widget.habitId);
+    final profile = context.watch<ProfileController>().profile;
+    if (habit == null) return const Scaffold();
+    return ValueListenableBuilder<int>(
+      valueListenable: SleepNights.revision,
+      builder: (context, _, _) =>
+          _build(context, habit, sleepGoalsOf(habit, profile)),
+    );
+  }
+
+  Widget _build(BuildContext context, Habit habit, SleepGoals goals) {
+    final l = context.l10n;
+    final color = habit.color;
+    final muted = context.tokens.muted;
+    final nights = SleepNights.sorted();
+    final index = nights.isEmpty
+        ? null
+        : (_night ?? nights.length - 1).clamp(0, nights.length - 1);
+    final night = index == null ? null : nights[index];
+    final quality = night == null ? null : SleepQuality.of(night, goals);
+    final today = AppClock.today();
+    final first = today.addDays(-(_range.days - 1));
+    final byDay = {for (final n in nights) n.day: n};
+    final rangeNights = [
+      for (var i = 0; i < _range.days; i++) byDay[first.addDays(i).dayKey],
+    ];
+    final minutes = [
+      for (var i = 0; i < _range.days; i++)
+        rangeNights[i]?.asleepMinutes.toDouble() ??
+            switch (habit.amountOn(first.addDays(i))) {
+              final v? when v > 0 => v,
+              _ => null,
+            },
+    ];
+    final logged = [for (final m in minutes) ?m];
+    final avg = logged.isEmpty
+        ? null
+        : logged.reduce((a, b) => a + b) / logged.length;
+    final reached = logged.where((m) => m >= goals.minutes).length;
+    final recent = nights
+        .where((n) => today.epochDay - dayKeyEpoch(n.day) < 7)
+        .toList();
+    final onTimeWeek = recent.where(goals.onTime).length;
+    final run = SleepNights.onTimeRun(nights, goals);
+    final scores = [
+      for (final n in rangeNights)
+        if (n != null) SleepQuality.of(n, goals).score,
+    ];
+    final avgScore = scores.isEmpty
+        ? null
+        : (scores.reduce((a, b) => a + b) / scores.length).round();
+    final locale = Localizations.localeOf(context).toString();
+    final selected = _selected != null && _selected! < _range.days
+        ? _selected
+        : null;
+    String hours(double m) => formatDuration(Duration(minutes: m.round()));
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(habit.name),
+        actions: [
+          IconButton(
+            tooltip: l.sleep_settings,
+            icon: const Icon(LucideIcons.settings2),
+            onPressed: () => AppNavigator.push(SleepSettingsPage(habit: habit)),
+          ),
+          IconButton(
+            tooltip: l.tracker_habit_details,
+            icon: const Icon(LucideIcons.calendarDays),
+            onPressed: () =>
+                AppNavigator.push(HabitDetailsPage(habitId: habit.id)),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: color,
+        foregroundColor: Colors.white,
+        onPressed: () => logSleepNight(context, habit),
+        icon: const Icon(LucideIcons.pencil),
+        label: Text(l.sleep_log_night),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
+        children: [
+          TrackerStats(
+            children: [
+              TrackerStat(
+                value: avg == null ? '–' : hours(avg),
+                label: l.sleep_avg_asleep,
+                color: color,
+                strong: true,
+              ),
+              TrackerStat(
+                value: avgScore?.toString() ?? '–',
+                label: l.sleep_avg_quality,
+                color: color,
+              ),
+              TrackerStat(
+                value: '$onTimeWeek/7',
+                label: l.sleep_on_time_week,
+                color: color,
+              ),
+              TrackerStat(
+                value: '$run',
+                label: l.sleep_on_time_run,
+                color: color,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          // One night.
+          TrackerSection(
+            title: night == null
+                ? l.sleep_no_nights
+                : night.day == today.dayKey
+                ? l.sleep_last_night_title
+                : l.sleep_night_of(
+                    DateFormat.MMMEd(locale).format(parseDayKey(night.day)),
+                  ),
+            subtitle: night == null
+                ? l.sleep_no_nights_sub
+                : '${formatMinuteOfDay(context, night.start.hour * 60 + night.start.minute)}'
+                      ' – ${formatMinuteOfDay(context, night.end.hour * 60 + night.end.minute)}'
+                      ' · ${l.sleep_in_bed(hours(night.inBedMinutes.toDouble()))}'
+                      '${night.manual ? ' · ${l.sleep_manual}' : ''}',
+            trailing: nights.length < 2
+                ? null
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        onPressed: index! > 0
+                            ? () => setState(() => _night = index - 1)
+                            : null,
+                        icon: const Icon(LucideIcons.chevronLeft),
+                      ),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        onPressed: index < nights.length - 1
+                            ? () => setState(() => _night = index + 1)
+                            : null,
+                        icon: const Icon(LucideIcons.chevronRight),
+                      ),
+                    ],
+                  ),
+            child: night == null
+                ? const SizedBox.shrink()
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          _ScoreRing(score: quality!.score, color: color),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              children: [
+                                _Part(
+                                  l.sleep_q_duration,
+                                  quality.duration,
+                                  hours(night.asleepMinutes.toDouble()),
+                                  color,
+                                ),
+                                _Part(
+                                  l.sleep_q_efficiency,
+                                  quality.efficiency,
+                                  '${(night.efficiency * 100).round()} %',
+                                  color,
+                                ),
+                                if (quality.stages != null)
+                                  _Part(
+                                    l.sleep_q_stages,
+                                    quality.stages!,
+                                    '${((night.deepMinutes + night.remMinutes) * 100 / night.asleepMinutes.clamp(1, 1 << 30)).round()} %',
+                                    color,
+                                  ),
+                                _Part(
+                                  l.sleep_q_timing,
+                                  quality.timing,
+                                  _offset(context, goals.bedOffset(night)),
+                                  color,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      if (night.stages.isNotEmpty) ...[
+                        Hypnogram(night: night, color: color),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 14,
+                          runSpacing: 4,
+                          children: [
+                            _Legend(
+                              l.sleep_stage_deep,
+                              night.deepMinutes,
+                              stageColor(SleepStage.deep, color),
+                            ),
+                            _Legend(
+                              l.sleep_stage_light,
+                              night.lightMinutes,
+                              stageColor(SleepStage.light, color),
+                            ),
+                            _Legend(
+                              l.sleep_stage_rem,
+                              night.remMinutes,
+                              stageColor(SleepStage.rem, color),
+                            ),
+                            _Legend(
+                              l.sleep_stage_awake,
+                              night.awakeMinutes,
+                              stageColor(SleepStage.awake, color),
+                            ),
+                          ],
+                        ),
+                      ] else
+                        Text(
+                          l.sleep_no_stages,
+                          style: TextStyle(fontSize: 12.5, color: muted),
+                        ),
+                    ],
+                  ),
+          ),
+          Center(
+            child: TrackerRangePicker(
+              value: _range,
+              onChanged: (r) => setState(() {
+                _range = r;
+                _selected = null;
+              }),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TrackerSection(
+            title: l.sleep_length_chart,
+            subtitle: selected != null && minutes[selected] != null
+                ? '${DateFormat.MMMEd(locale).format(first.addDays(selected))}: ${hours(minutes[selected]!)}'
+                : l.sleep_goal_reached(
+                    reached,
+                    logged.length,
+                    hours(goals.minutes.toDouble()),
+                  ),
+            child: logged.isEmpty
+                ? _Empty(text: l.sleep_no_nights_sub)
+                : GoalBarChart(
+                    values: minutes,
+                    firstDay: first,
+                    color: color,
+                    goal: goals.minutes.toDouble(),
+                    goalLabel: hours(goals.minutes.toDouble()),
+                    selected: selected,
+                    onSelect: (i) =>
+                        setState(() => _selected = i == _selected ? null : i),
+                    label: (v) => '${(v / 60).round()}h',
+                  ),
+          ),
+          TrackerSection(
+            title: l.sleep_times_chart,
+            subtitle: l.sleep_times_sub(
+              formatMinuteOfDay(context, goals.bedMinute),
+              formatMinuteOfDay(context, goals.wakeMinute),
+              SleepGoals.slack,
+            ),
+            trailing: IconButton(
+              tooltip: l.sleep_settings,
+              visualDensity: VisualDensity.compact,
+              icon: Icon(LucideIcons.target, color: color),
+              onPressed: () =>
+                  AppNavigator.push(SleepSettingsPage(habit: habit)),
+            ),
+            child: rangeNights.every((n) => n == null)
+                ? _Empty(text: l.sleep_no_nights_sub)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SleepTimesChart(
+                        nights: rangeNights,
+                        firstDay: first,
+                        goals: goals,
+                        color: color,
+                        selected: selected,
+                        onSelect: (i) => setState(
+                          () => _selected = i == _selected ? null : i,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      _TimingRow(nights: recent, goals: goals, color: color),
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _offset(BuildContext context, int minutes) {
+  final l = context.l10n;
+  if (minutes.abs() <= 5) return l.sleep_on_the_dot;
+  final d = formatDuration(Duration(minutes: minutes.abs()));
+  return minutes > 0 ? l.sleep_later(d) : l.sleep_earlier(d);
+}
+
+/// The last seven nights: whether bedtime and wake time were on time.
+class _TimingRow extends StatelessWidget {
+  const _TimingRow({
+    required this.nights,
+    required this.goals,
+    required this.color,
+  });
+
+  final List<SleepNight> nights;
+  final SleepGoals goals;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    final today = AppClock.today();
+    final byDay = {for (final n in nights) n.day: n};
+    final locale = Localizations.localeOf(context).toString();
+    Widget dot(bool? ok) => Container(
+      width: 18,
+      height: 18,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: ok == null
+            ? muted.withValues(alpha: 0.12)
+            : ok
+            ? color
+            : color.withValues(alpha: 0.18),
+      ),
+      child: ok == true
+          ? const Icon(LucideIcons.check, size: 12, color: Colors.white)
+          : null,
+    );
+    return Column(
+      children: [
+        Row(
+          children: [
+            SizedBox(
+              width: 74,
+              child: Text('', style: TextStyle(fontSize: 11, color: muted)),
+            ),
+            for (var i = 6; i >= 0; i--)
+              Expanded(
+                child: Center(
+                  child: Text(
+                    DateFormat.E(
+                      locale,
+                    ).format(today.addDays(-i)).substring(0, 2),
+                    style: TextStyle(fontSize: 11, color: muted),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        for (final (label, test) in [
+          (l.sleep_goal_bed_short, goals.bedOnTime),
+          (l.sleep_goal_wake_short, goals.wakeOnTime),
+        ])
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 74,
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                for (var i = 6; i >= 0; i--)
+                  Expanded(
+                    child: Center(
+                      child: dot(switch (byDay[today.addDays(-i).dayKey]) {
+                        final n? => test(n),
+                        _ => null,
+                      }),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ScoreRing extends StatelessWidget {
+  const _ScoreRing({required this.score, required this.color});
+
+  final int score;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 86,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        CircularProgressIndicator(
+          value: score / 100,
+          strokeWidth: 8,
+          strokeCap: StrokeCap.round,
+          color: color,
+          backgroundColor: color.withValues(alpha: 0.14),
+        ),
+        Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '$score',
+                style: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  height: 1,
+                ),
+              ),
+              Text(
+                context.l10n.sleep_quality,
+                style: TextStyle(fontSize: 10.5, color: context.tokens.muted),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _Part extends StatelessWidget {
+  const _Part(this.label, this.value, this.detail, this.color);
+
+  final String label;
+  final double value;
+  final String detail;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Text(
+              detail,
+              style: TextStyle(fontSize: 11.5, color: context.tokens.muted),
+            ),
+          ],
+        ),
+        const SizedBox(height: 3),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(3),
+          child: LinearProgressIndicator(
+            value: value,
+            minHeight: 5,
+            color: color,
+            backgroundColor: color.withValues(alpha: 0.14),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend(this.label, this.minutes, this.color);
+
+  final String label;
+  final int minutes;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 10,
+        height: 10,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(3),
+        ),
+      ),
+      const SizedBox(width: 5),
+      Text(
+        '$label ${formatDuration(Duration(minutes: minutes))}',
+        style: TextStyle(fontSize: 12, color: context.tokens.muted),
+      ),
+    ],
+  );
+}
+
+class _Empty extends StatelessWidget {
+  const _Empty({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 80,
+    child: Center(
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: TextStyle(color: context.tokens.muted),
+      ),
+    ),
+  );
+}

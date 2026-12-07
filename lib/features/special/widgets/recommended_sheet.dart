@@ -96,13 +96,14 @@ class _RecommendedSheetState extends State<_RecommendedSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (!widget.page) Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
-              child: Text(
-                l.recommended_title,
-                style: Theme.of(context).textTheme.titleLarge,
+            if (!widget.page)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+                child: Text(
+                  l.recommended_title,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
               ),
-            ),
             Padding(
               padding: EdgeInsets.fromLTRB(20, widget.page ? 16 : 0, 20, 8),
               child: Text(l.recommended_sub),
@@ -111,34 +112,56 @@ class _RecommendedSheetState extends State<_RecommendedSheet> {
               child: ListView(
                 shrinkWrap: true,
                 children: [
-                  for (final r in list)
-                    CheckboxListTile(
-                      value: picked.contains(r.key),
-                      onChanged: (on) => setState(() {
-                        on == true ? picked.add(r.key) : picked.remove(r.key);
-                      }),
-                      secondary: CircleAvatar(
-                        backgroundColor: Color(r.color).withValues(alpha: 0.16),
-                        child: Icon(
-                          HabitIcons.resolve(r.icon),
-                          color: Color(r.color),
-                          size: 20,
+                  for (final (title, group) in [
+                    (l.templates_habits, list.where((r) => !r.isTracker)),
+                    (l.templates_trackers, list.where((r) => r.isTracker)),
+                  ])
+                    if (group.isNotEmpty) ...[
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 2),
+                        child: Text(
+                          title.toUpperCase(),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.8,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
                         ),
                       ),
-                      title: Row(
-                        children: [
-                          Flexible(child: Text(r.title(context))),
-                          if (r.special.isNotEmpty) ...[
-                            const SizedBox(width: 6),
-                            Text(
-                              '✦',
-                              style: TextStyle(color: Color(r.color)),
+                      for (final r in group)
+                        CheckboxListTile(
+                          value: picked.contains(r.key),
+                          onChanged: (on) => setState(() {
+                            on == true
+                                ? picked.add(r.key)
+                                : picked.remove(r.key);
+                          }),
+                          secondary: CircleAvatar(
+                            backgroundColor: Color(
+                              r.color,
+                            ).withValues(alpha: 0.16),
+                            child: Icon(
+                              HabitIcons.resolve(r.icon),
+                              color: Color(r.color),
+                              size: 20,
                             ),
-                          ],
-                        ],
-                      ),
-                      subtitle: Text(r.subtitle(context)),
-                    ),
+                          ),
+                          title: Row(
+                            children: [
+                              Flexible(child: Text(r.title(context))),
+                              if (r.special.isNotEmpty) ...[
+                                const SizedBox(width: 6),
+                                Text(
+                                  '✦',
+                                  style: TextStyle(color: Color(r.color)),
+                                ),
+                              ],
+                            ],
+                          ),
+                          subtitle: Text(r.subtitle(context)),
+                        ),
+                    ],
                 ],
               ),
             ),

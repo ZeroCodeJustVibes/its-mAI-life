@@ -351,7 +351,7 @@ class HomeWidgetService {
         };
     final days = window.map(dayOf).toList();
 
-    final counted = listed.where((h) => !h.tracking).toList();
+    final counted = listed.where((h) => !h.logOnly).toList();
 
     final bestStreak = counted
         .map((h) => h.currentStreak)

@@ -20,6 +20,7 @@ import 'package:its_mai_life/features/special/widgets/workout_card.dart';
 import 'package:its_mai_life/features/special/widgets/quick_cards.dart';
 import 'package:its_mai_life/features/special/widgets/tasks_card.dart';
 import 'package:its_mai_life/features/today/day_cards.dart';
+import 'package:its_mai_life/features/trackers/widgets/blood_pressure_card.dart';
 import 'package:its_mai_life/features/today/today_agenda.dart';
 
 /// Habits that are shown as their own card instead of a list row.
@@ -28,7 +29,14 @@ bool hasSmartCard(Habit h) =>
     ((h.special == 'workout' && h.kind == HabitKind.positive) ||
         (h.special == 'sleep' && h.kind == HabitKind.quantitative) ||
         (h.kind == HabitKind.quantitative &&
-            const {'tasks', 'steps', 'heart', 'checkin', 'screen'}.contains(h.special)));
+            const {
+              'tasks',
+              'steps',
+              'heart',
+              'checkin',
+              'screen',
+              'bp',
+            }.contains(h.special)));
 
 class TodayLife extends StatelessWidget {
   const TodayLife({super.key, this.agenda = true});
@@ -63,27 +71,30 @@ class TodayLife extends StatelessWidget {
 }
 
 IconData smartIcon(Habit h) => switch (h.special) {
-      'workout' => LucideIcons.dumbbell,
-      'tasks' => LucideIcons.listChecks,
-      'steps' => LucideIcons.footprints,
-      'heart' => LucideIcons.heartPulse,
-      'checkin' => LucideIcons.brain,
-      'screen' => LucideIcons.smartphone,
-      _ => LucideIcons.moon,
-    };
+  'workout' => LucideIcons.dumbbell,
+  'tasks' => LucideIcons.listChecks,
+  'steps' => LucideIcons.footprints,
+  'heart' => LucideIcons.heartPulse,
+  'checkin' => LucideIcons.brain,
+  'screen' => LucideIcons.smartphone,
+  'bp' => LucideIcons.activity,
+  _ => LucideIcons.moon,
+};
 
 Widget smartCard(Habit h) => switch (h.special) {
-      'workout' => WorkoutCard(key: ValueKey('w-${h.id}'), habit: h),
-      'tasks' => TasksCard(key: ValueKey('t-${h.id}'), habit: h),
-      'steps' => StepsCard(key: ValueKey('p-${h.id}'), habit: h),
-      'heart' => HeartCard(key: ValueKey('h-${h.id}'), habit: h),
-      'checkin' => CheckinCard(key: ValueKey('c-${h.id}'), habit: h),
-      'screen' => ScreenTimeCard(key: ValueKey('st-${h.id}'), habit: h),
-      _ => SleepCard(key: ValueKey('s-${h.id}'), habit: h),
-    };
+  'workout' => WorkoutCard(key: ValueKey('w-${h.id}'), habit: h),
+  'tasks' => TasksCard(key: ValueKey('t-${h.id}'), habit: h),
+  'steps' => StepsCard(key: ValueKey('p-${h.id}'), habit: h),
+  'heart' => HeartCard(key: ValueKey('h-${h.id}'), habit: h),
+  'checkin' => CheckinCard(key: ValueKey('c-${h.id}'), habit: h),
+  'screen' => ScreenTimeCard(key: ValueKey('st-${h.id}'), habit: h),
+  'bp' => BloodPressureCard(key: ValueKey('bp-${h.id}'), habit: h),
+  _ => SleepCard(key: ValueKey('s-${h.id}'), habit: h),
+};
 
-/// The smart habits (sleep, workout, check-in, ...) as one row on Today;
-/// tapping it opens their full cards on a page of their own.
+/// The smart habits (workout, check-in, ...) and trackers (sleep, steps,
+/// heart rate, ...) as one row on Today; tapping it opens their full cards
+/// on a page of their own. Only habits count towards "done".
 class SmartViews extends StatelessWidget {
   const SmartViews({super.key, required this.habits});
 
@@ -94,7 +105,13 @@ class SmartViews extends StatelessWidget {
     final l = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final today = AppClock.now();
-    final done = habits.where((h) => h.isCompletedOn(today)).length;
+    final doable = habits.where((h) => !h.isTracker).toList();
+    final trackers = habits.length - doable.length;
+    final done = doable.where((h) => h.isCompletedOn(today)).length;
+    final summary = [
+      if (doable.isNotEmpty) l.smart_views_done('$done', '${doable.length}'),
+      if (trackers > 0) l.smart_views_trackers(trackers),
+    ].join(' · ');
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       clipBehavior: Clip.antiAlias,
@@ -116,7 +133,7 @@ class SmartViews extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  l.smart_views_done('$done', '${habits.length}'),
+                  summary,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 12, color: context.tokens.muted),
@@ -135,21 +152,66 @@ class SmartViews extends StatelessWidget {
   }
 }
 
-/// All smart habit cards, one under the other.
+/// All smart cards, the habits first and then the trackers.
 class SmartViewsPage extends StatelessWidget {
   const SmartViewsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final smart = [
       for (final h in context.watch<HabitsController>().habits)
         if (hasSmartCard(h)) h,
     ];
+    final habits = smart.where((h) => !h.isTracker).toList();
+    final trackers = smart.where((h) => h.isTracker).toList();
+    final both = habits.isNotEmpty && trackers.isNotEmpty;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.smart_views)),
+      appBar: AppBar(title: Text(l.smart_views)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 32),
-        children: [for (final h in smart) smartCard(h)],
+        children: [
+          if (habits.isNotEmpty) ...[
+            if (both)
+              _SmartHeader(l.smart_habits_section, LucideIcons.circleCheck),
+            for (final h in habits) smartCard(h),
+          ],
+          if (trackers.isNotEmpty) ...[
+            if (both)
+              _SmartHeader(l.smart_trackers_section, LucideIcons.chartLine),
+            for (final h in trackers) smartCard(h),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SmartHeader extends StatelessWidget {
+  const _SmartHeader(this.label, this.icon);
+
+  final String label;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = context.tokens.muted;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(6, 6, 6, 10),
+      child: Row(
+        children: [
+          Icon(icon, size: 15, color: muted),
+          const SizedBox(width: 8),
+          Text(
+            label.toUpperCase(),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.8,
+              color: muted,
+            ),
+          ),
+        ],
       ),
     );
   }

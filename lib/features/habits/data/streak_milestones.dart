@@ -11,7 +11,7 @@ class StreakMilestones {
 
   static bool _counts(Habit habit) =>
       !habit.isArchived &&
-      !habit.tracking &&
+      !habit.logOnly &&
       habit.streakUnit == StreakUnit.day &&
       (habit.kind == HabitKind.negative ||
           habit.interval == HabitInterval.daily);

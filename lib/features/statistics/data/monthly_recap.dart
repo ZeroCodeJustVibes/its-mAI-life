@@ -75,7 +75,7 @@ class MonthlyRecap {
   static const maxHabits = 5;
 
   static bool _counted(Habit h) =>
-      !h.isArchived && h.kind != HabitKind.negative && !h.tracking;
+      !h.isArchived && h.kind != HabitKind.negative && !h.logOnly;
 
   /// The recap of [month]'s month, or null when nothing was done.
   /// The running month counts up to [today].

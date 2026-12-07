@@ -572,7 +572,7 @@ class HabitsController extends ChangeNotifier {
       failedDays: failed,
     );
     if (chime &&
-        !habit.tracking &&
+        !habit.logOnly &&
         !habit.isCompletedOn(AppClock.now()) &&
         updated.isCompletedOn(AppClock.now())) {
       CheckSound.play();

@@ -9,7 +9,7 @@ class TodoCredit {
 
   static bool linkable(Habit habit) =>
       !habit.isArchived &&
-      !habit.tracking &&
+      !habit.logOnly &&
       !habit.needsFocusSession &&
       !habit.readsSteps &&
       (habit.kind == HabitKind.positive ||

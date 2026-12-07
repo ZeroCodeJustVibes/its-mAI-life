@@ -232,6 +232,19 @@ class HealthConnect {
     return map == null ? null : HeartSummary.fromMap(map);
   }
 
+  /// Mean heart rate variability (RMSSD, ms) of the readings in the range,
+  /// or null without any.
+  static Future<double?> hrv(DateTime start, DateTime end) async {
+    final list = await _read<List<dynamic>>('readHrv', start, end);
+    final values = [
+      for (final m in list ?? const [])
+        if (m is Map && m['ms'] is num && (m['ms'] as num) > 0)
+          (m['ms'] as num).toDouble(),
+    ];
+    if (values.isEmpty) return null;
+    return values.reduce((a, b) => a + b) / values.length;
+  }
+
   static Future<List<ExerciseSession>?> exercise(
     DateTime start,
     DateTime end,

@@ -685,7 +685,7 @@ class _HomePageState extends State<HomePage> with ShortcutHost {
               final active = all
                   .where((h) => !h.isPausedOn(today) && h.isScheduledOn(today))
                   .toList();
-              final counted = active.where((h) => !h.tracking).toList();
+              final counted = active.where((h) => !h.logOnly).toList();
               final finished = counted
                   .where((h) => h.isCompletedOn(today) || h.isCoveredOn(today))
                   .toList();

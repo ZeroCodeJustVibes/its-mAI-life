@@ -92,7 +92,7 @@ void main() {
     await pumpScreen(tester, const HomePage());
     // One Smart views row on Today; its cards are on their own page.
     expect(find.byType(WorkoutCard), findsNothing);
-    expect(find.text('0 of 2 done today'), findsOneWidget);
+    expect(find.text('0 of 1 done today · 1 tracker'), findsOneWidget);
     await tester.tap(find.text('Smart views'));
     await tester.pumpAndSettle();
     expect(find.byType(SmartViewsPage), findsOneWidget);

@@ -123,7 +123,7 @@ class PerfectStreakTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsController>();
-    final counted = habits.where((h) => !h.isArchived && !h.tracking).toList();
+    final counted = habits.where((h) => !h.isArchived && !h.logOnly).toList();
     final today = AppClock.today();
     final l10n = context.l10n;
     final days = settings.todayTile == 1 ? 7 : 30;

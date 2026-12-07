@@ -90,7 +90,10 @@ class _ScreenTimeCardState extends State<ScreenTimeCard>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l.screen_card_access_why, style: TextStyle(color: muted, fontSize: 13)),
+              Text(
+                l.screen_card_access_why,
+                style: TextStyle(color: muted, fontSize: 13),
+              ),
               const SizedBox(height: 8),
               FilledButton.icon(
                 onPressed: LifeBridge.openScreenAccess,
@@ -108,7 +111,10 @@ class _ScreenTimeCardState extends State<ScreenTimeCard>
       icon: LucideIcons.smartphone,
       title: habit.name,
       subtitle: limit > 0
-          ? l.screen_card_today_of(habit.amountText(minutes), habit.amountText(limit))
+          ? l.screen_card_today_of(
+              habit.amountText(minutes),
+              habit.amountText(limit),
+            )
           : l.screen_card_today(habit.amountText(minutes)),
       child: Padding(
         padding: const EdgeInsets.only(right: 8, top: 8),
@@ -150,7 +156,10 @@ class _ScreenTimeCardState extends State<ScreenTimeCard>
                           app.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       Expanded(
@@ -160,7 +169,8 @@ class _ScreenTimeCardState extends State<ScreenTimeCard>
                           child: LinearProgressIndicator(
                             value: todayUsage.total.inSeconds == 0
                                 ? 0
-                                : app.time.inSeconds / todayUsage.total.inSeconds,
+                                : app.time.inSeconds /
+                                      todayUsage.total.inSeconds,
                             minHeight: 6,
                             color: habit.color.withValues(alpha: 0.75),
                             backgroundColor: muted.withValues(alpha: 0.15),
@@ -194,7 +204,9 @@ class _ScreenTimeCardState extends State<ScreenTimeCard>
                           max: [limit, ...week].reduce((a, b) => a > b ? a : b),
                           color: limit > 0 && v > limit
                               ? context.tokens.danger
-                              : habit.color.withValues(alpha: i == 6 ? 1 : 0.55),
+                              : habit.color.withValues(
+                                  alpha: i == 6 ? 1 : 0.55,
+                                ),
                           track: muted.withValues(alpha: 0.2),
                         ),
                       ),
@@ -234,7 +246,12 @@ class _ScreenTimeCardState extends State<ScreenTimeCard>
 }
 
 class _Bar extends StatelessWidget {
-  const _Bar({required this.value, required this.max, required this.color, required this.track});
+  const _Bar({
+    required this.value,
+    required this.max,
+    required this.color,
+    required this.track,
+  });
 
   final double value;
   final double max;
@@ -243,13 +260,13 @@ class _Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Align(
-        alignment: Alignment.bottomCenter,
-        child: Container(
-          height: value <= 0 || max <= 0 ? 3 : 4 + 30 * (value / max),
-          decoration: BoxDecoration(
-            color: value <= 0 ? track : color,
-            borderRadius: BorderRadius.circular(3),
-          ),
-        ),
-      );
+    alignment: Alignment.bottomCenter,
+    child: Container(
+      height: value <= 0 || max <= 0 ? 3 : 4 + 30 * (value / max),
+      decoration: BoxDecoration(
+        color: value <= 0 ? track : color,
+        borderRadius: BorderRadius.circular(3),
+      ),
+    ),
+  );
 }
