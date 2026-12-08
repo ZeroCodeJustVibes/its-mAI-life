@@ -47,6 +47,19 @@ object SensorBridge {
                     HrSensor.release()
                     result.success(true)
                 }
+                // its mAI life: the band protocol, driven from Dart.
+                "bandWrite" -> {
+                    val bytes = call.argument<List<Int>>("bytes")
+                    result.success(
+                        bytes != null && bytes.size == 16 &&
+                            HrSensor.bandWrite(ByteArray(16) { bytes[it].toByte() }),
+                    )
+                }
+                "bandTake" -> result.success(HrSensor.bandTake())
+                "bandLive" -> {
+                    HrSensor.liveRequested = call.argument<Boolean>("on") == true
+                    result.success(true)
+                }
                 "state" -> result.success(HrSensor.state() + mapOf("monitoring" to Monitor.active))
                 // its mAI life: all-day monitoring.
                 "monitorStart" -> {

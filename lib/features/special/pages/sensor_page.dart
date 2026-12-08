@@ -13,6 +13,7 @@ import 'package:its_mai_life/features/special/state/workout_recorder.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/special/widgets/sensor_widgets.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
+import 'package:its_mai_life/features/wearables/state/band_sync.dart';
 
 String sensorLocation(BuildContext context, int code) {
   final l = context.l10n;
@@ -58,6 +59,7 @@ class _SensorPageState extends State<SensorPage> {
     _poll?.cancel();
     unawaited(HrSensor.scanStop());
     // A sensor kept only for the test lets go; a recording keeps its own.
+    unawaited(HrSensor.bandLive(false));
     if (!_recording) unawaited(HrSensor.disconnect());
     super.dispose();
   }
@@ -82,6 +84,11 @@ class _SensorPageState extends State<SensorPage> {
       ticks++;
       final found = await HrSensor.scanResults();
       final state = _testing == null ? null : await HrSensor.state();
+      // A band sends live heart rate only when asked, and is noted as a
+      // band so its log and steps are read.
+      if (state != null && state.band && state.address != null) {
+        unawaited(BandSync.remember(state.address!));
+      }
       if (ticks == 20) {
         await HrSensor.scanStop();
         if (mounted) setState(() => _scanning = false);
@@ -100,6 +107,7 @@ class _SensorPageState extends State<SensorPage> {
       _state = null;
     });
     await HrSensor.connect(address);
+    await HrSensor.bandLive(true);
   }
 
   Future<void> _use(FoundSensor? found) async {
@@ -301,9 +309,15 @@ class _Info extends StatelessWidget {
     final waiting = s.packets < 10;
     final features = <(String, bool, String?)>[
       (l.wd_hr_chart, s.packets > 0, null),
-      (l.sensor_feat_rr, s.hasRr, waiting ? null : l.sensor_why_rr),
-      (l.sensor_feat_contact, s.contact >= 0, null),
-      (l.sensor_feat_energy, s.energyKj >= 0, null),
+      if (s.band) ...[
+        (l.sensor_feat_band_log, true, null),
+        (l.sensor_feat_band_steps, true, null),
+      ],
+      (l.sensor_feat_rr, s.hasRr, waiting ? null : s.band ? l.sensor_why_rr_band : l.sensor_why_rr),
+      if (!s.band) ...[
+        (l.sensor_feat_contact, s.contact >= 0, null),
+        (l.sensor_feat_energy, s.energyKj >= 0, null),
+      ],
       (
         l.sensor_feat_battery,
         s.battery >= 0,

@@ -9,6 +9,7 @@ import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/special/state/hr_sensor.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/wearables/data/hr_minutes.dart';
+import 'package:its_mai_life/features/wearables/state/band_sync.dart';
 import 'package:its_mai_life/services/health_connect.dart';
 import 'package:its_mai_life/services/health_steps.dart';
 import 'package:its_mai_life/services/health_sync.dart';
@@ -43,7 +44,11 @@ class WearableSync {
   static Future<void> take() async {
     final rows = await HrSensor.monitorTake();
     if (rows.isEmpty) return;
-    final days = await HrMinutes.addOwn(rows);
+    await heartDaysOf(await HrMinutes.addOwn(rows));
+  }
+
+  /// Sums the own minutes of [days] up into the heart tracker's days.
+  static Future<void> heartDaysOf(Iterable<DateTime> days) async {
     final out = <String, HeartDay>{};
     for (final day in days) {
       if (await HrMinutes.summary(day) case final own?) {
@@ -59,6 +64,12 @@ class WearableSync {
     busy.value = true;
     try {
       await take();
+      if (BandSync.address case final band?) {
+        // Only the days since the last read, and today again.
+        final last = BandSync.lastSync;
+        final since = last == null ? days : AppClock.today().difference(last.atMidnight).inDays + 1;
+        await BandSync.sync(band, days: since.clamp(1, days));
+      }
       await HealthSync.sync(habits, days: days, everything: true);
       await _heartMinutes(days);
       await _steps(14);

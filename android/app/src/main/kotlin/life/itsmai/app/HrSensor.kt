@@ -52,6 +52,14 @@ object HrSensor {
     private val CSC_MEASUREMENT = uuid16(0x2A5B)
     private val CCCD = uuid16(0x2902)
 
+    // Screenless bands such as the H59 (and Colmi-style rings) speak their
+    // own protocol over a UART-like service: 16-byte packets, command in
+    // byte 0, checksum in byte 15. The app builds and reads them in Dart;
+    // here they are only passed through, plus live heart rate.
+    private val BAND_SERVICE = UUID.fromString("6e40fff0-b5a3-f393-e0a9-e50e24dcca9e")
+    private val BAND_WRITE = UUID.fromString("6e400002-b5a3-f393-e0a9-e50e24dcca9e")
+    private val BAND_NOTIFY = UUID.fromString("6e400003-b5a3-f393-e0a9-e50e24dcca9e")
+
     private val main = Handler(Looper.getMainLooper())
 
     // ---- permissions ---------------------------------------------------
@@ -165,6 +173,108 @@ object HrSensor {
     @Volatile var rrPackets = 0
     @Volatile var batteryRead = "" // "", "ok", "failed", "none"
 
+    // ---- band protocol ---------------------------------------------------
+
+    @Volatile var isBand = false
+    private var bandWriter: BluetoothGattCharacteristic? = null
+    private val bandInbox = ArrayDeque<ByteArray>()
+
+    /// Live heart rate from the band, asked for by the sensor page.
+    @Volatile var liveRequested = false
+    private var liveRunning = false
+    private var lastLiveAt = 0L
+    private var liveStartedAt = 0L
+
+    private fun bandPacket(cmd: Int, vararg data: Int): ByteArray {
+        val b = ByteArray(16)
+        b[0] = cmd.toByte()
+        data.forEachIndexed { i, v -> if (i < 14) b[i + 1] = v.toByte() }
+        var sum = 0
+        for (i in 0 until 15) sum += b[i].toInt() and 0xFF
+        b[15] = sum.toByte()
+        return b
+    }
+
+    /// Sends a 16-byte packet built by the app.
+    fun bandWrite(bytes: ByteArray): Boolean {
+        val g = gatt ?: return false
+        val c = bandWriter ?: return false
+        if (!ready) return false
+        enqueue {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                g.writeCharacteristic(c, bytes, BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE) ==
+                    BluetoothGatt.GATT_SUCCESS
+            } else {
+                @Suppress("DEPRECATION")
+                c.writeType = BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+                @Suppress("DEPRECATION")
+                c.value = bytes
+                @Suppress("DEPRECATION")
+                g.writeCharacteristic(c)
+            }
+        }
+        return true
+    }
+
+    /// The band's packets that arrived since the last call.
+    fun bandTake(): List<List<Int>> = synchronized(bandInbox) {
+        val out = bandInbox.map { p -> p.map { it.toInt() and 0xFF } }
+        bandInbox.clear()
+        out
+    }
+
+    private fun bandReceived(b: ByteArray) {
+        if (b.size < 4) return
+        val cmd = u8(b, 0)
+        // Live heart rate: type 1, no error, a value.
+        if (cmd == 0x69 && u8(b, 1) == 1 && u8(b, 2) == 0) {
+            val bpm = u8(b, 3)
+            if (bpm in 25..240) {
+                hr = bpm
+                lastBeatAt = SystemClock.elapsedRealtime()
+                lastLiveAt = lastBeatAt
+                packets++
+                Recording.heart(bpm, emptyList(), -1)
+                Monitor.heart(bpm, emptyList())
+            }
+            return
+        }
+        if (cmd == 0x03) {
+            battery = u8(b, 1)
+            batteryRead = "ok"
+        }
+        synchronized(bandInbox) {
+            bandInbox.addLast(b.copyOf())
+            while (bandInbox.size > 4000) bandInbox.removeFirst()
+        }
+    }
+
+    private val liveTick = object : Runnable {
+        override fun run() {
+            main.postDelayed(this, 5000)
+            if (!isBand || !ready || bandWriter == null) return
+            val wanted = liveRequested || Recording.active || Monitor.active
+            val now = SystemClock.elapsedRealtime()
+            if (wanted) {
+                // Start again when the band went quiet, else keep it going.
+                if (!liveRunning || now - lastLiveAt > 20_000 && now - liveStartedAt > 20_000) {
+                    bandWrite(bandPacket(0x69, 1, 1))
+                    liveRunning = true
+                    liveStartedAt = now
+                } else {
+                    bandWrite(bandPacket(0x69, 1, 3))
+                }
+            } else if (liveRunning) {
+                bandWrite(bandPacket(0x6A, 1, 0, 0))
+                liveRunning = false
+            }
+        }
+    }
+
+    init {
+        main.postDelayed(liveTick, 5000)
+    }
+
     fun connect(context: Context, target: String) {
         appContext = context.applicationContext
         if (wanted == target && gatt != null) return
@@ -176,6 +286,10 @@ object HrSensor {
         packets = 0
         rrPackets = 0
         batteryRead = ""
+        isBand = false
+        bandWriter = null
+        liveRunning = false
+        synchronized(bandInbox) { bandInbox.clear() }
         hasRr = false
         hasRsc = false
         hasCsc = false
@@ -283,6 +397,11 @@ object HrSensor {
             ch(HEART_RATE, HR_MEASUREMENT)?.let { notify(g, it) }
             ch(RSC, RSC_MEASUREMENT)?.let { hasRsc = true; notify(g, it) }
             ch(CSC, CSC_MEASUREMENT)?.let { hasCsc = true; notify(g, it) }
+            ch(BAND_SERVICE, BAND_NOTIFY)?.let {
+                isBand = true
+                bandWriter = ch(BAND_SERVICE, BAND_WRITE)
+                notify(g, it)
+            }
             enqueue { ready = true; false }
         }
 
@@ -297,6 +416,10 @@ object HrSensor {
             if (c.uuid == BATTERY_LEVEL) batteryRead = if (status == BluetoothGatt.GATT_SUCCESS) "ok" else "failed"
             @Suppress("DEPRECATION")
             if (status == BluetoothGatt.GATT_SUCCESS) handle(c.uuid, c.value ?: ByteArray(0))
+            next(true)
+        }
+
+        override fun onCharacteristicWrite(g: BluetoothGatt, c: BluetoothGattCharacteristic, status: Int) {
             next(true)
         }
 
@@ -345,6 +468,7 @@ object HrSensor {
                 MODEL -> model = String(b).trim()
                 FIRMWARE -> firmware = String(b).trim()
                 RSC_MEASUREMENT -> runningSpeed(b)
+                BAND_NOTIFY -> bandReceived(b)
                 CSC_MEASUREMENT -> cycling(b)
             }
         } catch (_: IndexOutOfBoundsException) {
@@ -474,6 +598,7 @@ object HrSensor {
         "packets" to packets,
         "rrPackets" to rrPackets,
         "batteryRead" to batteryRead,
+        "band" to isBand,
     )
 
     /// What the sensor sends during a recording, by seconds since its start:

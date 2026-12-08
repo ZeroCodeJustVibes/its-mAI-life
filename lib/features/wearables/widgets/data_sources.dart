@@ -14,6 +14,7 @@ import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/features/special/pages/sensor_page.dart';
 import 'package:its_mai_life/features/special/state/hr_sensor.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
+import 'package:its_mai_life/features/wearables/state/band_sync.dart';
 import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
 import 'package:its_mai_life/services/health_connect.dart';
 import 'package:its_mai_life/services/health_steps.dart' show HealthAccess;
@@ -114,6 +115,16 @@ class _DataSourcesCardState extends State<DataSourcesCard> {
   Future<void> _setMonitoring(bool on) async {
     final l = context.l10n;
     final address = context.read<WorkoutsController>().prefs.sensorAddress;
+    if (BandSync.isBand(address)) {
+      // A band measures by itself; it is only told to.
+      if (!await HrSensor.permissions()) return;
+      if (!await BandSync.setLogging(address, on)) return;
+      await WearableSync.setMonitoring(on);
+      if (!mounted) return;
+      setState(() => _monitoring = on);
+      widget.onChanged?.call();
+      return;
+    }
     if (on) {
       if (address.isEmpty || !await HrSensor.permissions()) return;
       final ok = await HrSensor.monitorStart(
@@ -130,6 +141,23 @@ class _DataSourcesCardState extends State<DataSourcesCard> {
     if (!mounted) return;
     setState(() => _monitoring = on);
     unawaited(_pollLive());
+    widget.onChanged?.call();
+  }
+
+  Future<void> _readBand(String address) async {
+    final l = context.l10n;
+    final result = await BandSync.sync(address);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          result == null
+              ? l.src_band_failed
+              : l.src_band_done(result.heartReadings, result.stepDays),
+        ),
+      ),
+    );
+    setState(() {});
     widget.onChanged?.call();
   }
 
@@ -164,8 +192,14 @@ class _DataSourcesCardState extends State<DataSourcesCard> {
     final paired = prefs.sensorAddress.isNotEmpty;
     final live = _live;
     final unsupported = _access == HealthAccess.unsupported;
+    final band = paired && BandSync.isBand(prefs.sensorAddress);
+    final synced = BandSync.lastSync;
     final deviceStatus = !paired
         ? l.src_device_none
+        : band
+        ? (synced == null
+              ? l.src_band_never
+              : l.src_band_read(TimeOfDay.fromDateTime(synced).format(context)))
         : !_monitoring
         ? l.src_device_workouts
         : live == null || !live.connected
@@ -206,11 +240,30 @@ class _DataSourcesCardState extends State<DataSourcesCard> {
               on: _monitoring && paired,
               onSwitch: paired ? _setMonitoring : null,
               switchLabel: l.wear_monitor,
-              detail: l.src_device_detail,
-              action: TextButton.icon(
-                onPressed: () => AppNavigator.push(const SensorPage()),
-                icon: Icon(paired ? LucideIcons.settings2 : LucideIcons.bluetooth, size: 16),
-                label: Text(paired ? l.src_device_manage : l.src_device_pair),
+              detail: band ? l.src_band_detail : l.src_device_detail,
+              action: Wrap(
+                alignment: WrapAlignment.end,
+                children: [
+                  if (band)
+                    ValueListenableBuilder(
+                      valueListenable: BandSync.busy,
+                      builder: (context, busy, _) => TextButton.icon(
+                        onPressed: busy ? null : () => _readBand(prefs.sensorAddress),
+                        icon: busy
+                            ? const SizedBox.square(
+                                dimension: 14,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(LucideIcons.download, size: 16),
+                        label: Text(l.src_band_sync),
+                      ),
+                    ),
+                  TextButton.icon(
+                    onPressed: () => AppNavigator.push(const SensorPage()),
+                    icon: Icon(paired ? LucideIcons.settings2 : LucideIcons.bluetooth, size: 16),
+                    label: Text(paired ? l.src_device_manage : l.src_device_pair),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 8),

@@ -28,6 +28,7 @@ import 'package:its_mai_life/features/trackers/pages/sleep_tracker_page.dart';
 import 'package:its_mai_life/features/trackers/widgets/recovery_card.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
 import 'package:its_mai_life/features/wearables/data/hr_minutes.dart';
+import 'package:its_mai_life/features/wearables/state/band_sync.dart';
 import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
 import 'package:its_mai_life/features/wearables/widgets/data_sources.dart';
 import 'package:its_mai_life/services/health_sync.dart';
@@ -42,7 +43,8 @@ Future<void> resumeMonitoring(BuildContext context) async {
   if (!WearableSync.monitoring) return;
   final l = context.l10n;
   final address = context.read<WorkoutsController>().prefs.sensorAddress;
-  if (address.isEmpty || await HrSensor.monitorActive()) return;
+  // A band measures by itself and is read when the app opens.
+  if (address.isEmpty || BandSync.isBand(address) || await HrSensor.monitorActive()) return;
   await HrSensor.monitorStart(
     address,
     title: l.wear_monitor_title,

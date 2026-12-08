@@ -4716,5 +4716,31 @@
   "sensor_details": "Technical details",
   "sensor_details_services": "Services",
   "sensor_details_packets": "Heart rate packets",
-  "sensor_details_flags": "Last flags"
+  "sensor_details_flags": "Last flags",
+  "src_band_never": "Band · not read yet",
+  "src_band_read": "Band · read at {time}",
+  "@src_band_read": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "src_band_detail": "the band measures heart rate every 5 minutes by itself and counts steps; the app reads its log when you open it",
+  "src_band_sync": "Read band",
+  "src_band_failed": "The band did not answer. Is it close by and not connected to another app?",
+  "src_band_done": "Read {readings} heart rate readings and {days} days of steps",
+  "@src_band_done": {
+    "placeholders": {
+      "readings": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "sensor_feat_band_log": "Heart rate log (every 5 minutes, kept on the band)",
+  "sensor_feat_band_steps": "Steps and distance",
+  "sensor_why_rr_band": "Not read from this band yet."
 }

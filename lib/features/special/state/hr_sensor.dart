@@ -33,7 +33,12 @@ class SensorState {
     this.packets = 0,
     this.rrPackets = 0,
     this.batteryRead = '',
+    this.band = false,
   });
+
+  /// A screenless band with its own protocol (H59 and the like), which
+  /// keeps a heart rate log and steps of its own.
+  final bool band;
 
   /// The GATT services the sensor offers, short (0x180D) where standard.
   final List<String> services;
@@ -116,6 +121,7 @@ class SensorState {
       packets: i(m['packets'], 0),
       rrPackets: i(m['rrPackets'], 0),
       batteryRead: '${m['batteryRead'] ?? ''}',
+      band: m['band'] == true,
     );
   }
 }
@@ -233,6 +239,22 @@ class HrSensor {
         if (r is List && r.every((x) => x is num)) r.cast<num>(),
     ];
   }
+
+  /// Sends a 16-byte packet to a band.
+  static Future<bool> bandWrite(List<int> bytes) async =>
+      await _call<bool>('bandWrite', {'bytes': bytes}) ?? false;
+
+  /// The band's packets since the last call.
+  static Future<List<List<int>>> bandTake() async {
+    final list = await _call<List<dynamic>>('bandTake') ?? const [];
+    return [
+      for (final p in list)
+        if (p is List && p.length == 16) p.cast<int>(),
+    ];
+  }
+
+  /// Asks a band for live heart rate (it sends it only when asked).
+  static Future<void> bandLive(bool on) => _call<bool>('bandLive', {'on': on});
 
   static Future<SensorState?> state() async {
     final m = await _call<Map<dynamic, dynamic>>('state');
