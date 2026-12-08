@@ -2083,5 +2083,12 @@
   "src_helio_off": "Nicht gekoppelt",
   "src_helio_open": "Öffnen",
   "src_helio_auto": "Beim Aktualisieren synchronisieren",
-  "sensor_helio_sub": "Mit dem Zepp-Schlüssel des Gurts koppeln: Sync, Live-Puls, Einstellungen"
+  "sensor_helio_sub": "Mit dem Zepp-Schlüssel des Gurts koppeln: Sync, Live-Puls, Einstellungen",
+  "wear_strap": "Werte vom Gurt",
+  "wear_max_hr": "Max. Puls",
+  "wear_stress_peak": "Stress-Spitze",
+  "wear_pai_week": "PAI · 7 Tage",
+  "wear_spo2_low": "SpO₂ niedrigster",
+  "wear_week_vitals": "Ruhepuls und HRV, letzte 7 Tage",
+  "wear_week_strap": "Bereitschaft und Stress, letzte 7 Tage"
 }

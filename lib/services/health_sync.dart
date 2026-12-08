@@ -201,6 +201,25 @@ class HealthSync {
     }
   }
 
+  /// Logs a strap's or band's own readings into the heart and sleep
+  /// trackers, as Health Connect's would be: resting heart rate per day
+  /// and minutes asleep per wake day.
+  static Future<void> logTrackers(
+    HabitsController habits, {
+    Map<DateTime, double> heart = const {},
+    Map<DateTime, double> sleep = const {},
+  }) async {
+    for (final h in [...habits.habits]) {
+      if (h.isArchived || h.kind != HabitKind.quantitative) continue;
+      final values = switch (h.special) {
+        'heart' => heart,
+        'sleep' => sleep,
+        _ => const <DateTime, double>{},
+      };
+      if (values.isNotEmpty) await habits.logHealth(h.id, _since(h, values));
+    }
+  }
+
   static Map<DateTime, double> _since(
     Habit habit,
     Map<DateTime, double> values,

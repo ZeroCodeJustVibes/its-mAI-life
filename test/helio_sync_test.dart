@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
@@ -103,7 +106,14 @@ void main() {
       'battery': 64,
       'failed': 0,
     };
-    final r = await HelioSync.store(data);
+    await LocalStore.writeHabit(
+      testHabit(id: 'heart', name: 'Heart', kind: HabitKind.quantitative).copyWith(special: 'heart'),
+    );
+    await LocalStore.writeHabit(
+      testHabit(id: 'sleep', name: 'Sleep', kind: HabitKind.quantitative).copyWith(special: 'sleep'),
+    );
+    final habits = HabitsController();
+    final r = await HelioSync.store(data, habits: habits);
     expect(r.minutes, 10);
     expect(r.nights, 1);
     expect(r.battery, 64);
@@ -138,5 +148,9 @@ void main() {
     expect(strap.skin, 34.5);
 
     expect(Measurements.latest(MeasureType.vo2max)!.value, 47);
+
+    // The heart and sleep trackers get the strap's resting rate and night.
+    expect(habits.byId('heart')!.amountOn(day), 52);
+    expect(habits.byId('sleep')!.amountOn(day), 8 * 60);
   });
 }

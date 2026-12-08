@@ -4900,5 +4900,12 @@
   "src_helio_off": "Not paired",
   "src_helio_open": "Open",
   "src_helio_auto": "Sync with refresh",
-  "sensor_helio_sub": "Pair with the strap’s Zepp key: sync, live heart rate, settings"
+  "sensor_helio_sub": "Pair with the strap’s Zepp key: sync, live heart rate, settings",
+  "wear_strap": "Strap scores",
+  "wear_max_hr": "Max HR",
+  "wear_stress_peak": "Stress peak",
+  "wear_pai_week": "PAI · 7 days",
+  "wear_spo2_low": "SpO₂ lowest",
+  "wear_week_vitals": "Resting HR and HRV, last 7 days",
+  "wear_week_strap": "Readiness and stress, last 7 days"
 }

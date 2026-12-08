@@ -126,8 +126,7 @@ class HelioSync {
   static DateTime _ms(num t) => DateTime.fromMillisecondsSinceEpoch(t.toInt());
 
   /// The day a night belongs to: the day you woke up.
-  static String _nightOf(DateTime t) =>
-      t.subtract(Duration(hours: AppClock.cutoffHour)).atMidnight.dayKey;
+  static String _nightOf(DateTime t) => t.subtract(Duration(hours: AppClock.cutoffHour)).atMidnight.dayKey;
 
   /// Zepp's sport type ids, as the app's sports.
   static Sport sportOf(int type) => switch (type) {
@@ -271,21 +270,27 @@ class HelioSync {
       if (r.length >= 2) stress.putIfAbsent(_sec(r[0]).atMidnight.dayKey, () => []).add(r[1].toInt());
     }
     for (final e in stress.entries) {
-      put(e.key, StrapDay(
-        stress: (e.value.reduce((a, b) => a + b) / e.value.length).round(),
-        stressMax: e.value.reduce(math.max),
-      ));
+      put(
+        e.key,
+        StrapDay(
+          stress: (e.value.reduce((a, b) => a + b) / e.value.length).round(),
+          stressMax: e.value.reduce(math.max),
+        ),
+      );
     }
     for (final r in _rows(data['pai'])) {
       if (r.length >= 3) put(_sec(r[0]).atMidnight.dayKey, StrapDay(pai: r[1].toDouble(), paiTotal: r[2].toDouble()));
     }
     for (final m in (data['readiness'] as List? ?? const [])) {
       if (m is! Map || m['score'] is! num) continue;
-      put(_sec(m['day'] as num).atMidnight.dayKey, StrapDay(
-        readiness: (m['score'] as num).toInt(),
-        readinessHrv: (m['hrv'] as num?)?.toInt(),
-        readinessResting: (m['resting'] as num?)?.toInt(),
-      ));
+      put(
+        _sec(m['day'] as num).atMidnight.dayKey,
+        StrapDay(
+          readiness: (m['score'] as num).toInt(),
+          readinessHrv: (m['hrv'] as num?)?.toInt(),
+          readinessResting: (m['resting'] as num?)?.toInt(),
+        ),
+      );
     }
     for (final e in scores.entries) {
       put(e.key, StrapDay(sleepScore: e.value));
@@ -305,6 +310,18 @@ class HelioSync {
       if (r.length >= 2) put(_sec(r[0]).atMidnight.dayKey, StrapDay(maxHr: r[1].toInt()));
     }
     await strapDays.save(days);
+
+    // The heart and sleep trackers, as Health Connect would fill them.
+    if (habits != null) {
+      await HealthSync.logTrackers(
+        habits,
+        heart: {
+          for (final e in resting.entries)
+            if (e.value > 0) epochDayDate(dayKeyEpoch(e.key)): e.value.toDouble(),
+        },
+        sleep: HealthSync.sleepByWakeDay(sessions),
+      );
+    }
 
     // VO2max from the strap's workout results.
     for (final e in (data['effects'] as List? ?? const [])) {
