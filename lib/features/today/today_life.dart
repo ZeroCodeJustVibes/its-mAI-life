@@ -20,6 +20,7 @@ import 'package:its_mai_life/features/special/widgets/workout_card.dart';
 import 'package:its_mai_life/features/special/widgets/quick_cards.dart';
 import 'package:its_mai_life/features/special/widgets/tasks_card.dart';
 import 'package:its_mai_life/features/today/day_cards.dart';
+import 'package:its_mai_life/features/today/smart_settings.dart';
 import 'package:its_mai_life/features/trackers/widgets/blood_pressure_card.dart';
 import 'package:its_mai_life/features/trackers/widgets/log_trackers.dart';
 import 'package:its_mai_life/features/trackers/widgets/measure_tracker.dart';
@@ -71,6 +72,20 @@ class TodayLife extends StatelessWidget {
         children: [
           const DayCards(),
           if (agenda) const TodayAgenda(),
+          // The cards chosen for Home, in full.
+          ValueListenableBuilder(
+            valueListenable: HomeTrackers.revision,
+            builder: (context, _, _) {
+              final shown = HomeTrackers.ids;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final h in smart)
+                    if (shown.contains(h.id)) smartCard(h),
+                ],
+              );
+            },
+          ),
           if (smart.isNotEmpty) SmartViews(habits: smart),
           if (suggest) const RecommendedPrompt(),
         ],
@@ -188,7 +203,16 @@ class SmartViewsPage extends StatelessWidget {
     final trackers = smart.where((h) => h.isTracker).toList();
     final both = habits.isNotEmpty && trackers.isNotEmpty;
     return Scaffold(
-      appBar: AppBar(title: Text(l.smart_views)),
+      appBar: AppBar(
+        title: Text(l.smart_views),
+        actions: [
+          IconButton(
+            tooltip: l.smart_settings,
+            onPressed: () => AppNavigator.push(const SmartViewsSettingsPage()),
+            icon: const Icon(LucideIcons.settings2),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 32),
         children: [

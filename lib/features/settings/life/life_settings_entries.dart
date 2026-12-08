@@ -10,6 +10,7 @@ import 'package:its_mai_life/features/profile/pages/profile_page.dart';
 import 'package:its_mai_life/features/special/pages/workouts_page.dart';
 import 'package:its_mai_life/features/special/widgets/recommended_sheet.dart';
 import 'package:its_mai_life/features/sync/pages/webdav_page.dart';
+import 'package:its_mai_life/features/today/smart_settings.dart';
 import 'package:its_mai_life/features/weather/weather_widgets.dart';
 
 /// One row of the "Your life" settings group. Each app style (Classic,
@@ -41,6 +42,12 @@ List<LifeSettingsEntry> lifeSettingsEntries(BuildContext context) {
       title: l.templates_title,
       subtitle: l.templates_sub,
       page: () => const TemplatesPage(),
+    ),
+    (
+      icon: LucideIcons.sparkles,
+      title: l.smart_views,
+      subtitle: l.smart_settings_sub,
+      page: () => const SmartViewsSettingsPage(),
     ),
     (
       icon: LucideIcons.dumbbell,

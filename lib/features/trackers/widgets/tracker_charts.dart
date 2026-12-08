@@ -1099,7 +1099,11 @@ class TrackerStat extends StatelessWidget {
     required this.label,
     required this.color,
     this.strong = false,
+    this.onTap,
   });
+
+  /// Opens more about the value.
+  final VoidCallback? onTap;
 
   final String value;
   final String label;
@@ -1108,7 +1112,10 @@ class TrackerStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Expanded(
-    child: Container(
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: strong ? 0.2 : 0.1),
@@ -1136,6 +1143,7 @@ class TrackerStat extends StatelessWidget {
         ],
       ),
     ),
+  ),
   );
 }
 

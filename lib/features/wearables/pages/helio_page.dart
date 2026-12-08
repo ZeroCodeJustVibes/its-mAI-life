@@ -60,8 +60,7 @@ class _HelioPageState extends State<HelioPage> {
     if (mounted) setState(() => _state = s);
   }
 
-  void _say(String text) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void _say(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
   /// Runs [work] with the buttons held, telling the user when it fails.
   Future<T?> _run<T>(Future<T> Function() work) async {
@@ -224,7 +223,9 @@ class _HelioPageState extends State<HelioPage> {
     if (list == null) return;
     final picked = await showTimePicker(
       context: context,
-      initialTime: alarm == null ? const TimeOfDay(hour: 7, minute: 0) : TimeOfDay(hour: alarm.hour, minute: alarm.minute),
+      initialTime: alarm == null
+          ? const TimeOfDay(hour: 7, minute: 0)
+          : TimeOfDay(hour: alarm.hour, minute: alarm.minute),
     );
     if (picked == null) return;
     final HelioAlarm next;
@@ -243,17 +244,19 @@ class _HelioPageState extends State<HelioPage> {
   Future<void> _sendProfile() async {
     final l = context.l10n;
     final p = context.read<ProfileController>().profile;
-    final ok = await _run(() => Helio.setProfile(
-      birthYear: p.birthDate?.year,
-      gender: switch (p.sex) {
-        ProfileSex.male => 'male',
-        ProfileSex.female => 'female',
-        ProfileSex.other => 'other',
-        ProfileSex.unspecified => null,
-      },
-      heightCm: p.heightCm > 0 ? p.heightCm.round() : null,
-      weightKg: p.weightKg > 0 ? p.weightKg : null,
-    ));
+    final ok = await _run(
+      () => Helio.setProfile(
+        birthYear: p.birthDate?.year,
+        gender: switch (p.sex) {
+          ProfileSex.male => 'male',
+          ProfileSex.female => 'female',
+          ProfileSex.other => 'other',
+          ProfileSex.unspecified => null,
+        },
+        heightCm: p.heightCm > 0 ? p.heightCm.round() : null,
+        weightKg: p.weightKg > 0 ? p.weightKg : null,
+      ),
+    );
     if (ok != null && mounted) _say(ok ? l.helio_profile_sent : l.helio_profile_unsupported);
   }
 
@@ -268,7 +271,10 @@ class _HelioPageState extends State<HelioPage> {
           width: double.maxFinite,
           child: SingleChildScrollView(
             reverse: true,
-            child: SelectableText(text.isEmpty ? '—' : text, style: const TextStyle(fontSize: 11, fontFamily: 'monospace')),
+            child: SelectableText(
+              text.isEmpty ? '—' : text,
+              style: const TextStyle(fontSize: 11, fontFamily: 'monospace'),
+            ),
           ),
         ),
         actions: [
@@ -414,9 +420,7 @@ class _HelioPageState extends State<HelioPage> {
           secondary: Icon(LucideIcons.heartPulse, color: s.live ? const Color(0xFFFF375F) : null),
           title: Text(l.helio_live),
           subtitle: Text(
-            s.live
-                ? (s.hr != null ? '${s.hr} bpm' : l.sensor_connecting)
-                : l.helio_live_sub,
+            s.live ? (s.hr != null ? '${s.hr} bpm' : l.sensor_connecting) : l.helio_live_sub,
           ),
           value: s.live,
           onChanged: _working ? null : (on) => _run(() => Helio.live(on)),
@@ -521,9 +525,10 @@ class _HelioPageState extends State<HelioPage> {
             children: [
               Icon(icon, size: 20),
               const SizedBox(width: 10),
-              Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w800))),
-              if (load != null)
-                TextButton(onPressed: _working ? null : load, child: Text(context.l10n.helio_read)),
+              Expanded(
+                child: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+              ),
+              if (load != null) TextButton(onPressed: _working ? null : load, child: Text(context.l10n.helio_read)),
             ],
           ),
           ...children,

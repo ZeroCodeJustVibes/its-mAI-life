@@ -8,6 +8,7 @@ import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/pages/habit_details_page.dart';
 import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/features/today/smart_settings.dart';
 
 /// The shell of a smart habit or tracker card (Workout, Sleep): header with the habit's
 /// colour, an optional progress bar and the card's own content.
@@ -113,6 +114,12 @@ class SpecialCard extends StatelessWidget {
                         ),
                       ],
                     ),
+                  ),
+                  IconButton(
+                    tooltip: context.l10n.smart_settings,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => showSmartSettings(context, habit, onOpen: onOpen),
+                    icon: Icon(LucideIcons.settings2, size: 18, color: context.tokens.muted),
                   ),
                   Icon(
                     LucideIcons.chevronRight,

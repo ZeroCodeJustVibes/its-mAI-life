@@ -28,6 +28,7 @@ import 'package:its_mai_life/features/trackers/pages/sleep_tracker_page.dart';
 import 'package:its_mai_life/features/trackers/widgets/recovery_card.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
 import 'package:its_mai_life/features/wearables/data/hr_minutes.dart';
+import 'package:its_mai_life/features/wearables/pages/metric_page.dart';
 import 'package:its_mai_life/features/wearables/state/band_sync.dart';
 import 'package:its_mai_life/features/wearables/state/helio_sync.dart';
 import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
@@ -171,6 +172,7 @@ class _WearablesPageState extends State<WearablesPage> {
               _SleepNight(day: _day),
               _StrapScores(day: _day),
               _DayTiles(day: _day),
+              const _Metrics(),
               _Week(day: _day),
               const _Storage(),
               Padding(
@@ -266,14 +268,36 @@ class _HeartDay extends StatelessWidget {
         children: [
           TrackerStats(
             children: [
-              TrackerStat(value: bpm(resting), label: l.heart_resting, color: heartColor, strong: true),
-              TrackerStat(value: bpm(min), label: l.heart_lowest, color: heartColor),
-              TrackerStat(value: bpm(stats?.avg ?? summary?.avg), label: l.heart_mean, color: heartColor),
-              TrackerStat(value: bpm(max), label: l.heart_highest, color: heartColor),
+              TrackerStat(
+                value: bpm(resting),
+                label: l.heart_resting,
+                color: heartColor,
+                strong: true,
+                onTap: () => _open(HealthMetric.resting),
+              ),
+              TrackerStat(
+                value: bpm(min),
+                label: l.heart_lowest,
+                color: heartColor,
+                onTap: () => _open(HealthMetric.heartAvg),
+              ),
+              TrackerStat(
+                value: bpm(stats?.avg ?? summary?.avg),
+                label: l.heart_mean,
+                color: heartColor,
+                onTap: () => _open(HealthMetric.heartAvg),
+              ),
+              TrackerStat(
+                value: bpm(max),
+                label: l.heart_highest,
+                color: heartColor,
+                onTap: () => _open(HealthMetric.maxHr),
+              ),
               TrackerStat(
                 value: hrv == null ? '–' : '${hrv.round()}',
                 label: l.heart_hrv,
                 color: const Color(0xFF7E57C2),
+                onTap: () => _open(HealthMetric.hrv),
               ),
             ],
           ),
@@ -303,6 +327,8 @@ class _HeartDay extends StatelessWidget {
     );
   }
 }
+
+void _open(HealthMetric metric) => AppNavigator.push(MetricPage(metric: metric));
 
 String _duration(int minutes) => '${minutes ~/ 60}:${(minutes % 60).toString().padLeft(2, '0')} h';
 
@@ -344,21 +370,38 @@ class _SleepNight extends StatelessWidget {
                 TrackerStats(
                   children: [
                     if (night.hasStages) ...[
-                      TrackerStat(value: _duration(night.deepMinutes), label: l.sleep_stage_deep, color: sleepColor),
-                      TrackerStat(value: _duration(night.remMinutes), label: l.sleep_stage_rem, color: sleepColor),
+                      TrackerStat(
+                        value: _duration(night.deepMinutes),
+                        label: l.sleep_stage_deep,
+                        color: sleepColor,
+                        onTap: () => _open(HealthMetric.sleep),
+                      ),
+                      TrackerStat(
+                        value: _duration(night.remMinutes),
+                        label: l.sleep_stage_rem,
+                        color: sleepColor,
+                        onTap: () => _open(HealthMetric.sleep),
+                      ),
                     ],
                     TrackerStat(
                       value: '${(night.efficiency * 100).round()} %',
                       label: l.wear_efficiency,
                       color: sleepColor,
+                      onTap: () => _open(HealthMetric.sleep),
                     ),
                     if (vitals?.spo2 != null)
-                      TrackerStat(value: '${vitals!.spo2!.round()} %', label: 'SpO₂', color: const Color(0xFF64D2FF)),
+                      TrackerStat(
+                        value: '${vitals!.spo2!.round()} %',
+                        label: 'SpO₂',
+                        color: const Color(0xFF64D2FF),
+                        onTap: () => _open(HealthMetric.spo2),
+                      ),
                     if (vitals?.breathing != null)
                       TrackerStat(
                         value: vitals!.breathing!.toStringAsFixed(1),
                         label: l.wear_breathing,
                         color: const Color(0xFF64D2FF),
+                        onTap: () => _open(HealthMetric.breathing),
                       ),
                   ],
                 ),
@@ -383,16 +426,21 @@ class _StrapScores extends StatelessWidget {
     if (d == null) return const SizedBox.shrink();
     const calm = Color(0xFF64D2FF);
     const load = Color(0xFFFF9F0A);
-    final tiles = <(IconData, String, String, Color)>[
-      if (d.readiness case final r?) (LucideIcons.batteryCharging, '$r', l.helio_readiness, const Color(0xFF30D158)),
-      if (d.sleepScore case final s?) (LucideIcons.moon, '$s', l.helio_sleep_score, sleepColor),
-      if (d.stress case final s?) (LucideIcons.activity, '$s', l.helio_stress_avg, load),
-      if (d.stressMax case final s?) (LucideIcons.zap, '$s', l.wear_stress_peak, load),
-      if (d.pai case final p?) (LucideIcons.heartPulse, '${p.round()}', 'PAI', heartColor),
-      if (d.paiTotal case final p?) (LucideIcons.calendarDays, '${p.round()}', l.wear_pai_week, heartColor),
-      if (d.skin case final t?) (LucideIcons.thermometer, '${t.toStringAsFixed(1)} °C', l.helio_skin, calm),
-      if (d.maxHr case final m?) (LucideIcons.trendingUp, '$m', l.wear_max_hr, heartColor),
-      if (vitals?.spo2Min case final m?) (LucideIcons.droplet, '${m.round()} %', l.wear_spo2_low, calm),
+    final tiles = <(IconData, String, String, Color, HealthMetric?)>[
+      if (d.readiness case final r?)
+        (LucideIcons.batteryCharging, '$r', l.helio_readiness, const Color(0xFF30D158), HealthMetric.readiness),
+      if (d.sleepScore case final s?)
+        (LucideIcons.moon, '$s', l.helio_sleep_score, sleepColor, HealthMetric.sleepScore),
+      if (d.stress case final s?) (LucideIcons.activity, '$s', l.helio_stress_avg, load, HealthMetric.stress),
+      if (d.stressMax case final s?) (LucideIcons.zap, '$s', l.wear_stress_peak, load, HealthMetric.stress),
+      if (d.pai case final p?) (LucideIcons.heartPulse, '${p.round()}', 'PAI', heartColor, HealthMetric.pai),
+      if (d.paiTotal case final p?)
+        (LucideIcons.calendarDays, '${p.round()}', l.wear_pai_week, heartColor, HealthMetric.pai),
+      if (d.skin case final t?)
+        (LucideIcons.thermometer, '${t.toStringAsFixed(1)} °C', l.helio_skin, calm, HealthMetric.skin),
+      if (d.maxHr case final m?) (LucideIcons.trendingUp, '$m', l.wear_max_hr, heartColor, HealthMetric.maxHr),
+      if (vitals?.spo2Min case final m?)
+        (LucideIcons.droplet, '${m.round()} %', l.wear_spo2_low, calm, HealthMetric.spo2),
     ];
     if (tiles.isEmpty) return const SizedBox.shrink();
     return TrackerSection(
@@ -405,7 +453,7 @@ class _StrapScores extends StatelessWidget {
 class _TileGrid extends StatelessWidget {
   const _TileGrid({required this.tiles});
 
-  final List<(IconData, String, String, Color)> tiles;
+  final List<(IconData, String, String, Color, HealthMetric?)> tiles;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -415,31 +463,35 @@ class _TileGrid extends StatelessWidget {
         spacing: 8,
         runSpacing: 8,
         children: [
-          for (final (icon, value, label, color) in tiles)
-            Container(
-              width: w,
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Column(
-                children: [
-                  Icon(icon, size: 18, color: color),
-                  const SizedBox(height: 4),
-                  FittedBox(
-                    child: Text(
-                      value,
-                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+          for (final (icon, value, label, color, metric) in tiles)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: metric == null ? null : () => _open(metric),
+              child: Container(
+                width: w,
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  children: [
+                    Icon(icon, size: 18, color: color),
+                    const SizedBox(height: 4),
+                    FittedBox(
+                      child: Text(
+                        value,
+                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                      ),
                     ),
-                  ),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11, color: context.tokens.muted),
-                  ),
-                ],
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11, color: context.tokens.muted),
+                    ),
+                  ],
+                ),
               ),
             ),
         ],
@@ -461,23 +513,32 @@ class _DayTiles extends StatelessWidget {
     final weight = Measurements.latest(MeasureType.weight);
     final vo2 = Measurements.latest(MeasureType.vo2max);
     final recovery = recoveryOn(context, day);
-    final tiles = <(IconData, String, String, Color)>[
+    final tiles = <(IconData, String, String, Color, HealthMetric?)>[
       (
         LucideIcons.footprints,
         steps == null ? '–' : NumberFormat.decimalPattern().format(steps),
         l.wear_steps,
         stepsColor,
+        HealthMetric.steps,
       ),
       if (activity?.meters != null)
-        (LucideIcons.route, '${(activity!.meters! / 1000).toStringAsFixed(1)} km', l.wear_distance, stepsColor),
+        (LucideIcons.route, '${(activity!.meters! / 1000).toStringAsFixed(1)} km', l.wear_distance, stepsColor, null),
       if (activity?.kcal != null)
-        (LucideIcons.flame, '${activity!.kcal!.round()} kcal', l.wear_energy, const Color(0xFFFF9F0A)),
-      if (activity?.floors != null) (LucideIcons.trendingUp, '${activity!.floors!.round()}', l.wear_floors, stepsColor),
+        (LucideIcons.flame, '${activity!.kcal!.round()} kcal', l.wear_energy, const Color(0xFFFF9F0A), null),
+      if (activity?.floors != null)
+        (LucideIcons.trendingUp, '${activity!.floors!.round()}', l.wear_floors, stepsColor, null),
       if (recovery != null)
-        (LucideIcons.batteryCharging, '${recovery.score}', l.recovery_title, recoveryColor(recovery.level)),
+        (LucideIcons.batteryCharging, '${recovery.score}', l.recovery_title, recoveryColor(recovery.level), null),
       if (weight != null)
-        (LucideIcons.scale, '${weight.value.toStringAsFixed(1)} kg', l.wear_weight, const Color(0xFF0A84FF)),
-      if (vo2 != null) (LucideIcons.wind, vo2.value.toStringAsFixed(1), 'VO₂max', const Color(0xFF0A84FF)),
+        (
+          LucideIcons.scale,
+          '${weight.value.toStringAsFixed(1)} kg',
+          l.wear_weight,
+          const Color(0xFF0A84FF),
+          HealthMetric.weight,
+        ),
+      if (vo2 != null)
+        (LucideIcons.wind, vo2.value.toStringAsFixed(1), 'VO₂max', const Color(0xFF0A84FF), HealthMetric.vo2max),
     ];
     return TrackerSection(
       title: l.wear_body,
@@ -583,6 +644,53 @@ class _Week extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Every health value with data, each opening its page over time.
+class _Metrics extends StatelessWidget {
+  const _Metrics();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final rows = [
+      for (final m in HealthMetric.values)
+        if (m.latest() case final v?) (m, v.$2),
+    ];
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return TrackerSection(
+      title: l.metric_all,
+      subtitle: l.metric_all_sub,
+      child: Column(
+        children: [
+          for (final (m, v) in rows)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              leading: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: m.color.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(m.icon, size: 18, color: m.color),
+              ),
+              title: Text(m.title(context), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(m.format(v), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+                  const SizedBox(width: 4),
+                  Icon(LucideIcons.chevronRight, size: 18, color: context.tokens.muted),
+                ],
+              ),
+              onTap: () => _open(m),
+            ),
+        ],
+      ),
     );
   }
 }

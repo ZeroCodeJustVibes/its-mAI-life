@@ -4910,5 +4910,77 @@
   "wear_week_strap": "Readiness and stress, last 7 days",
   "wd_route_load": "Show the route",
   "wd_route_load_sub": "Reads the GPS route from Health Connect. It may ask whether the app may see it.",
-  "wd_route_none": "Health Connect has no route for this workout."
+  "wd_route_none": "Health Connect has no route for this workout.",
+  "smart_settings": "Settings",
+  "smart_settings_sub": "Which smart habits and trackers show on Home",
+  "smart_settings_help": "Turn a card on to show it in full on Home. The others stay behind the Smart views row.",
+  "smart_settings_of": "{name}: settings",
+  "@smart_settings_of": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smart_show_home": "Show on Home",
+  "smart_show_home_sub": "The full card, not only behind Smart views",
+  "smart_on_home": "On Home",
+  "smart_in_views": "In Smart views",
+  "smart_edit": "Edit",
+  "smart_edit_sub": "Name, colour, goal and reminders",
+  "smart_add": "Add a tracker or smart habit",
+  "metric_all": "Health data over time",
+  "metric_all_sub": "Latest value; tap for the history",
+  "metric_heart_avg": "Average heart rate",
+  "metric_spo2": "Blood oxygen (SpO₂)",
+  "metric_breathing": "Breathing rate",
+  "metric_none": "No values in this range yet",
+  "metric_avg": "Average",
+  "metric_days": "Days",
+  "metric_course": "Course",
+  "metric_course_sub": "Each day; the faint line is the 7-day average. Tap a day.",
+  "metric_latest": "Latest: {day}",
+  "@metric_latest": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "metric_trend_up": "Last 7 days {amount} above your average",
+  "@metric_trend_up": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "metric_trend_down": "Last 7 days {amount} below your average",
+  "@metric_trend_down": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "metric_trend_even": "Last 7 days at your average",
+  "metric_nights": "Nights in this range",
+  "metric_weekdays": "By weekday",
+  "metric_history": "Every day",
+  "metric_about": "What it means",
+  "metric_about_resting": "Your heart rate at full rest, usually measured asleep or just after waking. A lower value usually means better fitness; a rise of several beats over a few days can mean stress, illness, alcohol or too little recovery.",
+  "metric_about_hrv": "Heart rate variability: how much the time between beats varies (RMSSD, in ms), mostly measured at night. Higher than your own usual means good recovery; a drop often comes with stress, illness or hard training. Compare with yourself, not with others.",
+  "metric_about_heart_avg": "The mean of all heart rate measured through the day. It rises with activity and heat and falls with rest.",
+  "metric_about_max_hr": "The highest heart rate of the day, usually during exercise.",
+  "metric_about_sleep": "Time actually asleep per night, counted on the day you wake up; naps add to it. Most adults need 7 to 9 hours.",
+  "metric_about_steps": "Steps per day from your phone, watch or strap; the highest count of a day is kept.",
+  "metric_about_spo2": "Oxygen saturation of the blood through the night. 95 % and above is normal; values that often fall below 90 % are worth discussing with a doctor.",
+  "metric_about_breathing": "Breaths per minute during sleep, usually 12 to 20. A clear rise over your own normal can come with illness.",
+  "metric_about_readiness": "The strap's readiness score (0–100) from your night's HRV, resting heart rate and sleep: how ready your body is for strain today.",
+  "metric_about_sleep_score": "The strap's score for the night (0–100), from length, stages and how restless you were.",
+  "metric_about_stress": "The strap's stress level (0–100) from your heart rate variability during the day. Below 40 is relaxed, above 60 high.",
+  "metric_about_pai": "Personal Activity Intelligence: points for raising your heart rate, for the day. Keeping 100 points over 7 days is linked to a healthier heart.",
+  "metric_about_skin": "Average skin temperature at night. Your own trend matters: a rise of half a degree or more can come with illness or the menstrual cycle.",
+  "metric_about_vo2max": "An estimate of how much oxygen your body can use at full effort, in ml/kg/min. It rises with endurance training.",
+  "metric_about_weight": "Your body weight, the day's last reading. Day-to-day changes are mostly water; the 7-day average shows the trend."
 }

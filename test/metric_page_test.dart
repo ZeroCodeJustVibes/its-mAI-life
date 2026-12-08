@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/pages/home_page.dart';
+import 'package:its_mai_life/features/today/smart_settings.dart';
+import 'package:its_mai_life/features/wearables/pages/metric_page.dart';
+import 'package:its_mai_life/services/backup_archive.dart';
+import 'package:its_mai_life/services/health_sync.dart';
+
+import 'support/app_harness.dart';
+
+void main() {
+  useEmptyStore();
+
+  test("a metric's values come from its day store", () async {
+    final today = AppClock.today();
+    await HeartDays.save({
+      today.dayKey: const HeartDay(resting: 52, hrv: 61),
+      today.addDays(-3).dayKey: const HeartDay(resting: 58),
+    });
+    expect(HealthMetric.resting.byDay(), {today.dayKey: 52, today.addDays(-3).dayKey: 58});
+    expect(HealthMetric.hrv.byDay(), {today.dayKey: 61});
+    expect(HealthMetric.resting.latest(), (today.dayKey, 52.0));
+    expect(HealthMetric.sleep.latest(), isNull);
+    expect(HealthMetric.sleep.format(7.5), '7:30 h');
+    expect(HealthMetric.resting.format(52), '52 bpm');
+  });
+
+  testWidgets('resting heart rate over time', (tester) async {
+    final today = AppClock.today();
+    await tester.runAsync(() async {
+      await HeartDays.save({
+        for (var i = 0; i < 20; i++) today.addDays(-i).dayKey: HeartDay(resting: 50 + i % 5),
+      });
+    });
+    await pumpScreen(tester, const MetricPage(metric: HealthMetric.resting));
+    await tester.pump();
+    expect(find.text('Resting heart rate'), findsWidgets);
+    expect(find.text('50 bpm'), findsWidgets);
+    expect(find.text('Average'), findsOneWidget);
+    expect(find.text('20'), findsOneWidget); // days measured
+    await tester.scrollUntilVisible(find.text('What it means'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Every day'), findsOneWidget);
+  });
+
+  test('which cards show on Home is kept in backups', () async {
+    expect(backupSettingKeys, contains(HomeTrackers.storeKey));
+    await HomeTrackers.setShown('a', true);
+    expect(HomeTrackers.shows('a'), isTrue);
+    await HomeTrackers.setShown('a', false);
+    expect(HomeTrackers.shows('a'), isFalse);
+  });
+
+  testWidgets('a tracker chosen for Home shows its card there', (tester) async {
+    await seedHabits(tester, [
+      testHabit(id: 'h', name: 'Heart rate', kind: HabitKind.quantitative).copyWith(special: 'heart'),
+    ]);
+    await tester.runAsync(() => LocalStore.writeSetting(HomeTrackers.storeKey, ['h']));
+    await pumpScreen(tester, const HomePage());
+    expect(find.text('Smart tracker'), findsWidgets);
+    await tester.tap(find.byTooltip('Settings').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Show on Home'), findsOneWidget);
+    expect(find.text('Health data over time'), findsOneWidget);
+  });
+}
