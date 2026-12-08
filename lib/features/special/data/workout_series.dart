@@ -415,6 +415,15 @@ class GpsTrack {
     'lon': [for (final p in points) p.$3],
   };
 
+  /// From Health Connect's flat [ms, latitude, longitude, …].
+  factory GpsTrack.fromHealth(List<double> flat, DateTime start) {
+    final from = start.millisecondsSinceEpoch;
+    return GpsTrack([
+      for (var i = 0; i + 2 < flat.length; i += 3)
+        if (flat[i + 1].abs() <= 90 && flat[i + 2].abs() <= 180) ((flat[i] - from) / 1000, flat[i + 1], flat[i + 2]),
+    ]);
+  }
+
   factory GpsTrack.fromMap(Map<String, List<double>> map) {
     final t = map['t'] ?? const [];
     final lat = map['lat'] ?? const [];

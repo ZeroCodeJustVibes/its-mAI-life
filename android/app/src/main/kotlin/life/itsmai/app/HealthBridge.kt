@@ -27,6 +27,7 @@ import android.health.connect.datatypes.WeightRecord
 import android.health.connect.datatypes.AggregationType
 import android.health.connect.datatypes.DistanceRecord
 import android.health.connect.datatypes.ElevationGainedRecord
+import android.health.connect.datatypes.ExerciseRoute
 import android.health.connect.datatypes.ExerciseSessionRecord
 import android.health.connect.datatypes.HeartRateRecord
 import android.health.connect.datatypes.HeartRateVariabilityRmssdRecord
@@ -45,7 +46,10 @@ import java.util.concurrent.atomic.AtomicInteger
 object HealthBridge {
     const val CHANNEL = "streak/health"
     private const val REQUEST_CODE = 4271
+    private const val ROUTE_CODE = 4272
+    private const val READ_ROUTES = "android.permission.health.READ_EXERCISE_ROUTES"
     private var pending: MethodChannel.Result? = null
+    private var pendingRoute: MethodChannel.Result? = null
 
     private val supported get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
 
@@ -72,6 +76,9 @@ object HealthBridge {
                 "readActivity" -> readActivity(activity, call.argument<List<List<Number>>>("ranges").orEmpty(), result)
                 "readWorkoutSeries" -> readWorkoutSeries(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
                 "readExercise" -> readExercise(activity, millis(call.argument<Number>("start")), millis(call.argument<Number>("end")), result)
+                // its mAI life: one workout's route, with the user's OK for
+                // routes another app wrote.
+                "requestRoute" -> requestRoute(activity, call.argument<String>("id").orEmpty(), result)
                 else -> result.notImplemented()
             }
         }
@@ -83,6 +90,39 @@ object HealthBridge {
         pending = null
         result.success(results.isNotEmpty() && results.all { it == PackageManager.PERMISSION_GRANTED })
         return true
+    }
+
+    /// The route Health Connect hands back after asking the user.
+    fun onActivityResult(requestCode: Int, data: Intent?): Boolean {
+        if (requestCode != ROUTE_CODE) return false
+        val result = pendingRoute ?: return true
+        pendingRoute = null
+        if (!supported) {
+            result.success(null)
+            return true
+        }
+        val route = data?.getParcelableExtra(HealthConnectManager.EXTRA_EXERCISE_ROUTE, ExerciseRoute::class.java)
+        result.success(route?.let { routeOf(it) })
+        return true
+    }
+
+    /// Flat [ms, latitude, longitude, …].
+    private fun routeOf(route: ExerciseRoute): List<Double> = route.routeLocations.flatMap {
+        listOf(it.time.toEpochMilli().toDouble(), it.latitude, it.longitude)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun requestRoute(activity: Activity, id: String, result: MethodChannel.Result) {
+        if (id.isEmpty() || pendingRoute != null) return result.success(null)
+        val intent = Intent(HealthConnectManager.ACTION_REQUEST_EXERCISE_ROUTE)
+            .putExtra(HealthConnectManager.EXTRA_SESSION_ID, id)
+        pendingRoute = result
+        try {
+            activity.startActivityForResult(intent, ROUTE_CODE)
+        } catch (e: Exception) {
+            pendingRoute = null
+            result.success(null)
+        }
     }
 
     fun isUsageIntent(intent: Intent?): Boolean {
@@ -111,6 +151,10 @@ object HealthBridge {
                     HealthPermissions.READ_SPEED,
                     HealthPermissions.READ_POWER,
                     HealthPermissions.READ_OXYGEN_SATURATION,
+                ) + (
+                    // Every workout's route at once, from Android 15; before
+                    // that each route is asked for on the workout's page.
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) listOf(READ_ROUTES) else emptyList()
                 )
                 // Heart rate variability, for the heart tracker.
                 "heart" -> listOf(HealthPermissions.READ_HEART_RATE_VARIABILITY)
@@ -513,6 +557,8 @@ object HealthBridge {
                     "source" to r.metadata.dataOrigin.packageName,
                     "laps" to r.laps.size,
                     "modified" to r.metadata.lastModifiedTime.toEpochMilli(),
+                    "hasRoute" to r.hasRoute(),
+                    "route" to r.route?.let { routeOf(it) },
                 )
             }
             val perSession = 7

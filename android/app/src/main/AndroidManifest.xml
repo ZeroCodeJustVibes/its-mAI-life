@@ -33,6 +33,7 @@
     <uses-permission android:name="android.permission.health.READ_FLOORS_CLIMBED" />
     <uses-permission android:name="android.permission.health.READ_SPEED" />
     <uses-permission android:name="android.permission.health.READ_POWER" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE_ROUTES" />
     <!-- its mAI life: screen time for the Screen time smart habit. Granted
          by the user in Settings > Usage access, never asked for silently. -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"

@@ -2090,5 +2090,8 @@
   "wear_pai_week": "PAI · 7 Tage",
   "wear_spo2_low": "SpO₂ niedrigster",
   "wear_week_vitals": "Ruhepuls und HRV, letzte 7 Tage",
-  "wear_week_strap": "Bereitschaft und Stress, letzte 7 Tage"
+  "wear_week_strap": "Bereitschaft und Stress, letzte 7 Tage",
+  "wd_route_load": "Strecke anzeigen",
+  "wd_route_load_sub": "Liest die GPS-Strecke aus Health Connect. Dabei kann es fragen, ob die App sie sehen darf.",
+  "wd_route_none": "Health Connect hat keine Strecke zu diesem Training."
 }

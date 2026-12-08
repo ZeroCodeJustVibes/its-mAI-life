@@ -128,6 +128,12 @@ class MainActivity : FlutterFragmentActivity() {
         return habitId
     }
 
+    @Deprecated("Health Connect hands routes back through an activity result")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (HealthBridge.onActivityResult(requestCode, data)) return
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         if (HealthBridge.onPermissionResult(requestCode, grantResults)) return
         if (WorkoutBridge.onPermissionResult(requestCode, permissions, grantResults)) return

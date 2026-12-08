@@ -353,4 +353,16 @@ void main() {
       expect(const WorkoutPrefs().hasSensor, isFalse);
     });
   });
+
+  test("a Health Connect route turns into the workout's track", () {
+    final start = DateTime(2026, 5, 1, 8);
+    final ms = start.millisecondsSinceEpoch.toDouble();
+    final track = GpsTrack.fromHealth([
+      ms, 48.1, 11.5,
+      ms + 10000, 48.1001, 11.5002,
+      ms + 20000, 999, 11.5, // not a position
+    ], start);
+    expect(track.points, [(0.0, 48.1, 11.5), (10.0, 48.1001, 11.5002)]);
+    expect(track.isEmpty, isFalse);
+  });
 }

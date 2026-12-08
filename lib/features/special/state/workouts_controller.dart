@@ -270,6 +270,7 @@ class WorkoutsController extends ChangeNotifier {
         // rate later: fill in what was missing on the first import.
         final filled = enrichFromHealth(old, s);
         if (filled != null) await save(filled, habits);
+        await _keepRoute(old.id, s);
         continue;
       }
       if (_overlapsOwn(s)) continue;
@@ -278,6 +279,7 @@ class WorkoutsController extends ChangeNotifier {
       if (duplicateOf(_workouts, s) case final twin?) {
         final filled = enrichFromHealth(twin, s);
         if (filled != null) await save(filled, habits);
+        await _keepRoute(twin.id, s);
         continue;
       }
       final sport = Sport.fromHealthType(s.type);
@@ -301,9 +303,18 @@ class WorkoutsController extends ChangeNotifier {
         ),
         habits,
       );
+      await _keepRoute('hc-${s.id}', s);
       _lastImported++;
     }
     if (force) await backfill(habits);
+  }
+
+  /// Keeps the session's route for the map, unless the workout has one.
+  Future<void> _keepRoute(String id, ExerciseSession s) async {
+    if (s.route.isEmpty) return;
+    final track = GpsTrack.fromHealth(s.route, s.start);
+    if (track.isEmpty || await WorkoutSeriesStore.track(id) != null) return;
+    await WorkoutSeriesStore.saveTrack(id, track);
   }
 
   static double? _positive(double? v) => v != null && v > 0 ? v : null;

@@ -4907,5 +4907,8 @@
   "wear_pai_week": "PAI · 7 days",
   "wear_spo2_low": "SpO₂ lowest",
   "wear_week_vitals": "Resting HR and HRV, last 7 days",
-  "wear_week_strap": "Readiness and stress, last 7 days"
+  "wear_week_strap": "Readiness and stress, last 7 days",
+  "wd_route_load": "Show the route",
+  "wd_route_load_sub": "Reads the GPS route from Health Connect. It may ask whether the app may see it.",
+  "wd_route_none": "Health Connect has no route for this workout."
 }

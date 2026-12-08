@@ -22,6 +22,7 @@ import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/special/widgets/route_map.dart';
 import 'package:its_mai_life/features/special/widgets/workout_format.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
+import 'package:its_mai_life/services/health_connect.dart';
 
 const workoutColor = Color(0xFFFF6D00);
 const hrColor = Color(0xFFFF3B30);
@@ -86,6 +87,7 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
   WorkoutSeries? _series;
   GpsTrack? _track;
   bool _loading = false;
+  bool _routing = false;
   final _cursor = ValueNotifier<double?>(null);
 
   @override
@@ -120,6 +122,24 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
       _loading = false;
       _series = series ?? _series;
     });
+  }
+
+  /// Asks Health Connect for the route of an imported workout.
+  Future<void> _loadRoute(Workout w) async {
+    final l = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _routing = true);
+    final flat = await HealthConnect.route(w.healthId);
+    final track = flat == null ? null : GpsTrack.fromHealth(flat, w.start);
+    if (track != null && !track.isEmpty) await WorkoutSeriesStore.saveTrack(w.id, track);
+    if (!mounted) return;
+    setState(() {
+      _routing = false;
+      if (track != null && !track.isEmpty) _track = track;
+    });
+    if (track == null || track.isEmpty) {
+      messenger.showSnackBar(SnackBar(content: Text(l.wd_route_none)));
+    }
   }
 
   @override
@@ -241,6 +261,19 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
                 track: track,
                 start: w.start,
                 title: w.title.isNotEmpty ? w.title : sportLabel(context, w.sport),
+              ),
+            )
+          else if (w.healthId.isNotEmpty && w.sport.gps && !_loading)
+            TrackerSection(
+              title: l.wd_map,
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: _routing
+                    ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(LucideIcons.map),
+                title: Text(l.wd_route_load),
+                subtitle: Text(l.wd_route_load_sub),
+                onTap: _routing ? null : () => _loadRoute(w),
               ),
             ),
           TrackerSection(

@@ -170,6 +170,8 @@ class ExerciseSession {
     this.maxHr,
     this.elevation,
     this.laps,
+    this.route = const [],
+    this.hasRoute = false,
   });
 
   final String id;
@@ -187,6 +189,13 @@ class ExerciseSession {
   final int? maxHr;
   final double? elevation;
   final int? laps;
+
+  /// The route as flat [ms, latitude, longitude, …], when Health Connect
+  /// let the app read it.
+  final List<double> route;
+
+  /// Whether the session has a route at all, readable or not.
+  final bool hasRoute;
 
   Duration get duration => end.difference(start);
 
@@ -207,6 +216,11 @@ class ExerciseSession {
       maxHr: (map['maxHr'] as num?)?.toInt(),
       elevation: (map['elevation'] as num?)?.toDouble(),
       laps: (map['laps'] as num?)?.toInt(),
+      route: [
+        for (final v in (map['route'] as List? ?? const []))
+          if (v is num) v.toDouble(),
+      ],
+      hasRoute: map['hasRoute'] == true,
     );
   }
 }
@@ -361,6 +375,23 @@ class HealthConnect {
       for (final m in list)
         if (m is Map) ExerciseSession.fromMap(m),
     ]..sort((a, b) => a.start.compareTo(b.start));
+  }
+
+  /// One workout's route, asking the user first when another app wrote
+  /// it: flat [ms, latitude, longitude, …], or null.
+  static Future<List<double>?> route(String sessionId) async {
+    if (!Platform.isAndroid || !enabled) return null;
+    try {
+      final list = await _channel.invokeMethod<List<dynamic>>('requestRoute', {'id': sessionId});
+      return [
+        for (final v in list ?? const [])
+          if (v is num) v.toDouble(),
+      ];
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
   }
 
   /// Point readings of one type: weight, bodyFat, spo2, respiration,
