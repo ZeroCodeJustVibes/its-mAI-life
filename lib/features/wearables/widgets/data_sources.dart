@@ -16,6 +16,9 @@ import 'package:its_mai_life/features/special/state/hr_sensor.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/wearables/pages/helio_page.dart';
 import 'package:its_mai_life/features/wearables/state/helio.dart';
+import 'package:its_mai_life/features/wearables/state/helio_sync.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:flutter/services.dart';
 import 'package:its_mai_life/features/wearables/state/band_sync.dart';
 import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
 import 'package:its_mai_life/services/health_connect.dart';
@@ -146,6 +149,74 @@ class _DataSourcesCardState extends State<DataSourcesCard> {
     widget.onChanged?.call();
   }
 
+  Future<void> _syncHelio() async {
+    final l = context.l10n;
+    final habits = context.read<HabitsController>();
+    final workouts = context.read<WorkoutsController>();
+    final messenger = ScaffoldMessenger.of(context);
+    if (!await HrSensor.permissions()) return;
+    HelioResult? r;
+    String? error;
+    try {
+      r = await HelioSync.sync(habits: habits, workouts: workouts);
+    } on PlatformException catch (e) {
+      error = e.message ?? e.code;
+    }
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          r != null
+              ? l.helio_synced(r.minutes, r.nights, r.workouts)
+              : l.helio_failed(error ?? '—'),
+        ),
+      ),
+    );
+    widget.onChanged?.call();
+  }
+
+  Widget _helioSource(BuildContext context) {
+    final l = context.l10n;
+    final synced = Helio.lastSync;
+    return _Source(
+      icon: LucideIcons.activity,
+      color: _deviceColor,
+      title: 'Helio Strap',
+      status: [
+        synced == null
+            ? l.helio_never
+            : l.helio_last_sync(TimeOfDay.fromDateTime(synced).format(context)),
+        if (Helio.lastBattery case final b?) '$b %',
+      ].join(' · '),
+      on: Helio.auto,
+      onSwitch: Helio.setAuto,
+      switchLabel: l.src_helio_auto,
+      detail: l.src_helio_detail,
+      action: Wrap(
+        alignment: WrapAlignment.end,
+        children: [
+          ValueListenableBuilder(
+            valueListenable: HelioSync.busy,
+            builder: (context, busy, _) => TextButton.icon(
+              onPressed: busy ? null : _syncHelio,
+              icon: busy
+                  ? const SizedBox.square(
+                      dimension: 14,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(LucideIcons.download, size: 16),
+              label: Text(l.helio_sync),
+            ),
+          ),
+          TextButton.icon(
+            onPressed: () => AppNavigator.push(const HelioPage()),
+            icon: const Icon(LucideIcons.settings2, size: 16),
+            label: Text(l.src_device_manage),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _readBand(String address) async {
     final l = context.l10n;
     final result = await BandSync.sync(address);
@@ -166,7 +237,8 @@ class _DataSourcesCardState extends State<DataSourcesCard> {
   Future<void> _setHealth(bool on) async {
     if (on) {
       await HealthConnect.setEnabled(true);
-      if (await HealthConnect.access(const [HealthKind.heart]) != HealthAccess.granted) {
+      if (await HealthConnect.access(const [HealthKind.heart]) !=
+          HealthAccess.granted) {
         await HealthConnect.request(wearableKinds);
       }
     } else {
@@ -218,7 +290,10 @@ class _DataSourcesCardState extends State<DataSourcesCard> {
         : _access == HealthAccess.granted
         ? l.wear_hc_on
         : l.src_health_not_allowed;
-    final nothing = !(_monitoring && paired) && !(_health && _access == HealthAccess.granted) && !Helio.paired;
+    final nothing =
+        !(_monitoring && paired) &&
+        !(_health && _access == HealthAccess.granted) &&
+        !Helio.paired;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -234,68 +309,61 @@ class _DataSourcesCardState extends State<DataSourcesCard> {
             const SizedBox(height: 2),
             Text(l.src_sub, style: TextStyle(fontSize: 12.5, color: muted)),
             const SizedBox(height: 10),
-            _Source(
-              icon: LucideIcons.heartPulse,
-              color: _deviceColor,
-              title: paired ? prefs.sensorName : l.src_device,
-              status: deviceStatus,
-              on: _monitoring && paired,
-              onSwitch: paired ? _setMonitoring : null,
-              switchLabel: l.wear_monitor,
-              detail: band ? l.src_band_detail : l.src_device_detail,
-              action: Wrap(
-                alignment: WrapAlignment.end,
-                children: [
-                  if (band)
-                    ValueListenableBuilder(
-                      valueListenable: BandSync.busy,
-                      builder: (context, busy, _) => TextButton.icon(
-                        onPressed: busy ? null : () => _readBand(prefs.sensorAddress),
-                        icon: busy
-                            ? const SizedBox.square(
-                                dimension: 14,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : const Icon(LucideIcons.download, size: 16),
-                        label: Text(l.src_band_sync),
-                      ),
-                    ),
-                  TextButton.icon(
-                    onPressed: () => AppNavigator.push(const SensorPage()),
-                    icon: Icon(paired ? LucideIcons.settings2 : LucideIcons.bluetooth, size: 16),
-                    label: Text(paired ? l.src_device_manage : l.src_device_pair),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
+            // One device row: the Helio Strap when one is paired, else the
+            // Bluetooth sensor or band.
             ValueListenableBuilder(
               valueListenable: Helio.revision,
-              builder: (context, _, _) {
-                final synced = Helio.lastSync;
-                return _Source(
-                  icon: LucideIcons.activity,
-                  color: const Color(0xFFFF9F0A),
-                  title: 'Helio Strap',
-                  status: !Helio.paired
-                      ? l.src_helio_off
-                      : [
-                          synced == null
-                              ? l.helio_never
-                              : l.helio_last_sync(TimeOfDay.fromDateTime(synced).format(context)),
-                          if (Helio.lastBattery case final b?) '$b %',
-                        ].join(' · '),
-                  on: Helio.paired && Helio.auto,
-                  onSwitch: Helio.paired ? Helio.setAuto : null,
-                  switchLabel: l.src_helio_auto,
-                  detail: l.src_helio_detail,
-                  action: TextButton.icon(
-                    onPressed: () => AppNavigator.push(const HelioPage()),
-                    icon: Icon(Helio.paired ? LucideIcons.settings2 : LucideIcons.link, size: 16),
-                    label: Text(Helio.paired ? l.src_device_manage : l.src_helio_open),
-                  ),
-                );
-              },
+              builder: (context, _, _) => Helio.paired
+                  ? _helioSource(context)
+                  : _Source(
+                      icon: LucideIcons.heartPulse,
+                      color: _deviceColor,
+                      title: paired ? prefs.sensorName : l.src_device,
+                      status: deviceStatus,
+                      on: _monitoring && paired,
+                      onSwitch: paired ? _setMonitoring : null,
+                      switchLabel: l.wear_monitor,
+                      detail: band ? l.src_band_detail : l.src_device_detail,
+                      action: Wrap(
+                        alignment: WrapAlignment.end,
+                        children: [
+                          if (band)
+                            ValueListenableBuilder(
+                              valueListenable: BandSync.busy,
+                              builder: (context, busy, _) => TextButton.icon(
+                                onPressed: busy
+                                    ? null
+                                    : () => _readBand(prefs.sensorAddress),
+                                icon: busy
+                                    ? const SizedBox.square(
+                                        dimension: 14,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : const Icon(
+                                        LucideIcons.download,
+                                        size: 16,
+                                      ),
+                                label: Text(l.src_band_sync),
+                              ),
+                            ),
+                          TextButton.icon(
+                            onPressed: () =>
+                                AppNavigator.push(const SensorPage()),
+                            icon: Icon(
+                              paired
+                                  ? LucideIcons.settings2
+                                  : LucideIcons.bluetooth,
+                              size: 16,
+                            ),
+                            label: Text(
+                              paired ? l.src_device_manage : l.src_device_pair,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
             ),
             const SizedBox(height: 8),
             _Source(
@@ -310,7 +378,10 @@ class _DataSourcesCardState extends State<DataSourcesCard> {
               action: unsupported
                   ? null
                   : _health && _access != HealthAccess.granted
-                  ? FilledButton.tonal(onPressed: _allow, child: Text(l.wear_hc_connect))
+                  ? FilledButton.tonal(
+                      onPressed: _allow,
+                      child: Text(l.wear_hc_connect),
+                    )
                   : TextButton.icon(
                       onPressed: HealthConnect.openSettings,
                       icon: const Icon(LucideIcons.externalLink, size: 16),
@@ -322,12 +393,19 @@ class _DataSourcesCardState extends State<DataSourcesCard> {
                 padding: const EdgeInsets.only(top: 8, bottom: 6),
                 child: Row(
                   children: [
-                    const Icon(LucideIcons.info, size: 15, color: Color(0xFFFF9F0A)),
+                    const Icon(
+                      LucideIcons.info,
+                      size: 15,
+                      color: Color(0xFFFF9F0A),
+                    ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         l.src_nothing,
-                        style: const TextStyle(fontSize: 12.5, color: Color(0xFFFF9F0A)),
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: Color(0xFFFF9F0A),
+                        ),
                       ),
                     ),
                   ],
@@ -389,9 +467,15 @@ class _Source extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15,
+                      ),
                     ),
-                    Text(status, style: TextStyle(fontSize: 12.5, color: muted)),
+                    Text(
+                      status,
+                      style: TextStyle(fontSize: 12.5, color: muted),
+                    ),
                   ],
                 ),
               ),

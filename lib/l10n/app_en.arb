@@ -4899,5 +4899,6 @@
   "src_helio_detail": "Reads the strap’s history: heart rate, sleep, HRV, SpO2, stress, workouts",
   "src_helio_off": "Not paired",
   "src_helio_open": "Open",
-  "src_helio_auto": "Sync with refresh"
+  "src_helio_auto": "Sync with refresh",
+  "sensor_helio_sub": "Pair with the strap’s Zepp key: sync, live heart rate, settings"
 }

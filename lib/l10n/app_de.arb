@@ -2082,5 +2082,6 @@
   "src_helio_detail": "Liest den Verlauf des Gurts: Puls, Schlaf, HRV, SpO2, Stress, Trainings",
   "src_helio_off": "Nicht gekoppelt",
   "src_helio_open": "Öffnen",
-  "src_helio_auto": "Beim Aktualisieren synchronisieren"
+  "src_helio_auto": "Beim Aktualisieren synchronisieren",
+  "sensor_helio_sub": "Mit dem Zepp-Schlüssel des Gurts koppeln: Sync, Live-Puls, Einstellungen"
 }

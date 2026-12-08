@@ -13,7 +13,10 @@ import 'package:its_mai_life/features/special/state/workout_recorder.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/special/widgets/sensor_widgets.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/features/wearables/pages/helio_page.dart';
 import 'package:its_mai_life/features/wearables/state/band_sync.dart';
+import 'package:its_mai_life/features/wearables/state/helio.dart';
 
 String sensorLocation(BuildContext context, int code) {
   final l = context.l10n;
@@ -185,6 +188,23 @@ class _SensorPageState extends State<SensorPage> {
               ),
             ),
           ),
+          // The Helio Strap needs its key, so it is set up on its own page.
+          ValueListenableBuilder(
+            valueListenable: Helio.revision,
+            builder: (context, _, _) => Card(
+              child: ListTile(
+                leading: const Icon(LucideIcons.activity),
+                title: const Text('Amazfit Helio Strap'),
+                subtitle: Text(
+                  Helio.paired ? Helio.address : l.sensor_helio_sub,
+                ),
+                trailing: Icon(
+                  Helio.paired ? LucideIcons.check : LucideIcons.chevronRight,
+                ),
+                onTap: () => AppNavigator.push(const HelioPage()),
+              ),
+            ),
+          ),
           if (!_allowed || !_bluetooth)
             TrackerSection(
               title: !_allowed ? l.sensor_permission : l.sensor_bluetooth_off,
@@ -225,7 +245,9 @@ class _SensorPageState extends State<SensorPage> {
                       if (prefs.sensorAddress != _testing)
                         FilledButton.icon(
                           onPressed: () => _use(
-                            _found.where((f) => f.address == _testing).firstOrNull,
+                            _found
+                                .where((f) => f.address == _testing)
+                                .firstOrNull,
                           ),
                           icon: const Icon(LucideIcons.check, size: 18),
                           label: Text(l.sensor_use_this),
@@ -254,7 +276,9 @@ class _SensorPageState extends State<SensorPage> {
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: Icon(
-                            f.heartRate ? LucideIcons.heartPulse : LucideIcons.bluetooth,
+                            f.heartRate
+                                ? LucideIcons.heartPulse
+                                : LucideIcons.bluetooth,
                             color: f.rank == 0 ? zoneColorsStrong : null,
                           ),
                           title: Text(f.name.isEmpty ? f.address : f.name),
@@ -270,7 +294,9 @@ class _SensorPageState extends State<SensorPage> {
                               : f.address == _testing
                               ? const Icon(LucideIcons.radio)
                               : null,
-                          onTap: () => _test(f.address),
+                          onTap: () => f.name.toLowerCase().contains('helio')
+                              ? AppNavigator.push(const HelioPage())
+                              : _test(f.address),
                         ),
                     ],
                   ),
@@ -303,7 +329,8 @@ class _Info extends StatelessWidget {
       if (s.manufacturer.isNotEmpty) (l.sensor_maker, s.manufacturer),
       if (s.model.isNotEmpty) (l.sensor_model, s.model),
       if (s.firmware.isNotEmpty) (l.sensor_firmware, s.firmware),
-      if (s.location > 0) (l.sensor_location, sensorLocation(context, s.location)),
+      if (s.location > 0)
+        (l.sensor_location, sensorLocation(context, s.location)),
     ];
     // Everything a heart rate sensor can send, ticked when this one did.
     final waiting = s.packets < 10;
@@ -313,7 +340,15 @@ class _Info extends StatelessWidget {
         (l.sensor_feat_band_log, true, null),
         (l.sensor_feat_band_steps, true, null),
       ],
-      (l.sensor_feat_rr, s.hasRr, waiting ? null : s.band ? l.sensor_why_rr_band : l.sensor_why_rr),
+      (
+        l.sensor_feat_rr,
+        s.hasRr,
+        waiting
+            ? null
+            : s.band
+            ? l.sensor_why_rr_band
+            : l.sensor_why_rr,
+      ),
       if (!s.band) ...[
         (l.sensor_feat_contact, s.contact >= 0, null),
         (l.sensor_feat_energy, s.energyKj >= 0, null),
@@ -342,7 +377,10 @@ class _Info extends StatelessWidget {
                 Expanded(
                   child: Text(
                     k,
-                    style: TextStyle(fontSize: 12.5, color: context.tokens.muted),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: context.tokens.muted,
+                    ),
                   ),
                 ),
                 Text(v, style: const TextStyle(fontSize: 12.5)),
@@ -406,7 +444,11 @@ class _Info extends StatelessWidget {
                     '${l.sensor_details_flags}: 0x${s.hrFlags.toRadixString(16).padLeft(2, '0')} = ${hrFlagsText(s.hrFlags)}',
                   'Battery: ${s.batteryRead.isEmpty ? '…' : s.batteryRead}',
                 ].join('\n'),
-                style: TextStyle(fontSize: 11.5, color: muted, fontFamily: 'monospace'),
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: muted,
+                  fontFamily: 'monospace',
+                ),
               ),
             ],
           ),
@@ -419,7 +461,12 @@ class _Info extends StatelessWidget {
 /// The flags of a heart rate packet in words, for the details.
 String hrFlagsText(int f) => [
   if (f & 0x01 != 0) '16-bit' else '8-bit',
-  if (f & 0x04 == 0) 'no contact info' else if (f & 0x02 != 0) 'contact' else 'no contact',
+  if (f & 0x04 == 0)
+    'no contact info'
+  else if (f & 0x02 != 0)
+    'contact'
+  else
+    'no contact',
   if (f & 0x08 != 0) 'energy',
   if (f & 0x10 != 0) 'RR',
 ].join(', ');
