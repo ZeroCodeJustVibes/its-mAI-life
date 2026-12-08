@@ -97,7 +97,10 @@ class _WearablesPageState extends State<WearablesPage> {
   bool get _recording => context.read<WorkoutRecorder>().isRecording;
 
   Future<void> _refresh() async {
-    await WearableSync.refresh(context.read<HabitsController>());
+    await WearableSync.refresh(
+      context.read<HabitsController>(),
+      workouts: context.read<WorkoutsController>(),
+    );
     if (mounted) setState(() {});
   }
 

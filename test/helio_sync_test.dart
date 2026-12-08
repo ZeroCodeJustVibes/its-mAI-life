@@ -1,0 +1,142 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/special/data/sport.dart';
+import 'package:its_mai_life/features/trackers/data/measurements.dart';
+import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
+import 'package:its_mai_life/features/wearables/data/hr_minutes.dart';
+import 'package:its_mai_life/features/wearables/state/helio.dart';
+import 'package:its_mai_life/features/wearables/state/helio_sync.dart';
+import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
+import 'package:its_mai_life/services/backup_archive.dart';
+import 'package:its_mai_life/services/health_sync.dart';
+
+import 'support/app_harness.dart';
+
+void main() {
+  useEmptyStore();
+
+  test('addresses and keys are read in the usual spellings', () {
+    expect(Helio.normalizeAddress('aa:bb:cc:dd:ee:ff'), 'AA:BB:CC:DD:EE:FF');
+    expect(Helio.normalizeAddress('AABBCCDDEEFF'), 'AA:BB:CC:DD:EE:FF');
+    expect(Helio.normalizeAddress('AA:BB:CC'), isNull);
+    expect(Helio.normalizeKey('0x0123456789ABCDEF0123456789abcdef'), '0123456789abcdef0123456789abcdef');
+    expect(Helio.normalizeKey('01 23 45 67 89 ab cd ef 01 23 45 67 89 ab cd ef'), '0123456789abcdef0123456789abcdef');
+    expect(Helio.normalizeKey('0123'), isNull);
+    expect(Helio.normalizeKey('zz23456789abcdef0123456789abcdef'), isNull);
+  });
+
+  test('the key stays out of backups', () async {
+    await Helio.pair('AA:BB:CC:DD:EE:FF', '0123456789abcdef0123456789abcdef');
+    expect(Helio.paired, isTrue);
+    expect(backupSettingKeys, isNot(contains(Helio.storeKey)));
+    await Helio.forget();
+    expect(Helio.paired, isFalse);
+  });
+
+  test("Zepp's sport types map to the app's sports", () {
+    expect(HelioSync.sportOf(1), Sport.running);
+    expect(HelioSync.sportOf(2), Sport.running);
+    expect(HelioSync.sportOf(4), Sport.cycling);
+    expect(HelioSync.sportOf(52), Sport.strength);
+    expect(HelioSync.sportOf(999), Sport.other);
+  });
+
+  test("a strap's history lands in the day streams", () async {
+    final day = AppClock.today().addDays(-1);
+    int sec(DateTime t) => t.millisecondsSinceEpoch ~/ 1000;
+    int ms(DateTime t) => t.millisecondsSinceEpoch;
+    final nine = day.add(const Duration(hours: 9));
+    final bed = day.subtract(const Duration(hours: 1)); // 23:00 the evening before
+    final wake = day.add(const Duration(hours: 7));
+    final data = <String, Object?>{
+      'minutes': [
+        for (var i = 0; i < 10; i++) [sec(nine.add(Duration(minutes: i))), 100, 60 + i, 1, 20],
+      ],
+      'hrMinutes': [
+        [sec(nine) ~/ 60, 70, 65, 75],
+      ],
+      'sleep': [
+        {
+          'main': true,
+          'start': ms(bed),
+          'end': ms(wake),
+          'score': 81,
+          'stages': [
+            [ms(bed), ms(bed.add(const Duration(hours: 3))), 4],
+            [ms(bed.add(const Duration(hours: 3))), ms(bed.add(const Duration(hours: 5))), 5],
+            [ms(bed.add(const Duration(hours: 5))), ms(wake), 6],
+          ],
+          'naps': <Object>[],
+        },
+      ],
+      'spo2': [
+        [sec(bed.add(const Duration(hours: 2))), 96, 2],
+        [sec(bed.add(const Duration(hours: 4))), 94, 2],
+      ],
+      'breath': [
+        [sec(bed.add(const Duration(hours: 2))), 14],
+      ],
+      'hrv': [
+        [sec(bed.add(const Duration(hours: 4))), 48.0],
+      ],
+      'resting': [
+        [sec(day.add(const Duration(hours: 8))), 52],
+      ],
+      'stress': [
+        [sec(nine), 30, 1],
+        [sec(nine.add(const Duration(hours: 1))), 50, 1],
+      ],
+      'pai': [
+        [sec(day.add(const Duration(hours: 12))), 12.5, 80.0, 52, 190],
+      ],
+      'temp': [
+        [sec(bed.add(const Duration(hours: 2))), 34.0],
+        [sec(bed.add(const Duration(hours: 3))), 35.0],
+      ],
+      'effects': [
+        {'t': sec(nine), 'vo2max': 47.0},
+      ],
+      'readiness': [
+        {'day': sec(day), 'score': 72, 'hrv': 70, 'resting': 75},
+      ],
+      'workouts': <Object>[],
+      'battery': 64,
+      'failed': 0,
+    };
+    final r = await HelioSync.store(data);
+    expect(r.minutes, 10);
+    expect(r.nights, 1);
+    expect(r.battery, 64);
+
+    await HrMinutes.load(day);
+    final own = HrMinutes.own(day);
+    expect(own.length, 10);
+    // The per-second readings win over the minute sample.
+    expect(own.first.avg, 70);
+    expect(own.first.low, 65);
+    expect(stepDays.on(day), 1000);
+
+    final night = SleepNights.on(day)!;
+    expect(night.start, bed);
+    expect(night.end, wake);
+    final vitals = vitalsNights.on(day)!;
+    expect(vitals.spo2, 95);
+    expect(vitals.spo2Min, 94);
+    expect(vitals.breathing, 14);
+
+    final heart = HeartDays.on(day)!;
+    expect(heart.hrv, 48);
+    expect(heart.resting, 52);
+
+    final strap = strapDays.on(day)!;
+    expect(strap.stress, 40);
+    expect(strap.stressMax, 50);
+    expect(strap.pai, 12.5);
+    expect(strap.paiTotal, 80);
+    expect(strap.readiness, 72);
+    expect(strap.sleepScore, 81);
+    expect(strap.skin, 34.5);
+
+    expect(Measurements.latest(MeasureType.vo2max)!.value, 47);
+  });
+}

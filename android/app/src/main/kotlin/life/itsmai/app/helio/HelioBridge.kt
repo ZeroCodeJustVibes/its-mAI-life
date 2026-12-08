@@ -1,0 +1,106 @@
+// its mAI life: the Helio Strap, driven from Dart.
+// SPDX-License-Identifier: GPL-3.0-only
+package life.itsmai.app.helio
+
+import android.app.Activity
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+object HelioBridge {
+    const val CHANNEL = "itsmai/helio"
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val main = Handler(Looper.getMainLooper())
+
+    fun attach(activity: Activity, channel: MethodChannel) {
+        val context = activity.applicationContext
+        channel.setMethodCallHandler { call, result ->
+            val address = call.argument<String>("address")
+            val key = call.argument<String>("key")
+            when (call.method) {
+                "state" -> result.success(HelioStrap.state())
+                "log" -> result.success(HelioStrap.logText())
+                "commit" -> {
+                    HelioStrap.commit()
+                    result.success(true)
+                }
+                "forget" -> {
+                    if (address != null) HelioStrap.forget(context, address)
+                    run(result) { HelioStrap.disconnect(); true }
+                }
+                "disconnect" -> run(result) { HelioStrap.disconnect(); true }
+                "signIn" -> signIn(activity, call, result)
+                else -> {
+                    if (address == null || key == null) return@setMethodCallHandler result.error("args", "address and key", null)
+                    run(result) { strapCall(context, call, address, key) }
+                }
+            }
+        }
+    }
+
+    private suspend fun strapCall(context: android.content.Context, call: MethodCall, address: String, key: String): Any? =
+        when (call.method) {
+            "connect" -> HelioStrap.connect(context, address, key)
+            "sync" -> HelioStrap.sync(context, address, key)
+            "find" -> HelioStrap.find(context, address, key, call.argument<Boolean>("on") != false)
+            "restart" -> HelioStrap.restart(context, address, key)
+            "health" -> HelioStrap.healthSettings(context, address, key)
+            "setHealth" -> HelioStrap.setHealth(
+                context, address, key, call.argument<Int>("setting") ?: 0, call.argument<Int>("value") ?: 0,
+            )
+            "profile" -> HelioStrap.setProfile(
+                context, address, key, call.argument<Int>("birthYear"), call.argument<String>("gender"),
+                call.argument<Int>("heightCm"), call.argument<Double>("weightKg"),
+            )
+            "steps" -> HelioStrap.steps(context, address, key)
+            "alarms" -> HelioStrap.alarms(context, address, key)
+            "saveAlarm" -> HelioStrap.saveAlarm(
+                context, address, key, call.argument<Map<*, *>>("alarm") ?: emptyMap<String, Any>(), call.argument<Boolean>("isNew") == true,
+            )
+            "deleteAlarm" -> HelioStrap.deleteAlarm(context, address, key, call.argument<Int>("index") ?: 0)
+            "live" -> {
+                HelioStrap.live(context, address, key, call.argument<Boolean>("on") == true)
+                true
+            }
+            else -> throw NotImplementedError(call.method)
+        }
+
+    private fun run(result: MethodChannel.Result, work: suspend () -> Any?) {
+        scope.launch {
+            val out = runCatching { work() }
+            main.post {
+                out.fold(
+                    onSuccess = { result.success(it) },
+                    onFailure = {
+                        if (it is NotImplementedError) result.notImplemented()
+                        else result.error("helio", it.message ?: it.toString(), null)
+                    },
+                )
+            }
+        }
+    }
+
+    private fun signIn(activity: Activity, call: MethodCall, result: MethodChannel.Result) {
+        ZeppSignInActivity.signInResult?.invoke(null)
+        ZeppSignInActivity.signInResult = { out -> main.post { result.success(out) } }
+        val intent = Intent(activity, ZeppSignInActivity::class.java)
+        for (k in listOf(
+            ZeppSignInActivity.EXTRA_TITLE, ZeppSignInActivity.EXTRA_NOTE, ZeppSignInActivity.EXTRA_CLOSE,
+            ZeppSignInActivity.EXTRA_FETCHING, ZeppSignInActivity.EXTRA_THIRD_PARTY,
+        )) {
+            call.argument<String>(k)?.let { intent.putExtra(k, it) }
+        }
+        try {
+            activity.startActivity(intent)
+        } catch (e: Exception) {
+            ZeppSignInActivity.signInResult = null
+            result.success(mapOf("error" to (e.message ?: "failed")))
+        }
+    }
+}

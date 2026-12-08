@@ -95,6 +95,8 @@ class WorkoutsController extends ChangeNotifier {
   /// kept before.
   Future<WorkoutSeries?> loadSeries(Workout w) async {
     final kept = await WorkoutSeriesStore.load(w.id);
+    // The Helio Strap's own workouts keep the strap's heart rate.
+    if (w.id.startsWith('helio-') && kept != null) return kept;
     final raw = await HealthConnect.workoutSeries(w.start, w.end);
     if (raw == null) return kept;
     var fresh = WorkoutSeries.fromHealth(raw, w.start, w.end);

@@ -34,6 +34,13 @@ it still compiles, but desktop builds are not shipped for now.
 - **Workouts**: record with the phone (GPS distance and elevation, steps,
   run as a foreground service so it survives the screen turning off) or
   enter one afterwards. Metrics follow the sport, so a bike ride has no steps.
+- **Amazfit Helio Strap**: paired directly, without the Zepp app, using the
+  strap's key (read once from your Zepp account, or entered by hand). The app
+  syncs heart rate, steps, sleep with stages, HRV, resting heart rate, blood
+  oxygen, breathing, skin temperature, stress, PAI, readiness, VO2max and the
+  strap's workouts. It also shows live heart rate (which phone workouts record),
+  finds and restarts the strap, and sets its measuring, alerts, alarms and your
+  profile. The key stays on the device and is never put in a backup.
 - **Motivation**: points, levels, achievements, a discipline score, a story
   journey and rewards you set yourself. It can be turned off.
 - **Sync**: a shared folder (as in Streak) or WebDAV, both opt-in. The WebDAV
@@ -42,7 +49,8 @@ it still compiles, but desktop builds are not shipped for now.
 
 ### Permissions
 
-INTERNET is only used for WebDAV sync. Calendar, task, location, activity
+INTERNET is only used for WebDAV sync, map tiles, and the one-time Zepp
+sign-in that reads the Helio Strap's key. Calendar, task, location, activity
 recognition and Health Connect permissions are asked for when you turn the
 matching feature on, and never before.
 
@@ -96,6 +104,15 @@ FrequeNCy144: streak badges and real-life rewards, earned rest days, minimum
 viable goals, habit stacking, a discipline score, monthly reviews and WebDAV
 sync. **No code from Frequent Habits is used.** These features were written
 from scratch for this project. Thank you for the ideas!
+
+### unstrap by sayed0am (code, MIT)
+
+The Helio Strap support uses the protocol module of
+[unstrap](https://github.com/sayed0am/unstrap) by sayed0am, MIT license
+(`android/app/src/main/kotlin/org/openstrap/`, with its license next to it).
+The connector, history sync and Zepp sign-in in
+`android/app/src/main/kotlin/life/itsmai/app/helio/` are adapted from unstrap's
+app. Thank you for the protocol work!
 
 ### Third-party assets
 

@@ -17,6 +17,7 @@ import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/pages/workout_form_page.dart';
 import 'package:its_mai_life/features/special/state/hr_sensor.dart';
+import 'package:its_mai_life/features/wearables/state/helio.dart';
 import 'package:its_mai_life/features/special/state/workout_recorder.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/special/widgets/sensor_widgets.dart';
@@ -160,6 +161,8 @@ Future<void> startWorkout(BuildContext context, Sport sport) async {
   final sensor = prefs.hasSensor && await HrSensor.permissions()
       ? prefs.sensorAddress
       : null;
+  // Without another strap, the Helio Strap's live heart rate records along.
+  final helio = sensor == null && Helio.paired && await HrSensor.permissions();
   await recorder.start(
     sport,
     title: title,
@@ -167,6 +170,7 @@ Future<void> startWorkout(BuildContext context, Sport sport) async {
     steps: steps,
     keepScreenOn: prefs.keepScreenOn,
     sensor: sensor,
+    helio: helio ? (address: Helio.address, key: Helio.key) : null,
   );
   await workouts.setPrefs(prefs.copyWith(lastSport: sport));
 }

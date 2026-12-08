@@ -3,13 +3,17 @@
 // steps, sleep, vitals and body readings.
 // SPDX-License-Identifier: GPL-3.0-only
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/special/state/hr_sensor.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/wearables/data/hr_minutes.dart';
+import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/wearables/state/band_sync.dart';
+import 'package:its_mai_life/features/wearables/state/helio.dart';
+import 'package:its_mai_life/features/wearables/state/helio_sync.dart';
 import 'package:its_mai_life/services/health_connect.dart';
 import 'package:its_mai_life/services/health_steps.dart';
 import 'package:its_mai_life/services/health_sync.dart';
@@ -59,7 +63,11 @@ class WearableSync {
   }
 
   /// Everything, for the last [days] days.
-  static Future<void> refresh(HabitsController habits, {int days = 7}) async {
+  static Future<void> refresh(
+    HabitsController habits, {
+    int days = 7,
+    WorkoutsController? workouts,
+  }) async {
     if (busy.value) return;
     busy.value = true;
     try {
@@ -73,6 +81,14 @@ class WearableSync {
       await HealthSync.sync(habits, days: days, everything: true);
       await _heartMinutes(days);
       await _steps(14);
+      // The Helio Strap last, so its own nights and steps stand.
+      if (Helio.paired && Helio.auto) {
+        try {
+          await HelioSync.sync(habits: habits, workouts: workouts);
+        } on PlatformException {
+          // Out of reach: the next refresh tries again.
+        }
+      }
     } finally {
       busy.value = false;
     }

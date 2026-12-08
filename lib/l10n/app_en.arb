@@ -4797,5 +4797,107 @@
   "tinfo_climb_b": "From the barometer if the phone has one, otherwise from GPS altitude, which is off by several metres. The altitude is smoothed, and a rise only counts once it is more than 2 m (barometer) or 5 m (GPS) above the last low, so noise adds nothing.",
   "tinfo_hr_t": "Heart rate",
   "tinfo_hr_b": "With a paired strap or band the heart rate is recorded live. Without one, the app takes what your watch or band wrote to Health Connect for the workout’s time once it has synced; pull down on the Workout tab to check again.",
-  "tinfo_note": "All numbers are estimates to guide your training, not a medical assessment."
+  "tinfo_note": "All numbers are estimates to guide your training, not a medical assessment.",
+  "helio_failed": "Strap: {message}",
+  "@helio_failed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "helio_zepp_title": "Sign in to Zepp",
+  "helio_zepp_note": "Sign in with the e-mail account your strap is bound to. The app only reads the strap’s key from your device list; your password stays on Zepp’s page.",
+  "helio_zepp_fetching": "Reading your devices…",
+  "helio_zepp_third_party": "Signing in with %s does not work inside the app. Use your e-mail and password, or read the key on a computer.",
+  "helio_zepp_sign_in": "Sign in with Zepp",
+  "helio_zepp_no_strap": "No Helio Strap found in this Zepp account.",
+  "helio_zepp_no_key": "Zepp has no key for this strap. Pair it in the Zepp app once, then try again.",
+  "helio_manual": "Enter the key",
+  "helio_manual_body": "The strap’s Bluetooth address and its 32-digit auth key from Zepp (as Gadgetbridge uses it).",
+  "helio_address": "Bluetooth address",
+  "helio_key": "Auth key",
+  "helio_key_guide": "How to get the key on a computer",
+  "helio_pair": "Pair",
+  "helio_bad_address": "That is not a Bluetooth address.",
+  "helio_bad_key": "The key must be 32 hex digits.",
+  "helio_synced": "Synced: {minutes} minutes of heart rate, {nights} nights, {workouts} workouts",
+  "@helio_synced": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "nights": {
+        "type": "int"
+      },
+      "workouts": {
+        "type": "int"
+      }
+    }
+  },
+  "helio_forget": "Forget strap",
+  "helio_forget_body": "The key is removed from this phone. Data already synced stays.",
+  "helio_profile": "Send my profile",
+  "helio_profile_sub": "Birth year, sex, height and weight, for the strap’s calories and zones",
+  "helio_profile_sent": "Profile sent to the strap",
+  "helio_profile_unsupported": "The strap did not take the profile (fill in your profile first).",
+  "helio_log": "Strap log",
+  "helio_copy": "Copy",
+  "helio_intro": "Use your Amazfit Helio Strap without the Zepp app: heart rate all day, sleep with stages, HRV, resting heart rate, blood oxygen, breathing, skin temperature, stress, PAI, readiness and workouts.",
+  "helio_intro_key": "The strap only talks to apps that know its key, which Zepp made when the strap was first paired. Sign in to Zepp once to read it, or enter it yourself. It stays on this phone and is not part of backups.",
+  "helio_credit": "Built on the open protocol work of unstrap by sayed0am (MIT).",
+  "helio_syncing": "Syncing {step}…",
+  "@helio_syncing": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "helio_idle": "Not connected, connects when needed",
+  "helio_never": "Not synced yet",
+  "helio_last_sync": "Synced {when}",
+  "@helio_last_sync": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "helio_sync": "Sync now",
+  "helio_find": "Find strap",
+  "helio_live": "Live heart rate",
+  "helio_live_sub": "Streams while this page is open",
+  "helio_health": "Measuring",
+  "helio_alarms": "Alarms",
+  "helio_alarm_add": "Add alarm",
+  "helio_alarm_once": "Once",
+  "helio_alarm_daily": "Every day",
+  "helio_restart": "Restart strap",
+  "helio_read": "Read",
+  "helio_off": "Off",
+  "helio_hr_interval": "Heart rate",
+  "helio_hr_continuous": "Continuous",
+  "helio_every_minutes": "Every {minutes} min",
+  "@helio_every_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "helio_activity_hr": "More often during activity",
+  "helio_high_hr": "High heart rate alert",
+  "helio_low_hr": "Low heart rate alert",
+  "helio_stress": "Stress all day",
+  "helio_spo2": "Blood oxygen while asleep",
+  "helio_low_spo2": "Low blood oxygen alert",
+  "helio_readiness": "Readiness",
+  "helio_sleep_score": "Sleep score",
+  "helio_stress_avg": "Stress",
+  "helio_skin": "Skin at night",
+  "src_helio_detail": "Reads the strap’s history: heart rate, sleep, HRV, SpO2, stress, workouts",
+  "src_helio_off": "Not paired",
+  "src_helio_open": "Open",
+  "src_helio_auto": "Sync with refresh"
 }

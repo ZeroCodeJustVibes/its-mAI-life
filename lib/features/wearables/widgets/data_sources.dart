@@ -14,6 +14,8 @@ import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/features/special/pages/sensor_page.dart';
 import 'package:its_mai_life/features/special/state/hr_sensor.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
+import 'package:its_mai_life/features/wearables/pages/helio_page.dart';
+import 'package:its_mai_life/features/wearables/state/helio.dart';
 import 'package:its_mai_life/features/wearables/state/band_sync.dart';
 import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
 import 'package:its_mai_life/services/health_connect.dart';
@@ -216,7 +218,7 @@ class _DataSourcesCardState extends State<DataSourcesCard> {
         : _access == HealthAccess.granted
         ? l.wear_hc_on
         : l.src_health_not_allowed;
-    final nothing = !(_monitoring && paired) && !(_health && _access == HealthAccess.granted);
+    final nothing = !(_monitoring && paired) && !(_health && _access == HealthAccess.granted) && !Helio.paired;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -265,6 +267,35 @@ class _DataSourcesCardState extends State<DataSourcesCard> {
                   ),
                 ],
               ),
+            ),
+            const SizedBox(height: 8),
+            ValueListenableBuilder(
+              valueListenable: Helio.revision,
+              builder: (context, _, _) {
+                final synced = Helio.lastSync;
+                return _Source(
+                  icon: LucideIcons.activity,
+                  color: const Color(0xFFFF9F0A),
+                  title: 'Helio Strap',
+                  status: !Helio.paired
+                      ? l.src_helio_off
+                      : [
+                          synced == null
+                              ? l.helio_never
+                              : l.helio_last_sync(TimeOfDay.fromDateTime(synced).format(context)),
+                          if (Helio.lastBattery case final b?) '$b %',
+                        ].join(' · '),
+                  on: Helio.paired && Helio.auto,
+                  onSwitch: Helio.paired ? Helio.setAuto : null,
+                  switchLabel: l.src_helio_auto,
+                  detail: l.src_helio_detail,
+                  action: TextButton.icon(
+                    onPressed: () => AppNavigator.push(const HelioPage()),
+                    icon: Icon(Helio.paired ? LucideIcons.settings2 : LucideIcons.link, size: 16),
+                    label: Text(Helio.paired ? l.src_device_manage : l.src_helio_open),
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 8),
             _Source(

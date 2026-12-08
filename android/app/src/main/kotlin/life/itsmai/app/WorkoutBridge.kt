@@ -31,6 +31,8 @@ object WorkoutBridge {
                         .putExtra(WorkoutService.EXTRA_GPS, call.argument<Boolean>("gps") == true)
                         .putExtra(WorkoutService.EXTRA_STEPS, call.argument<Boolean>("steps") == true)
                         .putExtra(WorkoutService.EXTRA_SENSOR, call.argument<String>("sensor"))
+                        .putExtra(WorkoutService.EXTRA_HELIO_ADDRESS, call.argument<String>("helioAddress"))
+                        .putExtra(WorkoutService.EXTRA_HELIO_KEY, call.argument<String>("helioKey"))
                     try {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                             activity.startForegroundService(intent)
@@ -78,7 +80,7 @@ object WorkoutBridge {
         "fix" to WorkoutService.fix,
         "gps" to WorkoutService.useGps,
         "points" to synchronized(WorkoutService.points) { WorkoutService.points.size },
-        "sensor" to if (HrSensor.address != null) HrSensor.state() else null,
+        "sensor" to if (HrSensor.address != null) HrSensor.state() else life.itsmai.app.helio.HelioStrap.recordingSensor(),
     )
 
     private fun permissions(activity: Activity, gps: Boolean, steps: Boolean, result: MethodChannel.Result) {

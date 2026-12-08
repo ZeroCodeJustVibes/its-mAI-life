@@ -286,6 +286,12 @@
             </intent-filter>
         </activity>
 
+        <!-- its mAI life: Zepp sign-in for the Helio Strap's key. -->
+        <activity
+            android:name=".helio.ZeppSignInActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
         <activity
             android:name=".LinkActivity"
             android:exported="true"

@@ -173,6 +173,7 @@ class WorkoutRecorder extends ChangeNotifier {
     required bool steps,
     bool keepScreenOn = false,
     String? sensor,
+    ({String address, String key})? helio,
   }) async {
     if (isRecording) return;
     _sport = sport;
@@ -189,6 +190,8 @@ class WorkoutRecorder extends ChangeNotifier {
           'gps': gps && sport.gps,
           'steps': steps && sport.has(SportMetric.steps),
           'sensor': ?sensor,
+          'helioAddress': ?helio?.address,
+          'helioKey': ?helio?.key,
         });
         if (ok != true) _native = false;
       } on MissingPluginException {

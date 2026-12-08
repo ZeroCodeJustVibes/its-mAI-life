@@ -41,6 +41,9 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
         useSteps = intent?.getBooleanExtra(EXTRA_STEPS, false) == true
         val sensor = intent?.getStringExtra(EXTRA_SENSOR)
         useSensor = sensor != null && HrSensor.allowed(this)
+        val helioAddress = intent?.getStringExtra(EXTRA_HELIO_ADDRESS)
+        val helioKey = intent?.getStringExtra(EXTRA_HELIO_KEY)
+        val useHelio = !useSensor && helioAddress != null && helioKey != null && HrSensor.allowed(this)
         ensureChannel()
         val open = packageManager.getLaunchIntentForPackage(packageName)?.let {
             PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -58,7 +61,7 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 var type = if (useGps) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
                 else ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-                if (useSensor) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+                if (useSensor || useHelio) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
                 startForeground(NOTIFICATION_ID, notification, type)
             } else if (useGps && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
@@ -73,6 +76,10 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
         if (useSensor && sensor != null) {
             if (!HrSensor.Recording.active) HrSensor.Recording.start(startedAt)
             HrSensor.connect(applicationContext, sensor)
+        }
+        if (useHelio) {
+            if (!HrSensor.Recording.active) HrSensor.Recording.start(startedAt)
+            life.itsmai.app.helio.HelioStrap.startRecording(applicationContext, helioAddress!!, helioKey!!)
         }
         return START_STICKY
     }
@@ -111,6 +118,7 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
     }
 
     private fun finish() {
+        life.itsmai.app.helio.HelioStrap.stopRecording()
         HrSensor.Recording.stop()
         HrSensor.release()
         try {
@@ -255,6 +263,8 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
         const val EXTRA_GPS = "gps"
         const val EXTRA_STEPS = "steps"
         const val EXTRA_SENSOR = "sensor"
+        const val EXTRA_HELIO_ADDRESS = "helioAddress"
+        const val EXTRA_HELIO_KEY = "helioKey"
 
         @Volatile var running = false
         @Volatile var startedAt = 0L

@@ -37,6 +37,9 @@ class MainActivity : FlutterFragmentActivity() {
         DavBridge.attach(this, MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DavBridge.CHANNEL))
         LifeBridge.attach(this, MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LifeBridge.CHANNEL))
         SoundBridge.attach(applicationContext, MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SoundBridge.CHANNEL))
+        life.itsmai.app.helio.HelioBridge.attach(
+            this, MethodChannel(flutterEngine.dartExecutor.binaryMessenger, life.itsmai.app.helio.HelioBridge.CHANNEL),
+        )
         live = this
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName).apply {
             setMethodCallHandler { call, result ->
