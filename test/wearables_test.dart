@@ -116,6 +116,13 @@ void main() {
     await pumpScreen(tester, const WearablesPage());
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Wearables'), findsWidgets);
+    // The data sources card comes first; the day's heart rate is below it.
+    await tester.scrollUntilVisible(
+      find.byTooltip('Previous day'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump();
     expect(find.text('Heart rate through the day'), findsOneWidget);
     expect(find.textContaining('300 minutes measured'), findsOneWidget);
     await tester.tap(find.byTooltip('Previous day'));
