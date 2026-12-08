@@ -107,6 +107,69 @@ void main() {
     expect(maxHrFor(null, [run('a', start, 30).copyWith(maxHr: 176)]), 176);
   });
 
+  group('phone track', () {
+    // A 5.2 km run, one fix a second: 5:00/km, a 2 minute stop at 2.05 km,
+    // then 4:30/km. Barometer altitude climbs 30 m with ±1.5 m noise.
+    List<double> track() {
+      final out = <double>[];
+      var m = 0.0;
+      for (var t = 0; t <= 1590; t++) {
+        final speed = t < 615 ? 1000 / 300 : t < 735 ? 0.0 : 1000 / 270;
+        if (t > 0) m += speed;
+        if (m > 5200) m = 5200;
+        out.addAll([t.toDouble(), 50 + m / 1e5, 8 + m / 1e5, 100 + (t % 7) * 3.0, m, 5]);
+      }
+      return out;
+    }
+
+    List<double> baro() => [
+      for (var t = 0; t <= 1590; t += 2) ...[
+        t.toDouble(),
+        200 + 30 * t / 1590 + ((t ~/ 2).isEven ? 1.5 : -1.5),
+      ],
+    ];
+
+    test('splits, best pace and climb come from the native track', () {
+      final r = phoneCourse(track: track(), baro: baro());
+      final splits = r.course.splits();
+      // Every kilometre is there, and the rest at the end.
+      expect(splits.map((s) => s.index), [1, 2, 3, 4, 5, 6]);
+      expect(splits[0].seconds, closeTo(300, 2));
+      expect(splits[1].seconds, closeTo(300, 2));
+      // The stop falls into the third kilometre.
+      expect(splits[2].seconds, closeTo(15 + 120 + 256.5, 3));
+      expect(splits[3].seconds, closeTo(270, 2));
+      // Best pace is the fastest kilometre and beats the average.
+      final best = r.course.bestPace!;
+      expect(best, closeTo(4.5, 0.05));
+      final avg = 1590 / 60 / 5.2;
+      expect(best, lessThan(avg));
+      // The barometer's noise adds nothing: about the 30 m it rose.
+      expect(r.climb!, inInclusiveRange(25, 34));
+      expect(r.course.altitude, isNotEmpty);
+      expect(r.track.points.length, 1591);
+      expect(r.track.toGpx(start), contains('<trkpt lat="50.000000"'));
+    });
+
+    test('without a barometer GPS altitude noise stays small', () {
+      final r = phoneCourse(track: track());
+      // GPS altitude only wobbles between 100 and 118 m: no real climb.
+      expect(r.climb ?? 0, lessThan(20));
+    });
+
+    test('a thinned track keeps both ends', () {
+      final t = GpsTrack([for (var i = 0; i < 10000; i++) (i.toDouble(), 50.0, 8.0 + i / 1e5)]);
+      final thin = t.thinned(3000);
+      expect(thin.points.length, 3000);
+      expect(thin.points.first, t.points.first);
+      expect(thin.points.last, t.points.last);
+      final back = GpsTrack.fromMap({
+        for (final e in thin.toMap().entries) e.key: [for (final v in e.value) v.toDouble()],
+      });
+      expect(back.points.length, 3000);
+    });
+  });
+
   group('plan', () {
     // A Wednesday.
     final today = DateTime(2026, 12, 9);
@@ -174,6 +237,35 @@ void main() {
       );
       expect(spike.load.status, LoadStatus.veryHigh);
       expect(spike.today.intensity, isIn([Intensity.rest, Intensity.easy]));
+    });
+
+    test('a fresh start learns for two weeks, then compares fairly', () {
+      // Four sessions in the last 10 days, all the training there is.
+      final w = [
+        for (final i in [1, 3, 6, 9]) run('f$i', today.addDays(-i).add(const Duration(hours: 7)), 45),
+      ];
+      final loads = {for (final x in w) x.id: 80.0};
+      final p = plan(w, loads: loads);
+      expect(p.load.days, 10);
+      expect(p.load.status, LoadStatus.building);
+      expect(p.load.daysToBaseline, 4);
+      expect(p.load.ratio, isNull);
+      expect(p.load.daily.take(18).every((v) => v == null), isTrue);
+      // The weekly mean is over the 10 days, not 28.
+      expect(p.load.chronic, closeTo(320 / 10 * 7, 0.01));
+      // An explicit start day 20 days back: the same steady load is fine.
+      final steady = [
+        for (var i = 1; i <= 20; i += 3) run('s$i', today.addDays(-i).add(const Duration(hours: 7)), 45),
+      ];
+      final q = WorkoutPlan.of(
+        today: today,
+        workouts: steady,
+        loads: {for (final x in steady) x.id: 80.0},
+        goal: 3,
+        since: today.addDays(-20),
+      );
+      expect(q.load.days, 21);
+      expect(q.load.status, LoadStatus.optimal);
     });
   });
 

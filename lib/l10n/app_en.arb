@@ -4408,7 +4408,7 @@
   "recovery_avg_7": "Ø 7 days",
   "recovery_high_days": "Days well recovered",
   "recovery_chart": "Recovery per day",
-  "recovery_explain": "Sleep quality counts 40 %, HRV 35 % and resting heart rate 25 %, each compared with your own last 30 days. Alcohol the evening before lowers the score. Not a medical assessment.",
+  "recovery_explain": "Sleep quality counts 40 %, HRV 35 % and resting heart rate 25 %, each compared with your own last 30 days. Alcohol the evening before and hard training on the days before lower the score. Not a medical assessment.",
   "drink_today_caffeine": "{mg} mg caffeine today",
   "@drink_today_caffeine": {
     "placeholders": {
@@ -4742,5 +4742,60 @@
   },
   "sensor_feat_band_log": "Heart rate log (every 5 minutes, kept on the band)",
   "sensor_feat_band_steps": "Steps and distance",
-  "sensor_why_rr_band": "Not read from this band yet."
+  "sensor_why_rr_band": "Not read from this band yet.",
+  "load_building": "Learning",
+  "load_building_sub": "The ratio compares this week with the weeks before, so it needs two weeks from the start day: {days} more days. Until then the plan does not judge your load.",
+  "@load_building_sub": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "load_since": "Counting since {date}",
+  "@load_since": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "workout_set_load_since": "Training stats from",
+  "workout_set_load_since_sub": "Training load and plan count from this day. Pick a fresh start after a long break; older workouts stay in the list.",
+  "workout_set_load_since_auto": "From the first workout",
+  "workout_set_load_since_pick": "Pick a day",
+  "workout_set_load_since_today": "Fresh start today",
+  "wd_map": "Route",
+  "wd_map_open": "Open in map app",
+  "wd_map_gpx": "Share GPX",
+  "wd_altitude_chart": "Altitude",
+  "sensor_hr_hc": "Heart rate from Health Connect",
+  "recovery_training": "Hard training the day before: −{points}",
+  "@recovery_training": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "tinfo_title": "How it is calculated",
+  "tinfo_load_t": "Training load of a workout",
+  "tinfo_load_b": "Minutes in each heart rate zone times the zone number (1–5), added up (Edwards’ TRIMP). Stretches without heart rate count at the workout’s mean zone. Without a heart rate course the average heart rate’s zone is used, without any heart rate an intensity for the sport. Under 70 is light, under 140 moderate, under 220 hard, above that very hard.",
+  "tinfo_zones_t": "Heart rate zones",
+  "tinfo_zones_b": "Zone 1 below 60 %, zone 2 60–70 %, zone 3 70–80 %, zone 4 80–90 %, zone 5 above 90 % of your maximum heart rate. The maximum is 220 minus your age from the profile, otherwise the highest heart rate seen in a workout (at least 160), otherwise 190.",
+  "tinfo_ratio_t": "Last 7 days, weekly mean and ratio",
+  "tinfo_ratio_b": "“Last 7 days” adds up the load of the last week. “Ø week” is the mean weekly load of the last 4 weeks. The ratio divides the two: under 0.8 you are easing off, 0.8–1.3 is productive, 1.3–1.5 building, above 1.5 too much too fast (acute:chronic workload ratio).",
+  "tinfo_start_t": "Start day",
+  "tinfo_start_b": "Load and plan count from the start day in the workout settings, otherwise from your first workout. The weekly mean uses the days since then (at least one week), so a fresh start is not compared with empty weeks. The ratio needs 14 days; until then the card shows “Learning”.",
+  "tinfo_recovery_t": "Recovery",
+  "tinfo_recovery_b": "Sleep quality counts 40 %, HRV 35 % and resting heart rate 25 %, each against your own last 30 days (it needs 5 days to learn them). Alcohol the evening before costs 5 points per drink, up to 15. Training counts too: the load of yesterday plus half of the day before; above 70 every 10 cost a point, up to 15. 70 and more is well recovered, under 40 low.",
+  "tinfo_plan_t": "Today’s suggestion and the week",
+  "tinfo_plan_b": "The suggestion weighs, in this order: a workout already done today, low recovery, a load ratio far too high, a hard day yesterday (load 140+), the weekly goal reached, high recovery, how far behind the week is, and days since the last workout. The sessions still needed this week are spread over the days left, with one hard day if there was none yet. Minutes follow how long your most frequent sport usually takes.",
+  "tinfo_pace_t": "Pace and splits",
+  "tinfo_pace_b": "Average pace is the whole time divided by the distance, stops included. Best pace is your fastest kilometre anywhere in the run (400 m on runs under 1.5 km), so it is never slower than the average. Splits are the time for each kilometre from the GPS track, which the phone records once a second, also with the screen off.",
+  "tinfo_climb_t": "Climb",
+  "tinfo_climb_b": "From the barometer if the phone has one, otherwise from GPS altitude, which is off by several metres. The altitude is smoothed, and a rise only counts once it is more than 2 m (barometer) or 5 m (GPS) above the last low, so noise adds nothing.",
+  "tinfo_hr_t": "Heart rate",
+  "tinfo_hr_b": "With a paired strap or band the heart rate is recorded live. Without one, the app takes what your watch or band wrote to Health Connect for the workout’s time once it has synced; pull down on the Workout tab to check again.",
+  "tinfo_note": "All numbers are estimates to guide your training, not a medical assessment."
 }

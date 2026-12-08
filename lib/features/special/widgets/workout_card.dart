@@ -365,6 +365,9 @@ Future<void> importWorkouts(BuildContext context) async {
     await HealthConnect.request([HealthKind.exercise]);
   }
   final count = await workouts.importFromHealth(habits);
+  if (await HealthConnect.access([HealthKind.heart]) == HealthAccess.granted) {
+    await workouts.fillHeartRate();
+  }
   if (count > 0) {
     messenger?.showSnackBar(SnackBar(content: Text(text(count))));
   }

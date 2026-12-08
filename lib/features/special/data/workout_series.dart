@@ -59,7 +59,11 @@ class WorkoutSeries {
     this.steps = const [],
     this.elevation = const [],
     this.rr = const [],
+    this.altitude = const [],
   });
+
+  /// Height above sea level, m (barometer or GPS, smoothed).
+  final List<Pt> altitude;
 
   /// Time between heart beats, ms, from a chest or arm strap.
   final List<Pt> rr;
@@ -101,6 +105,7 @@ class WorkoutSeries {
     'steps',
     'elevation',
     'rr',
+    'altitude',
   ];
 
   List<List<Pt>> get _all => [
@@ -114,6 +119,7 @@ class WorkoutSeries {
     steps,
     elevation,
     rr,
+    altitude,
   ];
 
   bool get isEmpty => _all.every((l) => l.isEmpty);
@@ -129,6 +135,7 @@ class WorkoutSeries {
     steps: l[7],
     elevation: l[8],
     rr: l[9],
+    altitude: l[10],
   );
 
   /// Kinds missing here are taken from [other].
@@ -211,6 +218,40 @@ class WorkoutSeries {
       if (p.v > 1000 / 60 / 30) Pt(p.t, 1000 / 60 / p.v),
   ];
 
+  /// The fastest stretch of [meters], in seconds, from the distance over
+  /// time. Null when the workout was shorter.
+  double? bestEffort(double meters) {
+    if (distance.length < 2 || distance.last.v - distance.first.v < meters) {
+      return null;
+    }
+    double? best;
+    var j = 0;
+    for (var i = 1; i < distance.length; i++) {
+      final end = distance[i];
+      final from = end.v - meters;
+      if (from < distance.first.v) continue;
+      while (j + 1 < i && distance[j + 1].v <= from) {
+        j++;
+      }
+      final a = distance[j];
+      final b = distance[j + 1];
+      // When the stretch started, between two points.
+      final t = b.v > a.v ? a.t + (b.t - a.t) * (from - a.v) / (b.v - a.v) : b.t;
+      final dt = end.t - t;
+      if (dt > 0 && (best == null || dt < best)) best = dt;
+    }
+    return best;
+  }
+
+  /// Minutes per km of the fastest kilometre (400 m on shorter runs).
+  /// Never slower than the average, which counts stops too.
+  double? get bestPace {
+    final total = totalMeters ?? 0;
+    final stretch = total >= 1500 ? 1000.0 : 400.0;
+    final s = bestEffort(stretch);
+    return s == null ? null : s / 60 / (stretch / 1000);
+  }
+
   /// Steps per minute: measured, or from the steps over a minute.
   List<Pt> get cadenceCourse {
     if (cadence.isNotEmpty) return cadence;
@@ -292,6 +333,173 @@ class WorkoutSeries {
     }
     return out;
   }
+}
+
+/// Metres climbed so far from an altitude course: smoothed over [window]
+/// seconds, then counted with a dead band of [step] metres so noise up and
+/// down adds nothing.
+List<Pt> climbOf(List<Pt> altitude, {double step = 3, double window = 20}) {
+  if (altitude.length < 2) return const [];
+  final smooth = centered(altitude, window);
+  final out = <Pt>[Pt(smooth.first.t, 0)];
+  // Climbing until it drops [step] below the peak, then descending until
+  // it rises [step] above the low: wobbles inside the band add nothing.
+  var up = false;
+  var turn = smooth.first.v;
+  var sum = 0.0;
+  for (final p in smooth.skip(1)) {
+    if (up) {
+      if (p.v > turn) {
+        sum += p.v - turn;
+        turn = p.v;
+        out.add(Pt(p.t, sum));
+      } else if (p.v < turn - step) {
+        up = false;
+        turn = p.v;
+      }
+    } else if (p.v < turn) {
+      turn = p.v;
+    } else if (p.v >= turn + step) {
+      up = true;
+      sum += p.v - turn;
+      turn = p.v;
+      out.add(Pt(p.t, sum));
+    }
+  }
+  if (out.last.t < smooth.last.t) out.add(Pt(smooth.last.t, sum));
+  return out;
+}
+
+/// A mean over [window] seconds centred on each point.
+List<Pt> centered(List<Pt> list, double window) {
+  final out = <Pt>[];
+  var a = 0;
+  var b = 0;
+  var sum = 0.0;
+  for (var i = 0; i < list.length; i++) {
+    while (b < list.length && list[b].t <= list[i].t + window / 2) {
+      sum += list[b].v;
+      b++;
+    }
+    while (list[a].t < list[i].t - window / 2) {
+      sum -= list[a].v;
+      a++;
+    }
+    out.add(Pt(list[i].t, sum / (b - a)));
+  }
+  return out;
+}
+
+/// The route of a workout: positions by seconds since the start.
+class GpsTrack {
+  const GpsTrack(this.points);
+
+  /// (seconds, latitude, longitude).
+  final List<(double, double, double)> points;
+
+  bool get isEmpty => points.length < 2;
+
+  /// At most [max] points, evenly picked, first and last kept.
+  GpsTrack thinned([int max = 3000]) {
+    if (points.length <= max) return this;
+    final step = points.length / max;
+    return GpsTrack([
+      for (var i = 0; i < max - 1; i++) points[(i * step).floor()],
+      points.last,
+    ]);
+  }
+
+  Map<String, List<num>> toMap() => {
+    't': [for (final p in points) p.$1.roundToDouble()],
+    'lat': [for (final p in points) p.$2],
+    'lon': [for (final p in points) p.$3],
+  };
+
+  factory GpsTrack.fromMap(Map<String, List<double>> map) {
+    final t = map['t'] ?? const [];
+    final lat = map['lat'] ?? const [];
+    final lon = map['lon'] ?? const [];
+    final n = math.min(t.length, math.min(lat.length, lon.length));
+    return GpsTrack([for (var i = 0; i < n; i++) (t[i], lat[i], lon[i])]);
+  }
+
+  /// GPX 1.1 for map apps; [start] gives the times.
+  String toGpx(DateTime start, {String name = 'Workout'}) {
+    final b = StringBuffer()
+      ..writeln('<?xml version="1.0" encoding="UTF-8"?>')
+      ..writeln(
+        '<gpx version="1.1" creator="its mAI life" '
+        'xmlns="http://www.topografix.com/GPX/1/1">',
+      )
+      ..writeln('<trk><name>${_xml(name)}</name><trkseg>');
+    for (final (t, lat, lon) in points) {
+      final at = start.add(Duration(milliseconds: (t * 1000).round()));
+      b.writeln(
+        '<trkpt lat="${lat.toStringAsFixed(6)}" lon="${lon.toStringAsFixed(6)}">'
+        '<time>${at.toUtc().toIso8601String()}</time></trkpt>',
+      );
+    }
+    b.writeln('</trkseg></trk></gpx>');
+    return b.toString();
+  }
+
+  static String _xml(String s) => s
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;');
+}
+
+/// What the phone recorded natively: the GPS fixes (6 values each: seconds,
+/// latitude, longitude, altitude or NaN, metres so far, accuracy), the
+/// barometric altitude and the steps (pairs of seconds and value).
+({WorkoutSeries course, GpsTrack track, double? climb}) phoneCourse({
+  List<double> track = const [],
+  List<double> baro = const [],
+  List<double> steps = const [],
+}) {
+  const f = 6;
+  final distance = <Pt>[];
+  final gpsAlt = <Pt>[];
+  final route = <(double, double, double)>[];
+  for (var i = 0; i + f <= track.length; i += f) {
+    final t = track[i];
+    if (t < 0) continue;
+    route.add((t, track[i + 1], track[i + 2]));
+    distance.add(Pt(t, track[i + 4]));
+    if (!track[i + 3].isNaN) gpsAlt.add(Pt(t, track[i + 3]));
+  }
+  if (distance.isNotEmpty && distance.first.t > 0) {
+    distance.insert(0, const Pt(0, 0));
+  }
+  final baroAlt = [
+    for (var i = 0; i + 2 <= baro.length; i += 2)
+      if (baro[i] >= 0) Pt(baro[i], baro[i + 1]),
+  ];
+  final stepPts = [
+    for (var i = 0; i + 2 <= steps.length; i += 2)
+      if (steps[i] >= 0) Pt(steps[i], steps[i + 1]),
+  ];
+  // The barometer when there is one: GPS altitude is off by many metres.
+  final useBaro = baroAlt.length >= 10;
+  final alt = useBaro ? baroAlt : gpsAlt;
+  final climb = useBaro
+      ? climbOf(alt, step: 2, window: 10)
+      : climbOf(alt, step: 5, window: 30);
+  final moving = distance.isNotEmpty && distance.last.v > 0;
+  return (
+    course: WorkoutSeries(
+      distance: moving ? downsample(distance) : const [],
+      steps: stepPts.any((p) => p.v > 0) ? downsample(stepPts) : const [],
+      altitude: alt.length >= 2
+          ? downsample(centered(alt, useBaro ? 10 : 30))
+          : const [],
+      elevation: climb.isNotEmpty && climb.last.v > 0
+          ? downsample(climb)
+          : const [],
+    ),
+    track: GpsTrack(route),
+    climb: climb.isEmpty ? null : climb.last.v,
+  );
 }
 
 /// RMSSD of beat intervals in ms; beats outside 300–2000 ms or more than
@@ -534,6 +742,23 @@ class WorkoutSeriesStore {
   static Future<void> remove(String id) async {
     _held.remove(id);
     await HealthDb.deleteRaw(HealthDb.workoutKey(id));
+    await HealthDb.deleteRaw(trackKey(id));
+  }
+
+  static String trackKey(String id) => 'track|$id';
+
+  /// Keeps the route of [id].
+  static Future<void> saveTrack(String id, GpsTrack track) async {
+    if (track.isEmpty) return;
+    await HealthDb.putRaw(trackKey(id), SeriesCodec.encode(track.thinned().toMap()));
+  }
+
+  /// The route of [id], if GPS recorded one.
+  static Future<GpsTrack?> track(String id) async {
+    final bytes = await HealthDb.raw(trackKey(id));
+    if (bytes == null) return null;
+    final t = GpsTrack.fromMap(SeriesCodec.decode(bytes));
+    return t.isEmpty ? null : t;
   }
 }
 

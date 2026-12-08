@@ -199,7 +199,12 @@ class WorkoutPrefs {
     this.useSensor = true,
     this.sensorAddress = '',
     this.sensorName = '',
+    this.loadSince,
   });
+
+  /// The day the training load and the plan start counting from; null
+  /// for the day of the first workout.
+  final DateTime? loadSince;
 
   /// Record from the paired Bluetooth heart rate sensor.
   final bool useSensor;
@@ -228,6 +233,8 @@ class WorkoutPrefs {
     bool? useSensor,
     String? sensorAddress,
     String? sensorName,
+    DateTime? loadSince,
+    bool clearLoadSince = false,
   }) => WorkoutPrefs(
     autoImport: autoImport ?? this.autoImport,
     useGps: useGps ?? this.useGps,
@@ -238,6 +245,7 @@ class WorkoutPrefs {
     useSensor: useSensor ?? this.useSensor,
     sensorAddress: sensorAddress ?? this.sensorAddress,
     sensorName: sensorName ?? this.sensorName,
+    loadSince: clearLoadSince ? null : loadSince ?? this.loadSince,
   );
 
   Map<String, dynamic> toMap() => {
@@ -250,6 +258,8 @@ class WorkoutPrefs {
     'useSensor': useSensor,
     if (sensorAddress.isNotEmpty) 'sensorAddress': sensorAddress,
     if (sensorName.isNotEmpty) 'sensorName': sensorName,
+    if (loadSince != null)
+      'loadSince': loadSince!.toIso8601String().substring(0, 10),
   };
 
   factory WorkoutPrefs.fromMap(Map<dynamic, dynamic> map) => WorkoutPrefs(
@@ -265,6 +275,7 @@ class WorkoutPrefs {
     useSensor: map['useSensor'] as bool? ?? true,
     sensorAddress: '${map['sensorAddress'] ?? ''}',
     sensorName: '${map['sensorName'] ?? ''}',
+    loadSince: DateTime.tryParse('${map['loadSince'] ?? ''}'),
   );
 }
 

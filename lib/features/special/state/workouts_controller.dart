@@ -105,7 +105,38 @@ class WorkoutsController extends ChangeNotifier {
     }
     if (fresh.isEmpty) return kept;
     await WorkoutSeriesStore.save(w.id, fresh, live: _workouts);
+    // Recorded without a strap: the watch's or band's heart rate.
+    if (w.avgHr == null && fresh.hr.isNotEmpty) {
+      final hr = statsOf(fresh.hr);
+      _workouts = [
+        for (final x in _workouts)
+          x.id == w.id
+              ? x.copyWith(avgHr: hr.avg!.round(), maxHr: hr.max!.round())
+              : x,
+      ];
+      await _write();
+    }
     return fresh;
+  }
+
+  /// Heart rate for workouts recorded on the phone or typed in without a
+  /// strap: what a watch or band wrote to Health Connect for their time.
+  /// Returns how many got one.
+  Future<int> fillHeartRate({int days = _importDays}) async {
+    if (!HealthConnect.enabled) return 0;
+    final since = DateTime.now().subtract(Duration(days: days));
+    var n = 0;
+    for (final w in [..._workouts]) {
+      if (w.source == WorkoutSource.health ||
+          w.avgHr != null ||
+          w.start.isBefore(since) ||
+          w.end.isAfter(DateTime.now())) {
+        continue;
+      }
+      await loadSeries(w);
+      if (_workouts.any((x) => x.id == w.id && x.avgHr != null)) n++;
+    }
+    return n;
   }
 
   static DateTime _dayOf(Workout w) =>
@@ -207,7 +238,6 @@ class WorkoutsController extends ChangeNotifier {
   Future<void> _import(HabitsController habits, int days, bool force) async {
     _lastImported = 0;
     if (!force && !_prefs.autoImport) return;
-    if (!habits.habits.any(isWorkoutHabit)) return;
     if (await HealthConnect.access([HealthKind.exercise]) !=
         HealthAccess.granted) {
       return;

@@ -216,6 +216,19 @@ void main() {
         reason: 'no baseline yet');
   });
 
+  test('hard training on the days before lowers recovery', () {
+    final day = DateTime(2026, 12, 7);
+    final heart = {
+      for (var i = 0; i <= 10; i++) day.addDays(-i).dayKey: const HeartDay(resting: 60, hrv: 50),
+    };
+    Recovery r(Map<String, double> t) => Recovery.on(day, nights: {}, heart: heart, goals: goals, training: t)!;
+    expect(r({day.addDays(-1).dayKey: 50}).score, 50, reason: 'an easy session costs nothing');
+    final hard = r({day.addDays(-1).dayKey: 170, day.addDays(-2).dayKey: 60});
+    expect(hard.training, 200);
+    expect(hard.score, 50 - 13);
+    expect(r({day.addDays(-1).dayKey: 400}).score, 35, reason: 'the cost stops at 15');
+  });
+
   test('factor effect needs nights with and without', () {
     final first = DateTime(2026, 11, 1);
     final nights = [

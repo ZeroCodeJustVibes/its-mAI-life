@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/special/data/workout_plan.dart';
 import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -8,6 +11,7 @@ import 'package:its_mai_life/core/widgets/number_keypad_dialog.dart';
 import 'package:its_mai_life/core/widgets/section_label.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/settings/widgets/settings_rows.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/pages/sensor_page.dart';
@@ -17,17 +21,24 @@ import 'package:its_mai_life/services/health_connect.dart';
 
 /// The Workout card's own settings: more than an ordinary habit has.
 class WorkoutSettingsPage extends StatelessWidget {
-  const WorkoutSettingsPage({super.key, required this.habit});
+  const WorkoutSettingsPage({super.key, this.habit});
 
-  final Habit habit;
+  /// The Workout card, if there is one; its weekly goal is the goal.
+  final Habit? habit;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final controller = context.watch<WorkoutsController>();
     final habits = context.watch<HabitsController>();
-    final current = habits.byId(habit.id) ?? habit;
+    final profiles = context.watch<ProfileController>();
+    final current = habit == null ? null : habits.byId(habit!.id) ?? habit;
+    final weekly = current != null && current.interval == HabitInterval.weekly
+        ? current.targetFrequency
+        : profiles.profile.weeklyWorkouts;
     final p = controller.prefs;
+    final locale = Localizations.localeOf(context).toString();
+    final first = loadStart(controller.workouts, AppClock.cutoffHour);
     return Scaffold(
       appBar: AppBar(title: Text(l.workout_settings)),
       body: ListView(
@@ -39,23 +50,40 @@ class WorkoutSettingsPage extends StatelessWidget {
                 PickerRow(
                   icon: LucideIcons.target,
                   title: l.workout_set_weekly,
-                  value: '${current.targetFrequency}×',
+                  value: '$weekly×',
                   onTap: () async {
                     final v = await showNumberKeypadDialog(
                       context,
                       title: l.workout_set_weekly,
-                      value: current.targetFrequency.toDouble(),
+                      value: weekly.toDouble(),
                     );
                     if (v == null || v < 1) return;
-                    await habits.update(
-                      current.copyWith(
-                        interval: HabitInterval.weekly,
-                        targetFrequency: v.round().clamp(1, 7),
-                      ),
+                    final n = v.round().clamp(1, 7);
+                    await profiles.update(
+                      profiles.profile.copyWith(weeklyWorkouts: n),
                     );
+                    if (current != null) {
+                      await habits.update(
+                        current.copyWith(
+                          interval: HabitInterval.weekly,
+                          targetFrequency: n,
+                        ),
+                      );
+                    }
                   },
                 ),
                 settingsDivider(context),
+                PickerRow(
+                  icon: LucideIcons.calendarClock,
+                  title: l.workout_set_load_since,
+                  subtitle: l.workout_set_load_since_sub,
+                  value: p.loadSince != null
+                      ? DateFormat.yMMMd(locale).format(p.loadSince!)
+                      : first == null
+                      ? l.workout_set_load_since_auto
+                      : DateFormat.yMMMd(locale).format(first),
+                  onTap: () => _pickLoadSince(context, controller, first),
+                ),
                 PickerRow(
                   icon: LucideIcons.heartPulse,
                   title: l.sensor_title,
@@ -157,5 +185,70 @@ class WorkoutSettingsPage extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+Future<void> _pickLoadSince(
+  BuildContext context,
+  WorkoutsController controller,
+  DateTime? first,
+) async {
+  final l = context.l10n;
+  final p = controller.prefs;
+  final today = AppClock.today();
+  final locale = Localizations.localeOf(context).toString();
+  final choice = await showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(LucideIcons.history),
+            title: Text(l.workout_set_load_since_auto),
+            subtitle: first == null
+                ? null
+                : Text(DateFormat.yMMMd(locale).format(first)),
+            trailing: p.loadSince == null
+                ? const Icon(LucideIcons.check)
+                : null,
+            onTap: () => Navigator.pop(context, 'auto'),
+          ),
+          ListTile(
+            leading: const Icon(LucideIcons.calendarClock),
+            title: Text(l.workout_set_load_since_pick),
+            subtitle: p.loadSince == null
+                ? null
+                : Text(DateFormat.yMMMd(locale).format(p.loadSince!)),
+            trailing: p.loadSince != null
+                ? const Icon(LucideIcons.check)
+                : null,
+            onTap: () => Navigator.pop(context, 'pick'),
+          ),
+          ListTile(
+            leading: const Icon(LucideIcons.rotateCcw),
+            title: Text(l.workout_set_load_since_today),
+            onTap: () => Navigator.pop(context, 'today'),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (choice == 'auto') {
+    await controller.setPrefs(p.copyWith(clearLoadSince: true));
+  } else if (choice == 'today') {
+    await controller.setPrefs(p.copyWith(loadSince: today));
+  } else if (choice == 'pick' && context.mounted) {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: p.loadSince ?? first ?? today,
+      firstDate: DateTime(2000),
+      lastDate: today,
+      helpText: l.workout_set_load_since,
+    );
+    if (picked != null) {
+      await controller.setPrefs(p.copyWith(loadSince: picked));
+    }
   }
 }

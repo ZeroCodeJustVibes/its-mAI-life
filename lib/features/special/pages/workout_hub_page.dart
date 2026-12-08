@@ -19,6 +19,7 @@ import 'package:its_mai_life/features/special/data/workout_plan.dart';
 import 'package:its_mai_life/features/special/data/workout_series.dart';
 import 'package:its_mai_life/features/special/pages/workout_detail_page.dart';
 import 'package:its_mai_life/features/special/pages/sensor_page.dart';
+import 'package:its_mai_life/features/special/pages/training_info_page.dart';
 import 'package:its_mai_life/features/special/pages/workout_form_page.dart';
 import 'package:its_mai_life/features/special/pages/workout_settings_page.dart';
 import 'package:its_mai_life/features/special/pages/workouts_page.dart';
@@ -27,6 +28,7 @@ import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/special/widgets/workout_card.dart';
 import 'package:its_mai_life/features/special/widgets/workout_format.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
+import 'package:its_mai_life/services/health_connect.dart';
 import 'package:its_mai_life/features/trackers/widgets/recovery_card.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
 
@@ -117,6 +119,9 @@ class _WorkoutHubPageState extends State<WorkoutHubPage> {
           goal: goal,
           recovery: recovery?.level,
           cutoffHour: AppClock.cutoffHour,
+          since:
+              controller.prefs.loadSince ??
+              loadStart(controller.workouts, AppClock.cutoffHour),
         );
         final sports = controller.quickSports;
         final sport =
@@ -132,17 +137,21 @@ class _WorkoutHubPageState extends State<WorkoutHubPage> {
             title: Text(l.workout_tab),
             actions: [
               IconButton(
+                tooltip: l.tinfo_title,
+                onPressed: () => AppNavigator.push(const TrainingInfoPage()),
+                icon: const Icon(LucideIcons.info),
+              ),
+              IconButton(
                 tooltip: l.workouts_title,
                 onPressed: () => AppNavigator.push(const WorkoutsPage()),
                 icon: const Icon(LucideIcons.history),
               ),
-              if (habit != null)
-                IconButton(
-                  tooltip: l.workout_settings,
-                  onPressed: () =>
-                      AppNavigator.push(WorkoutSettingsPage(habit: habit)),
-                  icon: const Icon(LucideIcons.settings2),
-                ),
+              IconButton(
+                tooltip: l.workout_settings,
+                onPressed: () =>
+                    AppNavigator.push(WorkoutSettingsPage(habit: habit)),
+                icon: const Icon(LucideIcons.settings2),
+              ),
             ],
           ),
           body: RefreshIndicator(
@@ -534,6 +543,11 @@ class _LoadCard extends StatelessWidget {
     final status = load.status;
     final (label, sub, color) = switch (status) {
       LoadStatus.none => (l.load_none, l.load_none_sub, zoneColors[0]),
+      LoadStatus.building => (
+        l.load_building,
+        l.load_building_sub(load.daysToBaseline),
+        zoneColors[1],
+      ),
       LoadStatus.low => (l.load_low, l.load_low_sub, zoneColors[1]),
       LoadStatus.optimal => (l.load_optimal, l.load_optimal_sub, zoneColors[2]),
       LoadStatus.high => (l.load_high, l.load_high_sub, zoneColors[3]),
@@ -588,7 +602,7 @@ class _LoadCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           GoalBarChart(
-            values: [for (final v in load.daily) v > 0 ? v : null],
+            values: [for (final v in load.daily) (v ?? 0) > 0 ? v : null],
             firstDay: today.addDays(-27),
             color: workoutColor,
             goal: load.chronic / 7,
@@ -597,6 +611,18 @@ class _LoadCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(sub, style: TextStyle(fontSize: 12.5, color: context.tokens.muted)),
+          if (load.days < 28)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                l.load_since(
+                  DateFormat.yMMMd(
+                    Localizations.localeOf(context).toString(),
+                  ).format(today.addDays(1 - load.days)),
+                ),
+                style: TextStyle(fontSize: 12, color: context.tokens.muted),
+              ),
+            ),
         ],
       ),
     );
@@ -670,17 +696,27 @@ class _SensorChip extends StatelessWidget {
     final l = context.l10n;
     final p = context.watch<WorkoutsController>().prefs;
     final on = p.hasSensor;
+    // Without a strap the heart rate comes from Health Connect afterwards.
+    final health = !on && HealthConnect.enabled;
     return Align(
       alignment: Alignment.centerLeft,
       child: TextButton.icon(
         onPressed: () => AppNavigator.push(const SensorPage()),
         icon: Icon(
-          on ? LucideIcons.heartPulse : LucideIcons.bluetooth,
+          on
+              ? LucideIcons.heartPulse
+              : health
+              ? LucideIcons.watch
+              : LucideIcons.bluetooth,
           size: 16,
           color: on ? hrColor : null,
         ),
         label: Text(
-          on ? p.sensorName : l.sensor_pair,
+          on
+              ? p.sensorName
+              : health
+              ? l.sensor_hr_hc
+              : l.sensor_pair,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

@@ -85,10 +85,20 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
         if (useGps && !listeningGps) {
             val manager = getSystemService(Context.LOCATION_SERVICE) as? LocationManager
             try {
-                manager?.requestLocationUpdates(LocationManager.GPS_PROVIDER, 2000L, 3f, this, Looper.getMainLooper())
+                // Every second, also while standing, so the track has the
+                // time of every stretch and stop.
+                manager?.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, this, Looper.getMainLooper())
                 listeningGps = manager != null
             } catch (e: Exception) {
                 listeningGps = false
+            }
+        }
+        if (useGps && !listeningBaro) {
+            // A barometer measures climbing far better than GPS altitude.
+            val sensors = getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+            val baro = sensors?.getDefaultSensor(Sensor.TYPE_PRESSURE)
+            if (sensors != null && baro != null) {
+                listeningBaro = sensors.registerListener(this, baro, SensorManager.SENSOR_DELAY_NORMAL)
             }
         }
         if (useSteps && !listeningSteps) {
@@ -109,6 +119,7 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
         (getSystemService(Context.SENSOR_SERVICE) as? SensorManager)?.unregisterListener(this)
         listeningGps = false
         listeningSteps = false
+        listeningBaro = false
         running = false
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
@@ -121,6 +132,7 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
         (getSystemService(Context.SENSOR_SERVICE) as? SensorManager)?.unregisterListener(this)
         listeningGps = false
         listeningSteps = false
+        listeningBaro = false
         super.onDestroy()
     }
 
@@ -132,20 +144,52 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
         val previous = last
         if (previous != null) {
             val step = previous.distanceTo(location)
+            // Small moves are GPS jitter while standing.
             if (step >= 2f) {
                 meters += step
-                if (location.hasAltitude() && previous.hasAltitude()) {
-                    val rise = location.altitude - previous.altitude
-                    if (rise > 0) elevation += rise
-                }
                 last = location
             }
         } else {
             last = location
         }
+        val t = secondsOf(location.elapsedRealtimeNanos / 1_000_000L)
+        if (!hasBaro && location.hasAltitude()) climb(location.altitude, GPS_STEP)
         synchronized(points) {
             points.add(doubleArrayOf(location.latitude, location.longitude))
             if (points.size > MAX_POINTS) points.removeAt(0)
+        }
+        synchronized(track) {
+            if (track.size < MAX_TRACK * TRACK_FIELDS) {
+                track.add(t)
+                track.add(location.latitude)
+                track.add(location.longitude)
+                track.add(if (location.hasAltitude()) location.altitude else Double.NaN)
+                track.add(meters)
+                track.add(location.accuracy.toDouble())
+            }
+        }
+    }
+
+    /// Counts climbing with a dead band of [step] metres both ways, so
+    /// noise up and down adds nothing.
+    private fun climb(altitude: Double, step: Double) {
+        val turn = climbRef
+        if (turn == null) {
+            climbRef = altitude
+        } else if (climbing) {
+            if (altitude > turn) {
+                elevation += altitude - turn
+                climbRef = altitude
+            } else if (altitude < turn - step) {
+                climbing = false
+                climbRef = altitude
+            }
+        } else if (altitude < turn) {
+            climbRef = altitude
+        } else if (altitude >= turn + step) {
+            climbing = true
+            elevation += altitude - turn
+            climbRef = altitude
         }
     }
 
@@ -158,9 +202,32 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
     override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) {}
 
     override fun onSensorChanged(event: SensorEvent) {
+        // Sensor timestamps use different clocks on different phones.
+        val t = secondsOf(SystemClock.elapsedRealtime())
+        if (event.sensor.type == Sensor.TYPE_PRESSURE) {
+            val hpa = event.values.firstOrNull() ?: return
+            val altitude = SensorManager.getAltitude(SensorManager.PRESSURE_STANDARD_ATMOSPHERE, hpa).toDouble()
+            hasBaro = true
+            synchronized(baroLog) {
+                if (baroLog.size >= 2 && t - baroLog[baroLog.size - 2] < 2.0) return
+                if (baroLog.size < MAX_TRACK * 2) {
+                    baroLog.add(t)
+                    baroLog.add(altitude)
+                }
+            }
+            climb(altitude, BARO_STEP)
+            return
+        }
         val total = event.values.firstOrNull()?.toLong() ?: return
         if (stepBase < 0) stepBase = total
         steps = total - stepBase
+        synchronized(stepLog) {
+            if (stepLog.size >= 2 && t - stepLog[stepLog.size - 2] < 5.0) return
+            if (stepLog.size < MAX_TRACK * 2) {
+                stepLog.add(t)
+                stepLog.add(steps.toDouble())
+            }
+        }
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
@@ -178,6 +245,11 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
         private const val CHANNEL_ID = "workout_recording"
         private const val NOTIFICATION_ID = 7342
         private const val MAX_POINTS = 5000
+        /// Fixes kept: eight hours at one a second.
+        private const val MAX_TRACK = 28800
+        const val TRACK_FIELDS = 6
+        private const val BARO_STEP = 2.0
+        private const val GPS_STEP = 6.0
         const val ACTION_STOP = "life.itsmai.app.workout.STOP"
         const val EXTRA_TITLE = "title"
         const val EXTRA_GPS = "gps"
@@ -198,8 +270,29 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
         @Volatile var useSensor = false
         private var listeningGps = false
         private var listeningSteps = false
+        private var listeningBaro = false
+        @Volatile private var hasBaro = false
+        private var climbRef: Double? = null
+        private var climbing = false
         private var last: Location? = null
         val points = ArrayList<DoubleArray>()
+
+        /// Per fix: seconds since the start, latitude, longitude, altitude
+        /// (NaN without), metres so far, accuracy.
+        val track = ArrayList<Double>()
+
+        /// Seconds and barometric altitude, every two seconds or so.
+        val baroLog = ArrayList<Double>()
+
+        /// Seconds and steps so far, every five seconds or so.
+        val stepLog = ArrayList<Double>()
+
+        /// Seconds since the start for an elapsedRealtime in ms.
+        fun secondsOf(elapsedMs: Long) = (elapsedMs - startedAt) / 1000.0
+
+        fun trackArray(): DoubleArray = synchronized(track) { track.toDoubleArray() }
+        fun baroArray(): DoubleArray = synchronized(baroLog) { baroLog.toDoubleArray() }
+        fun stepArray(): DoubleArray = synchronized(stepLog) { stepLog.toDoubleArray() }
 
         fun reset() {
             running = true
@@ -212,7 +305,13 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
             accuracy = 0.0
             fix = false
             last = null
+            climbRef = null
+            climbing = false
+            hasBaro = false
             synchronized(points) { points.clear() }
+            synchronized(track) { track.clear() }
+            synchronized(baroLog) { baroLog.clear() }
+            synchronized(stepLog) { stepLog.clear() }
         }
     }
 }

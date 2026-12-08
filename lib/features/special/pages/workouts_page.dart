@@ -8,8 +8,6 @@ import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/core/widgets/app_empty_state.dart';
 import 'package:its_mai_life/core/widgets/life_dialogs.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
-import 'package:its_mai_life/features/profile/state/profile_controller.dart';
-import 'package:its_mai_life/features/special/data/recommended.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
 import 'package:its_mai_life/features/special/pages/workout_detail_page.dart';
@@ -31,9 +29,6 @@ class WorkoutsPage extends StatelessWidget {
         .habits
         .where(WorkoutsController.isWorkoutHabit)
         .firstOrNull;
-    final header = habit != null
-        ? WorkoutCard(habit: habit)
-        : const _AddWorkoutHabit();
     return Scaffold(
       appBar: AppBar(
         title: Text(l.workouts_title),
@@ -55,7 +50,7 @@ class WorkoutsPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
         children: [
-          header,
+          if (habit != null) WorkoutCard(habit: habit),
           if (list.isEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 24),
@@ -142,59 +137,6 @@ class _SportGroup extends StatelessWidget {
               onTap: () => openWorkout(w),
             ),
         ],
-      ),
-    );
-  }
-}
-
-/// Offers to put the Workout card on Today when there is no workout habit.
-class _AddWorkoutHabit extends StatelessWidget {
-  const _AddWorkoutHabit();
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final template = RecommendedHabit.byKey('workout');
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                const Icon(LucideIcons.dumbbell),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    l.workout_mode_title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(l.workout_mode_body),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              icon: const Icon(LucideIcons.plus, size: 18),
-              label: Text(l.workout_mode_add),
-              onPressed: () async {
-                final habits = context.read<HabitsController>();
-                final workouts = context.read<WorkoutsController>();
-                await template.create(
-                  context,
-                  habits,
-                  context.read<ProfileController>().profile,
-                );
-                await workouts.backfill(habits);
-              },
-            ),
-          ],
-        ),
       ),
     );
   }

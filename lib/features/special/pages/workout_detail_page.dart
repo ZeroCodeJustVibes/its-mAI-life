@@ -19,6 +19,7 @@ import 'package:its_mai_life/features/special/data/workout.dart';
 import 'package:its_mai_life/features/special/data/workout_series.dart';
 import 'package:its_mai_life/features/special/pages/workout_form_page.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
+import 'package:its_mai_life/features/special/widgets/route_map.dart';
 import 'package:its_mai_life/features/special/widgets/workout_format.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
 
@@ -83,6 +84,7 @@ class WorkoutDetailPage extends StatefulWidget {
 
 class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
   WorkoutSeries? _series;
+  GpsTrack? _track;
   bool _loading = false;
   final _cursor = ValueNotifier<double?>(null);
 
@@ -109,6 +111,9 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
     final w = _workout;
     if (w == null || !mounted) return;
     setState(() => _loading = true);
+    final track = await WorkoutSeriesStore.track(w.id);
+    if (mounted && track != null) setState(() => _track = track);
+    if (!mounted) return;
     final series = await context.read<WorkoutsController>().loadSeries(w);
     if (!mounted) return;
     setState(() {
@@ -146,13 +151,20 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
     final maxHrSeen = w.maxHr?.toDouble() ?? hrStats.max;
     final foot = showsPace(w.sport);
     final speedStats = statsOf(speed);
-    final paceSorted = [for (final p in pace) p.v]..sort();
-    final bestPace = paceSorted.isEmpty
-        ? null
-        : paceSorted[(paceSorted.length * 0.05).floor()];
     final avgPace = meters != null && meters > 0
         ? length / 60 / (meters / 1000)
         : null;
+    // The fastest kilometre; without a distance course the fast end of
+    // the pace course, never slower than the average.
+    final paceSorted = [for (final p in pace) p.v]..sort();
+    final fromCourse = paceSorted.isEmpty
+        ? null
+        : paceSorted[(paceSorted.length * 0.05).floor()];
+    final bestPace =
+        s.bestPace ??
+        (fromCourse != null && (avgPace == null || fromCourse <= avgPace)
+            ? fromCourse
+            : null);
     final cad = statsOf(cadence);
     final steps = w.steps ?? s.steps.lastOrNull?.v.round();
     final climb = w.elevation ?? s.elevation.lastOrNull?.v;
@@ -222,6 +234,15 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
           const SizedBox(height: 12),
           _StatGrid(tiles: tiles),
           const SizedBox(height: 12),
+          if (_track case final track?)
+            TrackerSection(
+              title: l.wd_map,
+              child: RouteMapCard(
+                track: track,
+                start: w.start,
+                title: w.title.isNotEmpty ? w.title : sportLabel(context, w.sport),
+              ),
+            ),
           TrackerSection(
             title: l.wd_load,
             subtitle: l.wd_load_sub,
@@ -372,7 +393,22 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
                 ],
               ),
             ),
-          if (s.elevation.length > 2 && s.elevation.last.v > 0)
+          if (s.altitude.length > 2)
+            TrackerSection(
+              title: l.wd_altitude_chart,
+              subtitle: [
+                '${statsOf(s.altitude).min!.round()}–${statsOf(s.altitude).max!.round()} m',
+                if (climb != null && climb > 0) '↑ ${climb.round()} m',
+              ].join(' · '),
+              child: CourseChart(
+                points: pts(s.altitude),
+                length: length,
+                color: _climbColor,
+                cursor: _cursor,
+                format: (v) => '${v.round()}',
+              ),
+            )
+          else if (s.elevation.length > 2 && s.elevation.last.v > 0)
             TrackerSection(
               title: l.wd_climb_chart,
               subtitle: '${s.elevation.last.v.round()} m',

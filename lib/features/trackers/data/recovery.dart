@@ -1,6 +1,7 @@
 // its mAI life: a morning recovery score from last night's sleep, the
 // heart rate variability and the resting heart rate, each against your
-// own baseline of the 30 days before.
+// own baseline of the 30 days before; alcohol and hard training the day
+// before lower it.
 // SPDX-License-Identifier: GPL-3.0-only
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
@@ -19,7 +20,15 @@ class Recovery {
     this.restingBase,
     this.sleepScore,
     this.alcohol = 0,
+    this.training = 0,
   });
+
+  /// Training load of the day before, plus half of the day before that.
+  final double training;
+
+  /// Points a hard day before costs: nothing for an easy session, up to
+  /// 15 after a very hard one.
+  static int trainingCost(double load) => ((load - 70) / 10).clamp(0, 15).round();
 
   final int score;
 
@@ -51,6 +60,7 @@ class Recovery {
     required Map<String, HeartDay> heart,
     required SleepGoals goals,
     List<Measurement> drinks = const [],
+    Map<String, double> training = const {},
   }) {
     double clamp01(double v) => v.clamp(0.0, 1.0).toDouble();
     double? mean(Iterable<double> v) {
@@ -89,8 +99,14 @@ class Recovery {
     final weight = parts.fold(0.0, (a, p) => a + p.$2);
     final raw = parts.fold(0.0, (a, p) => a + p.$1 * p.$2) / weight * 100;
     final alcohol = drinksOn(drinks, day.addDays(-1)).alcohol;
+    final strain =
+        (training[day.addDays(-1).dayKey] ?? 0) +
+        (training[day.addDays(-2).dayKey] ?? 0) / 2;
     return Recovery(
-      score: (raw - (alcohol * 5).clamp(0, 15)).round().clamp(0, 100),
+      score: (raw - (alcohol * 5).clamp(0, 15) - trainingCost(strain))
+          .round()
+          .clamp(0, 100),
+      training: strain,
       sleep: sleep,
       hrv: hrv,
       resting: resting,

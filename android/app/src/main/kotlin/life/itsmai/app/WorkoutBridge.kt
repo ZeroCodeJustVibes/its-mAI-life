@@ -44,7 +44,12 @@ object WorkoutBridge {
                     }
                 }
                 "stop" -> {
-                    val state = state() + mapOf("sensorSeries" to HrSensor.Recording.result())
+                    val state = state() + mapOf(
+                        "sensorSeries" to HrSensor.Recording.result(),
+                        "track" to WorkoutService.trackArray(),
+                        "baro" to WorkoutService.baroArray(),
+                        "stepLog" to WorkoutService.stepArray(),
+                    )
                     HrSensor.Recording.stop()
                     HrSensor.release()
                     try {

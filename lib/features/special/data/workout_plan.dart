@@ -24,8 +24,9 @@ enum PlanReason {
   steady,
 }
 
-/// Acute (7 days) against chronic (28 days) training load.
-enum LoadStatus { none, low, optimal, high, veryHigh }
+/// Acute (7 days) against chronic (28 days) training load. [building]
+/// while there are fewer than 14 days since the start day to compare to.
+enum LoadStatus { none, building, low, optimal, high, veryHigh }
 
 class Suggestion {
   const Suggestion({
@@ -62,26 +63,45 @@ class TrainingLoad {
     required this.acute,
     required this.chronic,
     required this.daily,
+    this.days = 28,
   });
+
+  /// Days a ratio needs: a week to compare plus the week compared.
+  static const baselineDays = 14;
 
   /// Load of the last 7 days.
   final double acute;
 
-  /// Mean weekly load of the last 28 days.
+  /// Mean weekly load of the last 28 days, or of the days since the start
+  /// day when that is more recent.
   final double chronic;
 
-  /// Load per day of the last 28 days, oldest first.
-  final List<double> daily;
+  /// Load per day of the last 28 days, oldest first; null before the start
+  /// day.
+  final List<double?> daily;
 
-  /// Null until there were workouts before the last 7 days to compare to.
+  /// Days of the last 28 since the start day, 1–28.
+  final int days;
+
+  /// Days until the ratio can be computed; 0 once it can.
+  int get daysToBaseline => math.max(0, baselineDays - days);
+
+  /// Null until there are two weeks since the start day and workouts
+  /// before the last 7 days to compare to.
   double? get ratio {
-    final before = daily.take(daily.length - 7).fold(0.0, (a, b) => a + b);
+    if (daysToBaseline > 0) return null;
+    final before = daily
+        .take(daily.length - 7)
+        .fold(0.0, (a, b) => a + (b ?? 0));
     return chronic <= 0 || before <= 0 ? null : acute / chronic;
   }
 
   LoadStatus get status {
     final r = ratio;
-    if (r == null) return acute > 0 ? LoadStatus.optimal : LoadStatus.none;
+    if (r == null) {
+      if (acute <= 0) return LoadStatus.none;
+      return daysToBaseline > 0 ? LoadStatus.building : LoadStatus.optimal;
+    }
     return r < 0.8
         ? LoadStatus.low
         : r <= 1.3
@@ -111,6 +131,8 @@ class WorkoutPlan {
 
   /// Builds the plan for [today]. [loads] holds the training load of each
   /// workout by id; [cutoff] moves late-night workouts to the day before.
+  /// The load counts from [since] on (a fresh start), else from the day of
+  /// the first workout.
   static WorkoutPlan of({
     required DateTime today,
     required List<Workout> workouts,
@@ -118,6 +140,7 @@ class WorkoutPlan {
     required int goal,
     RecoveryLevel? recovery,
     int cutoffHour = 0,
+    DateTime? since,
   }) {
     today = today.atMidnight;
     DateTime dayOf(Workout w) =>
@@ -127,10 +150,25 @@ class WorkoutPlan {
         if (dayOf(w) == d) loads[w.id] ?? 0,
     ].fold(0.0, (a, b) => a + b);
 
-    final daily = [for (var i = 27; i >= 0; i--) loadOn(today.addDays(-i))];
-    final acute = daily.skip(21).fold(0.0, (a, b) => a + b);
-    final chronic = daily.fold(0.0, (a, b) => a + b) / 4;
-    final load = TrainingLoad(acute: acute, chronic: chronic, daily: daily);
+    final start = since?.atMidnight ?? loadStart(workouts, cutoffHour);
+    final days = start == null
+        ? 28
+        : (today.difference(start).inHours / 24).round().clamp(0, 27) + 1;
+    final all = [for (var i = 27; i >= 0; i--) loadOn(today.addDays(-i))];
+    final daily = [
+      for (var i = 0; i < 28; i++) i >= 28 - days ? all[i] : null,
+    ];
+    final counted = [for (final v in daily) ?v];
+    final acute = counted.reversed.take(7).fold(0.0, (a, b) => a + b);
+    // The weekly mean of the days there are, at least a week.
+    final chronic =
+        counted.fold(0.0, (a, b) => a + b) / math.max(7, days) * 7;
+    final load = TrainingLoad(
+      acute: acute,
+      chronic: chronic,
+      daily: daily,
+      days: days,
+    );
 
     final weekStart = today.addDays(-((today.weekday - Habit.weekStart) % 7));
     final weekDays = [for (var i = 0; i < 7; i++) weekStart.addDays(i)];
@@ -146,7 +184,7 @@ class WorkoutPlan {
     var sinceHard = 99;
     var sinceAny = 99;
     for (var i = 1; i <= 27; i++) {
-      final l = daily[27 - i];
+      final l = all[27 - i];
       if (l >= hardLoad && sinceHard == 99) sinceHard = i;
       if (on(today.addDays(-i)).isNotEmpty && sinceAny == 99) sinceAny = i;
     }
@@ -295,4 +333,14 @@ class WorkoutPlan {
       goal: goal,
     );
   }
+}
+
+/// The day of the first workout, where the load starts without a start day.
+DateTime? loadStart(List<Workout> workouts, [int cutoffHour = 0]) {
+  DateTime? first;
+  for (final w in workouts) {
+    final d = w.start.subtract(Duration(hours: cutoffHour)).atMidnight;
+    if (first == null || d.isBefore(first)) first = d;
+  }
+  return first;
 }

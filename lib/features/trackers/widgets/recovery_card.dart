@@ -11,6 +11,8 @@ import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
+import 'package:its_mai_life/features/special/data/workout_series.dart';
+import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/special/widgets/special_card.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/recovery.dart';
@@ -43,7 +45,30 @@ Recovery? recoveryOn(BuildContext context, DateTime day) {
     heart: HeartDays.all(),
     goals: goals,
     drinks: Measurements.of(MeasureType.drink),
+    training: _trainingBefore(context, day),
   );
+}
+
+/// Training load of the two days before [day], by day key.
+Map<String, double> _trainingBefore(BuildContext context, DateTime day) {
+  final WorkoutsController workouts;
+  try {
+    workouts = context.read<WorkoutsController>();
+  } on ProviderNotFoundException {
+    return const {};
+  }
+  final profile = context.read<ProfileController>().profile;
+  final maxHr = maxHrFor(profile.maxHeartRateOn(day), workouts.workouts);
+  final out = <String, double>{};
+  for (var i = 1; i <= 2; i++) {
+    final d = day.addDays(-i);
+    for (final w in workouts.on(d)) {
+      out[d.dayKey] =
+          (out[d.dayKey] ?? 0) +
+          workoutLoad(w, WorkoutSeriesStore.of(w.id), maxHr);
+    }
+  }
+  return out;
 }
 
 class _Ring extends StatelessWidget {
@@ -176,6 +201,22 @@ class _Parts extends StatelessWidget {
                     backgroundColor: context.tokens.muted.withValues(
                       alpha: 0.15,
                     ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (Recovery.trainingCost(r.training) > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Row(
+              children: [
+                const Icon(LucideIcons.dumbbell, size: 14, color: Color(0xFFFF6D00)),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l.recovery_training(Recovery.trainingCost(r.training)),
+                    style: TextStyle(fontSize: 12, color: context.tokens.muted),
                   ),
                 ),
               ],

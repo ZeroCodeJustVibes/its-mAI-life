@@ -24,7 +24,16 @@ class RecordingState {
     this.start,
     this.sensor,
     this.sensorSeries = const {},
+    this.track = const [],
+    this.baro = const [],
+    this.stepLog = const [],
   });
+
+  /// What the phone recorded natively; filled when the recording stops.
+  /// See [phoneCourse].
+  final List<double> track;
+  final List<double> baro;
+  final List<double> stepLog;
 
   /// The heart rate sensor, while one is paired for the recording.
   final SensorState? sensor;
@@ -58,8 +67,15 @@ class RecordingState {
       sensorSeries: map['sensorSeries'] is Map
           ? map['sensorSeries'] as Map
           : const {},
+      track: _doubles(map['track']),
+      baro: _doubles(map['baro']),
+      stepLog: _doubles(map['stepLog']),
     );
   }
+
+  static List<double> _doubles(Object? raw) => raw is List
+      ? [for (final v in raw) if (v is num) v.toDouble()]
+      : const [];
 }
 
 /// The sensor's recording as a course: heart rate, beat intervals, speed
@@ -206,10 +222,25 @@ class WorkoutRecorder extends ChangeNotifier {
         ? state.elapsed
         : DateTime.now().difference(start);
     _sample(state, force: true);
-    final fromSensor = sensorCourse(state.sensorSeries);
-    // The sensor's heart rate, beats, speed and cadence with the phone's
-    // distance, steps and climb.
-    final course = fromSensor.merge(_course);
+    final phone = phoneCourse(
+      track: state.track,
+      baro: state.baro,
+      steps: state.stepLog,
+    );
+    final gps = phone.course.distance.isNotEmpty;
+    var fromSensor = sensorCourse(state.sensorSeries);
+    if (gps) {
+      // GPS distance beats a strap's estimated running speed.
+      fromSensor = WorkoutSeries(
+        hr: fromSensor.hr,
+        rr: fromSensor.rr,
+        cadence: fromSensor.cadence,
+        bikeCadence: fromSensor.bikeCadence,
+      );
+    }
+    // The sensor's heart rate, beats and cadence with the phone's distance,
+    // steps and climb: the native track, else what the app sampled.
+    final course = fromSensor.merge(phone.course).merge(_course);
     final hrStats = statsOf(fromSensor.hr);
     final energy = (state.sensorSeries['energyKj'] as num?)?.toDouble();
     final rscMeters = (state.sensorSeries['rscMeters'] as num?)?.toDouble();
@@ -234,7 +265,9 @@ class WorkoutRecorder extends ChangeNotifier {
       duration: elapsed,
       source: WorkoutSource.recorded,
       meters: meters,
-      elevation: state.elevation > 0 ? state.elevation : null,
+      elevation: (phone.climb ?? state.elevation) > 0
+          ? phone.climb ?? state.elevation
+          : null,
       steps: state.steps > 0 ? state.steps : null,
       avgHr: hrStats.avg?.round(),
       maxHr: hrStats.max?.round(),
@@ -242,6 +275,7 @@ class WorkoutRecorder extends ChangeNotifier {
       kcal: energy != null && energy > 0 ? energy / 4.184 : null,
     );
     if (!course.isEmpty) await WorkoutSeriesStore.save(workout.id, course);
+    await WorkoutSeriesStore.saveTrack(workout.id, phone.track);
     return workout;
   }
 
