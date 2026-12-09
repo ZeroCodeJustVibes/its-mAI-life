@@ -284,6 +284,16 @@ class _StartCard extends StatelessWidget {
                 ),
               ],
             ),
+            // No recording: just note that there was sport today.
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(46),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+              onPressed: () => showQuickWorkout(context, sport),
+              icon: const Icon(LucideIcons.zap, size: 18),
+              label: Text(l.quick_workout),
+            ),
           ],
         ),
       ),

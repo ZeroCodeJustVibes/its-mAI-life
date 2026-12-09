@@ -87,6 +87,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(WorkoutHubPage), findsOneWidget);
     expect(find.byType(TodosPage), findsNothing);
+    // Sport without a recording can be noted right on the tab.
+    expect(find.text("Did sports, didn't track it"), findsOneWidget);
+    await tester.tap(find.text("Did sports, didn't track it"));
+    await tester.pumpAndSettle();
+    expect(find.text('About how long'), findsOneWidget);
   });
 
   testWidgets('swiping no longer jumps to another tab', (tester) async {
