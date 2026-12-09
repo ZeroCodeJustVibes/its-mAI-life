@@ -110,7 +110,14 @@ class ZeppSignInActivity : Activity() {
         spinner.visibility = android.view.View.VISIBLE
         note.text = intent.getStringExtra(EXTRA_FETCHING).orEmpty()
         Thread {
-            val result: Map<String, Any?> = try {
+            val result: Map<String, Any?> = if (intent.getStringExtra(EXTRA_PURPOSE) == PURPOSE_FIRMWARE) {
+                try {
+                    HelioFirmware.check(session).toMap()
+                } catch (e: Exception) {
+                    HelioStrap.log("zepp: firmware check failed: $e")
+                    mapOf("error" to (e.message ?: "failed"))
+                }
+            } else try {
                 val devices = ZeppCloud.listDevices(session)
                 val strap = ZeppCloud.pickHelioStrap(devices)
                 HelioStrap.log("zepp: ${devices.size} devices, strap ${strap?.macAddress ?: "none"}")
@@ -165,6 +172,8 @@ class ZeppSignInActivity : Activity() {
         const val EXTRA_CLOSE = "close"
         const val EXTRA_FETCHING = "fetching"
         const val EXTRA_THIRD_PARTY = "thirdParty"
+        const val EXTRA_PURPOSE = "purpose"
+        const val PURPOSE_FIRMWARE = "firmware"
         private const val POLL_MS = 1_000L
 
         /** Where the result goes; set by the bridge before it starts the activity. */

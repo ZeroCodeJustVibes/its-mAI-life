@@ -27,6 +27,9 @@ import org.openstrap.protocol.services.ConnectCodec
 import org.openstrap.protocol.services.DeviceFeatures
 import org.openstrap.protocol.services.Endpoints
 import org.openstrap.protocol.services.FindDevice
+import org.openstrap.protocol.firmware.DfuCommands
+import org.openstrap.protocol.firmware.DfuProgress
+import org.openstrap.protocol.firmware.DfuSession
 import org.openstrap.protocol.services.Gender
 import org.openstrap.protocol.services.HealthAlert
 import org.openstrap.protocol.services.MotorVibrate
@@ -143,7 +146,8 @@ object HelioStrap {
         address = addr
         val g = GattClient(context, addr) { log(it) }
         gatt = g
-        g.connect()
+        g.connect(refreshCache = refreshNext)
+        refreshNext = false
         val l = GattStrapLink(g)
         link = l
         l.enableChannelNotifications()
@@ -370,7 +374,7 @@ object HelioStrap {
 
     /** Plays [pattern] (vibrate, pause, … ms); a strap without the motor module gets a short find buzz. A ringing call wins. */
     suspend fun buzz(context: Context, pattern: List<Int>) {
-        if (callHold) return
+        if (callHold || updating) return
         onStrap(context) { s ->
             buzzLock.withLock {
                 if (callHold) return@withLock
@@ -410,6 +414,7 @@ object HelioStrap {
 
     /** Steady: find's `03` until [stopCallBuzz]. Pulsed: 600 ms on the motor once a second. */
     suspend fun startCallBuzz(context: Context, pulsed: Boolean) {
+        if (updating) return
         callHold = true
         onStrap(context) { s ->
             buzzLock.withLock {
@@ -444,6 +449,51 @@ object HelioStrap {
         pulseJob = null
         val s = session ?: return
         buzzLock.withLock { catching { stopFind(s) } }
+    }
+
+    // ---- Firmware ----
+
+    /** After a firmware install the strap's GATT table changes: the next connect drops Android's cached one. */
+    @Volatile private var refreshNext = false
+    @Volatile var updating = false
+        private set
+
+    /** Reads what the update server needs: firmware, hardware, serial and the device information group. */
+    suspend fun identify(context: Context, addr: String, key: String) = withStrap(context, addr, key) { s, _ ->
+        HelioFirmware.info = catching { readGroup(s, SettingsCodec.GROUP_DEVICE_INFORMATION) }.getOrNull()
+        val fw = firmware ?: throw HelioException("the strap didn't say its firmware")
+        HelioFirmware.identity = Triple(fw, hardware, serial)
+    }
+
+    /** One DFU transfer of [file] as [type] (unstrap's installFirmware). The strap restarts when it applies it. */
+    suspend fun flash(context: Context, addr: String, key: String, file: ByteArray, type: Int, onProgress: (DfuProgress) -> Unit) {
+        withStrap(context, addr, key) { s, g ->
+            if (s.services.has(Endpoints.SETTINGS)) {
+                readBattery(g, s)
+                val b = battery
+                if (b != null && b < MIN_BATTERY && !charging) throw HelioException("charge the strap to $MIN_BATTERY % first")
+            }
+            if (liveJob?.isActive == true) {
+                liveJob?.cancel()
+                liveJob = null
+                catching { s.send(Endpoints.OPEN_APP, LiveHeartRate.CLOSE) }
+            }
+            updating = true
+            try {
+                g.requestHighPriority()
+                val link = GattDfuLink(g)
+                if (!link.available) throw HelioException("the strap has no firmware service")
+                catching { g.requestMtu(247) }.onFailure { log("dfu: mtu: $it") }
+                log("dfu: ${file.size} bytes, type ${"%02x".format(type)}, att mtu ${g.mtu}")
+                link.enable()
+                refreshNext = true
+                DfuSession(link, ::log).flash(file, type, DfuCommands.MODE_NORMAL, onProgress)
+                log("dfu: installed, strap restarting")
+            } finally {
+                updating = false
+            }
+        }
+        disconnect()
     }
 
     // ---- Commands ----
@@ -740,6 +790,7 @@ object HelioStrap {
     }
 
     private const val RETRY_MS = 15_000L
+    private const val MIN_BATTERY = 30
     private const val BUZZ_REPLY_MS = 3_000L
     private const val BUZZ_RESET_MS = 300L
     private const val MOTOR_SETTLE_MS = 150L

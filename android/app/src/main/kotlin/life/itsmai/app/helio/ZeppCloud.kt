@@ -42,10 +42,10 @@ data class BoundDevice(
 class ZeppCloudException(message: String, val rejected: Boolean = false) : IOException(message)
 
 object ZeppCloud {
-    private const val APP_ID = "428135909242707968"
+    const val APP_ID = "428135909242707968"
     private const val APP_NAME = "com.huami.midong"
-    private const val APP_VERSION_NAME = "10.10.5-play"
-    private const val APP_VERSION_CODE = "151997"
+    const val APP_VERSION_NAME = "10.10.5-play"
+    const val APP_VERSION_CODE = "151997"
 
     const val SIGN_IN_URL = "https://user.zepp.com/universalLogin/index.html#/login" +
         "?project_name=watchface" +
@@ -53,7 +53,7 @@ object ZeppCloud {
         "&platform_app=com.huami.webapp"
     val COOKIE_URLS = listOf("https://watchface.zepp.com", "https://zepp.com", "https://user.zepp.com", "https://user.huami.com")
 
-    private val API_HOSTS = listOf(
+    val API_HOSTS = listOf(
         "https://api-mifit.zepp.com/",
         "https://api-mifit-us2.zepp.com/",
         "https://api-mifit-us3.zepp.com/",
@@ -203,7 +203,7 @@ object ZeppCloud {
         }
     }
 
-    private fun headers(locale: Locale, appToken: String): Map<String, String> = linkedMapOf(
+    fun headers(locale: Locale, appToken: String): Map<String, String> = linkedMapOf(
         "apptoken" to appToken,
         "appname" to APP_NAME,
         "appplatform" to "android_phone",

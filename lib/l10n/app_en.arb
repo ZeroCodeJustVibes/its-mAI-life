@@ -5138,5 +5138,61 @@
   "hl_n_alert_5": "The strap noticed an irregular rhythm",
   "hl_ch_link": "Strap connection",
   "hl_ch_health": "Strap health alerts",
-  "hl_ch_wear": "Strap off the wrist"
+  "hl_ch_wear": "Strap off the wrist",
+  "fw_title": "Firmware",
+  "fw_current": "Installed: {version}",
+  "@fw_current": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "fw_unknown": "Connect the strap to see its firmware.",
+  "fw_check": "Check for an update",
+  "fw_check_note": "The check asks Zepp's update server, with your Zepp sign-in, for the firmware meant for your strap. Nothing is sent unless you ask.",
+  "fw_checking": "Looking for an update…",
+  "fw_up_to_date": "Your strap is up to date.",
+  "fw_available": "An update is available",
+  "fw_part": "{part} {version}",
+  "@fw_part": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "fw_install": "Install",
+  "fw_warning": "Keep the strap next to the phone and the app open until it is done. The strap needs at least 30 % battery and restarts after each part.",
+  "fw_downloading": "Downloading {part}…",
+  "@fw_downloading": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "fw_installing": "Installing {part}…",
+  "@fw_installing": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "fw_validating": "The strap checks the update…",
+  "fw_applying": "The strap applies the update and restarts…",
+  "fw_done": "Update installed. The strap reconnects after its restart.",
+  "fw_failed": "The update failed: {error}",
+  "@fw_failed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "fw_changes": "What's new"
 }

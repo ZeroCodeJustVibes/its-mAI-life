@@ -315,6 +315,34 @@ class Helio {
     }
   }
 
+  /// The firmware update: status, progress, part, error and the last check.
+  static Future<Map<dynamic, dynamic>> firmware() async {
+    try {
+      return await _channel.invokeMethod<Map<dynamic, dynamic>>('firmware') ?? const {};
+    } on MissingPluginException {
+      return const {};
+    }
+  }
+
+  /// Reads the strap, then Zepp's sign-in asks the update server. The check, an error, or null when closed.
+  static Future<Map<dynamic, dynamic>?> checkFirmware({
+    required String title,
+    required String note,
+    required String close,
+    required String fetching,
+    required String thirdParty,
+  }) => _call<Map<dynamic, dynamic>>('firmwareCheck', {
+    'title': title,
+    'note': note,
+    'close': close,
+    'fetching': fetching,
+    'thirdParty': thirdParty,
+    'purpose': 'firmware',
+  });
+
+  /// Starts downloading and installing the last check's parts; follow it with [firmware].
+  static Future<void> installFirmware() => _call<Object?>('firmwareInstall');
+
   /// Android's notification access screen.
   static Future<void> openNotificationAccess() => _channel.invokeMethod<Object?>('openAccess');
 

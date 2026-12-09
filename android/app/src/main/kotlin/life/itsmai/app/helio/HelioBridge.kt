@@ -52,6 +52,25 @@ object HelioBridge {
                     }
                     result.success(HelioLink.settings(context))
                 }
+                "firmware" -> result.success(HelioFirmware.state())
+                "firmwareCheck" -> {
+                    if (address == null || key == null) return@setMethodCallHandler result.error("args", "address and key", null)
+                    // The strap first says what it runs; then Zepp's sign-in asks the update server.
+                    scope.launch {
+                        val ok = runCatching { HelioStrap.identify(context, address, key) }
+                        main.post {
+                            ok.fold(
+                                onSuccess = { signIn(activity, call, result) },
+                                onFailure = { result.error("helio", it.message ?: it.toString(), null) },
+                            )
+                        }
+                    }
+                }
+                "firmwareInstall" -> {
+                    if (address == null || key == null) return@setMethodCallHandler result.error("args", "address and key", null)
+                    scope.launch { runCatching { HelioFirmware.install(context, address, key) } }
+                    result.success(true)
+                }
                 "openAccess" -> {
                     val ok = runCatching {
                         activity.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
@@ -119,7 +138,7 @@ object HelioBridge {
         val intent = Intent(activity, ZeppSignInActivity::class.java)
         for (k in listOf(
             ZeppSignInActivity.EXTRA_TITLE, ZeppSignInActivity.EXTRA_NOTE, ZeppSignInActivity.EXTRA_CLOSE,
-            ZeppSignInActivity.EXTRA_FETCHING, ZeppSignInActivity.EXTRA_THIRD_PARTY,
+            ZeppSignInActivity.EXTRA_FETCHING, ZeppSignInActivity.EXTRA_THIRD_PARTY, ZeppSignInActivity.EXTRA_PURPOSE,
         )) {
             call.argument<String>(k)?.let { intent.putExtra(k, it) }
         }

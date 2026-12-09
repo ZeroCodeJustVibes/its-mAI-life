@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import org.openstrap.protocol.StrapLink
+import org.openstrap.protocol.firmware.DfuLink
 import java.util.UUID
 
 /** Helio Strap GATT layout (unstrap docs/protocol/01 §1.1). */
@@ -28,6 +29,30 @@ object StrapUuids {
     val HEART_RATE_SERVICE: UUID = sig(0x180D)
     val HR_MEASUREMENT: UUID = sig(0x2A37)
     val HR_CONTROL: UUID = sig(0x2A39)
+
+    val DFU_SERVICE: UUID = huami(0x1530)
+    val DFU_CONTROL: UUID = huami(0x1531)
+    val DFU_DATA: UUID = huami(0x1532)
+}
+
+/** [GattClient] as the firmware transfer's [DfuLink]: commands and replies on 1531, data on 1532. */
+class GattDfuLink(private val gatt: GattClient) : DfuLink {
+    override val payloadMtu: Int get() = gatt.mtu - 3
+
+    override suspend fun writeCommand(data: ByteArray) =
+        gatt.write(StrapUuids.DFU_SERVICE, StrapUuids.DFU_CONTROL, data, withResponse = true)
+
+    override suspend fun writeData(data: ByteArray) =
+        gatt.write(StrapUuids.DFU_SERVICE, StrapUuids.DFU_DATA, data, withResponse = false)
+
+    override val replies: Flow<ByteArray> =
+        gatt.notifications.filter { it.characteristic == StrapUuids.DFU_CONTROL }.map { it.value }
+
+    val available: Boolean
+        get() = gatt.hasCharacteristic(StrapUuids.DFU_SERVICE, StrapUuids.DFU_CONTROL) &&
+            gatt.hasCharacteristic(StrapUuids.DFU_SERVICE, StrapUuids.DFU_DATA)
+
+    suspend fun enable() = gatt.enableNotifications(StrapUuids.DFU_SERVICE, StrapUuids.DFU_CONTROL)
 }
 
 /** [GattClient] as the protocol module's [StrapLink]. */

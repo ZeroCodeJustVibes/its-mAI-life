@@ -1,7 +1,8 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:its_mai_life/features/wearables/pages/helio_alerts_page.dart';
+import 'package:its_mai_life/features/wearables/pages/helio_firmware_page.dart';
 
 import 'support/app_harness.dart';
 
@@ -61,5 +62,40 @@ void main() {
     await tester.tap(find.text('10 s'));
     await tester.pumpAndSettle();
     expect(settings['callLength'], 10);
+  });
+
+  testWidgets('firmware page shows an update and its progress', (tester) async {
+    var fw = <String, Object?>{
+      'status': 'idle',
+      'check': {
+        'upToDate': false,
+        'forced': false,
+        'changeLog': 'Better sleep tracking',
+        'parts': [
+          {'part': 'firmware', 'version': '3.26.0.1', 'bytes': 1000},
+        ],
+      },
+    };
+    var installs = 0;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('itsmai/helio'), (call) async {
+      if (call.method == 'firmwareInstall') {
+        installs++;
+        fw = {'status': 'installing', 'part': 'firmware', 'progress': 0.4};
+      }
+      return fw;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('itsmai/helio'), null),
+    );
+    await pumpScreen(tester, const HelioFirmwarePage(installed: '3.25.0.3'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Installed: 3.25.0.3'), findsOneWidget);
+    expect(find.text('Firmware 3.26.0.1'), findsOneWidget);
+    expect(find.text('Better sleep tracking'), findsOneWidget);
+    await tester.tap(find.text('Install'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(installs, 1);
+    expect(find.text('Installing Firmware…'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
   });
 }
