@@ -15,6 +15,7 @@ import 'package:its_mai_life/features/habits/pages/habit_form_page.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/special/widgets/recommended_sheet.dart';
 import 'package:its_mai_life/features/today/today_life.dart';
+import 'package:its_mai_life/features/trackers/widgets/log_trackers.dart';
 import 'package:its_mai_life/features/wearables/pages/metric_page.dart';
 
 /// Which smart cards show on Home by themselves.
@@ -116,6 +117,13 @@ class _SmartSettingsSheet extends StatelessWidget {
                 }
               },
             ),
+            if (habit.special == 'drinks')
+              ListTile(
+                leading: const Icon(LucideIcons.cupSoda),
+                title: Text(l.drink_settings),
+                subtitle: Text(l.drink_settings_sub),
+                onTap: () => go(const DrinkSettingsPage()),
+              ),
             if (metrics.isNotEmpty) ...[
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),

@@ -15,6 +15,7 @@ import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/pages/habit_details_page.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/special/widgets/special_card.dart';
+import 'package:its_mai_life/features/trackers/data/drinks.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/widgets/blood_pressure_card.dart'
     show formatTime;
@@ -403,6 +404,11 @@ class _SymptomsPageState extends State<SymptomsPage> {
             title: Text(habit.name),
             actions: [
               IconButton(
+                tooltip: l.drink_settings,
+                icon: const Icon(LucideIcons.settings2),
+                onPressed: () => AppNavigator.push(const DrinkSettingsPage()),
+              ),
+              IconButton(
                 tooltip: l.tracker_habit_details,
                 icon: const Icon(LucideIcons.calendarDays),
                 onPressed: () =>
@@ -642,7 +648,7 @@ const caffeineLimit = 400.0;
 /// Caffeine after this hour tends to cost sleep.
 const caffeineCutoffHour = 14;
 
-String drinkLabel(BuildContext context, DrinkKind k) {
+String _kindLabel(BuildContext context, DrinkKind k) {
   final l = context.l10n;
   return switch (k) {
     DrinkKind.coffee => l.drink_coffee,
@@ -654,26 +660,38 @@ String drinkLabel(BuildContext context, DrinkKind k) {
     DrinkKind.wine => l.drink_wine,
     DrinkKind.spirits => l.drink_spirits,
     DrinkKind.cocktail => l.drink_cocktail,
+    DrinkKind.mate => l.drink_mate,
   };
 }
 
-IconData drinkIcon(DrinkKind k) => switch (k) {
+String drinkLabel(BuildContext context, DrinkChoice d) =>
+    d.custom?.name ?? (d.kind == null ? context.l10n.drink_own : _kindLabel(context, d.kind!));
+
+/// The name of a logged drink; your own drinks keep a plain name once
+/// they are deleted.
+String drinkLabelOfTag(BuildContext context, String tag) => switch (DrinkSettings.byTag(tag)) {
+  final d? => drinkLabel(context, d),
+  _ => context.l10n.drink_own,
+};
+
+IconData drinkIcon(DrinkChoice d) => switch (d.kind) {
   DrinkKind.coffee || DrinkKind.espresso => LucideIcons.coffee,
-  DrinkKind.tea => LucideIcons.leaf,
+  DrinkKind.tea || DrinkKind.mate => LucideIcons.leaf,
   DrinkKind.energy => LucideIcons.zap,
   DrinkKind.cola => LucideIcons.cupSoda,
   DrinkKind.beer => LucideIcons.beer,
   DrinkKind.wine => LucideIcons.wine,
+  null => d.caffeine ? LucideIcons.cupSoda : LucideIcons.martini,
   _ => LucideIcons.martini,
 };
 
-String drinkAmount(BuildContext context, Measurement m) {
-  final k = DrinkKind.byName(m.tag);
-  if (k == null) return '';
-  return k.caffeine
-      ? '${m.value.round()} mg'
-      : context.l10n.drink_units(m.value.toStringAsFixed(1));
-}
+String drinkAmountText(BuildContext context, bool caffeine, double value) =>
+    caffeine ? '${value.round()} mg' : context.l10n.drink_units(value.toStringAsFixed(1));
+
+String drinkAmount(BuildContext context, Measurement m) => switch (isCaffeineTag(m.tag)) {
+  final c? => drinkAmountText(context, c, m.value),
+  null => '',
+};
 
 Future<void> _syncDrinkDay(
   HabitsController habits,
@@ -688,13 +706,13 @@ Future<void> _syncDrinkDay(
   await habits.setProgress(habit.id, day, count.toDouble());
 }
 
-Future<void> addDrink(BuildContext context, Habit habit, DrinkKind kind) async {
+Future<void> addDrink(BuildContext context, Habit habit, DrinkChoice kind, {double? amount}) async {
   final habits = context.read<HabitsController>();
   final m = Measurement(
     id: Measurement.newId(),
     at: DateTime.now(),
-    value: kind.amount,
-    tag: kind.name,
+    value: amount ?? kind.amount,
+    tag: kind.tag,
   );
   await Measurements.save(MeasureType.drink, m);
   await _syncDrinkDay(habits, habit, m.at);
@@ -703,7 +721,9 @@ Future<void> addDrink(BuildContext context, Habit habit, DrinkKind kind) async {
   messenger?.hideCurrentSnackBar();
   messenger?.showSnackBar(
     SnackBar(
-      content: Text(context.l10n.drink_added(drinkLabel(context, kind))),
+      content: Text(
+        context.l10n.drink_added('${drinkLabel(context, kind)} · ${drinkAmountText(context, kind.caffeine, m.value)}'),
+      ),
       action: SnackBarAction(
         label: context.l10n.undo,
         onPressed: () async {
@@ -715,22 +735,61 @@ Future<void> addDrink(BuildContext context, Habit habit, DrinkKind kind) async {
   );
 }
 
+/// Asks for an amount: mg caffeine or standard drinks.
+Future<double?> askDrinkAmount(BuildContext context, {required bool caffeine, required double initial, String? title}) {
+  final l = context.l10n;
+  final controller = TextEditingController(
+    text: caffeine ? '${initial.round()}' : initial.toStringAsFixed(1),
+  );
+  return showDialog<double>(
+    context: context,
+    builder: (context) {
+      void done() {
+        final v = double.tryParse(controller.text.replaceAll(',', '.').trim());
+        if (v != null && v >= 0 && v < 2000) Navigator.of(context).pop(v);
+      }
+
+      return AlertDialog(
+        title: Text(title ?? l.drink_amount),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(suffixText: caffeine ? 'mg' : l.drink_unit),
+          onSubmitted: (_) => done(),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.cancel)),
+          FilledButton(onPressed: done, child: Text(l.save)),
+        ],
+      );
+    },
+  );
+}
+
 class _DrinkButtons extends StatelessWidget {
-  const _DrinkButtons({required this.habit, required this.kinds});
+  const _DrinkButtons({required this.habit, required this.drinks});
 
   final Habit habit;
-  final List<DrinkKind> kinds;
+  final List<DrinkChoice> drinks;
 
   @override
   Widget build(BuildContext context) => Wrap(
     spacing: 6,
     runSpacing: 6,
     children: [
-      for (final k in kinds)
-        ActionChip(
-          avatar: Icon(drinkIcon(k), size: 16, color: habit.color),
-          label: Text(drinkLabel(context, k)),
-          onPressed: () => addDrink(context, habit, k),
+      for (final d in drinks)
+        GestureDetector(
+          // A long press logs a different amount, e.g. a large mug.
+          onLongPress: () async {
+            final amount = await askDrinkAmount(context, caffeine: d.caffeine, initial: d.amount, title: drinkLabel(context, d));
+            if (amount != null && context.mounted) await addDrink(context, habit, d, amount: amount);
+          },
+          child: ActionChip(
+            avatar: Icon(drinkIcon(d), size: 16, color: habit.color),
+            label: Text(drinkLabel(context, d)),
+            onPressed: () => addDrink(context, habit, d),
+          ),
         ),
     ],
   );
@@ -808,15 +867,9 @@ class DrinksCard extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 10),
-              _DrinkButtons(
-                habit: habit,
-                kinds: const [
-                  DrinkKind.coffee,
-                  DrinkKind.espresso,
-                  DrinkKind.tea,
-                  DrinkKind.beer,
-                  DrinkKind.wine,
-                ],
+              ValueListenableBuilder(
+                valueListenable: DrinkSettings.revision,
+                builder: (context, _, _) => _DrinkButtons(habit: habit, drinks: DrinkSettings.card()),
               ),
             ],
           ),
@@ -923,7 +976,11 @@ class _DrinksPageState extends State<DrinksPage> {
               const SizedBox(height: 12),
               TrackerSection(
                 title: l.drink_quick_add,
-                child: _DrinkButtons(habit: habit, kinds: DrinkKind.values),
+                subtitle: l.drink_long_press,
+                child: ValueListenableBuilder(
+                  valueListenable: DrinkSettings.revision,
+                  builder: (context, _, _) => _DrinkButtons(habit: habit, drinks: DrinkSettings.all()),
+                ),
               ),
               Center(
                 child: TrackerRangePicker(
@@ -976,11 +1033,11 @@ class _DrinksPageState extends State<DrinksPage> {
                   child: Column(
                     children: [
                       for (final m in shown.reversed.take(60))
-                        if (DrinkKind.byName(m.tag) case final k?)
+                        if (isCaffeineTag(m.tag) case final caffeinated?)
                           _EntryRow(
-                            color: k.caffeine ? color : const Color(0xFFBF5AF2),
+                            color: caffeinated ? color : const Color(0xFFBF5AF2),
                             title:
-                                '${drinkLabel(context, k)} · ${drinkAmount(context, m)}',
+                                '${drinkLabelOfTag(context, m.tag)} · ${drinkAmount(context, m)}',
                             sub:
                                 '${DateFormat.MMMEd(locale).format(m.at)}, ${formatTime(context, m.at)}',
                             onDelete: () async {
@@ -998,6 +1055,168 @@ class _DrinksPageState extends State<DrinksPage> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Your drinks: how much caffeine or alcohol each holds, your own drinks
+/// and which sit on the card.
+class DrinkSettingsPage extends StatelessWidget {
+  const DrinkSettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    return Scaffold(
+      appBar: AppBar(title: Text(l.drink_settings)),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _editOwn(context, null),
+        icon: const Icon(LucideIcons.plus),
+        label: Text(l.drink_add_own),
+      ),
+      body: ValueListenableBuilder(
+        valueListenable: DrinkSettings.revision,
+        builder: (context, _, _) {
+          final all = DrinkSettings.all();
+          final card = DrinkSettings.onCard.toSet();
+          Widget row(DrinkChoice d) => ListTile(
+            leading: Icon(drinkIcon(d)),
+            title: Text(drinkLabel(context, d)),
+            subtitle: Text(
+              d.custom != null ? '${drinkAmountText(context, d.caffeine, d.amount)} · ${l.drink_own}' : drinkAmountText(context, d.caffeine, d.amount),
+            ),
+            onTap: () => d.custom != null ? _editOwn(context, d.custom) : _editAmount(context, d),
+            trailing: Tooltip(
+              message: l.drink_on_card,
+              child: Checkbox(
+                value: card.contains(d.tag),
+                onChanged: (on) => DrinkSettings.setOnCard(d.tag, on == true),
+              ),
+            ),
+          );
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(6, 0, 6, 12),
+                child: Text(l.drink_settings_help, style: TextStyle(fontSize: 13, color: muted)),
+              ),
+              TrackerSection(
+                title: l.drink_caffeinated,
+                child: Column(children: [for (final d in all.where((d) => d.caffeine)) row(d)]),
+              ),
+              TrackerSection(
+                title: l.drink_alcoholic,
+                child: Column(children: [for (final d in all.where((d) => !d.caffeine)) row(d)]),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _editAmount(BuildContext context, DrinkChoice d) async {
+    final amount = await askDrinkAmount(context, caffeine: d.caffeine, initial: d.amount, title: drinkLabel(context, d));
+    if (amount != null && d.kind != null) await DrinkSettings.setAmount(d.kind!, amount);
+  }
+
+  Future<void> _editOwn(BuildContext context, CustomDrink? drink) async {
+    final result = await showDialog<Object>(context: context, builder: (_) => _OwnDrinkDialog(drink: drink));
+    if (result is CustomDrink) await DrinkSettings.saveCustom(result);
+    if (result == false && drink != null) await DrinkSettings.removeCustom(drink.id);
+  }
+}
+
+/// Name, caffeine or alcohol, and the amount of a drink of your own. Pops
+/// the drink, or false to delete it.
+class _OwnDrinkDialog extends StatefulWidget {
+  const _OwnDrinkDialog({this.drink});
+
+  final CustomDrink? drink;
+
+  @override
+  State<_OwnDrinkDialog> createState() => _OwnDrinkDialogState();
+}
+
+class _OwnDrinkDialogState extends State<_OwnDrinkDialog> {
+  late final _name = TextEditingController(text: widget.drink?.name ?? '');
+  late bool _caffeine = widget.drink?.caffeine ?? true;
+  late final _amount = TextEditingController(
+    text: widget.drink == null
+        ? '80'
+        : widget.drink!.caffeine
+        ? '${widget.drink!.amount.round()}'
+        : widget.drink!.amount.toStringAsFixed(1),
+  );
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _amount.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final name = _name.text.trim();
+    final amount = double.tryParse(_amount.text.replaceAll(',', '.').trim());
+    if (name.isEmpty || amount == null || amount < 0 || amount >= 2000) return;
+    final old = widget.drink;
+    Navigator.of(context).pop(
+      old?.copyWith(name: name, caffeine: _caffeine, amount: amount) ??
+          CustomDrink(id: Measurement.newId(), name: name, caffeine: _caffeine, amount: amount),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return AlertDialog(
+      title: Text(widget.drink == null ? l.drink_add_own : l.drink_edit_own),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _name,
+            autofocus: widget.drink == null,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(labelText: l.drink_name, hintText: l.drink_name_hint),
+          ),
+          const SizedBox(height: 12),
+          SegmentedButton<bool>(
+            segments: [
+              ButtonSegment(value: true, label: Text(l.drink_kind_caffeine), icon: const Icon(LucideIcons.coffee)),
+              ButtonSegment(value: false, label: Text(l.drink_kind_alcohol), icon: const Icon(LucideIcons.wine)),
+            ],
+            selected: {_caffeine},
+            onSelectionChanged: (v) => setState(() {
+              _caffeine = v.first;
+              _amount.text = _caffeine ? '80' : '1.0';
+            }),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _amount,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: _caffeine ? l.drink_caffeine_per : l.drink_alcohol_per,
+              suffixText: _caffeine ? 'mg' : l.drink_unit,
+            ),
+            onSubmitted: (_) => _save(),
+          ),
+        ],
+      ),
+      actions: [
+        if (widget.drink != null)
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l.delete, style: const TextStyle(color: Color(0xFFFF453A))),
+          ),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.cancel)),
+        FilledButton(onPressed: _save, child: Text(l.save)),
+      ],
     );
   }
 }

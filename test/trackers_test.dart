@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/trackers/data/blood_pressure.dart';
+import 'package:its_mai_life/features/trackers/data/drinks.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/recovery.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
@@ -244,6 +245,31 @@ void main() {
 
   group('stores', () {
     useEmptyStore();
+
+    test('own drinks and own amounts', () async {
+      expect(DrinkSettings.amountOf(DrinkKind.coffee), 80);
+      await DrinkSettings.setAmount(DrinkKind.coffee, 120);
+      expect(DrinkSettings.byTag('coffee')!.amount, 120);
+      const mate = CustomDrink(id: 'm1', name: 'Club-Mate', caffeine: true, amount: 100);
+      await DrinkSettings.saveCustom(mate);
+      expect(DrinkSettings.onCard, contains('caf:m1'));
+      expect(DrinkSettings.card().map((d) => d.tag), contains('caf:m1'));
+      final d = DateTime(2026, 12, 1);
+      final r = drinksOn([
+        m('1', d.add(const Duration(hours: 9)), 100, 'caf:m1'),
+        m('2', d.add(const Duration(hours: 20)), 2, 'alc:gone'),
+      ], d);
+      expect(r.caffeine, 100);
+      expect(r.alcohol, 2);
+      await DrinkSettings.saveCustom(mate.copyWith(caffeine: false, amount: 1));
+      expect(DrinkSettings.onCard, contains('alc:m1'));
+      expect(DrinkSettings.onCard, isNot(contains('caf:m1')));
+      await DrinkSettings.removeCustom('m1');
+      expect(DrinkSettings.custom, isEmpty);
+      expect(DrinkSettings.onCard, isNot(contains('alc:m1')));
+      await DrinkSettings.resetAmount(DrinkKind.coffee);
+      expect(DrinkSettings.amountOf(DrinkKind.coffee), 80);
+    });
 
     testWidgets('health readings replace only their own', (tester) async {
       final d = DateTime(2026, 12, 1, 8);

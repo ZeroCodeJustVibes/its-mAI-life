@@ -281,7 +281,8 @@ enum DrinkKind {
   beer(false, 1.0),
   wine(false, 1.2),
   spirits(false, 1.0),
-  cocktail(false, 1.5);
+  cocktail(false, 1.5),
+  mate(true, 100);
 
   const DrinkKind(this.caffeine, this.amount);
 
@@ -302,9 +303,9 @@ enum DrinkKind {
   DateTime? last;
   for (final d in drinks) {
     if (d.at.atMidnight != day) continue;
-    final kind = DrinkKind.byName(d.tag);
-    if (kind == null) continue;
-    if (kind.caffeine) {
+    final caffeinated = isCaffeineTag(d.tag);
+    if (caffeinated == null) continue;
+    if (caffeinated) {
       caffeine += d.value;
       if (last == null || d.at.isAfter(last)) last = d.at;
     } else {
@@ -312,6 +313,14 @@ enum DrinkKind {
     }
   }
   return (caffeine: caffeine, alcohol: alcohol, lastCaffeine: last);
+}
+
+/// Whether a drink's tag is caffeine (true) or alcohol (false): a built-in
+/// kind's name, or `caf:<id>` / `alc:<id>` for your own drinks.
+bool? isCaffeineTag(String tag) {
+  if (tag.startsWith('caf:')) return true;
+  if (tag.startsWith('alc:')) return false;
+  return DrinkKind.byName(tag)?.caffeine;
 }
 
 /// Glucose meal relations as Health Connect numbers them.
