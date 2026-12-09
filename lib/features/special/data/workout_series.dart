@@ -669,6 +669,8 @@ double workoutLoad(Workout w, WorkoutSeries? series, int maxHr) {
   }
   final minutes = w.duration.inSeconds / 60;
   if (w.avgHr != null) return minutes * (zoneOf(w.avgHr!.toDouble(), maxHr) + 1);
+  // How hard it felt: easy as zone 1–2, medium zone 3, hard zone 4.
+  if (w.effort case final e?) return minutes * const [1.5, 2.5, 4.0][(e - 1).clamp(0, 2)];
   return minutes * (w.sport.met / 3.5).clamp(1.0, 3.0);
 }
 

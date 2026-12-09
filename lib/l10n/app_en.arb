@@ -5000,5 +5000,23 @@
   "drink_kind_caffeine": "Caffeine",
   "drink_kind_alcohol": "Alcohol",
   "drink_caffeine_per": "Caffeine per drink",
-  "drink_alcohol_per": "Standard drinks (10 g alcohol)"
+  "drink_alcohol_per": "Standard drinks (10 g alcohol)",
+  "effort_title": "How hard",
+  "effort_easy": "Easy",
+  "effort_medium": "Medium",
+  "effort_hard": "Hard",
+  "quick_workout": "Did sports, didn't track it",
+  "quick_workout_title": "Did sports",
+  "quick_workout_sub": "No recording? Just note what you did and how hard it was. It counts for your week and your training load.",
+  "quick_workout_yesterday": "Yesterday",
+  "quick_workout_duration": "About how long",
+  "quick_workout_save": "Save",
+  "quick_workout_saved": "Saved: {workout}",
+  "@quick_workout_saved": {
+    "placeholders": {
+      "workout": {
+        "type": "String"
+      }
+    }
+  }
 }

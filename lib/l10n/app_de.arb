@@ -2155,5 +2155,16 @@
   "drink_kind_caffeine": "Koffein",
   "drink_kind_alcohol": "Alkohol",
   "drink_caffeine_per": "Koffein pro Getränk",
-  "drink_alcohol_per": "Standardgetränke (10 g Alkohol)"
+  "drink_alcohol_per": "Standardgetränke (10 g Alkohol)",
+  "effort_title": "Wie anstrengend",
+  "effort_easy": "Leicht",
+  "effort_medium": "Mittel",
+  "effort_hard": "Hart",
+  "quick_workout": "Sport gemacht, nicht aufgezeichnet",
+  "quick_workout_title": "Sport gemacht",
+  "quick_workout_sub": "Nichts aufgezeichnet? Trag einfach ein, was du gemacht hast und wie anstrengend es war. Es zählt für deine Woche und deine Trainingslast.",
+  "quick_workout_yesterday": "Gestern",
+  "quick_workout_duration": "Etwa wie lange",
+  "quick_workout_save": "Speichern",
+  "quick_workout_saved": "Gespeichert: {workout}"
 }

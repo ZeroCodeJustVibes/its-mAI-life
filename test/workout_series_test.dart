@@ -365,4 +365,14 @@ void main() {
     expect(track.points, [(0.0, 48.1, 11.5), (10.0, 48.1001, 11.5002)]);
     expect(track.isEmpty, isFalse);
   });
+
+  test('a quick workout counts by how hard it felt', () {
+    final w = Workout(id: 'q', sport: Sport.other, start: DateTime(2026, 12, 9, 19), duration: const Duration(minutes: 40), effort: 3);
+    expect(workoutLoad(w, null, 190), 160);
+    expect(workoutLoad(w.copyWith(effort: 1), null, 190), 60);
+    final back = Workout.fromMap(w.toMap());
+    expect(back.effort, 3);
+    expect(back.copyWith(effort: 0).effort, isNull);
+    expect(back.copyWith(title: 'x').effort, 3);
+  });
 }

@@ -354,6 +354,16 @@ class _WorkoutFormPageState extends State<WorkoutFormPage> {
                   },
                 ),
                 settingsDivider(context),
+                SettingRow(
+                  icon: LucideIcons.gauge,
+                  title: l.effort_title,
+                  trailing: Segmented(
+                    options: ['–', l.effort_easy, l.effort_medium, l.effort_hard],
+                    index: w.effort ?? 0,
+                    onChanged: (i) => _set(w.copyWith(effort: i)),
+                  ),
+                ),
+                settingsDivider(context),
                 PickerRow(
                   icon: LucideIcons.notebookPen,
                   title: l.workout_notes,

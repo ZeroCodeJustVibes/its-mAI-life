@@ -22,6 +22,16 @@ String formatClock(Duration d) {
 }
 
 /// "Running · 42m · 7.21 km" style summary with the metrics of the sport.
+/// Easy, medium or hard.
+String effortLabel(BuildContext context, int effort) {
+  final l = context.l10n;
+  return switch (effort) {
+    1 => l.effort_easy,
+    2 => l.effort_medium,
+    _ => l.effort_hard,
+  };
+}
+
 String workoutSummary(BuildContext context, Workout w) {
   final parts = <String>[
     if (w.title.isNotEmpty) w.title else sportLabel(context, w.sport),
@@ -30,6 +40,7 @@ String workoutSummary(BuildContext context, Workout w) {
       formatKm(w.meters!),
     if (w.routes != null) '${w.routes} ${context.l10n.workout_routes}',
     if (w.sets != null) '${w.sets}×${w.reps ?? '?'}',
+    if (w.effort case final e?) effortLabel(context, e),
   ];
   return parts.join(' · ');
 }

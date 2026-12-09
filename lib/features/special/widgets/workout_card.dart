@@ -11,10 +11,12 @@ import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
 import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/core/widgets/app_confirm_dialog.dart';
+import 'package:its_mai_life/core/widgets/life_dialogs.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
+import 'package:its_mai_life/features/special/data/workout.dart';
 import 'package:its_mai_life/features/special/pages/workout_form_page.dart';
 import 'package:its_mai_life/features/special/state/hr_sensor.dart';
 import 'package:its_mai_life/features/wearables/state/helio.dart';
@@ -136,12 +138,165 @@ class _WorkoutCardState extends State<WorkoutCard> {
                     ),
                   ],
                 ),
+                // No recording: just note that there was sport today.
+                OutlinedButton.icon(
+                  onPressed: () => showQuickWorkout(context, sport),
+                  icon: const Icon(LucideIcons.zap, size: 16),
+                  label: Text(l.quick_workout),
+                ),
               ],
             ),
     );
   }
 }
 
+
+/// Notes a workout that was not recorded: the sport, how hard it felt
+/// and roughly how long, today or yesterday.
+Future<void> showQuickWorkout(BuildContext context, Sport sport) =>
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => _QuickWorkoutSheet(sport: sport),
+    );
+
+class _QuickWorkoutSheet extends StatefulWidget {
+  const _QuickWorkoutSheet({required this.sport});
+
+  final Sport sport;
+
+  @override
+  State<_QuickWorkoutSheet> createState() => _QuickWorkoutSheetState();
+}
+
+class _QuickWorkoutSheetState extends State<_QuickWorkoutSheet> {
+  late Sport _sport = widget.sport;
+  int _effort = 2;
+  int _minutes = 45;
+  bool _yesterday = false;
+
+  static const _durations = [15, 30, 45, 60, 90, 120];
+
+  Future<void> _save() async {
+    final workouts = context.read<WorkoutsController>();
+    final habits = context.read<HabitsController>();
+    final l = context.l10n;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final now = DateTime.now();
+    final duration = Duration(minutes: _minutes);
+    // Today it ended just now; yesterday in the early evening.
+    final start = _yesterday
+        ? AppClock.today().addDays(-1).add(const Duration(hours: 18))
+        : now.subtract(duration);
+    final w = Workout(
+      id: 'quick-${now.millisecondsSinceEpoch}',
+      sport: _sport,
+      start: start.isBefore(AppClock.today()) && !_yesterday ? AppClock.today() : start,
+      duration: duration,
+      effort: _effort,
+    );
+    await workouts.save(w, habits);
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    messenger?.showSnackBar(
+      SnackBar(content: Text(l.quick_workout_saved(workoutSummary(context, w)))),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final workouts = context.watch<WorkoutsController>();
+    const colors = [Color(0xFF30D158), Color(0xFFFF9F0A), Color(0xFFFF453A)];
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l.quick_workout_title,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l.quick_workout_sub,
+              style: TextStyle(fontSize: 13, color: context.tokens.muted),
+            ),
+            const SizedBox(height: 16),
+            SegmentedButton<bool>(
+              segments: [
+                ButtonSegment(value: false, label: Text(l.heart_today)),
+                ButtonSegment(value: true, label: Text(l.quick_workout_yesterday)),
+              ],
+              selected: {_yesterday},
+              onSelectionChanged: (v) => setState(() => _yesterday = v.first),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                alignment: Alignment.centerLeft,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              ),
+              onPressed: () async {
+                final s = await pickSport(context, workouts.quickSports, _sport);
+                if (s != null) setState(() => _sport = s);
+              },
+              icon: Icon(_sport.icon, size: 18),
+              label: Text(sportLabel(context, _sport)),
+            ),
+            const SizedBox(height: 16),
+            Text(l.effort_title, style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                for (var e = 1; e <= 3; e++) ...[
+                  if (e > 1) const SizedBox(width: 8),
+                  Expanded(
+                    child: ChoiceChip(
+                      showCheckmark: false,
+                      selectedColor: colors[e - 1].withValues(alpha: 0.25),
+                      side: BorderSide(color: colors[e - 1].withValues(alpha: _effort == e ? 1 : 0.35)),
+                      label: SizedBox(
+                        width: double.infinity,
+                        child: Text(effortLabel(context, e), textAlign: TextAlign.center),
+                      ),
+                      selected: _effort == e,
+                      onSelected: (_) => setState(() => _effort = e),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(l.quick_workout_duration, style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final m in _durations)
+                  ChoiceChip(
+                    label: Text(formatDuration(Duration(minutes: m))),
+                    selected: _minutes == m,
+                    onSelected: (_) => setState(() => _minutes = m),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: _save,
+              icon: const Icon(LucideIcons.check),
+              label: Text(l.quick_workout_save),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// Starts recording [sport] with the GPS and step counter as set.
 Future<void> startWorkout(BuildContext context, Sport sport) async {

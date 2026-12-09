@@ -26,6 +26,7 @@ class Workout {
     this.sets,
     this.reps,
     this.notes = '',
+    this.effort,
   });
 
   final String id;
@@ -52,6 +53,10 @@ class Workout {
   final int? sets;
   final int? reps;
   final String notes;
+
+  /// How hard it felt, for a workout logged without a course: 1 easy,
+  /// 2 medium, 3 hard.
+  final int? effort;
 
   DateTime get end => start.add(duration);
 
@@ -87,6 +92,7 @@ class Workout {
     int? sets,
     int? reps,
     String? notes,
+    int? effort,
   }) => Workout(
     id: id,
     sport: sport ?? this.sport,
@@ -108,6 +114,8 @@ class Workout {
     sets: sets ?? this.sets,
     reps: reps ?? this.reps,
     notes: notes ?? this.notes,
+    // 0 clears it.
+    effort: effort == null ? this.effort : (effort == 0 ? null : effort),
   );
 
   /// Drops metrics that do not belong to the sport (after a sport change).
@@ -132,6 +140,7 @@ class Workout {
     sets: sport.has(SportMetric.sets) ? sets : null,
     reps: sport.has(SportMetric.reps) ? reps : null,
     notes: notes,
+    effort: effort,
   );
 
   Map<String, dynamic> toMap() => {
@@ -155,6 +164,7 @@ class Workout {
     if (sets != null) 'sets': sets,
     if (reps != null) 'reps': reps,
     if (notes.isNotEmpty) 'notes': notes,
+    if (effort != null) 'effort': effort,
   };
 
   factory Workout.fromMap(Map<dynamic, dynamic> map) {
@@ -183,6 +193,7 @@ class Workout {
       sets: i(map['sets']),
       reps: i(map['reps']),
       notes: '${map['notes'] ?? ''}',
+      effort: i(map['effort']),
     );
   }
 }
