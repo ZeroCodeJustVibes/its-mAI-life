@@ -2166,5 +2166,11 @@
   "quick_workout_yesterday": "Gestern",
   "quick_workout_duration": "Etwa wie lange",
   "quick_workout_save": "Speichern",
-  "quick_workout_saved": "Gespeichert: {workout}"
+  "quick_workout_saved": "Gespeichert: {workout}",
+  "wear_section_day": "Tag",
+  "wear_section_devices": "Geräte und Quellen",
+  "wear_hr_range": "Ø {avg} bpm · {min}–{max}",
+  "wear_week_tab_heart": "Puls",
+  "wear_week_avg": "Letzte 7 Tage Ø {value}",
+  "wear_details": "Details"
 }

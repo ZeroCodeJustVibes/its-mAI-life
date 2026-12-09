@@ -116,7 +116,7 @@ void main() {
     await pumpScreen(tester, const WearablesPage());
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Wearables'), findsWidgets);
-    // The data sources card comes first; the day's heart rate is below it.
+    // The day comes first, the devices at the end.
     await tester.scrollUntilVisible(
       find.byTooltip('Previous day'),
       200,
@@ -128,9 +128,11 @@ void main() {
     await tester.tap(find.byTooltip('Previous day'));
     await tester.pump();
     expect(find.textContaining('No heart rate for this day'), findsOneWidget);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -1500));
-    await tester.pump();
-    expect(find.text('Steps, last 7 days'), findsOneWidget);
+    final list = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('Details'), 200, scrollable: list);
+    expect(find.text('Details'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('DEVICES AND SOURCES'), 200, scrollable: list);
+    expect(find.text('Data sources'), findsOneWidget);
   });
 }
 

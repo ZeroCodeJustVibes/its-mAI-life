@@ -5018,5 +5018,31 @@
         "type": "String"
       }
     }
-  }
+  },
+  "wear_section_day": "Day",
+  "wear_section_devices": "Devices and sources",
+  "wear_hr_range": "Ø {avg} bpm · {min}–{max}",
+  "@wear_hr_range": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "wear_week_tab_heart": "Heart rate",
+  "wear_week_avg": "Last 7 days Ø {value}",
+  "@wear_week_avg": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "wear_details": "Details"
 }

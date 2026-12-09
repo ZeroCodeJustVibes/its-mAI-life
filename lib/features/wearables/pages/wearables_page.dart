@@ -155,25 +155,28 @@ class _WearablesPageState extends State<WearablesPage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 32),
             children: [
+              if (_live case final live? when live.connected || WearableSync.monitoring)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: LiveHeart(sensor: live),
+                ),
+              _Header(
+                l.wear_section_day,
+                trailing: _DayPicker(day: _day, onMove: _moveDay),
+              ),
+              _Glance(day: _day),
+              _HeartDay(day: _day, cursor: _cursor),
+              _SleepNight(day: _day),
+              _WeekCard(day: _day),
+              _Header(l.metric_all),
+              const _Metrics(),
+              _Header(l.wear_section_devices),
               DataSourcesCard(
                 onChanged: () {
                   unawaited(_pollLive());
                   unawaited(_refresh());
                 },
               ),
-              if (_live case final live? when live.connected || WearableSync.monitoring)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: LiveHeart(sensor: live),
-                ),
-              _DayPicker(day: _day, onMove: _moveDay),
-              const SizedBox(height: 8),
-              _HeartDay(day: _day, cursor: _cursor),
-              _SleepNight(day: _day),
-              _StrapScores(day: _day),
-              _DayTiles(day: _day),
-              const _Metrics(),
-              _Week(day: _day),
               const _Storage(),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -202,23 +205,20 @@ class _DayPicker extends StatelessWidget {
     final today = AppClock.today();
     final label = day == today ? l.today : DateFormat.MMMEd(Localizations.localeOf(context).toString()).format(day);
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
           tooltip: l.wear_prev_day,
+          visualDensity: VisualDensity.compact,
           onPressed: () => onMove(-1),
-          icon: const Icon(LucideIcons.chevronLeft),
+          icon: const Icon(LucideIcons.chevronLeft, size: 20),
         ),
-        Expanded(
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
-          ),
-        ),
+        Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
         IconButton(
           tooltip: l.wear_next_day,
+          visualDensity: VisualDensity.compact,
           onPressed: day == today ? null : () => onMove(1),
-          icon: const Icon(LucideIcons.chevronRight),
+          icon: const Icon(LucideIcons.chevronRight, size: 20),
         ),
       ],
     );
@@ -235,93 +235,27 @@ String _hm(BuildContext context, double seconds) {
 String? _heartHabit(BuildContext context, String special) =>
     context.read<HabitsController>().habits.where((h) => h.special == special && !h.isArchived).firstOrNull?.id;
 
-class _HeartDay extends StatelessWidget {
-  const _HeartDay({required this.day, required this.cursor});
+/// A quiet label above a group of cards.
+class _Header extends StatelessWidget {
+  const _Header(this.label, {this.trailing});
 
-  final DateTime day;
-  final ValueNotifier<double?> cursor;
+  final String label;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
-    final course = HrMinutes.course(day);
-    final stats = statsOfMinutes(course, own: HrMinutes.own(day).length);
-    final summary = HeartDays.on(day);
-    final habit = _heartHabit(context, 'heart');
-    String bpm(int? v) => v == null ? '–' : '$v';
-    final min = stats?.min ?? summary?.min;
-    final max = stats?.max ?? summary?.max;
-    final resting = summary?.resting ?? stats?.resting;
-    final hrv = summary?.hrv ?? stats?.hrv;
-    return TrackerSection(
-      title: l.wear_hr_day,
-      subtitle: stats == null ? null : l.wear_coverage(stats.minutes, stats.ownMinutes),
-      trailing: habit == null
-          ? null
-          : IconButton(
-              tooltip: l.wear_open_tracker,
-              onPressed: () => AppNavigator.push(HeartTrackerPage(habitId: habit)),
-              icon: const Icon(LucideIcons.chevronRight),
-            ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final muted = context.tokens.muted;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(6, 18, 0, 8),
+      child: Row(
         children: [
-          TrackerStats(
-            children: [
-              TrackerStat(
-                value: bpm(resting),
-                label: l.heart_resting,
-                color: heartColor,
-                strong: true,
-                onTap: () => _open(HealthMetric.resting),
-              ),
-              TrackerStat(
-                value: bpm(min),
-                label: l.heart_lowest,
-                color: heartColor,
-                onTap: () => _open(HealthMetric.heartAvg),
-              ),
-              TrackerStat(
-                value: bpm(stats?.avg ?? summary?.avg),
-                label: l.heart_mean,
-                color: heartColor,
-                onTap: () => _open(HealthMetric.heartAvg),
-              ),
-              TrackerStat(
-                value: bpm(max),
-                label: l.heart_highest,
-                color: heartColor,
-                onTap: () => _open(HealthMetric.maxHr),
-              ),
-              TrackerStat(
-                value: hrv == null ? '–' : '${hrv.round()}',
-                label: l.heart_hrv,
-                color: const Color(0xFF7E57C2),
-                onTap: () => _open(HealthMetric.hrv),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          if (course.length < 2)
-            Text(
-              l.wear_hr_none,
-              style: TextStyle(fontSize: 13, color: context.tokens.muted),
-            )
-          else
-            CourseChart(
-              points: [for (final m in course) (m.minute * 60.0, m.avg)],
-              length: 86400,
-              color: heartColor,
-              cursor: cursor,
-              format: (v) => '${v.round()} bpm',
-              timeLabel: (s) => _hm(context, s),
-              gap: 20 * 60,
-              height: 170,
-              guides: [
-                if (resting != null)
-                  (value: resting.toDouble(), label: l.heart_resting, color: const Color(0xFF30D158)),
-              ],
+          Expanded(
+            child: Text(
+              label.toUpperCase(),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 0.8, color: muted),
             ),
+          ),
+          ?trailing,
         ],
       ),
     );
@@ -332,120 +266,83 @@ void _open(HealthMetric metric) => AppNavigator.push(MetricPage(metric: metric))
 
 String _duration(int minutes) => '${minutes ~/ 60}:${(minutes % 60).toString().padLeft(2, '0')} h';
 
-class _SleepNight extends StatelessWidget {
-  const _SleepNight({required this.day});
+typedef _Tile = (IconData, String, String, Color, HealthMetric?);
+
+/// The day at a glance: every value the day has, each opening its page.
+class _Glance extends StatelessWidget {
+  const _Glance({required this.day});
 
   final DateTime day;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final heart = HeartDays.on(day);
+    final own = statsOfMinutes(HrMinutes.course(day), own: HrMinutes.own(day).length);
+    final resting = heart?.resting ?? own?.resting;
+    final hrv = heart?.hrv ?? own?.hrv;
     final night = SleepNights.on(day);
-    final habit = _heartHabit(context, 'sleep');
     final vitals = vitalsNights.on(day);
-    final use24 = MediaQuery.alwaysUse24HourFormatOf(context);
-    String time(DateTime t) => use24 ? DateFormat.Hm().format(t) : DateFormat.jm().format(t);
-    return TrackerSection(
-      title: l.wear_sleep,
-      subtitle: night == null ? null : '${_duration(night.asleepMinutes)} · ${time(night.start)}–${time(night.end)}',
-      trailing: habit == null
-          ? null
-          : IconButton(
-              tooltip: l.wear_open_tracker,
-              onPressed: () => AppNavigator.push(SleepTrackerPage(habitId: habit)),
-              icon: const Icon(LucideIcons.chevronRight),
-            ),
-      child: night == null
-          ? Text(
-              l.wear_sleep_none,
-              style: TextStyle(fontSize: 13, color: context.tokens.muted),
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (night.hasStages) ...[
-                  Hypnogram(night: night, color: sleepColor),
-                  const SizedBox(height: 10),
-                ],
-                TrackerStats(
-                  children: [
-                    if (night.hasStages) ...[
-                      TrackerStat(
-                        value: _duration(night.deepMinutes),
-                        label: l.sleep_stage_deep,
-                        color: sleepColor,
-                        onTap: () => _open(HealthMetric.sleep),
-                      ),
-                      TrackerStat(
-                        value: _duration(night.remMinutes),
-                        label: l.sleep_stage_rem,
-                        color: sleepColor,
-                        onTap: () => _open(HealthMetric.sleep),
-                      ),
-                    ],
-                    TrackerStat(
-                      value: '${(night.efficiency * 100).round()} %',
-                      label: l.wear_efficiency,
-                      color: sleepColor,
-                      onTap: () => _open(HealthMetric.sleep),
-                    ),
-                    if (vitals?.spo2 != null)
-                      TrackerStat(
-                        value: '${vitals!.spo2!.round()} %',
-                        label: 'SpO₂',
-                        color: const Color(0xFF64D2FF),
-                        onTap: () => _open(HealthMetric.spo2),
-                      ),
-                    if (vitals?.breathing != null)
-                      TrackerStat(
-                        value: vitals!.breathing!.toStringAsFixed(1),
-                        label: l.wear_breathing,
-                        color: const Color(0xFF64D2FF),
-                        onTap: () => _open(HealthMetric.breathing),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-    );
-  }
-}
-
-/// What the Helio Strap works out for the day: readiness, sleep score,
-/// stress, PAI, skin temperature and the day's highest heart rate.
-class _StrapScores extends StatelessWidget {
-  const _StrapScores({required this.day});
-
-  final DateTime day;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final d = strapDays.on(day);
-    final vitals = vitalsNights.on(day);
-    if (d == null) return const SizedBox.shrink();
+    final strap = strapDays.on(day);
+    final steps = stepDays.on(day);
+    final activity = activityDays.on(day);
+    final recovery = recoveryOn(context, day);
+    final weight = Measurements.latest(MeasureType.weight);
+    final vo2 = Measurements.latest(MeasureType.vo2max);
     const calm = Color(0xFF64D2FF);
     const load = Color(0xFFFF9F0A);
-    final tiles = <(IconData, String, String, Color, HealthMetric?)>[
-      if (d.readiness case final r?)
-        (LucideIcons.batteryCharging, '$r', l.helio_readiness, const Color(0xFF30D158), HealthMetric.readiness),
-      if (d.sleepScore case final s?)
-        (LucideIcons.moon, '$s', l.helio_sleep_score, sleepColor, HealthMetric.sleepScore),
-      if (d.stress case final s?) (LucideIcons.activity, '$s', l.helio_stress_avg, load, HealthMetric.stress),
-      if (d.stressMax case final s?) (LucideIcons.zap, '$s', l.wear_stress_peak, load, HealthMetric.stress),
-      if (d.pai case final p?) (LucideIcons.heartPulse, '${p.round()}', 'PAI', heartColor, HealthMetric.pai),
-      if (d.paiTotal case final p?)
-        (LucideIcons.calendarDays, '${p.round()}', l.wear_pai_week, heartColor, HealthMetric.pai),
-      if (d.skin case final t?)
+    final tiles = <_Tile>[
+      (LucideIcons.heartPulse, resting == null ? '–' : '$resting', l.heart_resting, heartColor, HealthMetric.resting),
+      (LucideIcons.activity, hrv == null ? '–' : '${hrv.round()} ms', l.heart_hrv, hrvColor, HealthMetric.hrv),
+      (
+        LucideIcons.moon,
+        night == null ? '–' : _duration(night.asleepMinutes),
+        l.wear_sleep,
+        sleepColor,
+        HealthMetric.sleep,
+      ),
+      (
+        LucideIcons.footprints,
+        steps == null ? '–' : NumberFormat.decimalPattern().format(steps),
+        l.wear_steps,
+        stepsColor,
+        HealthMetric.steps,
+      ),
+      if (strap?.readiness case final r?)
+        (LucideIcons.batteryCharging, '$r', l.helio_readiness, const Color(0xFF30D158), HealthMetric.readiness)
+      else if (recovery != null)
+        (LucideIcons.batteryCharging, '${recovery.score}', l.recovery_title, recoveryColor(recovery.level), null),
+      if (strap?.stress case final s?) (LucideIcons.zap, '$s', l.helio_stress_avg, load, HealthMetric.stress),
+      if (strap?.sleepScore case final s?)
+        (LucideIcons.bedDouble, '$s', l.helio_sleep_score, sleepColor, HealthMetric.sleepScore),
+      if (vitals?.spo2 case final v?) (LucideIcons.droplet, '${v.round()} %', 'SpO₂', calm, HealthMetric.spo2),
+      if (vitals?.breathing case final v?)
+        (LucideIcons.wind, v.toStringAsFixed(1), l.wear_breathing, calm, HealthMetric.breathing),
+      if (strap?.skin case final t?)
         (LucideIcons.thermometer, '${t.toStringAsFixed(1)} °C', l.helio_skin, calm, HealthMetric.skin),
-      if (d.maxHr case final m?) (LucideIcons.trendingUp, '$m', l.wear_max_hr, heartColor, HealthMetric.maxHr),
-      if (vitals?.spo2Min case final m?)
-        (LucideIcons.droplet, '${m.round()} %', l.wear_spo2_low, calm, HealthMetric.spo2),
+      if (strap?.pai case final p?)
+        (LucideIcons.flame, '${p.round()} · ${strap?.paiTotal?.round() ?? '–'}', 'PAI', heartColor, HealthMetric.pai),
+      if (activity?.meters case final m?)
+        (LucideIcons.route, '${(m / 1000).toStringAsFixed(1)} km', l.wear_distance, stepsColor, null),
+      if (activity?.kcal case final k?) (LucideIcons.flame, '${k.round()} kcal', l.wear_energy, load, null),
+      if (activity?.floors case final f?) (LucideIcons.trendingUp, '${f.round()}', l.wear_floors, stepsColor, null),
+      if (weight != null)
+        (
+          LucideIcons.scale,
+          '${weight.value.toStringAsFixed(1)} kg',
+          l.wear_weight,
+          const Color(0xFF0A84FF),
+          HealthMetric.weight,
+        ),
+      if (vo2 != null)
+        (LucideIcons.gauge, vo2.value.toStringAsFixed(1), 'VO₂max', const Color(0xFF0A84FF), HealthMetric.vo2max),
     ];
-    if (tiles.isEmpty) return const SizedBox.shrink();
-    return TrackerSection(
-      title: l.wear_strap,
-      child: _TileGrid(tiles: tiles),
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: _TileGrid(tiles: tiles),
+      ),
     );
   }
 }
@@ -453,7 +350,7 @@ class _StrapScores extends StatelessWidget {
 class _TileGrid extends StatelessWidget {
   const _TileGrid({required this.tiles});
 
-  final List<(IconData, String, String, Color, HealthMetric?)> tiles;
+  final List<_Tile> tiles;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -479,10 +376,7 @@ class _TileGrid extends StatelessWidget {
                     Icon(icon, size: 18, color: color),
                     const SizedBox(height: 4),
                     FittedBox(
-                      child: Text(
-                        value,
-                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-                      ),
+                      child: Text(value, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
                     ),
                     Text(
                       label,
@@ -500,77 +394,141 @@ class _TileGrid extends StatelessWidget {
   );
 }
 
-class _DayTiles extends StatelessWidget {
-  const _DayTiles({required this.day});
+/// The day's heart rate: its course, with lowest, mean and highest.
+class _HeartDay extends StatelessWidget {
+  const _HeartDay({required this.day, required this.cursor});
+
+  final DateTime day;
+  final ValueNotifier<double?> cursor;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    final course = HrMinutes.course(day);
+    final stats = statsOfMinutes(course, own: HrMinutes.own(day).length);
+    final summary = HeartDays.on(day);
+    final habit = _heartHabit(context, 'heart');
+    final min = stats?.min ?? summary?.min;
+    final avg = stats?.avg ?? summary?.avg;
+    final max = stats?.max ?? summary?.max;
+    final resting = summary?.resting ?? stats?.resting;
+    return TrackerSection(
+      title: l.wear_hr_day,
+      subtitle: avg == null ? null : l.wear_hr_range('$avg', '${min ?? '–'}', '${max ?? '–'}'),
+      trailing: IconButton(
+        tooltip: l.wear_open_tracker,
+        onPressed: () =>
+            habit == null ? _open(HealthMetric.heartAvg) : AppNavigator.push(HeartTrackerPage(habitId: habit)),
+        icon: const Icon(LucideIcons.chevronRight),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (course.length < 2)
+            Text(l.wear_hr_none, style: TextStyle(fontSize: 13, color: muted))
+          else ...[
+            CourseChart(
+              points: [for (final m in course) (m.minute * 60.0, m.avg)],
+              length: 86400,
+              color: heartColor,
+              cursor: cursor,
+              format: (v) => '${v.round()} bpm',
+              timeLabel: (s) => _hm(context, s),
+              gap: 20 * 60,
+              height: 170,
+              guides: [
+                if (resting != null)
+                  (value: resting.toDouble(), label: l.heart_resting, color: const Color(0xFF30D158)),
+              ],
+            ),
+            if (stats != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  l.wear_coverage(stats.minutes, stats.ownMinutes),
+                  style: TextStyle(fontSize: 11.5, color: muted),
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The night: stages, when, how long and how well.
+class _SleepNight extends StatelessWidget {
+  const _SleepNight({required this.day});
 
   final DateTime day;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final steps = stepDays.on(day);
-    final activity = activityDays.on(day);
-    final weight = Measurements.latest(MeasureType.weight);
-    final vo2 = Measurements.latest(MeasureType.vo2max);
-    final recovery = recoveryOn(context, day);
-    final tiles = <(IconData, String, String, Color, HealthMetric?)>[
-      (
-        LucideIcons.footprints,
-        steps == null ? '–' : NumberFormat.decimalPattern().format(steps),
-        l.wear_steps,
-        stepsColor,
-        HealthMetric.steps,
-      ),
-      if (activity?.meters != null)
-        (LucideIcons.route, '${(activity!.meters! / 1000).toStringAsFixed(1)} km', l.wear_distance, stepsColor, null),
-      if (activity?.kcal != null)
-        (LucideIcons.flame, '${activity!.kcal!.round()} kcal', l.wear_energy, const Color(0xFFFF9F0A), null),
-      if (activity?.floors != null)
-        (LucideIcons.trendingUp, '${activity!.floors!.round()}', l.wear_floors, stepsColor, null),
-      if (recovery != null)
-        (LucideIcons.batteryCharging, '${recovery.score}', l.recovery_title, recoveryColor(recovery.level), null),
-      if (weight != null)
-        (
-          LucideIcons.scale,
-          '${weight.value.toStringAsFixed(1)} kg',
-          l.wear_weight,
-          const Color(0xFF0A84FF),
-          HealthMetric.weight,
-        ),
-      if (vo2 != null)
-        (LucideIcons.wind, vo2.value.toStringAsFixed(1), 'VO₂max', const Color(0xFF0A84FF), HealthMetric.vo2max),
-    ];
+    final night = SleepNights.on(day);
+    final habit = _heartHabit(context, 'sleep');
+    final use24 = MediaQuery.alwaysUse24HourFormatOf(context);
+    String time(DateTime t) => use24 ? DateFormat.Hm().format(t) : DateFormat.jm().format(t);
     return TrackerSection(
-      title: l.wear_body,
-      child: _TileGrid(tiles: tiles),
+      title: l.wear_sleep,
+      subtitle: night == null ? null : '${_duration(night.asleepMinutes)} · ${time(night.start)}–${time(night.end)}',
+      trailing: IconButton(
+        tooltip: l.wear_open_tracker,
+        onPressed: () =>
+            habit == null ? _open(HealthMetric.sleep) : AppNavigator.push(SleepTrackerPage(habitId: habit)),
+        icon: const Icon(LucideIcons.chevronRight),
+      ),
+      child: night == null
+          ? Text(l.wear_sleep_none, style: TextStyle(fontSize: 13, color: context.tokens.muted))
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (night.hasStages) ...[Hypnogram(night: night, color: sleepColor), const SizedBox(height: 10)],
+                TrackerStats(
+                  children: [
+                    if (night.hasStages) ...[
+                      TrackerStat(value: _duration(night.deepMinutes), label: l.sleep_stage_deep, color: sleepColor),
+                      TrackerStat(value: _duration(night.remMinutes), label: l.sleep_stage_rem, color: sleepColor),
+                    ],
+                    TrackerStat(
+                      value: '${(night.efficiency * 100).round()} %',
+                      label: l.wear_efficiency,
+                      color: sleepColor,
+                    ),
+                  ],
+                ),
+              ],
+            ),
     );
   }
 }
 
-class _Week extends StatelessWidget {
-  const _Week({required this.day});
+/// What the last seven days show, one chart at a time.
+enum _WeekView { heart, resting, hrv, sleep, steps, stress }
+
+class _WeekCard extends StatefulWidget {
+  const _WeekCard({required this.day});
 
   final DateTime day;
+
+  @override
+  State<_WeekCard> createState() => _WeekCardState();
+}
+
+class _WeekCardState extends State<_WeekCard> {
+  _WeekView? _view;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final profile = context.watch<ProfileController>().profile;
-    final first = day.addDays(-6);
+    final first = widget.day.addDays(-6);
     final days = [for (var i = 0; i < 7; i++) first.addDays(i)];
+    final heart = HeartDays.all();
     final steps = stepDays.all();
     final nights = SleepNights.all();
-    final heart = HeartDays.all();
     final strap = strapDays.all();
-    final restingValues = [for (final d in days) heart[d.dayKey]?.resting?.toDouble()];
-    final hrvValues = [for (final d in days) heart[d.dayKey]?.hrv];
-    final readiness = [for (final d in days) strap[d.dayKey]?.readiness?.toDouble()];
-    final stress = [for (final d in days) strap[d.dayKey]?.stress?.toDouble()];
-    final stepValues = [for (final d in days) steps[d.dayKey]?.toDouble()];
-    final sleepValues = [
-      for (final d in days)
-        if (nights[d.dayKey] case final n?) n.asleepMinutes / 60 else null,
-    ];
     final ranges = <RangePoint?>[
       for (final d in days)
         if (heart[d.dayKey] case final h? when h.hasRange)
@@ -578,74 +536,106 @@ class _Week extends StatelessWidget {
         else
           null,
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (stepValues.any((v) => v != null))
-          TrackerSection(
-            title: l.wear_week_steps,
-            child: GoalBarChart(
-              values: stepValues,
-              firstDay: first,
-              color: stepsColor,
-              goal: profile.stepGoal.toDouble(),
-              goalLabel: NumberFormat.compact().format(profile.stepGoal),
-              height: 140,
-            ),
-          ),
-        if (sleepValues.any((v) => v != null))
-          TrackerSection(
-            title: l.wear_week_sleep,
-            child: GoalBarChart(
-              values: sleepValues,
-              firstDay: first,
-              color: sleepColor,
-              goal: profile.sleepGoalMinutes / 60,
-              goalLabel: _duration(profile.sleepGoalMinutes),
-              label: (v) => v.toStringAsFixed(v < 10 ? 1 : 0),
-              height: 140,
-            ),
-          ),
-        if (ranges.any((r) => r != null))
-          TrackerSection(
-            title: l.wear_week_heart,
-            subtitle: l.heart_range_chart_sub,
-            child: RangeBarChart(points: ranges, firstDay: first, color: heartColor, height: 160),
-          ),
-        if (restingValues.any((v) => v != null) || hrvValues.any((v) => v != null))
-          TrackerSection(
-            title: l.wear_week_vitals,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (restingValues.any((v) => v != null)) ...[
-                  _ChartLabel(text: '${l.heart_resting} · bpm', color: heartColor),
-                  LineSeriesChart(values: restingValues, firstDay: first, color: heartColor, height: 110, bridge: true),
+    final series = <_WeekView, List<double?>>{
+      _WeekView.resting: [for (final d in days) heart[d.dayKey]?.resting?.toDouble()],
+      _WeekView.hrv: [for (final d in days) heart[d.dayKey]?.hrv],
+      _WeekView.sleep: [for (final d in days) (nights[d.dayKey]?.asleepMinutes).let((m) => m / 60)],
+      _WeekView.steps: [for (final d in days) steps[d.dayKey]?.toDouble()],
+      _WeekView.stress: [for (final d in days) strap[d.dayKey]?.stress?.toDouble()],
+    };
+    final views = [
+      if (ranges.any((r) => r != null)) _WeekView.heart,
+      for (final e in series.entries)
+        if (e.value.any((v) => v != null)) e.key,
+    ];
+    if (views.isEmpty) return const SizedBox.shrink();
+    final view = views.contains(_view) ? _view! : views.first;
+    String label(_WeekView v) => switch (v) {
+      _WeekView.heart => l.wear_week_tab_heart,
+      _WeekView.resting => l.heart_resting,
+      _WeekView.hrv => l.heart_hrv,
+      _WeekView.sleep => l.wear_sleep,
+      _WeekView.steps => l.wear_steps,
+      _WeekView.stress => l.helio_stress_avg,
+    };
+    final metric = switch (view) {
+      _WeekView.heart => HealthMetric.heartAvg,
+      _WeekView.resting => HealthMetric.resting,
+      _WeekView.hrv => HealthMetric.hrv,
+      _WeekView.sleep => HealthMetric.sleep,
+      _WeekView.steps => HealthMetric.steps,
+      _WeekView.stress => HealthMetric.stress,
+    };
+    final values = series[view] ?? const <double?>[];
+    final known = values.whereType<double>().toList();
+    final avg = known.isEmpty ? null : known.reduce((a, b) => a + b) / known.length;
+    final chart = switch (view) {
+      _WeekView.heart => RangeBarChart(points: ranges, firstDay: first, color: heartColor, height: 160),
+      _WeekView.sleep => GoalBarChart(
+        values: values,
+        firstDay: first,
+        color: sleepColor,
+        goal: profile.sleepGoalMinutes / 60,
+        goalLabel: _duration(profile.sleepGoalMinutes),
+        label: (v) => v.toStringAsFixed(v < 10 ? 1 : 0),
+        height: 150,
+      ),
+      _WeekView.steps => GoalBarChart(
+        values: values,
+        firstDay: first,
+        color: stepsColor,
+        goal: profile.stepGoal.toDouble(),
+        goalLabel: NumberFormat.compact().format(profile.stepGoal),
+        height: 150,
+      ),
+      _ => LineSeriesChart(
+        values: values,
+        firstDay: first,
+        color: metric.color,
+        height: 150,
+        bridge: true,
+        guides: [if (avg != null) (value: avg, label: 'Ø', color: context.tokens.muted)],
+      ),
+    };
+    return TrackerSection(
+      title: label(view),
+      subtitle: view == _WeekView.heart
+          ? l.heart_range_chart_sub
+          : avg == null
+          ? null
+          : l.wear_week_avg(metric.format(avg)),
+      trailing: TextButton(onPressed: () => _open(metric), child: Text(l.wear_details)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (views.length > 1) ...[
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final v in views)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: ChoiceChip(
+                        label: Text(label(v)),
+                        selected: v == view,
+                        onSelected: (_) => setState(() => _view = v),
+                      ),
+                    ),
                 ],
-                if (hrvValues.any((v) => v != null)) ...[
-                  const SizedBox(height: 8),
-                  _ChartLabel(text: '${l.heart_hrv} · ms', color: hrvColor),
-                  LineSeriesChart(values: hrvValues, firstDay: first, color: hrvColor, height: 110, bridge: true),
-                ],
-              ],
+              ),
             ),
-          ),
-        if (readiness.any((v) => v != null) || stress.any((v) => v != null))
-          TrackerSection(
-            title: l.wear_week_strap,
-            subtitle: '${l.helio_readiness} · ${l.helio_stress_avg}',
-            child: LineSeriesChart(
-              values: readiness,
-              secondary: stress,
-              firstDay: first,
-              color: const Color(0xFF30D158),
-              height: 130,
-              bridge: true,
-            ),
-          ),
-      ],
+            const SizedBox(height: 12),
+          ],
+          chart,
+        ],
+      ),
     );
   }
+}
+
+extension on int? {
+  double? let(double Function(int) f) => this == null ? null : f(this!);
 }
 
 /// Every health value with data, each opening its page over time.
@@ -654,21 +644,18 @@ class _Metrics extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
     final rows = [
       for (final m in HealthMetric.values)
         if (m.latest() case final v?) (m, v.$2),
     ];
     if (rows.isEmpty) return const SizedBox.shrink();
-    return TrackerSection(
-      title: l.metric_all,
-      subtitle: l.metric_all_sub,
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
       child: Column(
         children: [
-          for (final (m, v) in rows)
+          for (final (i, (m, v)) in rows.indexed) ...[
+            if (i > 0) const Divider(height: 1, indent: 60),
             ListTile(
-              contentPadding: EdgeInsets.zero,
-              dense: true,
               leading: Container(
                 width: 34,
                 height: 34,
@@ -689,26 +676,11 @@ class _Metrics extends StatelessWidget {
               ),
               onTap: () => _open(m),
             ),
+          ],
         ],
       ),
     );
   }
-}
-
-class _ChartLabel extends StatelessWidget {
-  const _ChartLabel({required this.text, required this.color});
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 4),
-    child: Text(
-      text,
-      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color),
-    ),
-  );
 }
 
 /// How much the health database keeps.
