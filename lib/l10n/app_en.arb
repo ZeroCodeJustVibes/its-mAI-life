@@ -5044,5 +5044,99 @@
       }
     }
   },
-  "wear_details": "Details"
+  "wear_details": "Details",
+  "hl_title": "Alerts and buzzes",
+  "hl_sub": "Notifications, calls, health alerts, off the wrist",
+  "hl_stay": "Stay connected",
+  "hl_stay_sub": "Keeps the strap linked in the background, so its alerts arrive and buzzes go out at once. Uses a little more battery.",
+  "hl_section_notify": "Notifications",
+  "hl_notify": "Buzz for notifications",
+  "hl_notify_sub": "Follows the phone: nothing that Do Not Disturb or a silent channel holds back.",
+  "hl_access": "Allow notification access",
+  "hl_access_sub": "Android asks once, so the app can see notifications and incoming calls.",
+  "hl_pattern": "Pattern",
+  "hl_pattern_one": "1 short",
+  "hl_pattern_two": "2 short",
+  "hl_pattern_three": "3 short",
+  "hl_pattern_long": "1 long",
+  "hl_test": "Test",
+  "hl_apps": "Apps",
+  "hl_apps_sub": "An app shows up here once it sent a notification. Switch one off to keep it quiet.",
+  "hl_apps_none": "No app has sent a notification yet.",
+  "hl_section_calls": "Calls",
+  "hl_calls": "Buzz for incoming calls",
+  "hl_call_style": "How it buzzes",
+  "hl_call_steady": "Steady",
+  "hl_call_pulsed": "Pulsed",
+  "hl_call_length": "How long",
+  "hl_call_until": "Until answered",
+  "hl_seconds": "{n} s",
+  "@hl_seconds": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "hl_quiet": "Quiet hours",
+  "hl_quiet_range": "{from} to {to}",
+  "@hl_quiet_range": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "hl_quiet_calls": "Calls stay quiet too",
+  "hl_section_health": "Health",
+  "hl_health": "Health alerts",
+  "hl_health_sub": "Shows the strap's alerts for high or low heart rate, stress and blood oxygen. Which ones it raises is set under the strap's health settings.",
+  "hl_wear": "Off-wrist reminder",
+  "hl_wear_sub": "A notification when the strap comes off, cleared once it is back on.",
+  "hl_worn": "On the wrist",
+  "hl_not_worn": "Not on the wrist",
+  "hl_n_on": "Connected",
+  "hl_n_off": "Looking for the strap",
+  "hl_n_wear_title": "Helio Strap is off your wrist",
+  "hl_n_wear_text": "Put it back on so it keeps measuring.",
+  "hl_n_alert_title": "Helio Strap health alert",
+  "hl_n_alert_1": "Your heart rate is high: {v} bpm",
+  "@hl_n_alert_1": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "hl_n_alert_2": "Your heart rate is low: {v} bpm",
+  "@hl_n_alert_2": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "hl_n_alert_3": "Your stress is high: {v}",
+  "@hl_n_alert_3": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "hl_n_alert_4": "Your blood oxygen is low: {v} %",
+  "@hl_n_alert_4": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "hl_n_alert_5": "The strap noticed an irregular rhythm",
+  "hl_ch_link": "Strap connection",
+  "hl_ch_health": "Strap health alerts",
+  "hl_ch_wear": "Strap off the wrist"
 }

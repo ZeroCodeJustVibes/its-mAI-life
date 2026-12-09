@@ -297,4 +297,26 @@ class Helio {
       await _call<bool>('deleteAlarm', {'index': index}) ?? false;
 
   static Future<void> live(bool on) => _call<Object?>('live', {'on': on});
+
+  /// What the strap does in the background: stay connected, buzzes, alerts. Kept natively, see HelioLink.kt.
+  static Future<Map<dynamic, dynamic>> link() async {
+    try {
+      return await _channel.invokeMethod<Map<dynamic, dynamic>>('link') ?? const {};
+    } on MissingPluginException {
+      return const {};
+    }
+  }
+
+  static Future<Map<dynamic, dynamic>> setLink(Map<String, Object?> changes) async {
+    try {
+      return await _channel.invokeMethod<Map<dynamic, dynamic>>('setLink', {...changes, ..._args}) ?? const {};
+    } on MissingPluginException {
+      return const {};
+    }
+  }
+
+  /// Android's notification access screen.
+  static Future<void> openNotificationAccess() => _channel.invokeMethod<Object?>('openAccess');
+
+  static Future<void> testBuzz(String pattern) => _call<Object?>('testBuzz', {'pattern': pattern});
 }

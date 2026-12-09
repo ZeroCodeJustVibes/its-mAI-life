@@ -18,6 +18,7 @@ import 'package:its_mai_life/features/profile/data/user_profile.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/state/hr_sensor.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
+import 'package:its_mai_life/features/wearables/pages/helio_alerts_page.dart';
 import 'package:its_mai_life/features/wearables/state/helio.dart';
 import 'package:its_mai_life/features/wearables/state/helio_sync.dart';
 
@@ -479,6 +480,13 @@ class _HelioPageState extends State<HelioPage> {
       Card(
         child: Column(
           children: [
+            ListTile(
+              leading: const Icon(LucideIcons.bellRing),
+              title: Text(l.hl_title),
+              subtitle: Text(l.hl_sub),
+              trailing: const Icon(LucideIcons.chevronRight),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HelioAlertsPage())),
+            ),
             ListTile(
               leading: const Icon(LucideIcons.userRound),
               title: Text(l.helio_profile),

@@ -23,6 +23,8 @@ object HelioBridge {
         channel.setMethodCallHandler { call, result ->
             val address = call.argument<String>("address")
             val key = call.argument<String>("key")
+            // Kept natively too (no-backup folder), so buzzes and the background link work without Flutter.
+            if (address != null && key != null && address.isNotEmpty() && key.isNotEmpty()) HelioLink.setCreds(context, address, key)
             when (call.method) {
                 "state" -> result.success(HelioStrap.state())
                 "log" -> result.success(HelioStrap.logText())
@@ -32,10 +34,35 @@ object HelioBridge {
                 }
                 "forget" -> {
                     if (address != null) HelioStrap.forget(context, address)
+                    HelioLink.clearCreds(context)
+                    HelioService.stop(context)
                     run(result) { HelioStrap.disconnect(); true }
                 }
                 "disconnect" -> run(result) { HelioStrap.disconnect(); true }
                 "signIn" -> signIn(activity, call, result)
+                "link" -> result.success(HelioLink.settings(context))
+                "setLink" -> {
+                    val changed = HelioLink.update(context, call.arguments as? Map<*, *> ?: emptyMap<String, Any>())
+                    if ("stay" in changed) {
+                        if (HelioLink.bool(context, "stay")) HelioService.startIfWanted(context) else HelioService.stop(context)
+                    }
+                    if ("wearReminder" in changed) {
+                        if (HelioLink.bool(context, "wearReminder")) scope.launch { runCatching { HelioStrap.enableWearAlert(context) } }
+                        else HelioLink.wear(context, null)
+                    }
+                    result.success(HelioLink.settings(context))
+                }
+                "openAccess" -> {
+                    val ok = runCatching {
+                        activity.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                    }.isSuccess
+                    result.success(ok)
+                }
+                "testBuzz" -> run(result) {
+                    val pattern = HelioLink.PATTERNS[call.argument<String>("pattern")] ?: HelioLink.pattern(context)
+                    HelioStrap.buzz(context, pattern)
+                    true
+                }
                 else -> {
                     if (address == null || key == null) return@setMethodCallHandler result.error("args", "address and key", null)
                     run(result) { strapCall(context, call, address, key) }

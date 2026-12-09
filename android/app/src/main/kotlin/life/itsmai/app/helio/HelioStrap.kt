@@ -28,6 +28,8 @@ import org.openstrap.protocol.services.DeviceFeatures
 import org.openstrap.protocol.services.Endpoints
 import org.openstrap.protocol.services.FindDevice
 import org.openstrap.protocol.services.Gender
+import org.openstrap.protocol.services.HealthAlert
+import org.openstrap.protocol.services.MotorVibrate
 import org.openstrap.protocol.services.LiveHeartRate
 import org.openstrap.protocol.services.RealtimeSteps
 import org.openstrap.protocol.services.SettingsCodec
@@ -124,10 +126,10 @@ object HelioStrap {
 
     private fun scheduleIdle() {
         idle?.cancel()
-        if (liveWanted) return
+        if (liveWanted || stay) return
         idle = scope.launch {
             delay(IDLE_MS)
-            lock.withLock { if (!liveWanted) drop() }
+            lock.withLock { if (!liveWanted && !stay) drop() }
         }
     }
 
@@ -157,7 +159,12 @@ object HelioStrap {
         }
         this.session = session
         afterAuth(g, session)
-        CoroutineScope(Dispatchers.IO + job).launch { watch(session) }
+        val watchers = CoroutineScope(Dispatchers.IO + job)
+        watchers.launch { watch(session) }
+        watchers.launch { watchAlerts(context, session) }
+        watchers.launch { watchWear(context, session) }
+        watchers.launch { watchFound(session) }
+        catching { readWear(context, session) }.onFailure { log("wear status: $it") }
         status = "connected"
         step = ""
         return session
@@ -183,6 +190,10 @@ object HelioStrap {
         link = null
         settingsVersion = null
         alarmCaps = null
+        findBuzzOn = false
+        pulseJob?.cancel()
+        pulseJob = null
+        appContext?.let { setWorn(it, null) }
         if (status != "idle") log("disconnected")
         status = "idle"
         step = ""
@@ -259,6 +270,180 @@ object HelioStrap {
                 charging = it.charging == true
             }
         }
+    }
+
+    // ---- Staying connected: health alerts and the wrist ----
+
+    /** Set by [HelioService]: the link stays up, and the service brings it back when it drops. */
+    @Volatile var stay = false
+    /** True on the wrist, false off, null not known (no link, or the strap doesn't say). */
+    @Volatile var worn: Boolean? = null
+        private set
+    @Volatile private var appContext: Context? = null
+
+    /** The strap's own health alerts, `0D` on 0x001D (unstrap's HealthAlertNotifier). */
+    private suspend fun watchAlerts(context: Context, s: ChannelSession) {
+        if (!s.services.has(Endpoints.OPEN_APP)) return
+        s.messagesFor(Endpoints.OPEN_APP).collect { p ->
+            if (p.isEmpty() || p.u8(0) != HealthAlert.PUSH) return@collect
+            val alert = HealthAlert.parse(p) ?: return@collect log("health alert unparsed: ${p.toHex()}")
+            log("health alert ${alert.type} ${alert.value}")
+            HelioLink.showAlert(context.applicationContext, alert)
+        }
+    }
+
+    /** The strap's own buzz ending (07). */
+    private suspend fun watchFound(s: ChannelSession) {
+        if (!s.services.has(Endpoints.FIND_DEVICE)) return
+        s.messagesFor(Endpoints.FIND_DEVICE).collect { p -> if (p.isNotEmpty() && p.u8(0) == FindDevice.FOUND) findBuzzOn = false }
+    }
+
+    /** Settings pushes carrying the wear status (DEVICE_INFORMATION key 16). */
+    private suspend fun watchWear(context: Context, s: ChannelSession) {
+        if (!s.services.has(Endpoints.SETTINGS)) return
+        s.messagesFor(Endpoints.SETTINGS).collect { p ->
+            if (SettingsCodec.replyGroup(p) == null) return@collect
+            SettingsCodec.parse(p, settingsVersion)?.let(SettingsCodec::wearStatus)?.let { setWorn(context, it) }
+        }
+    }
+
+    /** Asks the strap whether it is worn; its push doesn't always come (unstrap, fw 3.25), so the service asks now and then. */
+    private suspend fun readWear(context: Context, s: ChannelSession) {
+        if (!s.services.has(Endpoints.SETTINGS)) return
+        val g = readGroup(s, SettingsCodec.GROUP_DEVICE_INFORMATION, listOf(SettingsCodec.KEY_WEAR_STATUS))
+        SettingsCodec.wearStatus(g)?.let { setWorn(context, it) }
+    }
+
+    private fun setWorn(context: Context, now: Boolean?) {
+        appContext = context.applicationContext
+        if (now == worn) return
+        worn = now
+        if (now != null) log("worn: $now")
+        HelioLink.wear(context.applicationContext, now)
+    }
+
+    /** The service's check: connects if needed, reads the battery and whether the strap is worn. */
+    suspend fun keep(context: Context): Boolean {
+        val (addr, key) = HelioLink.creds(context) ?: return false
+        withStrap(context, addr, key) { s, g ->
+            readBattery(g, s)
+            catching { readWear(context, s) }
+        }
+        return true
+    }
+
+    val connectedNow: Boolean get() = session != null && gatt?.connected?.value == true
+
+    /** The strap's own off-body reminder switch (GENERAL key 44), so it reports when it comes off. */
+    suspend fun enableWearAlert(context: Context) {
+        onStrap(context) { s ->
+            if (!s.services.has(Endpoints.SETTINGS)) return@onStrap
+            val k = SettingsCodec.KEY_WEAR_STATUS_ALERT
+            val g = readGroup(s, SettingsCodec.GROUP_GENERAL, listOf(k))
+            if (g[k]?.bool == true) return@onStrap
+            val write = SettingsCodec.write(SettingsCodec.GROUP_GENERAL, g.version, listOf(SettingsCodec.boolSetting(k, true)))
+            val ack = s.request(Endpoints.SETTINGS, write, SHORT_MS) { it.isNotEmpty() && it.u8(0) == SettingsCodec.WRITE + 1 }
+            log("wear reminder on: ${SettingsCodec.isWriteSuccess(ack)}")
+            readWear(context, s)
+        }
+    }
+
+    // ---- Buzzes: notifications, calls (unstrap's BuzzCoordinator) ----
+
+    /**
+     * Runs [block] on the session if it is up (without waiting for a sync to let go of the lock), else connects first
+     * with the stored address and key. Null when the strap isn't paired.
+     */
+    private suspend fun <T> onStrap(context: Context, block: suspend (ChannelSession) -> T): T? {
+        val s = session
+        if (s != null && gatt?.connected?.value == true) return block(s)
+        val (addr, key) = HelioLink.creds(context) ?: return null
+        return withStrap(context, addr, key) { s2, _ -> block(s2) }
+    }
+
+    private val buzzLock = Mutex()
+    @Volatile var callHold = false
+        private set
+    @Volatile private var motorBusyUntil = 0L
+    @Volatile private var findBuzzOn = false
+    @Volatile private var pulseJob: Job? = null
+
+    /** Plays [pattern] (vibrate, pause, … ms); a strap without the motor module gets a short find buzz. A ringing call wins. */
+    suspend fun buzz(context: Context, pattern: List<Int>) {
+        if (callHold) return
+        onStrap(context) { s ->
+            buzzLock.withLock {
+                if (callHold) return@withLock
+                if (s.services.has(Endpoints.MOTOR_VIBRATE)) {
+                    playMotor(s, pattern)
+                } else {
+                    findBuzz(s)
+                    delay(FindDevice.SHORT_BUZZ_MS)
+                    stopFind(s)
+                }
+            }
+        }
+    }
+
+    private suspend fun playMotor(s: ChannelSession, pattern: List<Int>) {
+        val r = s.request(Endpoints.MOTOR_VIBRATE, MotorVibrate.play(pattern), SHORT_MS) { it.isNotEmpty() && it.u8(0) == MotorVibrate.SET + 1 }
+        if (!MotorVibrate.isOk(r)) throw HelioException("the strap didn't buzz")
+        motorBusyUntil = System.currentTimeMillis() + pattern.sum()
+    }
+
+    /** `03`, tried once more after a `06`: after a motor pattern cut one off, the strap may ignore the next (unstrap). */
+    private suspend fun findBuzz(s: ChannelSession) {
+        val reply = catching { s.request(Endpoints.FIND_DEVICE, FindDevice.BUZZ, BUZZ_REPLY_MS) { it.isNotEmpty() && it.u8(0) == 0x04 } }
+            .getOrElse {
+                stopFind(s)
+                delay(BUZZ_RESET_MS)
+                s.request(Endpoints.FIND_DEVICE, FindDevice.BUZZ, BUZZ_REPLY_MS) { it.isNotEmpty() && it.u8(0) == 0x04 }
+            }
+        if (!FindDevice.isBuzzOk(reply)) throw HelioException("the strap didn't buzz")
+        findBuzzOn = true
+    }
+
+    private suspend fun stopFind(s: ChannelSession) {
+        findBuzzOn = false
+        s.send(Endpoints.FIND_DEVICE, FindDevice.STOP, wantReply = false)
+    }
+
+    /** Steady: find's `03` until [stopCallBuzz]. Pulsed: 600 ms on the motor once a second. */
+    suspend fun startCallBuzz(context: Context, pulsed: Boolean) {
+        callHold = true
+        onStrap(context) { s ->
+            buzzLock.withLock {
+                val wait = motorBusyUntil - System.currentTimeMillis()
+                if (wait > 0) delay(wait + MOTOR_SETTLE_MS)
+                if (!callHold) return@withLock
+                if (pulsed && s.services.has(Endpoints.MOTOR_VIBRATE)) {
+                    if (findBuzzOn) {
+                        stopFind(s)
+                        delay(BUZZ_RESET_MS)
+                    }
+                    pulseJob?.cancel()
+                    pulseJob = scope.launch {
+                        val start = System.currentTimeMillis()
+                        var n = 0L
+                        while (callHold && isActive) {
+                            buzzLock.withLock { if (callHold) catching { playMotor(s, CALL_PULSE) } }
+                            n++
+                            delay((start + n * CALL_PULSE_PERIOD_MS - System.currentTimeMillis()).coerceAtLeast(0))
+                        }
+                    }
+                } else {
+                    findBuzz(s)
+                }
+            }
+        }
+    }
+
+    suspend fun stopCallBuzz() {
+        callHold = false
+        pulseJob?.cancel()
+        pulseJob = null
+        val s = session ?: return
+        buzzLock.withLock { catching { stopFind(s) } }
     }
 
     // ---- Commands ----
@@ -555,6 +740,11 @@ object HelioStrap {
     }
 
     private const val RETRY_MS = 15_000L
+    private const val BUZZ_REPLY_MS = 3_000L
+    private const val BUZZ_RESET_MS = 300L
+    private const val MOTOR_SETTLE_MS = 150L
+    private val CALL_PULSE = listOf(600)
+    private const val CALL_PULSE_PERIOD_MS = 1_000L
     private const val LOG_LINES = 400
     private const val IDLE_MS = 90_000L
     private const val SHORT_MS = 5_000L
