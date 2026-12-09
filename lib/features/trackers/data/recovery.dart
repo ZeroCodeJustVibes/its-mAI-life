@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
+import 'package:its_mai_life/features/trackers/data/readiness.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/services/health_sync.dart';
 
@@ -21,7 +22,12 @@ class Recovery {
     this.sleepScore,
     this.alcohol = 0,
     this.training = 0,
+    this.readiness,
   });
+
+  /// unstrap's baseline method, once 7 earlier nights are valid; the parts
+  /// and the score then come from it.
+  final Readiness? readiness;
 
   /// Training load of the day before, plus half of the day before that.
   final double training;
@@ -89,7 +95,27 @@ class Recovery {
     final resting = today?.resting == null || restingBase == null
         ? null
         : clamp01(0.5 - (today!.resting! / restingBase - 1) * 5);
+    final readiness = Readiness.on(day, nights: nights, heart: heart, needMinutes: goals.minutes);
     final sleep = sleepScore == null ? null : sleepScore / 100;
+    final alcohol = drinksOn(drinks, day.addDays(-1)).alcohol;
+    final strain =
+        (training[day.addDays(-1).dayKey] ?? 0) +
+        (training[day.addDays(-2).dayKey] ?? 0) / 2;
+    if (readiness != null) {
+      double? part(double? p) => p == null ? null : p / 100;
+      return Recovery(
+        score: (readiness.score - (alcohol * 5).clamp(0, 15) - trainingCost(strain)).round().clamp(0, 100),
+        training: strain,
+        sleep: part(readiness.sleep),
+        hrv: part(readiness.hrv),
+        resting: part(readiness.resting),
+        sleepScore: readiness.sleep?.round(),
+        hrvBase: hrvBase,
+        restingBase: restingBase,
+        alcohol: alcohol,
+        readiness: readiness,
+      );
+    }
     final parts = [
       if (sleep != null) (sleep, 40.0),
       if (hrv != null) (hrv, 35.0),
@@ -98,10 +124,6 @@ class Recovery {
     if (parts.isEmpty) return null;
     final weight = parts.fold(0.0, (a, p) => a + p.$2);
     final raw = parts.fold(0.0, (a, p) => a + p.$1 * p.$2) / weight * 100;
-    final alcohol = drinksOn(drinks, day.addDays(-1)).alcohol;
-    final strain =
-        (training[day.addDays(-1).dayKey] ?? 0) +
-        (training[day.addDays(-2).dayKey] ?? 0) / 2;
     return Recovery(
       score: (raw - (alcohol * 5).clamp(0, 15) - trainingCost(strain))
           .round()

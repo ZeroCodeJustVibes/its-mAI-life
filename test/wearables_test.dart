@@ -131,7 +131,8 @@ void main() {
     final list = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(find.text('Details'), 200, scrollable: list);
     expect(find.text('Details'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('DEVICES AND SOURCES'), 200, scrollable: list);
+    await tester.scrollUntilVisible(find.text('Data sources'), 200, scrollable: list);
+    expect(find.text('DEVICES AND SOURCES'), findsOneWidget);
     expect(find.text('Data sources'), findsOneWidget);
   });
 }

@@ -15,6 +15,7 @@ import 'package:its_mai_life/features/special/data/workout_series.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/special/widgets/special_card.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
+import 'package:its_mai_life/features/trackers/data/readiness.dart';
 import 'package:its_mai_life/features/trackers/data/recovery.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/features/trackers/pages/sleep_tracker_page.dart';
@@ -136,9 +137,10 @@ class _Parts extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final heart = HeartDays.on(day);
-    String pct(double now, double base) {
+    String pct(double now, double? base) {
+      if (base == null) return '';
       final p = ((now / base - 1) * 100).round();
-      return '${p > 0 ? '+' : ''}$p %';
+      return ' · ${p > 0 ? '+' : ''}$p %';
     }
 
     final rows = [
@@ -148,15 +150,22 @@ class _Parts extends StatelessWidget {
         (
           l.heart_hrv,
           r.hrv!,
-          '${heart!.hrv!.round()} ms · ${pct(heart.hrv!, r.hrvBase!)}',
+          '${heart!.hrv!.round()} ms${pct(heart.hrv!, r.hrvBase)}',
         ),
       if (r.resting != null)
         (
           l.heart_resting,
           r.resting!,
-          '${heart!.resting} bpm · ${pct(heart.resting!.toDouble(), r.restingBase!)}',
+          '${heart!.resting} bpm${pct(heart.resting!.toDouble(), r.restingBase)}',
+        ),
+      if (r.readiness?.sleepBalance case final b?)
+        (
+          l.recovery_sleep_balance,
+          b / 100,
+          l.recovery_debt(((r.readiness!.sleepDebtMinutes ?? 0) / 60).toStringAsFixed(1)),
         ),
     ];
+    final ready = r.readiness;
     return Column(
       children: [
         for (final (label, value, detail) in rows)
@@ -204,6 +213,21 @@ class _Parts extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+        if (ready != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              [
+                switch (ready.phase) {
+                  ReadinessPhase.learning => l.recovery_phase_learning('${ready.validNights}'),
+                  ReadinessPhase.scored => l.recovery_phase_scored('${ready.validNights}'),
+                  ReadinessPhase.calibrated => l.recovery_phase_calibrated('${ready.validNights}'),
+                },
+                if (ready.capped) l.recovery_capped,
+              ].join(' · '),
+              style: TextStyle(fontSize: 11.5, color: context.tokens.muted),
             ),
           ),
         if (Recovery.trainingCost(r.training) > 0)

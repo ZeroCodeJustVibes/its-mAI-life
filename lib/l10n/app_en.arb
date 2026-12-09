@@ -5194,5 +5194,72 @@
       }
     }
   },
-  "fw_changes": "What's new"
+  "fw_changes": "What's new",
+  "recovery_sleep_balance": "Sleep balance",
+  "recovery_debt": "{hours} h debt",
+  "@recovery_debt": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "recovery_phase_learning": "Learning your baseline ({nights} nights)",
+  "@recovery_phase_learning": {
+    "placeholders": {
+      "nights": {
+        "type": "String"
+      }
+    }
+  },
+  "recovery_phase_scored": "Your baseline from {nights} nights",
+  "@recovery_phase_scored": {
+    "placeholders": {
+      "nights": {
+        "type": "String"
+      }
+    }
+  },
+  "recovery_phase_calibrated": "Calibrated on {nights} nights",
+  "@recovery_phase_calibrated": {
+    "placeholders": {
+      "nights": {
+        "type": "String"
+      }
+    }
+  },
+  "recovery_capped": "held down by one body signal",
+  "energy_title": "Energy",
+  "energy_at_wake": "{value} at waking",
+  "@energy_at_wake": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "energy_now": "{value} now",
+  "@energy_now": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "energy_flows": "Recharged {sleep} · effort {effort} · being awake {awake}",
+  "@energy_flows": {
+    "placeholders": {
+      "sleep": {
+        "type": "String"
+      },
+      "effort": {
+        "type": "String"
+      },
+      "awake": {
+        "type": "String"
+      }
+    }
+  },
+  "energy_restarted": "The strap was off overnight: Energy started from your usual wake value.",
+  "energy_explain": "A body battery from your heart rate minutes, unstrap's model: sleep recharges, lasting effort and being awake drain. An estimate, not a measurement."
 }

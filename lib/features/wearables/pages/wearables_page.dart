@@ -33,6 +33,7 @@ import 'package:its_mai_life/features/wearables/state/band_sync.dart';
 import 'package:its_mai_life/features/wearables/state/helio_sync.dart';
 import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
 import 'package:its_mai_life/features/wearables/widgets/data_sources.dart';
+import 'package:its_mai_life/features/wearables/widgets/energy_card.dart';
 import 'package:its_mai_life/services/health_sync.dart';
 
 const heartColor = Color(0xFFFF375F);
@@ -165,6 +166,7 @@ class _WearablesPageState extends State<WearablesPage> {
                 trailing: _DayPicker(day: _day, onMove: _moveDay),
               ),
               _Glance(day: _day),
+              EnergyCard(day: _day),
               _HeartDay(day: _day, cursor: _cursor),
               _SleepNight(day: _day),
               _WeekCard(day: _day),
@@ -308,10 +310,10 @@ class _Glance extends StatelessWidget {
         stepsColor,
         HealthMetric.steps,
       ),
-      if (strap?.readiness case final r?)
-        (LucideIcons.batteryCharging, '$r', l.helio_readiness, const Color(0xFF30D158), HealthMetric.readiness)
-      else if (recovery != null)
+      if (recovery != null)
         (LucideIcons.batteryCharging, '${recovery.score}', l.recovery_title, recoveryColor(recovery.level), null),
+      if (strap?.readiness case final r?)
+        (LucideIcons.gauge, '$r', l.helio_readiness, const Color(0xFF30D158), HealthMetric.readiness),
       if (strap?.stress case final s?) (LucideIcons.zap, '$s', l.helio_stress_avg, load, HealthMetric.stress),
       if (strap?.sleepScore case final s?)
         (LucideIcons.bedDouble, '$s', l.helio_sleep_score, sleepColor, HealthMetric.sleepScore),

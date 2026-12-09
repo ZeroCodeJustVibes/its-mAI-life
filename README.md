@@ -112,7 +112,11 @@ The Helio Strap support uses the protocol module of
 (`android/app/src/main/kotlin/org/openstrap/`, with its license next to it).
 The connector, history sync and Zepp sign-in in
 `android/app/src/main/kotlin/life/itsmai/app/helio/` are adapted from unstrap's
-app. Thank you for the protocol work!
+app, and so are the notification and call buzzes, health alerts, off-wrist
+reminder, firmware updates and the strap's workout session. The readiness
+baseline (`lib/features/trackers/data/readiness.dart`) and Energy
+(`lib/features/trackers/data/energy.dart`) follow unstrap's published
+algorithms (`docs/algorithms/recovery.md`). Thank you for the protocol work!
 
 ### Third-party assets
 

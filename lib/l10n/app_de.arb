@@ -2239,5 +2239,17 @@
   "fw_applying": "Das Band spielt das Update ein und startet neu …",
   "fw_done": "Update installiert. Das Band verbindet sich nach dem Neustart wieder.",
   "fw_failed": "Das Update ist fehlgeschlagen: {error}",
-  "fw_changes": "Neuerungen"
+  "fw_changes": "Neuerungen",
+  "recovery_sleep_balance": "Schlafbilanz",
+  "recovery_debt": "{hours} h Schuld",
+  "recovery_phase_learning": "Lernt deinen Normalwert ({nights} Nächte)",
+  "recovery_phase_scored": "Dein Normalwert aus {nights} Nächten",
+  "recovery_phase_calibrated": "Kalibriert auf {nights} Nächte",
+  "recovery_capped": "von einem Körpersignal gebremst",
+  "energy_title": "Energie",
+  "energy_at_wake": "{value} beim Aufwachen",
+  "energy_now": "jetzt {value}",
+  "energy_flows": "Aufgeladen {sleep} · Anstrengung {effort} · wach sein {awake}",
+  "energy_restarted": "Das Band war nachts abgelegt: Energie startet bei deinem üblichen Wert beim Aufwachen.",
+  "energy_explain": "Eine Körperbatterie aus deinen Puls-Minuten nach dem Modell von unstrap: Schlaf lädt auf, anhaltende Anstrengung und Wachsein zehren. Eine Schätzung, keine Messung."
 }
