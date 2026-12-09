@@ -192,6 +192,8 @@ class WorkoutRecorder extends ChangeNotifier {
           'sensor': ?sensor,
           'helioAddress': ?helio?.address,
           'helioKey': ?helio?.key,
+          // The strap runs a workout of its own alongside.
+          if (helio != null) 'helioSport': helioSportOf(sport),
         });
         if (ok != true) _native = false;
       } on MissingPluginException {
@@ -367,3 +369,15 @@ class WorkoutRecorder extends ChangeNotifier {
     super.dispose();
   }
 }
+
+/// The Helio Strap's sport id (Zepp's) for [sport], as unstrap's SportTypes lists them.
+int helioSportOf(Sport sport) => switch (sport) {
+  Sport.running => 1,
+  Sport.walking => 3,
+  Sport.cycling => 4,
+  Sport.swimming => 6,
+  Sport.hiking => 15,
+  Sport.rowing => 23,
+  Sport.strength => 52,
+  _ => 24,
+};

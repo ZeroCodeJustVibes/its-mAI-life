@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:its_mai_life/features/special/data/sport.dart';
+import 'package:its_mai_life/features/special/state/workout_recorder.dart';
 import 'package:its_mai_life/features/wearables/pages/helio_alerts_page.dart';
 import 'package:its_mai_life/features/wearables/pages/helio_firmware_page.dart';
 
@@ -8,6 +10,13 @@ import 'support/app_harness.dart';
 
 void main() {
   useEmptyStore();
+
+  test("the strap's workout takes Zepp's sport ids", () {
+    expect(helioSportOf(Sport.running), 1);
+    expect(helioSportOf(Sport.cycling), 4);
+    expect(helioSportOf(Sport.strength), 52);
+    expect(helioSportOf(Sport.yoga), 24);
+  });
 
   testWidgets('alerts page shows the native settings and writes changes', (tester) async {
     final calls = <MethodCall>[];

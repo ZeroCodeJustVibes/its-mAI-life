@@ -33,6 +33,7 @@ object WorkoutBridge {
                         .putExtra(WorkoutService.EXTRA_SENSOR, call.argument<String>("sensor"))
                         .putExtra(WorkoutService.EXTRA_HELIO_ADDRESS, call.argument<String>("helioAddress"))
                         .putExtra(WorkoutService.EXTRA_HELIO_KEY, call.argument<String>("helioKey"))
+                        .putExtra(WorkoutService.EXTRA_HELIO_SPORT, call.argument<Int>("helioSport") ?: 0)
                     try {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                             activity.startForegroundService(intent)

@@ -79,7 +79,10 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
         }
         if (useHelio) {
             if (!HrSensor.Recording.active) HrSensor.Recording.start(startedAt)
-            life.itsmai.app.helio.HelioStrap.startRecording(applicationContext, helioAddress!!, helioKey!!)
+            life.itsmai.app.helio.HelioStrap.startRecording(
+                applicationContext, helioAddress!!, helioKey!!,
+                intent?.getIntExtra(EXTRA_HELIO_SPORT, 0)?.takeIf { it > 0 },
+            )
         }
         return START_STICKY
     }
@@ -265,6 +268,7 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
         const val EXTRA_SENSOR = "sensor"
         const val EXTRA_HELIO_ADDRESS = "helioAddress"
         const val EXTRA_HELIO_KEY = "helioKey"
+        const val EXTRA_HELIO_SPORT = "helioSport"
 
         @Volatile var running = false
         @Volatile var startedAt = 0L

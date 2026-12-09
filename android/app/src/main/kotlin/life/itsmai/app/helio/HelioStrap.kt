@@ -37,6 +37,7 @@ import org.openstrap.protocol.services.LiveHeartRate
 import org.openstrap.protocol.services.RealtimeSteps
 import org.openstrap.protocol.services.SettingsCodec
 import org.openstrap.protocol.services.SettingsGroup
+import org.openstrap.protocol.services.SportSession
 import org.openstrap.protocol.services.TimeSync
 import org.openstrap.protocol.services.UserProfile
 import org.openstrap.protocol.toHex
@@ -759,15 +760,22 @@ object HelioStrap {
 
     @Volatile private var recording = false
 
-    /** A phone workout started without another strap: the Helio Strap's live heart rate records along. */
-    fun startRecording(context: Context, addr: String, key: String) {
+    /**
+     * A phone workout started without another strap: the Helio Strap's live heart rate records along, and the strap
+     * runs a workout session of its own for [sportType] (Zepp's sport id; null for none), as Zepp's SportShow does.
+     */
+    fun startRecording(context: Context, addr: String, key: String, sportType: Int? = null) {
         recording = true
+        this.sportType = sportType
+        sportStart = System.currentTimeMillis() / 1000
+        sportOn = null
         scope.launch {
             // The strap may be out of reach for a while or drop the link: keep it streaming while the workout runs.
             while (recording) {
                 if (liveJob?.isActive != true || gatt?.connected?.value != true) {
                     catching { live(context, addr, key, true) }.onFailure { log("workout live hr: $it") }
                 }
+                session?.let { s -> catching { startSport(s) }.onFailure { log("strap workout: $it") } }
                 delay(RETRY_MS)
             }
         }
@@ -776,7 +784,55 @@ object HelioStrap {
     fun stopRecording() {
         if (!recording) return
         recording = false
-        scope.launch { catching { liveOff(force = true) } }
+        scope.launch {
+            catching { stopSport() }.onFailure { log("strap workout stop: $it") }
+            catching { liveOff(force = true) }
+        }
+    }
+
+    // ---- The strap's own workout session (SportModule 0x0019, unstrap docs/protocol/04) ----
+
+    @Volatile private var sportType: Int? = null
+    @Volatile private var sportStart = 0L
+    /** The session the strap's workout was started on; after a reconnect it is started again with the first start. */
+    @Volatile private var sportOn: ChannelSession? = null
+    @Volatile private var sportCaps: SportSession.Capabilities? = null
+
+    private suspend fun startSport(s: ChannelSession) {
+        val type = sportType ?: return
+        if (sportOn === s || !s.services.has(SportSession.ENDPOINT)) return
+        val v = s.request(SportSession.ENDPOINT, SportSession.versionRequest, SHORT_MS) { SportSession.isReplyTo(SportSession.versionRequest, it) }
+        val caps = SportSession.parseVersion(v) ?: throw HelioException("sport module not readable (${v.toHex()})")
+        sportCaps = caps
+        val config = SportSession.config(type, caps)
+        val c = s.request(SportSession.ENDPOINT, config, SHORT_MS) { SportSession.isReplyTo(config, it) }
+        if (!SportSession.isOk(c)) throw HelioException("the strap refused the workout (${c.toHex()})")
+        val elapsed = (System.currentTimeMillis() / 1000 - sportStart).coerceAtLeast(0)
+        val start = SportSession.state(SportSession.State.START, sportStart, elapsed, caps)
+        val r = s.request(SportSession.ENDPOINT, start, SHORT_MS) { SportSession.isReplyTo(start, it) }
+        if (!SportSession.isOk(r)) throw HelioException("the strap didn't start the workout (${r.toHex()})")
+        sportOn = s
+        log("strap workout: started, type ${SportSession.deviceSportType(type, caps)}, v${caps.version}")
+        scope.launch(sessionJob ?: return) {
+            s.messagesFor(SportSession.ENDPOINT).collect { p ->
+                when (val push = SportSession.parsePush(p)) {
+                    is SportSession.Push.Data -> push.heartRate?.let(::reading)
+                    is SportSession.Push.StateChanged -> log("strap workout: the strap says ${push.state}")
+                    else -> Unit
+                }
+            }
+        }
+    }
+
+    private suspend fun stopSport() {
+        val s = sportOn ?: return
+        sportOn = null
+        sportType = null
+        if (session !== s) return
+        val elapsed = (System.currentTimeMillis() / 1000 - sportStart).coerceAtLeast(0)
+        val stop = SportSession.state(SportSession.State.STOP, sportStart, elapsed, sportCaps)
+        s.request(SportSession.ENDPOINT, stop, SHORT_MS) { SportSession.isReplyTo(stop, it) }
+        log("strap workout: stopped after $elapsed s")
     }
 
     /** What the workout screen shows for the strap, in the heart rate sensor's shape. */
