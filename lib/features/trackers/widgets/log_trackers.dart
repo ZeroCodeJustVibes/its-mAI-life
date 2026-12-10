@@ -17,37 +17,49 @@ import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/special/widgets/special_card.dart';
 import 'package:its_mai_life/features/trackers/data/drinks.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
+import 'package:its_mai_life/features/trackers/data/symptom_list.dart';
 import 'package:its_mai_life/features/trackers/widgets/blood_pressure_card.dart'
     show formatTime;
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
 
 // ---------------------------------------------------------------- symptoms
 
-/// Symptoms offered before you have logged any of your own.
-List<String> defaultSymptoms(BuildContext context) {
+/// A built-in symptom's name.
+String builtInSymptom(BuildContext context, String id) {
   final l = context.l10n;
+  return switch (id) {
+    'headache' => l.symptom_headache,
+    'back' => l.symptom_back,
+    'stomach' => l.symptom_stomach,
+    'fatigue' => l.symptom_fatigue,
+    'cold' => l.symptom_cold,
+    'joints' => l.symptom_joints,
+    _ => l.symptom_allergy,
+  };
+}
+
+/// The built-in symptoms you did not hide.
+List<String> defaultSymptoms(BuildContext context) {
+  final hidden = SymptomList.hidden;
   return [
-    l.symptom_headache,
-    l.symptom_back,
-    l.symptom_stomach,
-    l.symptom_fatigue,
-    l.symptom_cold,
-    l.symptom_joints,
-    l.symptom_allergy,
+    for (final id in SymptomList.builtIn)
+      if (!hidden.contains(id)) builtInSymptom(context, id),
   ];
 }
 
-/// The names you used, most frequent first, then the defaults.
+/// The names you used, most frequent first, then your own symptoms and
+/// the built-in ones. Hidden built-in ones stay out unless you used them.
 List<String> symptomNames(BuildContext context, List<Measurement> all) {
   final counts = <String, int>{};
   for (final m in all) {
     counts[m.tag] = (counts[m.tag] ?? 0) + 1;
   }
-  final used = counts.keys.toList()
+  final hidden = {for (final id in SymptomList.hidden) builtInSymptom(context, id)};
+  final used = counts.keys.where((n) => !hidden.contains(n)).toList()
     ..sort((a, b) => counts[b]!.compareTo(counts[a]!));
   return [
     ...used,
-    for (final d in defaultSymptoms(context))
+    for (final d in [...SymptomList.own, ...defaultSymptoms(context)])
       if (!counts.containsKey(d)) d,
   ];
 }
@@ -404,9 +416,9 @@ class _SymptomsPageState extends State<SymptomsPage> {
             title: Text(habit.name),
             actions: [
               IconButton(
-                tooltip: l.drink_settings,
+                tooltip: l.symptom_settings,
                 icon: const Icon(LucideIcons.settings2),
-                onPressed: () => AppNavigator.push(const DrinkSettingsPage()),
+                onPressed: () => AppNavigator.push(const SymptomSettingsPage()),
               ),
               IconButton(
                 tooltip: l.tracker_habit_details,
@@ -570,6 +582,105 @@ class _SymptomsPageState extends State<SymptomsPage> {
         );
       },
     );
+  }
+}
+
+/// Your own symptoms and which built-in ones the tracker offers.
+class SymptomSettingsPage extends StatelessWidget {
+  const SymptomSettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    return Scaffold(
+      appBar: AppBar(title: Text(l.symptom_settings)),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _edit(context, null),
+        icon: const Icon(LucideIcons.plus),
+        label: Text(l.symptom_add_own),
+      ),
+      body: ValueListenableBuilder(
+        valueListenable: SymptomList.revision,
+        builder: (context, _, _) {
+          final own = SymptomList.own;
+          final hidden = SymptomList.hidden;
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(6, 0, 6, 12),
+                child: Text(l.symptom_settings_help, style: TextStyle(fontSize: 13, color: muted)),
+              ),
+              TrackerSection(
+                title: l.symptom_own,
+                child: own.isEmpty
+                    ? Text(l.symptom_own_none, style: TextStyle(fontSize: 13, color: muted))
+                    : Column(
+                        children: [
+                          for (final n in own)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(LucideIcons.stethoscope),
+                              title: Text(n),
+                              onTap: () => _edit(context, n),
+                              trailing: IconButton(
+                                tooltip: l.delete,
+                                icon: const Icon(LucideIcons.trash2),
+                                onPressed: () => SymptomList.remove(n),
+                              ),
+                            ),
+                        ],
+                      ),
+              ),
+              TrackerSection(
+                title: l.symptom_built_in,
+                child: Column(
+                  children: [
+                    for (final id in SymptomList.builtIn)
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(builtInSymptom(context, id)),
+                        value: !hidden.contains(id),
+                        onChanged: (on) => SymptomList.setShown(id, on == true),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _edit(BuildContext context, String? name) async {
+    final l = context.l10n;
+    final controller = TextEditingController(text: name ?? '');
+    final out = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(name == null ? l.symptom_add_own : l.symptom_rename),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(labelText: l.symptom_name),
+          onSubmitted: (v) => Navigator.pop(ctx, v),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, controller.text), child: Text(l.save)),
+        ],
+      ),
+    );
+    // Left to the garbage collector: the dialog still shows it while it closes.
+    if (out == null || out.trim().isEmpty) return;
+    if (name == null) {
+      await SymptomList.add(out);
+    } else {
+      await SymptomList.rename(name, out);
+    }
   }
 }
 

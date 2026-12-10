@@ -5367,5 +5367,12 @@
   "hh_fit_good": "Good",
   "hh_fit_excellent": "Excellent",
   "hh_fit_superior": "Superior",
-  "hh_note": "Rough comparisons with common ranges, not a diagnosis. Fitness levels follow the Cooper Institute norms for your age and sex in the profile."
+  "hh_note": "Rough comparisons with common ranges, not a diagnosis. Fitness levels follow the Cooper Institute norms for your age and sex in the profile.",
+  "symptom_settings": "Symptom settings",
+  "symptom_add_own": "Add symptom",
+  "symptom_rename": "Rename symptom",
+  "symptom_own": "Your symptoms",
+  "symptom_own_none": "None yet. Add the ones you want to track.",
+  "symptom_built_in": "Built-in symptoms",
+  "symptom_settings_help": "These symptoms are offered when you log one. Untick built-in ones you never need. Past entries stay."
 }

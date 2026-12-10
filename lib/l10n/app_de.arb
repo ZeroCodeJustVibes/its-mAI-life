@@ -441,7 +441,7 @@
   "delete_note": "Notiz löschen",
   "notif_action_add_hint": "Wie viel?",
   "today_only": "Nur von heute",
-  "archive_habit_body": "\"{name}\" zum Archiv bewegen? Der Verlauf wird gespeichert, sodass du es in den Einstellungen wiederherstellen kannst.",
+  "archive_habit_body": "„{name}“ ins Archiv verschieben? Der Verlauf bleibt erhalten, und du kannst sie in den Einstellungen wiederherstellen.",
   "@archive_habit_body": {
     "placeholders": {
       "name": {
@@ -656,7 +656,7 @@
   "focus_notif_body": "Deine Fokus-Session ist vorbei. Gut gemacht!",
   "app_lock_unavailable": "Biometrie-Sperre nicht verfügbar",
   "auto_backup_folder_set": "Ordner gespeichert",
-  "archive_habit": "Aktive Gewohnheit",
+  "archive_habit": "Gewohnheit archivieren",
   "focus_track_limit": "Bis zu 30 Titel",
   "check_style": "Stil prüfen",
   "style_minimal_desc": "Gewohnheiten-Raster und Einstellungen in vier Bereiche unterteilt.",
@@ -675,7 +675,7 @@
   },
   "notes_enable_sub": "Füge Notizen zu jedem Tag einer Gewohnheit hinzu",
   "wipe_data_sure_body": "Bist du sicher? Ohne ein Backup werden diese Daten für immer gelöscht.",
-  "archive": "Archiv",
+  "archive": "Archivieren",
   "completions": "Abschluss",
   "focus_start": "Session beginnen",
   "focus_stop_title": "Session beenden?",
@@ -2296,5 +2296,12 @@
   "hh_fit_good": "Gut",
   "hh_fit_excellent": "Sehr gut",
   "hh_fit_superior": "Hervorragend",
-  "hh_note": "Grobe Vergleiche mit üblichen Bereichen, keine Diagnose. Die Fitnessstufen folgen den Normen des Cooper Institute für dein Alter und Geschlecht im Profil."
+  "hh_note": "Grobe Vergleiche mit üblichen Bereichen, keine Diagnose. Die Fitnessstufen folgen den Normen des Cooper Institute für dein Alter und Geschlecht im Profil.",
+  "symptom_settings": "Beschwerden-Einstellungen",
+  "symptom_add_own": "Beschwerde hinzufügen",
+  "symptom_rename": "Beschwerde umbenennen",
+  "symptom_own": "Deine Beschwerden",
+  "symptom_own_none": "Noch keine. Füge die hinzu, die du erfassen willst.",
+  "symptom_built_in": "Vorgegebene Beschwerden",
+  "symptom_settings_help": "Diese Beschwerden werden beim Erfassen angeboten. Entferne den Haken bei vorgegebenen, die du nie brauchst. Frühere Einträge bleiben."
 }
