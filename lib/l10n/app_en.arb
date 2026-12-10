@@ -5374,5 +5374,82 @@
   "symptom_own": "Your symptoms",
   "symptom_own_none": "None yet. Add the ones you want to track.",
   "symptom_built_in": "Built-in symptoms",
-  "symptom_settings_help": "These symptoms are offered when you log one. Untick built-in ones you never need. Past entries stay."
+  "symptom_settings_help": "These symptoms are offered when you log one. Untick built-in ones you never need. Past entries stay.",
+  "rec_caffeine": "Caffeine",
+  "rec_caffeine_sub": "Stay under your daily caffeine, see what late coffee does to your sleep",
+  "rec_alcohol": "Alcohol",
+  "rec_alcohol_sub": "Stay under your limit, see what a drink does to your sleep",
+  "drink_none_caffeine": "No caffeine today",
+  "drink_none_alcohol": "No alcohol today",
+  "drink_of_limit": "{amount} of {limit}",
+  "@drink_of_limit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "drink_period_of": "{amount} of {limit} this period",
+  "@drink_period_of": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "drink_over_days": "Days over limit",
+  "drink_avg_last": "Last caffeine, avg.",
+  "drink_week_avg": "Per week, avg.",
+  "drink_per_drinking_day": "Per drinking day",
+  "drink_limit_line": "Line: your limit of {limit} a day",
+  "@drink_limit_line": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "drink_limit_period": "Your limit: {limit} per period",
+  "@drink_limit_period": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "drink_by_hour": "By time of day",
+  "drink_by_hour_sub": "Caffeine from {hour}:00 on is marked: it tends to cost sleep",
+  "@drink_by_hour_sub": {
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "drink_by_week": "By week",
+  "drink_week_of": "Week of {date}",
+  "@drink_week_of": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "drink_by_drink": "By drink",
+  "drink_times": "{count, plural, =1{once} other{{count} times}}",
+  "@drink_times": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sleep_before_night": "The day before",
+  "factor_caffeine_over": "Over your caffeine limit"
 }

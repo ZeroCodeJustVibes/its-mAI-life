@@ -117,12 +117,12 @@ class _SmartSettingsSheet extends StatelessWidget {
                 }
               },
             ),
-            if (habit.special == 'drinks')
+            if (habit.special == 'caffeine' || habit.special == 'alcohol')
               ListTile(
                 leading: const Icon(LucideIcons.cupSoda),
                 title: Text(l.drink_settings),
                 subtitle: Text(l.drink_settings_sub),
-                onTap: () => go(const DrinkSettingsPage()),
+                onTap: () => go(DrinkSettingsPage(caffeine: habit.special == 'caffeine')),
               ),
             if (metrics.isNotEmpty) ...[
               Padding(

@@ -10,6 +10,7 @@ import 'package:its_mai_life/features/habits/state/categories_controller.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/profile/data/user_profile.dart';
+import 'package:its_mai_life/features/trackers/data/drinks.dart';
 
 class RecommendedHabit {
   const RecommendedHabit({
@@ -54,7 +55,8 @@ class RecommendedHabit {
       'glucose' => l.rec_glucose,
       'temp' => l.rec_temp,
       'symptoms' => l.rec_symptoms,
-      'drinks' => l.rec_drinks,
+      'caffeine' => l.rec_caffeine,
+      'alcohol' => l.rec_alcohol,
       'recovery' => l.rec_recovery,
       'screen' => l.rec_screen,
       'tasks' => l.agenda_task_habit_name,
@@ -84,7 +86,8 @@ class RecommendedHabit {
       'glucose' => l.rec_glucose_sub,
       'temp' => l.rec_temp_sub,
       'symptoms' => l.rec_symptoms_sub,
-      'drinks' => l.rec_drinks_sub,
+      'caffeine' => l.rec_caffeine_sub,
+      'alcohol' => l.rec_alcohol_sub,
       'recovery' => l.rec_recovery_sub,
       'screen' => l.rec_screen_sub,
       'tasks' => l.rec_tasks_sub,
@@ -217,11 +220,18 @@ class RecommendedHabit {
       special: 'weight',
     ),
     RecommendedHabit(
-      key: 'drinks',
+      key: 'caffeine',
       icon: 'coffee',
       color: 0xFF8D6E63,
       areas: {FocusArea.sleep, FocusArea.health},
-      special: 'drinks',
+      special: 'caffeine',
+    ),
+    RecommendedHabit(
+      key: 'alcohol',
+      icon: 'wine',
+      color: 0xFFBF5AF2,
+      areas: {FocusArea.sleep, FocusArea.health},
+      special: 'alcohol',
     ),
     RecommendedHabit(
       key: 'symptoms',
@@ -432,11 +442,19 @@ class RecommendedHabit {
         target: 0,
         tracking: true,
       ),
-      'drinks' => make(
+      // Limits: stay under what you set.
+      'caffeine' => make(
+        kind: HabitKind.quantitative,
+        unit: 'mg',
+        target: caffeineLimit,
+        increment: 80,
+        atMost: true,
+      ),
+      'alcohol' => make(
         kind: HabitKind.quantitative,
         unit: l.drink_unit,
-        target: 0,
-        tracking: true,
+        target: alcoholLimit,
+        atMost: true,
       ),
       'recovery' => make(
         kind: HabitKind.quantitative,

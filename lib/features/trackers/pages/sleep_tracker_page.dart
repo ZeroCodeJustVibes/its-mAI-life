@@ -19,17 +19,15 @@ import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/pages/sleep_settings_page.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
-import 'package:its_mai_life/features/trackers/widgets/log_trackers.dart'
-    show caffeineCutoffHour;
+import 'package:its_mai_life/features/trackers/data/drinks.dart';
+import 'package:its_mai_life/features/trackers/widgets/log_trackers.dart' show drinkAmountText, drinkLimit;
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
 import 'package:its_mai_life/services/health_connect.dart';
 
 /// The sleep goals: the habit's daily minutes, else the profile's, and the
 /// profile's bedtime and wake time.
 SleepGoals sleepGoalsOf(Habit habit, UserProfile profile) => SleepGoals(
-  minutes: habit.perDayTarget > 0
-      ? habit.perDayTarget.round()
-      : profile.sleepGoalMinutes,
+  minutes: habit.perDayTarget > 0 ? habit.perDayTarget.round() : profile.sleepGoalMinutes,
   bedMinute: profile.bedtimeMinute,
   wakeMinute: profile.wakeMinute,
 );
@@ -152,9 +150,7 @@ class _LogNightDialogState extends State<_LogNightDialog> {
           ),
           const SizedBox(height: 4),
           Text(
-            ok
-                ? formatDuration(Duration(minutes: _minutes))
-                : l.sleep_invalid_times,
+            ok ? formatDuration(Duration(minutes: _minutes)) : l.sleep_invalid_times,
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
@@ -212,8 +208,7 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
     if (habit == null) return const Scaffold();
     return ValueListenableBuilder<int>(
       valueListenable: SleepNights.revision,
-      builder: (context, _, _) =>
-          _build(context, habit, sleepGoalsOf(habit, profile)),
+      builder: (context, _, _) => _build(context, habit, sleepGoalsOf(habit, profile)),
     );
   }
 
@@ -222,9 +217,7 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
     final color = habit.color;
     final muted = context.tokens.muted;
     final nights = SleepNights.sorted();
-    final index = nights.isEmpty
-        ? null
-        : (_night ?? nights.length - 1).clamp(0, nights.length - 1);
+    final index = nights.isEmpty ? null : (_night ?? nights.length - 1).clamp(0, nights.length - 1);
     final night = index == null ? null : nights[index];
     final quality = night == null ? null : SleepQuality.of(night, goals);
     final today = AppClock.today();
@@ -242,26 +235,18 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
             },
     ];
     final logged = [for (final m in minutes) ?m];
-    final avg = logged.isEmpty
-        ? null
-        : logged.reduce((a, b) => a + b) / logged.length;
+    final avg = logged.isEmpty ? null : logged.reduce((a, b) => a + b) / logged.length;
     final reached = logged.where((m) => m >= goals.minutes).length;
-    final recent = nights
-        .where((n) => today.epochDay - dayKeyEpoch(n.day) < 7)
-        .toList();
+    final recent = nights.where((n) => today.epochDay - dayKeyEpoch(n.day) < 7).toList();
     final onTimeWeek = recent.where(goals.onTime).length;
     final run = SleepNights.onTimeRun(nights, goals);
     final scores = [
       for (final n in rangeNights)
         if (n != null) SleepQuality.of(n, goals).score,
     ];
-    final avgScore = scores.isEmpty
-        ? null
-        : (scores.reduce((a, b) => a + b) / scores.length).round();
+    final avgScore = scores.isEmpty ? null : (scores.reduce((a, b) => a + b) / scores.length).round();
     final locale = Localizations.localeOf(context).toString();
-    final selected = _selected != null && _selected! < _range.days
-        ? _selected
-        : null;
+    final selected = _selected != null && _selected! < _range.days ? _selected : null;
     String hours(double m) => formatDuration(Duration(minutes: m.round()));
 
     return Scaffold(
@@ -276,8 +261,7 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
           IconButton(
             tooltip: l.tracker_habit_details,
             icon: const Icon(LucideIcons.calendarDays),
-            onPressed: () =>
-                AppNavigator.push(HabitDetailsPage(habitId: habit.id)),
+            onPressed: () => AppNavigator.push(HabitDetailsPage(habitId: habit.id)),
           ),
         ],
       ),
@@ -339,16 +323,12 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
                     children: [
                       IconButton(
                         visualDensity: VisualDensity.compact,
-                        onPressed: index! > 0
-                            ? () => setState(() => _night = index - 1)
-                            : null,
+                        onPressed: index! > 0 ? () => setState(() => _night = index - 1) : null,
                         icon: const Icon(LucideIcons.chevronLeft),
                       ),
                       IconButton(
                         visualDensity: VisualDensity.compact,
-                        onPressed: index < nights.length - 1
-                            ? () => setState(() => _night = index + 1)
-                            : null,
+                        onPressed: index < nights.length - 1 ? () => setState(() => _night = index + 1) : null,
                         icon: const Icon(LucideIcons.chevronRight),
                       ),
                     ],
@@ -395,6 +375,7 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
                           ),
                         ],
                       ),
+                      _DrinksBefore(day: parseDayKey(night.day).addDays(-1)),
                       const SizedBox(height: 14),
                       if (night.stages.isNotEmpty) ...[
                         Hypnogram(night: night, color: color),
@@ -461,8 +442,7 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
                     goal: goals.minutes.toDouble(),
                     goalLabel: hours(goals.minutes.toDouble()),
                     selected: selected,
-                    onSelect: (i) =>
-                        setState(() => _selected = i == _selected ? null : i),
+                    onSelect: (i) => setState(() => _selected = i == _selected ? null : i),
                     label: (v) => '${(v / 60).round()}h',
                   ),
           ),
@@ -477,8 +457,7 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
               tooltip: l.sleep_settings,
               visualDensity: VisualDensity.compact,
               icon: Icon(LucideIcons.target, color: color),
-              onPressed: () =>
-                  AppNavigator.push(SleepSettingsPage(habit: habit)),
+              onPressed: () => AppNavigator.push(SleepSettingsPage(habit: habit)),
             ),
             child: rangeNights.every((n) => n == null)
                 ? _Empty(text: l.sleep_no_nights_sub)
@@ -505,8 +484,7 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
             days: _range.days,
             color: color,
             selected: selected,
-            onSelect: (i) =>
-                setState(() => _selected = i == _selected ? null : i),
+            onSelect: (i) => setState(() => _selected = i == _selected ? null : i),
           ),
           _FactorsSection(nights: nights, goals: goals, color: color),
         ],
@@ -658,28 +636,27 @@ class _FactorsSection extends StatelessWidget {
             for (final d in measured)
               if ((h.amountOn(parseDayKey(d)) ?? 0) > h.perDayTarget) d,
           }, measured);
-        case 'drinks':
+        case 'caffeine':
           final drinks = Measurements.of(MeasureType.drink);
           add(
             l.factor_late_caffeine(caffeineCutoffHour),
             LucideIcons.coffee,
             {
               for (final d in known)
-                if (drinksOn(drinks, parseDayKey(d)).lastCaffeine case final t?
-                    when t.hour >= caffeineCutoffHour)
-                  d,
+                if (drinksOn(drinks, parseDayKey(d)).lastCaffeine case final t? when t.hour >= caffeineCutoffHour) d,
             },
             known,
           );
-          add(
-            l.factor_alcohol,
-            LucideIcons.wine,
-            {
-              for (final d in known)
-                if (drinksOn(drinks, parseDayKey(d)).alcohol > 0) d,
-            },
-            known,
-          );
+          add(l.factor_caffeine_over, LucideIcons.coffee, {
+            for (final d in known)
+              if (drinksOn(drinks, parseDayKey(d)).caffeine > drinkLimit(h)) d,
+          }, known);
+        case 'alcohol':
+          final drinks = Measurements.of(MeasureType.drink);
+          add(l.factor_alcohol, LucideIcons.wine, {
+            for (final d in known)
+              if (drinksOn(drinks, parseDayKey(d)).alcohol > 0) d,
+          }, known);
       }
     }
     return TrackerSection(
@@ -713,11 +690,9 @@ class _FactorsSection extends StatelessWidget {
                           width: 48,
                           padding: const EdgeInsets.symmetric(vertical: 3),
                           decoration: BoxDecoration(
-                            color:
-                                (yes >= no
-                                        ? const Color(0xFF30D158)
-                                        : const Color(0xFFFF5722))
-                                    .withValues(alpha: 0.16),
+                            color: (yes >= no ? const Color(0xFF30D158) : const Color(0xFFFF5722)).withValues(
+                              alpha: 0.16,
+                            ),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -729,9 +704,7 @@ class _FactorsSection extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontWeight: FontWeight.w800,
-                              color: yes >= no
-                                  ? const Color(0xFF30D158)
-                                  : const Color(0xFFFF5722),
+                              color: yes >= no ? const Color(0xFF30D158) : const Color(0xFFFF5722),
                             ),
                           ),
                         ),
@@ -781,9 +754,7 @@ class _TimingRow extends StatelessWidget {
             ? color
             : color.withValues(alpha: 0.18),
       ),
-      child: ok == true
-          ? const Icon(LucideIcons.check, size: 12, color: Colors.white)
-          : null,
+      child: ok == true ? const Icon(LucideIcons.check, size: 12, color: Colors.white) : null,
     );
     return Column(
       children: [
@@ -975,4 +946,47 @@ class _Empty extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The caffeine and alcohol of the day before a night, when you track them.
+class _DrinksBefore extends StatelessWidget {
+  const _DrinksBefore({required this.day});
+
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final tracked = {
+      for (final h in context.watch<HabitsController>().habits)
+        if (h.special == 'caffeine' || h.special == 'alcohol') h.special,
+    };
+    if (tracked.isEmpty) return const SizedBox.shrink();
+    final d = drinksOn(Measurements.of(MeasureType.drink), day);
+    final muted = context.tokens.muted;
+    final late = d.lastCaffeine != null && d.lastCaffeine!.hour >= caffeineCutoffHour;
+    final parts = <InlineSpan>[
+      if (tracked.contains('caffeine')) ...[
+        const WidgetSpan(child: Icon(LucideIcons.coffee, size: 14)),
+        TextSpan(text: ' ${drinkAmountText(context, true, d.caffeine)}'),
+        if (d.lastCaffeine case final t?)
+          TextSpan(
+            text: ' · ${l.drink_last_caffeine(formatMinuteOfDay(context, t.hour * 60 + t.minute))}',
+            style: late ? const TextStyle(color: Color(0xFFFF9500), fontWeight: FontWeight.w700) : null,
+          ),
+      ],
+      if (tracked.length == 2) const TextSpan(text: '   '),
+      if (tracked.contains('alcohol')) ...[
+        const WidgetSpan(child: Icon(LucideIcons.wine, size: 14)),
+        TextSpan(text: ' ${drinkAmountText(context, false, d.alcohol)}'),
+      ],
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Text.rich(
+        TextSpan(text: '${l.sleep_before_night}: ', children: parts),
+        style: TextStyle(fontSize: 12.5, color: muted),
+      ),
+    );
+  }
 }

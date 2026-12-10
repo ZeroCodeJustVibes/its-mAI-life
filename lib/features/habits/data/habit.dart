@@ -614,7 +614,8 @@ class Habit {
     'glucose',
     'temp',
     'symptoms',
-    'drinks',
+    'caffeine',
+    'alcohol',
     'recovery',
   };
 

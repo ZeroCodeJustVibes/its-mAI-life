@@ -7,6 +7,15 @@ import 'package:flutter/foundation.dart';
 import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 
+/// A day's caffeine above this is more than health agencies advise (mg).
+const caffeineLimit = 400.0;
+
+/// The alcohol tracker's limit until you set one: one standard drink a day.
+const alcoholLimit = 1.0;
+
+/// Caffeine after this hour tends to cost sleep.
+const caffeineCutoffHour = 14;
+
 /// A drink of your own.
 class CustomDrink {
   const CustomDrink({required this.id, required this.name, required this.caffeine, required this.amount});

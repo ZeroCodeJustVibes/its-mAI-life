@@ -25,6 +25,7 @@ import 'package:its_mai_life/core/shortcuts/app_shortcuts.dart';
 import 'package:its_mai_life/core/utils/responsive.dart';
 import 'package:its_mai_life/core/widgets/page_motion.dart';
 import 'package:its_mai_life/core/widgets/glass.dart';
+import 'package:its_mai_life/features/trackers/widgets/log_trackers.dart' show splitDrinksTracker;
 import 'package:its_mai_life/features/focus/state/focus_actions.dart';
 import 'package:its_mai_life/features/focus/state/focus_controller.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
@@ -155,6 +156,7 @@ class _HomeShellState extends State<HomeShell>
     unawaited(WearableSync.take().then((_) => HealthSync.sync(habits)));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(resumeMonitoring(context));
+      if (mounted) unawaited(splitDrinksTracker(context));
     });
     unawaited(ScreenTimeSync.sync(habits));
     unawaited(context.read<WorkoutsController>().importFromHealth(habits));

@@ -310,7 +310,11 @@ class HabitsController extends ChangeNotifier {
     _habits[habit.id] = habit;
     await LocalStore.writeHabit(habit);
     notifyListeners();
-    await _notifications.scheduleFor(habit);
+    try {
+      await _notifications.scheduleFor(habit);
+    } catch (e) {
+      debugPrint('Scheduling ${habit.name} failed: $e');
+    }
     if (soundChanged) {
       try {
         await _notifications.dropUnusedSoundChannels(_habits.values);

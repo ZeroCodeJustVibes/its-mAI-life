@@ -11,6 +11,7 @@ import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
 import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/core/widgets/life_dialogs.dart' show formatMinuteOfDay;
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/pages/habit_details_page.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
@@ -18,8 +19,7 @@ import 'package:its_mai_life/features/special/widgets/special_card.dart';
 import 'package:its_mai_life/features/trackers/data/drinks.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/symptom_list.dart';
-import 'package:its_mai_life/features/trackers/widgets/blood_pressure_card.dart'
-    show formatTime;
+import 'package:its_mai_life/features/trackers/widgets/blood_pressure_card.dart' show formatTime;
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
 
 // ---------------------------------------------------------------- symptoms
@@ -55,8 +55,7 @@ List<String> symptomNames(BuildContext context, List<Measurement> all) {
     counts[m.tag] = (counts[m.tag] ?? 0) + 1;
   }
   final hidden = {for (final id in SymptomList.hidden) builtInSymptom(context, id)};
-  final used = counts.keys.where((n) => !hidden.contains(n)).toList()
-    ..sort((a, b) => counts[b]!.compareTo(counts[a]!));
+  final used = counts.keys.where((n) => !hidden.contains(n)).toList()..sort((a, b) => counts[b]!.compareTo(counts[a]!));
   return [
     ...used,
     for (final d in [...SymptomList.own, ...defaultSymptoms(context)])
@@ -136,8 +135,7 @@ class _SymptomSheetState extends State<_SymptomSheet> {
     );
     if (time == null) return;
     setState(
-      () =>
-          _at = DateTime(_at.year, _at.month, _at.day, time.hour, time.minute),
+      () => _at = DateTime(_at.year, _at.month, _at.day, time.hour, time.minute),
     );
   }
 
@@ -316,18 +314,14 @@ class SymptomsCard extends StatelessWidget {
         final all = Measurements.of(MeasureType.symptom);
         final today = AppClock.today();
         final todays = all.where((m) => m.at.atMidnight == today).toList();
-        final week = all
-            .where((m) => today.difference(m.at.atMidnight).inDays < 7)
-            .toList();
+        final week = all.where((m) => today.difference(m.at.atMidnight).inDays < 7).toList();
         final days = {for (final m in week) m.at.atMidnight}.length;
         final muted = context.tokens.muted;
         return SpecialCard(
           habit: habit,
           icon: LucideIcons.stethoscope,
           title: habit.name,
-          subtitle: todays.isEmpty
-              ? l.symptom_none_today
-              : l.symptom_today(todays.length),
+          subtitle: todays.isEmpty ? l.symptom_none_today : l.symptom_today(todays.length),
           onOpen: () => AppNavigator.push(SymptomsPage(habitId: habit.id)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -389,12 +383,8 @@ class _SymptomsPageState extends State<SymptomsPage> {
         final all = Measurements.of(MeasureType.symptom);
         final today = AppClock.today();
         final first = today.addDays(-(_range.days - 1));
-        final inRange = all
-            .where((m) => !m.at.atMidnight.isBefore(first))
-            .toList();
-        final shown = _filter == null
-            ? inRange
-            : inRange.where((m) => m.tag == _filter).toList();
+        final inRange = all.where((m) => !m.at.atMidnight.isBefore(first)).toList();
+        final shown = _filter == null ? inRange : inRange.where((m) => m.tag == _filter).toList();
         final daily = List<double?>.filled(_range.days, null);
         for (final m in shown) {
           final i = m.at.atMidnight.difference(first).inDays;
@@ -406,8 +396,7 @@ class _SymptomsPageState extends State<SymptomsPage> {
         for (final m in inRange) {
           (byName[m.tag] ??= []).add(m);
         }
-        final names = byName.keys.toList()
-          ..sort((a, b) => byName[b]!.length.compareTo(byName[a]!.length));
+        final names = byName.keys.toList()..sort((a, b) => byName[b]!.length.compareTo(byName[a]!.length));
         final muted = context.tokens.muted;
         final locale = Localizations.localeOf(context).toString();
         final days = {for (final m in shown) m.at.atMidnight}.length;
@@ -423,8 +412,7 @@ class _SymptomsPageState extends State<SymptomsPage> {
               IconButton(
                 tooltip: l.tracker_habit_details,
                 icon: const Icon(LucideIcons.calendarDays),
-                onPressed: () =>
-                    AppNavigator.push(HabitDetailsPage(habitId: habit.id)),
+                onPressed: () => AppNavigator.push(HabitDetailsPage(habitId: habit.id)),
               ),
             ],
           ),
@@ -454,9 +442,7 @@ class _SymptomsPageState extends State<SymptomsPage> {
                   TrackerStat(
                     value: shown.isEmpty
                         ? '–'
-                        : (shown.map((m) => m.value).reduce((a, b) => a + b) /
-                                  shown.length)
-                              .toStringAsFixed(1),
+                        : (shown.map((m) => m.value).reduce((a, b) => a + b) / shown.length).toStringAsFixed(1),
                     label: l.symptom_avg_severity,
                     color: color,
                   ),
@@ -539,10 +525,7 @@ class _SymptomsPageState extends State<SymptomsPage> {
                                 style: TextStyle(
                                   fontWeight: FontWeight.w700,
                                   color: severityColor(
-                                    byName[n]!
-                                            .map((m) => m.value)
-                                            .reduce((a, b) => a + b) /
-                                        byName[n]!.length,
+                                    byName[n]!.map((m) => m.value).reduce((a, b) => a + b) / byName[n]!.length,
                                   ),
                                 ),
                               ),
@@ -753,12 +736,6 @@ class _EntryRow extends StatelessWidget {
 
 // ------------------------------------------------------------------ drinks
 
-/// A day's caffeine above this is more than health agencies advise (mg).
-const caffeineLimit = 400.0;
-
-/// Caffeine after this hour tends to cost sleep.
-const caffeineCutoffHour = 14;
-
 String _kindLabel(BuildContext context, DrinkKind k) {
   final l = context.l10n;
   return switch (k) {
@@ -804,29 +781,33 @@ String drinkAmount(BuildContext context, Measurement m) => switch (isCaffeineTag
   null => '',
 };
 
-Future<void> _syncDrinkDay(
-  HabitsController habits,
-  Habit habit,
-  DateTime at,
-) async {
+/// Whether a drink tracker counts caffeine (true) or alcohol (false).
+bool trackerIsCaffeine(Habit habit) => habit.special != 'alcohol';
+
+/// A drink tracker's limit: what you set, or the usual advice.
+double drinkLimit(Habit habit) =>
+    habit.perDayTarget > 0 ? habit.perDayTarget : (trackerIsCaffeine(habit) ? caffeineLimit : alcoholLimit);
+
+/// Writes [at]'s caffeine (mg) and alcohol (standard drinks) into the
+/// caffeine and alcohol trackers, so their calendars and goals see them.
+Future<void> syncDrinkDay(HabitsController habits, DateTime at) async {
   final day = at.atMidnight;
-  // The calendar shows the number of drinks of the day.
-  final count = Measurements.of(
-    MeasureType.drink,
-  ).where((m) => m.at.atMidnight == day).length;
-  await habits.setProgress(habit.id, day, count.toDouble());
+  final d = drinksOn(Measurements.of(MeasureType.drink), day);
+  for (final h in habits.habits) {
+    switch (h.special) {
+      case 'caffeine':
+        await habits.setProgress(h.id, day, d.caffeine);
+      case 'alcohol':
+        await habits.setProgress(h.id, day, d.alcohol);
+    }
+  }
 }
 
-Future<void> addDrink(BuildContext context, Habit habit, DrinkChoice kind, {double? amount}) async {
+Future<void> addDrink(BuildContext context, DrinkChoice kind, {double? amount}) async {
   final habits = context.read<HabitsController>();
-  final m = Measurement(
-    id: Measurement.newId(),
-    at: DateTime.now(),
-    value: amount ?? kind.amount,
-    tag: kind.tag,
-  );
+  final m = Measurement(id: Measurement.newId(), at: DateTime.now(), value: amount ?? kind.amount, tag: kind.tag);
   await Measurements.save(MeasureType.drink, m);
-  await _syncDrinkDay(habits, habit, m.at);
+  await syncDrinkDay(habits, m.at);
   if (!context.mounted) return;
   final messenger = ScaffoldMessenger.maybeOf(context);
   messenger?.hideCurrentSnackBar();
@@ -839,7 +820,7 @@ Future<void> addDrink(BuildContext context, Habit habit, DrinkChoice kind, {doub
         label: context.l10n.undo,
         onPressed: () async {
           await Measurements.remove(MeasureType.drink, m.id);
-          await _syncDrinkDay(habits, habit, m.at);
+          await syncDrinkDay(habits, m.at);
         },
       ),
     ),
@@ -849,9 +830,7 @@ Future<void> addDrink(BuildContext context, Habit habit, DrinkChoice kind, {doub
 /// Asks for an amount: mg caffeine or standard drinks.
 Future<double?> askDrinkAmount(BuildContext context, {required bool caffeine, required double initial, String? title}) {
   final l = context.l10n;
-  final controller = TextEditingController(
-    text: caffeine ? '${initial.round()}' : initial.toStringAsFixed(1),
-  );
+  final controller = TextEditingController(text: caffeine ? '${initial.round()}' : initial.toStringAsFixed(1));
   return showDialog<double>(
     context: context,
     builder: (context) {
@@ -879,9 +858,9 @@ Future<double?> askDrinkAmount(BuildContext context, {required bool caffeine, re
 }
 
 class _DrinkButtons extends StatelessWidget {
-  const _DrinkButtons({required this.habit, required this.drinks});
+  const _DrinkButtons({required this.color, required this.drinks});
 
-  final Habit habit;
+  final Color color;
   final List<DrinkChoice> drinks;
 
   @override
@@ -893,27 +872,35 @@ class _DrinkButtons extends StatelessWidget {
         GestureDetector(
           // A long press logs a different amount, e.g. a large mug.
           onLongPress: () async {
-            final amount = await askDrinkAmount(context, caffeine: d.caffeine, initial: d.amount, title: drinkLabel(context, d));
-            if (amount != null && context.mounted) await addDrink(context, habit, d, amount: amount);
+            final amount = await askDrinkAmount(
+              context,
+              caffeine: d.caffeine,
+              initial: d.amount,
+              title: drinkLabel(context, d),
+            );
+            if (amount != null && context.mounted) await addDrink(context, d, amount: amount);
           },
           child: ActionChip(
-            avatar: Icon(drinkIcon(d), size: 16, color: habit.color),
+            avatar: Icon(drinkIcon(d), size: 16, color: color),
             label: Text(drinkLabel(context, d)),
-            onPressed: () => addDrink(context, habit, d),
+            onPressed: () => addDrink(context, d),
           ),
         ),
     ],
   );
 }
 
-class DrinksCard extends StatelessWidget {
-  const DrinksCard({super.key, required this.habit});
+/// The caffeine or the alcohol tracker on Today: the day's (or the goal
+/// period's) amount against your limit, and quick buttons.
+class DrinkTrackerCard extends StatelessWidget {
+  const DrinkTrackerCard({super.key, required this.habit});
 
   final Habit habit;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final caffeine = trackerIsCaffeine(habit);
     return ValueListenableBuilder<int>(
       valueListenable: Measurements.revision,
       builder: (context, _, _) {
@@ -921,41 +908,45 @@ class DrinksCard extends StatelessWidget {
         final today = AppClock.today();
         final d = drinksOn(all, today);
         final muted = context.tokens.muted;
-        final late =
-            d.lastCaffeine != null &&
-            d.lastCaffeine!.hour >= caffeineCutoffHour;
         final color = habit.color;
+        final limit = drinkLimit(habit);
+        final week = habit.goalPeriod != GoalPeriod.day;
+        var amount = caffeine ? d.caffeine : d.alcohol;
+        if (week) {
+          final (start, _) = habit.goalWindow(today);
+          amount = 0;
+          for (var day = start; !day.isAfter(today); day = day.addDays(1)) {
+            final x = drinksOn(all, day);
+            amount += caffeine ? x.caffeine : x.alcohol;
+          }
+        }
+        final over = amount > limit;
+        final late = caffeine && d.lastCaffeine != null && d.lastCaffeine!.hour >= caffeineCutoffHour;
+        String text(double v) => drinkAmountText(context, caffeine, v);
         return SpecialCard(
           habit: habit,
-          icon: LucideIcons.coffee,
+          icon: caffeine ? LucideIcons.coffee : LucideIcons.wine,
           title: habit.name,
-          subtitle: d.caffeine == 0 && d.alcohol == 0
-              ? l.drink_none_today
-              : d.alcohol == 0
-              ? l.drink_today_caffeine(d.caffeine.round())
-              : l.drink_today(d.caffeine.round(), d.alcohol.toStringAsFixed(1)),
-          progress: (d.caffeine / caffeineLimit).clamp(0, 1).toDouble(),
-          onOpen: () => AppNavigator.push(DrinksPage(habitId: habit.id)),
+          subtitle: amount == 0
+              ? (caffeine ? l.drink_none_caffeine : l.drink_none_alcohol)
+              : l.drink_of_limit(text(amount), text(limit)),
+          progress: limit <= 0 ? 0 : (amount / limit).clamp(0, 1).toDouble(),
+          onOpen: () => AppNavigator.push(DrinkTrackerPage(habitId: habit.id)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
-                  Icon(LucideIcons.coffee, size: 15, color: color),
+                  Icon(caffeine ? LucideIcons.coffee : LucideIcons.wine, size: 15, color: over ? _overColor : color),
                   const SizedBox(width: 6),
                   Text(
-                    l.drink_caffeine_of(
-                      '${d.caffeine.round()}',
-                      '${caffeineLimit.round()}',
-                    ),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    week ? l.drink_period_of(text(amount), text(limit)) : l.drink_of_limit(text(amount), text(limit)),
+                    style: TextStyle(fontWeight: FontWeight.w700, color: over ? _overColor : null),
                   ),
                   const Spacer(),
-                  if (d.lastCaffeine != null)
+                  if (caffeine && d.lastCaffeine != null)
                     Text(
-                      l.drink_last_caffeine(
-                        formatTime(context, d.lastCaffeine!),
-                      ),
+                      l.drink_last_caffeine(formatTime(context, d.lastCaffeine!)),
                       style: TextStyle(
                         fontSize: 12.5,
                         color: late ? const Color(0xFFFF9500) : muted,
@@ -964,23 +955,16 @@ class DrinksCard extends StatelessWidget {
                     ),
                 ],
               ),
-              if (d.alcohol > 0) ...[
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Icon(LucideIcons.wine, size: 15, color: color),
-                    const SizedBox(width: 6),
-                    Text(
-                      l.drink_units(d.alcohol.toStringAsFixed(1)),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ],
-                ),
-              ],
               const SizedBox(height: 10),
               ValueListenableBuilder(
                 valueListenable: DrinkSettings.revision,
-                builder: (context, _, _) => _DrinkButtons(habit: habit, drinks: DrinkSettings.card()),
+                builder: (context, _, _) => _DrinkButtons(
+                  color: color,
+                  drinks: [
+                    for (final x in DrinkSettings.card())
+                      if (x.caffeine == caffeine) x,
+                  ],
+                ),
               ),
             ],
           ),
@@ -990,17 +974,23 @@ class DrinksCard extends StatelessWidget {
   }
 }
 
-class DrinksPage extends StatefulWidget {
-  const DrinksPage({super.key, required this.habitId});
+const _overColor = Color(0xFFFF453A);
+
+/// One drink tracker in full: stats, a chart per day against the limit,
+/// and for caffeine when you have it, for alcohol the week; tables of your
+/// drinks and every entry.
+class DrinkTrackerPage extends StatefulWidget {
+  const DrinkTrackerPage({super.key, required this.habitId});
 
   final String habitId;
 
   @override
-  State<DrinksPage> createState() => _DrinksPageState();
+  State<DrinkTrackerPage> createState() => _DrinkTrackerPageState();
 }
 
-class _DrinksPageState extends State<DrinksPage> {
+class _DrinkTrackerPageState extends State<DrinkTrackerPage> {
   TrackerRange _range = TrackerRange.month;
+  int? _selected;
 
   @override
   Widget build(BuildContext context) {
@@ -1008,51 +998,66 @@ class _DrinksPageState extends State<DrinksPage> {
     final habits = context.watch<HabitsController>();
     final habit = habits.byId(widget.habitId);
     if (habit == null) return const Scaffold();
+    final caffeine = trackerIsCaffeine(habit);
     final color = habit.color;
+    final limit = drinkLimit(habit);
+    final perDay = habit.goalPeriod == GoalPeriod.day;
+    String text(double v) => drinkAmountText(context, caffeine, v);
     return ValueListenableBuilder<int>(
       valueListenable: Measurements.revision,
       builder: (context, _, _) {
-        final all = Measurements.of(MeasureType.drink);
+        final all = [
+          for (final m in Measurements.of(MeasureType.drink))
+            if (isCaffeineTag(m.tag) == caffeine) m,
+        ];
         final today = AppClock.today();
         final first = today.addDays(-(_range.days - 1));
-        final days = [
-          for (var i = 0; i < _range.days; i++) drinksOn(all, first.addDays(i)),
-        ];
-        final caffeine = [
-          for (final d in days) d.caffeine > 0 ? d.caffeine : null,
-        ];
-        final alcohol = [
-          for (final d in days) d.alcohol > 0 ? d.alcohol : null,
-        ];
-        final coffeeDays = caffeine.whereType<double>().toList();
-        final avg = coffeeDays.isEmpty
-            ? 0.0
-            : coffeeDays.reduce((a, b) => a + b) / _range.days;
-        final lateDays = days
-            .where(
-              (d) =>
-                  d.lastCaffeine != null &&
-                  d.lastCaffeine!.hour >= caffeineCutoffHour,
-            )
-            .length;
-        final soberDays = days.where((d) => d.alcohol == 0).length;
-        final weekAlcohol = days
-            .skip(math.max(0, days.length - 7))
-            .fold(0.0, (a, d) => a + d.alcohol);
+        final days = [for (var i = 0; i < _range.days; i++) drinksOn(all, first.addDays(i))];
+        final values = [for (final d in days) caffeine ? d.caffeine : d.alcohol];
+        final total = values.fold(0.0, (a, b) => a + b);
+        final withDrinks = values.where((v) => v > 0).length;
+        final overDays = perDay ? values.where((v) => v > limit).length : 0;
+        final lateDays = days.where((d) => d.lastCaffeine != null && d.lastCaffeine!.hour >= caffeineCutoffHour).length;
         final muted = context.tokens.muted;
         final locale = Localizations.localeOf(context).toString();
-        final shown = all
-            .where((m) => !m.at.atMidnight.isBefore(first))
-            .toList();
+        final shown = all.where((m) => !m.at.atMidnight.isBefore(first)).toList()..sort((a, b) => a.at.compareTo(b.at));
+        final selected = _selected != null && _selected! < values.length ? _selected : null;
+
+        // Weekly totals for alcohol, and the hour of the day for caffeine.
+        final weeks = <DateTime, double>{};
+        for (var i = 0; i < values.length; i++) {
+          final start = first.addDays(i).startOfWeek(Habit.weekStart);
+          weeks[start] = (weeks[start] ?? 0) + values[i];
+        }
+        final byHour = List<double>.filled(24, 0);
+        for (final m in shown) {
+          byHour[m.at.hour] += m.value;
+        }
+        final byDrink = <String, ({int count, double amount})>{};
+        for (final m in shown) {
+          final o = byDrink[m.tag];
+          byDrink[m.tag] = (count: (o?.count ?? 0) + 1, amount: (o?.amount ?? 0) + m.value);
+        }
+        final drinkOrder = byDrink.keys.toList()..sort((a, b) => byDrink[b]!.amount.compareTo(byDrink[a]!.amount));
+        final lastTimes = [
+          for (final d in days)
+            if (d.lastCaffeine case final t?) t.hour * 60 + t.minute,
+        ];
+        final avgLast = lastTimes.isEmpty ? null : lastTimes.reduce((a, b) => a + b) ~/ lastTimes.length;
+
         return Scaffold(
           appBar: AppBar(
             title: Text(habit.name),
             actions: [
               IconButton(
+                tooltip: l.drink_settings,
+                icon: const Icon(LucideIcons.settings2),
+                onPressed: () => AppNavigator.push(DrinkSettingsPage(caffeine: caffeine)),
+              ),
+              IconButton(
                 tooltip: l.tracker_habit_details,
                 icon: const Icon(LucideIcons.calendarDays),
-                onPressed: () =>
-                    AppNavigator.push(HabitDetailsPage(habitId: habit.id)),
+                onPressed: () => AppNavigator.push(HabitDetailsPage(habitId: habit.id)),
               ),
             ],
           ),
@@ -1060,29 +1065,37 @@ class _DrinksPageState extends State<DrinksPage> {
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 32),
             children: [
               TrackerStats(
-                children: [
-                  TrackerStat(
-                    value: '${avg.round()}',
-                    label: l.drink_avg_caffeine,
-                    color: color,
-                    strong: true,
-                  ),
-                  TrackerStat(
-                    value: '$lateDays',
-                    label: l.drink_late_days,
-                    color: color,
-                  ),
-                  TrackerStat(
-                    value: weekAlcohol.toStringAsFixed(1),
-                    label: l.drink_week_alcohol,
-                    color: color,
-                  ),
-                  TrackerStat(
-                    value: '$soberDays',
-                    label: l.drink_sober_days,
-                    color: color,
-                  ),
-                ],
+                children: caffeine
+                    ? [
+                        TrackerStat(
+                          value: '${(total / _range.days).round()}',
+                          label: l.drink_avg_caffeine,
+                          color: color,
+                          strong: true,
+                        ),
+                        TrackerStat(value: '$overDays', label: l.drink_over_days, color: color),
+                        TrackerStat(value: '$lateDays', label: l.drink_late_days, color: color),
+                        TrackerStat(
+                          value: avgLast == null ? '–' : formatMinuteOfDay(context, avgLast),
+                          label: l.drink_avg_last,
+                          color: color,
+                        ),
+                      ]
+                    : [
+                        TrackerStat(
+                          value: (weeks.isEmpty ? 0.0 : total / math.max(1, _range.days / 7)).toStringAsFixed(1),
+                          label: l.drink_week_avg,
+                          color: color,
+                          strong: true,
+                        ),
+                        TrackerStat(value: '${_range.days - withDrinks}', label: l.drink_sober_days, color: color),
+                        TrackerStat(
+                          value: withDrinks == 0 ? '–' : (total / withDrinks).toStringAsFixed(1),
+                          label: l.drink_per_drinking_day,
+                          color: color,
+                        ),
+                        TrackerStat(value: '$overDays', label: l.drink_over_days, color: color),
+                      ],
               ),
               const SizedBox(height: 12),
               TrackerSection(
@@ -1090,52 +1103,88 @@ class _DrinksPageState extends State<DrinksPage> {
                 subtitle: l.drink_long_press,
                 child: ValueListenableBuilder(
                   valueListenable: DrinkSettings.revision,
-                  builder: (context, _, _) => _DrinkButtons(habit: habit, drinks: DrinkSettings.all()),
+                  builder: (context, _, _) => _DrinkButtons(
+                    color: color,
+                    drinks: [
+                      for (final x in DrinkSettings.all())
+                        if (x.caffeine == caffeine) x,
+                    ],
+                  ),
                 ),
               ),
               Center(
                 child: TrackerRangePicker(
                   value: _range,
-                  onChanged: (r) => setState(() => _range = r),
+                  onChanged: (r) => setState(() {
+                    _range = r;
+                    _selected = null;
+                  }),
                 ),
               ),
               const SizedBox(height: 12),
               TrackerSection(
-                title: l.drink_caffeine_chart,
-                subtitle: l.drink_caffeine_chart_sub(
-                  caffeineLimit.round(),
-                  caffeineCutoffHour,
-                ),
-                child: coffeeDays.isEmpty
+                title: caffeine ? l.drink_caffeine_chart : l.drink_alcohol_chart,
+                subtitle: selected != null
+                    ? '${DateFormat.MMMEd(locale).format(first.addDays(selected))}: ${text(values[selected])}'
+                    : (perDay ? l.drink_limit_line(text(limit)) : l.drink_limit_period(text(limit))),
+                child: withDrinks == 0
                     ? SizedBox(
                         height: 80,
                         child: Center(
                           child: Text(
-                            l.drink_none_today,
+                            caffeine ? l.drink_none_caffeine : l.drink_none_alcohol,
                             style: TextStyle(color: muted),
                           ),
                         ),
                       )
                     : GoalBarChart(
-                        values: caffeine,
+                        values: [for (final v in values) v > 0 ? v : null],
                         firstDay: first,
                         color: color,
-                        goal: caffeineLimit,
-                        goalLabel: '${caffeineLimit.round()} mg',
-                        height: 150,
+                        goal: perDay ? limit : 0,
+                        goalLabel: perDay ? text(limit) : '',
+                        height: 160,
                         overIsBad: true,
+                        selected: selected,
+                        onSelect: (i) => setState(() => _selected = i == _selected ? null : i),
+                        label: caffeine ? (v) => '${v.round()}' : (v) => v.toStringAsFixed(1),
                       ),
               ),
-              if (alcohol.any((v) => v != null))
+              if (withDrinks > 0 && caffeine)
                 TrackerSection(
-                  title: l.drink_alcohol_chart,
-                  subtitle: l.drink_alcohol_chart_sub,
-                  child: GoalBarChart(
-                    values: alcohol,
-                    firstDay: first,
-                    color: const Color(0xFFBF5AF2),
-                    goal: 0,
-                    height: 130,
+                  title: l.drink_by_hour,
+                  subtitle: l.drink_by_hour_sub(caffeineCutoffHour),
+                  child: _HourBars(values: byHour, color: color, cutoff: caffeineCutoffHour),
+                ),
+              if (withDrinks > 0 && !caffeine)
+                TrackerSection(
+                  title: l.drink_by_week,
+                  subtitle: perDay ? null : l.drink_limit_period(text(limit)),
+                  child: Column(
+                    children: [
+                      for (final e in weeks.entries.toList().reversed)
+                        _TableRow(
+                          label: l.drink_week_of(DateFormat.MMMd(locale).format(e.key)),
+                          value: text(e.value),
+                          share: weeks.values.reduce(math.max) <= 0 ? 0 : e.value / weeks.values.reduce(math.max),
+                          color: !perDay && e.value > limit ? _overColor : color,
+                        ),
+                    ],
+                  ),
+                ),
+              if (byDrink.isNotEmpty)
+                TrackerSection(
+                  title: l.drink_by_drink,
+                  child: Column(
+                    children: [
+                      for (final tag in drinkOrder)
+                        _TableRow(
+                          label: '${drinkLabelOfTag(context, tag)} · ${l.drink_times(byDrink[tag]!.count)}',
+                          value: text(byDrink[tag]!.amount),
+                          share: total <= 0 ? 0 : byDrink[tag]!.amount / total,
+                          color: color,
+                        ),
+                    ],
                   ),
                 ),
               if (shown.isNotEmpty)
@@ -1144,21 +1193,15 @@ class _DrinksPageState extends State<DrinksPage> {
                   child: Column(
                     children: [
                       for (final m in shown.reversed.take(60))
-                        if (isCaffeineTag(m.tag) case final caffeinated?)
-                          _EntryRow(
-                            color: caffeinated ? color : const Color(0xFFBF5AF2),
-                            title:
-                                '${drinkLabelOfTag(context, m.tag)} · ${drinkAmount(context, m)}',
-                            sub:
-                                '${DateFormat.MMMEd(locale).format(m.at)}, ${formatTime(context, m.at)}',
-                            onDelete: () async {
-                              await Measurements.remove(
-                                MeasureType.drink,
-                                m.id,
-                              );
-                              await _syncDrinkDay(habits, habit, m.at);
-                            },
-                          ),
+                        _EntryRow(
+                          color: color,
+                          title: '${drinkLabelOfTag(context, m.tag)} · ${drinkAmount(context, m)}',
+                          sub: '${DateFormat.MMMEd(locale).format(m.at)}, ${formatTime(context, m.at)}',
+                          onDelete: () async {
+                            await Measurements.remove(MeasureType.drink, m.id);
+                            await syncDrinkDay(habits, m.at);
+                          },
+                        ),
                     ],
                   ),
                 ),
@@ -1170,10 +1213,102 @@ class _DrinksPageState extends State<DrinksPage> {
   }
 }
 
+/// A label, a bar for its share and a value.
+class _TableRow extends StatelessWidget {
+  const _TableRow({required this.label, required this.value, required this.share, required this.color});
+
+  final String label;
+  final String value;
+  final double share;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(label, style: const TextStyle(fontSize: 13.5))),
+            Text(
+              value,
+              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: color),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(3),
+          child: LinearProgressIndicator(
+            value: share.clamp(0, 1).toDouble(),
+            minHeight: 5,
+            color: color,
+            backgroundColor: color.withValues(alpha: 0.12),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// The amount by hour of the day, the hours from [cutoff] on marked.
+class _HourBars extends StatelessWidget {
+  const _HourBars({required this.values, required this.color, required this.cutoff});
+
+  final List<double> values;
+  final Color color;
+  final int cutoff;
+
+  @override
+  Widget build(BuildContext context) {
+    final most = values.reduce(math.max);
+    final muted = context.tokens.muted;
+    return Column(
+      children: [
+        SizedBox(
+          height: 90,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (var h = 0; h < 24; h++)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 1),
+                    child: FractionallySizedBox(
+                      heightFactor: most <= 0 ? 0 : math.max(values[h] > 0 ? 0.04 : 0, values[h] / most),
+                      alignment: Alignment.bottomCenter,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: h >= cutoff ? const Color(0xFFFF9500) : color,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 4),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (final h in const [0, 6, 12, 18, 23]) Text('$h', style: TextStyle(fontSize: 11, color: muted)),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 /// Your drinks: how much caffeine or alcohol each holds, your own drinks
 /// and which sit on the card.
 class DrinkSettingsPage extends StatelessWidget {
-  const DrinkSettingsPage({super.key});
+  const DrinkSettingsPage({super.key, this.caffeine});
+
+  /// Only the caffeinated (true) or alcoholic (false) drinks; both if null.
+  final bool? caffeine;
 
   @override
   Widget build(BuildContext context) {
@@ -1195,7 +1330,9 @@ class DrinkSettingsPage extends StatelessWidget {
             leading: Icon(drinkIcon(d)),
             title: Text(drinkLabel(context, d)),
             subtitle: Text(
-              d.custom != null ? '${drinkAmountText(context, d.caffeine, d.amount)} · ${l.drink_own}' : drinkAmountText(context, d.caffeine, d.amount),
+              d.custom != null
+                  ? '${drinkAmountText(context, d.caffeine, d.amount)} · ${l.drink_own}'
+                  : drinkAmountText(context, d.caffeine, d.amount),
             ),
             onTap: () => d.custom != null ? _editOwn(context, d.custom) : _editAmount(context, d),
             trailing: Tooltip(
@@ -1213,14 +1350,16 @@ class DrinkSettingsPage extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(6, 0, 6, 12),
                 child: Text(l.drink_settings_help, style: TextStyle(fontSize: 13, color: muted)),
               ),
-              TrackerSection(
-                title: l.drink_caffeinated,
-                child: Column(children: [for (final d in all.where((d) => d.caffeine)) row(d)]),
-              ),
-              TrackerSection(
-                title: l.drink_alcoholic,
-                child: Column(children: [for (final d in all.where((d) => !d.caffeine)) row(d)]),
-              ),
+              if (caffeine != false)
+                TrackerSection(
+                  title: l.drink_caffeinated,
+                  child: Column(children: [for (final d in all.where((d) => d.caffeine)) row(d)]),
+                ),
+              if (caffeine != true)
+                TrackerSection(
+                  title: l.drink_alcoholic,
+                  child: Column(children: [for (final d in all.where((d) => !d.caffeine)) row(d)]),
+                ),
             ],
           );
         },
@@ -1229,12 +1368,20 @@ class DrinkSettingsPage extends StatelessWidget {
   }
 
   Future<void> _editAmount(BuildContext context, DrinkChoice d) async {
-    final amount = await askDrinkAmount(context, caffeine: d.caffeine, initial: d.amount, title: drinkLabel(context, d));
+    final amount = await askDrinkAmount(
+      context,
+      caffeine: d.caffeine,
+      initial: d.amount,
+      title: drinkLabel(context, d),
+    );
     if (amount != null && d.kind != null) await DrinkSettings.setAmount(d.kind!, amount);
   }
 
   Future<void> _editOwn(BuildContext context, CustomDrink? drink) async {
-    final result = await showDialog<Object>(context: context, builder: (_) => _OwnDrinkDialog(drink: drink));
+    final result = await showDialog<Object>(
+      context: context,
+      builder: (_) => _OwnDrinkDialog(drink: drink),
+    );
     if (result is CustomDrink) await DrinkSettings.saveCustom(result);
     if (result == false && drink != null) await DrinkSettings.removeCustom(drink.id);
   }
@@ -1329,5 +1476,49 @@ class _OwnDrinkDialogState extends State<_OwnDrinkDialog> {
         FilledButton(onPressed: _save, child: Text(l.save)),
       ],
     );
+  }
+}
+
+/// The old combined drinks tracker becomes a caffeine tracker, and an
+/// alcohol tracker joins it; both stay under a limit and get their days
+/// filled from the drinks you logged.
+Future<void> splitDrinksTracker(BuildContext context) async {
+  final habits = context.read<HabitsController>();
+  final old = habits.withArchived.where((h) => h.special == 'drinks').toList();
+  if (old.isEmpty) return;
+  final l = context.l10n;
+  for (final h in old) {
+    await habits.update(
+      h.copyWith(
+        special: 'caffeine',
+        name: l.rec_caffeine,
+        icon: 'coffee',
+        description: l.rec_caffeine_sub,
+        unitLabel: 'mg',
+        perDayTarget: caffeineLimit,
+        atMost: true,
+        tracking: false,
+      ),
+    );
+    if (habits.withArchived.any((x) => x.special == 'alcohol')) continue;
+    await habits.create(
+      name: l.rec_alcohol,
+      icon: 'wine',
+      category: h.category,
+      description: l.rec_alcohol_sub,
+      color: 0xFFBF5AF2,
+      interval: HabitInterval.daily,
+      targetFrequency: 1,
+      reminders: const [],
+      kind: HabitKind.quantitative,
+      perDayTarget: alcoholLimit,
+      unitLabel: l.drink_unit,
+      atMost: true,
+      special: 'alcohol',
+    );
+  }
+  final days = {for (final m in Measurements.of(MeasureType.drink)) m.at.atMidnight};
+  for (final day in days) {
+    await syncDrinkDay(habits, day);
   }
 }

@@ -44,7 +44,8 @@ bool hasSmartCard(Habit h) =>
               'glucose',
               'temp',
               'symptoms',
-              'drinks',
+              'caffeine',
+              'alcohol',
               'recovery',
             }.contains(h.special)));
 
@@ -106,7 +107,8 @@ IconData smartIcon(Habit h) => switch (h.special) {
   'glucose' => LucideIcons.droplet,
   'temp' => LucideIcons.thermometer,
   'symptoms' => LucideIcons.stethoscope,
-  'drinks' => LucideIcons.coffee,
+  'caffeine' => LucideIcons.coffee,
+  'alcohol' => LucideIcons.wine,
   'recovery' => LucideIcons.batteryCharging,
   _ => LucideIcons.moon,
 };
@@ -123,7 +125,7 @@ Widget smartCard(Habit h) => switch (h.special) {
   'glucose' ||
   'temp' => MeasureCard(key: ValueKey('m-${h.id}'), habit: h),
   'symptoms' => SymptomsCard(key: ValueKey('sy-${h.id}'), habit: h),
-  'drinks' => DrinksCard(key: ValueKey('dr-${h.id}'), habit: h),
+  'caffeine' || 'alcohol' => DrinkTrackerCard(key: ValueKey('dr-${h.id}'), habit: h),
   'recovery' => RecoveryCard(key: ValueKey('rc-${h.id}'), habit: h),
   _ => SleepCard(key: ValueKey('s-${h.id}'), habit: h),
 };
