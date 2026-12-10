@@ -15,6 +15,7 @@ import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/settings/widgets/settings_rows.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/pages/sensor_page.dart';
+import 'package:its_mai_life/features/wearables/state/helio.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/special/widgets/workout_card.dart';
 import 'package:its_mai_life/services/health_connect.dart';
@@ -88,7 +89,7 @@ class WorkoutSettingsPage extends StatelessWidget {
                   icon: LucideIcons.heartPulse,
                   title: l.sensor_title,
                   subtitle: p.sensorAddress.isEmpty
-                      ? l.sensor_none
+                      ? (Helio.paired ? l.sensor_paired('Helio Strap') : l.sensor_none)
                       : p.useSensor
                       ? l.sensor_paired(p.sensorName)
                       : l.sensor_off,
@@ -121,8 +122,7 @@ class WorkoutSettingsPage extends StatelessWidget {
                   subtitle: l.workout_set_gps_sub,
                   trailing: Switch(
                     value: p.useGps,
-                    onChanged: (v) =>
-                        controller.setPrefs(p.copyWith(useGps: v)),
+                    onChanged: (v) => controller.setPrefs(p.copyWith(useGps: v)),
                   ),
                 ),
                 settingsDivider(context),
@@ -132,8 +132,7 @@ class WorkoutSettingsPage extends StatelessWidget {
                   subtitle: l.workout_set_steps_sub,
                   trailing: Switch(
                     value: p.useStepCounter,
-                    onChanged: (v) =>
-                        controller.setPrefs(p.copyWith(useStepCounter: v)),
+                    onChanged: (v) => controller.setPrefs(p.copyWith(useStepCounter: v)),
                   ),
                 ),
                 settingsDivider(context),
@@ -142,8 +141,7 @@ class WorkoutSettingsPage extends StatelessWidget {
                   title: l.workout_set_screen,
                   trailing: Switch(
                     value: p.keepScreenOn,
-                    onChanged: (v) =>
-                        controller.setPrefs(p.copyWith(keepScreenOn: v)),
+                    onChanged: (v) => controller.setPrefs(p.copyWith(keepScreenOn: v)),
                   ),
                 ),
               ],
@@ -166,9 +164,7 @@ class WorkoutSettingsPage extends StatelessWidget {
                     value: !p.hidden.contains(s),
                     secondary: Icon(s.icon),
                     title: Text(sportLabel(context, s)),
-                    subtitle: controller.usage[s] == null
-                        ? null
-                        : Text('${controller.usage[s]}×'),
+                    subtitle: controller.usage[s] == null ? null : Text('${controller.usage[s]}×'),
                     onChanged: (on) {
                       final hidden = {...p.hidden};
                       if (on == true) {
@@ -207,23 +203,15 @@ Future<void> _pickLoadSince(
           ListTile(
             leading: const Icon(LucideIcons.history),
             title: Text(l.workout_set_load_since_auto),
-            subtitle: first == null
-                ? null
-                : Text(DateFormat.yMMMd(locale).format(first)),
-            trailing: p.loadSince == null
-                ? const Icon(LucideIcons.check)
-                : null,
+            subtitle: first == null ? null : Text(DateFormat.yMMMd(locale).format(first)),
+            trailing: p.loadSince == null ? const Icon(LucideIcons.check) : null,
             onTap: () => Navigator.pop(context, 'auto'),
           ),
           ListTile(
             leading: const Icon(LucideIcons.calendarClock),
             title: Text(l.workout_set_load_since_pick),
-            subtitle: p.loadSince == null
-                ? null
-                : Text(DateFormat.yMMMd(locale).format(p.loadSince!)),
-            trailing: p.loadSince != null
-                ? const Icon(LucideIcons.check)
-                : null,
+            subtitle: p.loadSince == null ? null : Text(DateFormat.yMMMd(locale).format(p.loadSince!)),
+            trailing: p.loadSince != null ? const Icon(LucideIcons.check) : null,
             onTap: () => Navigator.pop(context, 'pick'),
           ),
           ListTile(

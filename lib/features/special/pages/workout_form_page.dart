@@ -88,11 +88,8 @@ class _WorkoutFormPageState extends State<WorkoutFormPage> {
     final sport = w.sport;
     final profile = context.watch<ProfileController>().profile;
     final sports = context.read<WorkoutsController>().quickSports;
-    final estimate = profile
-        .kcalFor(met: sport.met, duration: w.duration)
-        .round();
-    String opt(num? v, String unit) =>
-        v == null ? '–' : '${v is double ? v.round() : v}$unit';
+    final estimate = profile.kcalFor(met: sport.met, duration: w.duration).round();
+    String opt(num? v, String unit) => v == null ? '–' : '${v is double ? v.round() : v}$unit';
 
     final metricRows = <Widget>[
       if (sport.has(SportMetric.distance))
@@ -100,10 +97,8 @@ class _WorkoutFormPageState extends State<WorkoutFormPage> {
           icon: LucideIcons.route,
           title: l.workout_distance,
           subtitle: [
-            if (sport.has(SportMetric.pace) && w.paceMinPerKm != null)
-              formatPace(w.paceMinPerKm!),
-            if (sport.has(SportMetric.speed) && w.speedKmh != null)
-              '${w.speedKmh!.toStringAsFixed(1)} km/h',
+            if (sport.has(SportMetric.pace) && w.paceMinPerKm != null) formatPace(w.paceMinPerKm!),
+            if (sport.has(SportMetric.speed) && w.speedKmh != null) '${w.speedKmh!.toStringAsFixed(1)} km/h',
           ].join(' · ').ifEmptyNull,
           value: w.meters == null ? '–' : formatKm(w.meters!),
           onTap: () async {
@@ -388,9 +383,7 @@ class _WorkoutFormPageState extends State<WorkoutFormPage> {
             child: Text(
               switch (w.source) {
                 WorkoutSource.health =>
-                  workoutAppName(w.app).isEmpty
-                      ? l.workout_source_health
-                      : l.workout_source_app(workoutAppName(w.app)),
+                  workoutAppName(w.app).isEmpty ? l.workout_source_health : l.workout_source_app(workoutAppName(w.app)),
                 WorkoutSource.recorded => l.workout_source_recorded,
                 WorkoutSource.manual => l.workout_source_manual,
               },

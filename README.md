@@ -54,6 +54,17 @@ sign-in that reads the Helio Strap's key. Calendar, task, location, activity
 recognition and Health Connect permissions are asked for when you turn the
 matching feature on, and never before.
 
+## Privacy: what goes online
+
+Your health data stays on the phone. The app has no server, no analytics and no tracking. The Helio Strap talks to the app over Bluetooth only, and nothing the strap records is sent to Zepp or anyone else. The app connects to the internet only in these cases:
+
+- **Zepp sign-in** (only if you choose it to get the strap's key): Zepp's own login page in a WebView, then one request for your device list. The cookies are deleted right after. You can enter the key by hand instead and skip Zepp completely.
+- **Firmware check** (only when you tap it): your Zepp token, the strap's model, serial and firmware version go to Zepp to ask for an update. A download is MD5-checked.
+- **Weather** (off until you turn it on): your rounded location goes to Open-Meteo.
+- **Workout maps**: opening a workout with GPS loads map tiles for that area from OpenStreetMap.
+- **WebDAV sync** (off until you set it up): your backup goes to the server you entered.
+- Links you tap (GitHub, Ko-fi, guides) open in your browser.
+
 ## Install and updates
 
 Install with [Obtainium](https://github.com/ImranR98/Obtainium) from

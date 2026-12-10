@@ -48,9 +48,7 @@ class _SleepSettingsPageState extends State<SleepSettingsPage> {
     final habit = habits.byId(widget.habit.id) ?? widget.habit;
     final profiles = context.watch<ProfileController>();
     final p = profiles.profile;
-    final reminder = habit.reminders
-        .where((r) => r.id == SleepSettingsPage.reminderId)
-        .firstOrNull;
+    final reminder = habit.reminders.where((r) => r.id == SleepSettingsPage.reminderId).firstOrNull;
 
     Future<void> setReminder(bool on, int bedtime) async {
       final others = [
@@ -140,9 +138,7 @@ class _SleepSettingsPageState extends State<SleepSettingsPage> {
                 SettingRow(
                   icon: LucideIcons.watch,
                   title: l.sleep_import,
-                  subtitle: _access == HealthAccess.unsupported
-                      ? l.health_unsupported
-                      : l.sleep_import_sub,
+                  subtitle: _access == HealthAccess.unsupported ? l.health_unsupported : l.sleep_import_sub,
                   trailing: Switch(
                     value: _access == HealthAccess.granted,
                     onChanged: _access == HealthAccess.unsupported

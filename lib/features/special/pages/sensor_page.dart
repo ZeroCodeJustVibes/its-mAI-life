@@ -179,7 +179,7 @@ class _SensorPageState extends State<SensorPage> {
               title: Text(l.sensor_use),
               subtitle: Text(
                 prefs.sensorAddress.isEmpty
-                    ? l.sensor_none
+                    ? (Helio.paired ? l.sensor_paired('Helio Strap') : l.sensor_none)
                     : l.sensor_paired(prefs.sensorName),
               ),
               value: prefs.useSensor,
@@ -245,9 +245,7 @@ class _SensorPageState extends State<SensorPage> {
                       if (prefs.sensorAddress != _testing)
                         FilledButton.icon(
                           onPressed: () => _use(
-                            _found
-                                .where((f) => f.address == _testing)
-                                .firstOrNull,
+                            _found.where((f) => f.address == _testing).firstOrNull,
                           ),
                           icon: const Icon(LucideIcons.check, size: 18),
                           label: Text(l.sensor_use_this),
@@ -276,9 +274,7 @@ class _SensorPageState extends State<SensorPage> {
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: Icon(
-                            f.heartRate
-                                ? LucideIcons.heartPulse
-                                : LucideIcons.bluetooth,
+                            f.heartRate ? LucideIcons.heartPulse : LucideIcons.bluetooth,
                             color: f.rank == 0 ? zoneColorsStrong : null,
                           ),
                           title: Text(f.name.isEmpty ? f.address : f.name),
@@ -329,8 +325,7 @@ class _Info extends StatelessWidget {
       if (s.manufacturer.isNotEmpty) (l.sensor_maker, s.manufacturer),
       if (s.model.isNotEmpty) (l.sensor_model, s.model),
       if (s.firmware.isNotEmpty) (l.sensor_firmware, s.firmware),
-      if (s.location > 0)
-        (l.sensor_location, sensorLocation(context, s.location)),
+      if (s.location > 0) (l.sensor_location, sensorLocation(context, s.location)),
     ];
     // Everything a heart rate sensor can send, ticked when this one did.
     final waiting = s.packets < 10;
@@ -461,12 +456,7 @@ class _Info extends StatelessWidget {
 /// The flags of a heart rate packet in words, for the details.
 String hrFlagsText(int f) => [
   if (f & 0x01 != 0) '16-bit' else '8-bit',
-  if (f & 0x04 == 0)
-    'no contact info'
-  else if (f & 0x02 != 0)
-    'contact'
-  else
-    'no contact',
+  if (f & 0x04 == 0) 'no contact info' else if (f & 0x02 != 0) 'contact' else 'no contact',
   if (f & 0x08 != 0) 'energy',
   if (f & 0x10 != 0) 'RR',
 ].join(', ');

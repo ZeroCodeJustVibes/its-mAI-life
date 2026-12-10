@@ -28,6 +28,7 @@ import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/special/widgets/workout_card.dart';
 import 'package:its_mai_life/features/special/widgets/workout_format.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
+import 'package:its_mai_life/features/wearables/state/helio.dart';
 import 'package:its_mai_life/services/health_connect.dart';
 import 'package:its_mai_life/features/trackers/widgets/recovery_card.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
@@ -119,18 +120,13 @@ class _WorkoutHubPageState extends State<WorkoutHubPage> {
           goal: goal,
           recovery: recovery?.level,
           cutoffHour: AppClock.cutoffHour,
-          since:
-              controller.prefs.loadSince ??
-              loadStart(controller.workouts, AppClock.cutoffHour),
+          since: controller.prefs.loadSince ?? loadStart(controller.workouts, AppClock.cutoffHour),
         );
         final sports = controller.quickSports;
         final sport =
             _picked ??
-            (plan.today.intensity == Intensity.rest ||
-                    plan.today.intensity == Intensity.done
-                ? (sports.contains(controller.prefs.lastSport)
-                      ? controller.prefs.lastSport
-                      : sports.first)
+            (plan.today.intensity == Intensity.rest || plan.today.intensity == Intensity.done
+                ? (sports.contains(controller.prefs.lastSport) ? controller.prefs.lastSport : sports.first)
                 : plan.today.sport);
         return Scaffold(
           appBar: AppBar(
@@ -148,8 +144,7 @@ class _WorkoutHubPageState extends State<WorkoutHubPage> {
               ),
               IconButton(
                 tooltip: l.workout_settings,
-                onPressed: () =>
-                    AppNavigator.push(WorkoutSettingsPage(habit: habit)),
+                onPressed: () => AppNavigator.push(WorkoutSettingsPage(habit: habit)),
                 icon: const Icon(LucideIcons.settings2),
               ),
             ],
@@ -277,8 +272,7 @@ class _StartCard extends StatelessWidget {
               children: [
                 Expanded(child: _SensorChip()),
                 TextButton.icon(
-                  onPressed: () =>
-                      AppNavigator.push(WorkoutFormPage.blank(sport)),
+                  onPressed: () => AppNavigator.push(WorkoutFormPage.blank(sport)),
                   icon: const Icon(LucideIcons.plus, size: 16),
                   label: Text(l.workout_log_past),
                 ),
@@ -319,8 +313,7 @@ class _TodayCard extends StatelessWidget {
         ? l.plan_title(intensityName(context, s.intensity), sportLabel(context, s.sport))
         : intensityName(context, s.intensity);
     final details = [
-      if (training || s.intensity == Intensity.rest)
-        l.plan_minutes(s.minutes.$1, s.minutes.$2),
+      if (training || s.intensity == Intensity.rest) l.plan_minutes(s.minutes.$1, s.minutes.$2),
       if (s.zone > 0) l.plan_zone(s.zone, zoneName(context, s.zone - 1)),
       if (s.intensity == Intensity.rest) l.plan_rest_sub,
       if (s.intensity == Intensity.hard) l.plan_hard_sub,
@@ -400,9 +393,7 @@ class _TodayCard extends StatelessWidget {
             Align(
               alignment: Alignment.centerRight,
               child: FilledButton.tonalIcon(
-                onPressed: context.watch<WorkoutRecorder>().isRecording
-                    ? null
-                    : () => startWorkout(context, s.sport),
+                onPressed: context.watch<WorkoutRecorder>().isRecording ? null : () => startWorkout(context, s.sport),
                 icon: Icon(s.sport.icon, size: 18),
                 label: Text(l.workout_start_sport(sportLabel(context, s.sport))),
               ),
@@ -424,9 +415,7 @@ class _WeekCard extends StatelessWidget {
     final l = context.l10n;
     final locale = Localizations.localeOf(context).toString();
     final today = AppClock.today();
-    final minutes = plan.week
-        .expand((d) => d.done)
-        .fold(0, (a, w) => a + w.duration.inMinutes);
+    final minutes = plan.week.expand((d) => d.done).fold(0, (a, w) => a + w.duration.inMinutes);
     return TrackerSection(
       title: l.plan_week,
       subtitle: l.plan_week_sub(
@@ -446,9 +435,7 @@ class _WeekCard extends StatelessWidget {
                         DateFormat.E(locale).format(d.day).substring(0, 2),
                         style: TextStyle(
                           fontSize: 11.5,
-                          fontWeight: d.day == today
-                              ? FontWeight.w800
-                              : FontWeight.w500,
+                          fontWeight: d.day == today ? FontWeight.w800 : FontWeight.w500,
                           color: d.day == today ? null : context.tokens.muted,
                         ),
                       ),
@@ -602,9 +589,7 @@ class _LoadCard extends StatelessWidget {
                 color: color,
               ),
               TrackerStat(
-                value: load.ratio == null
-                    ? '–'
-                    : load.ratio!.toStringAsFixed(2),
+                value: load.ratio == null ? '–' : load.ratio!.toStringAsFixed(2),
                 label: l.load_ratio,
                 color: color,
               ),
@@ -705,7 +690,9 @@ class _SensorChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final p = context.watch<WorkoutsController>().prefs;
-    final on = p.hasSensor;
+    // Without another sensor the paired Helio Strap records along.
+    final helio = !p.hasSensor && Helio.paired;
+    final on = p.hasSensor || helio;
     // Without a strap the heart rate comes from Health Connect afterwards.
     final health = !on && HealthConnect.enabled;
     return Align(
@@ -723,7 +710,7 @@ class _SensorChip extends StatelessWidget {
         ),
         label: Text(
           on
-              ? p.sensorName
+              ? (helio ? 'Helio Strap' : p.sensorName)
               : health
               ? l.sensor_hr_hc
               : l.sensor_pair,

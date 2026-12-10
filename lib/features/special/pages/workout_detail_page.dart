@@ -103,11 +103,8 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
     super.dispose();
   }
 
-  Workout? get _workout => context
-      .read<WorkoutsController>()
-      .workouts
-      .where((w) => w.id == widget.workoutId)
-      .firstOrNull;
+  Workout? get _workout =>
+      context.read<WorkoutsController>().workouts.where((w) => w.id == widget.workoutId).firstOrNull;
 
   Future<void> _load() async {
     final w = _workout;
@@ -146,9 +143,7 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final controller = context.watch<WorkoutsController>();
-    final w = controller.workouts
-        .where((w) => w.id == widget.workoutId)
-        .firstOrNull;
+    final w = controller.workouts.where((w) => w.id == widget.workoutId).firstOrNull;
     if (w == null) return const Scaffold();
     final profile = context.watch<ProfileController>().profile;
     final maxHr = maxHrFor(
@@ -171,20 +166,13 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
     final maxHrSeen = w.maxHr?.toDouble() ?? hrStats.max;
     final foot = showsPace(w.sport);
     final speedStats = statsOf(speed);
-    final avgPace = meters != null && meters > 0
-        ? length / 60 / (meters / 1000)
-        : null;
+    final avgPace = meters != null && meters > 0 ? length / 60 / (meters / 1000) : null;
     // The fastest kilometre; without a distance course the fast end of
     // the pace course, never slower than the average.
     final paceSorted = [for (final p in pace) p.v]..sort();
-    final fromCourse = paceSorted.isEmpty
-        ? null
-        : paceSorted[(paceSorted.length * 0.05).floor()];
+    final fromCourse = paceSorted.isEmpty ? null : paceSorted[(paceSorted.length * 0.05).floor()];
     final bestPace =
-        s.bestPace ??
-        (fromCourse != null && (avgPace == null || fromCourse <= avgPace)
-            ? fromCourse
-            : null);
+        s.bestPace ?? (fromCourse != null && (avgPace == null || fromCourse <= avgPace) ? fromCourse : null);
     final cad = statsOf(cadence);
     final steps = w.steps ?? s.steps.lastOrNull?.v.round();
     final climb = w.elevation ?? s.elevation.lastOrNull?.v;
@@ -199,8 +187,7 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
           '${(meters / 1000 / (length / 3600)).toStringAsFixed(1)} km/h',
         ),
       if (foot && bestPace != null) (l.wd_best_pace, formatPace(bestPace)),
-      if (!foot && speedStats.max != null)
-        (l.wd_max_speed, '${(speedStats.max! * 3.6).toStringAsFixed(1)} km/h'),
+      if (!foot && speedStats.max != null) (l.wd_max_speed, '${(speedStats.max! * 3.6).toStringAsFixed(1)} km/h'),
       if (climb != null && climb > 0) (l.workout_elevation, '${climb.round()} m'),
       if (steps != null && steps > 0) (l.workout_steps, '$steps'),
       if (cad.avg != null) (l.wd_cadence, '${cad.avg!.round()} spm'),
@@ -314,9 +301,7 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
           if (s.hr.isNotEmpty)
             TrackerSection(
               title: l.wd_hr_chart,
-              subtitle: hrStats.avg == null
-                  ? null
-                  : 'Ø ${hrStats.avg!.round()} · max ${hrStats.max!.round()} bpm',
+              subtitle: hrStats.avg == null ? null : 'Ø ${hrStats.avg!.round()} · max ${hrStats.max!.round()} bpm',
               child: CourseChart(
                 points: pts(s.hr),
                 length: length,
@@ -362,9 +347,7 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
           if (!foot && speed.isNotEmpty)
             TrackerSection(
               title: l.wd_speed_chart,
-              subtitle: speedStats.avg == null
-                  ? null
-                  : 'Ø ${(speedStats.avg! * 3.6).toStringAsFixed(1)} km/h',
+              subtitle: speedStats.avg == null ? null : 'Ø ${(speedStats.avg! * 3.6).toStringAsFixed(1)} km/h',
               child: CourseChart(
                 points: [for (final p in speed) (p.t, p.v * 3.6)],
                 length: length,
@@ -459,8 +442,7 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
               title: l.wd_splits,
               child: _Splits(splits: splits, foot: foot),
             ),
-          if (w.notes.isNotEmpty)
-            TrackerSection(title: l.workout_notes, child: Text(w.notes)),
+          if (w.notes.isNotEmpty) TrackerSection(title: l.workout_notes, child: Text(w.notes)),
         ],
       ),
     );
@@ -620,9 +602,7 @@ class _Zones extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       child: Container(
                         height: 14,
-                        width: most <= 0
-                            ? 0
-                            : math.max(3, box.maxWidth * zones[i] / most),
+                        width: most <= 0 ? 0 : math.max(3, box.maxWidth * zones[i] / most),
                         decoration: BoxDecoration(
                           color: zoneColors[i],
                           borderRadius: BorderRadius.circular(4),
@@ -662,13 +642,12 @@ class _Splits extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final muted = context.tokens.muted;
-    final full = [for (final s in splits) if (s.meters >= 999) s];
-    final fastest = full.isEmpty
-        ? null
-        : full.map((s) => s.paceMinPerKm).reduce((a, b) => math.min(a, b));
-    final slowest = full.isEmpty
-        ? null
-        : full.map((s) => s.paceMinPerKm).reduce((a, b) => math.max(a, b));
+    final full = [
+      for (final s in splits)
+        if (s.meters >= 999) s,
+    ];
+    final fastest = full.isEmpty ? null : full.map((s) => s.paceMinPerKm).reduce((a, b) => math.min(a, b));
+    final slowest = full.isEmpty ? null : full.map((s) => s.paceMinPerKm).reduce((a, b) => math.max(a, b));
     final head = TextStyle(fontSize: 11.5, color: muted, fontWeight: FontWeight.w600);
     return Column(
       children: [
@@ -695,18 +674,14 @@ class _Splits extends StatelessWidget {
                 SizedBox(
                   width: 44,
                   child: Text(
-                    s.meters >= 999
-                        ? '${s.index}'
-                        : (s.meters / 1000).toStringAsFixed(2),
+                    s.meters >= 999 ? '${s.index}' : (s.meters / 1000).toStringAsFixed(2),
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
                 SizedBox(
                   width: 70,
                   child: Text(
-                    foot
-                        ? formatPace(s.paceMinPerKm).replaceAll(' /km', '')
-                        : s.speedKmh.toStringAsFixed(1),
+                    foot ? formatPace(s.paceMinPerKm).replaceAll(' /km', '') : s.speedKmh.toStringAsFixed(1),
                     style: const TextStyle(
                       fontFeatures: [FontFeature.tabularFigures()],
                     ),
@@ -750,8 +725,7 @@ class _Splits extends StatelessWidget {
   }
 }
 
-void openWorkout(Workout w) =>
-    unawaited(AppNavigator.push(WorkoutDetailPage(workoutId: w.id)));
+void openWorkout(Workout w) => unawaited(AppNavigator.push(WorkoutDetailPage(workoutId: w.id)));
 
 /// Formats a whole number of minutes as "1 h 05" or "45 min".
 String minutesLabel(BuildContext context, double minutes) => formatDuration(

@@ -24,11 +24,7 @@ class WorkoutsPage extends StatelessWidget {
     final l = context.l10n;
     final controller = context.watch<WorkoutsController>();
     final list = controller.workouts;
-    final habit = context
-        .watch<HabitsController>()
-        .habits
-        .where(WorkoutsController.isWorkoutHabit)
-        .firstOrNull;
+    final habit = context.watch<HabitsController>().habits.where(WorkoutsController.isWorkoutHabit).firstOrNull;
     return Scaffold(
       appBar: AppBar(
         title: Text(l.workouts_title),
@@ -83,8 +79,7 @@ List<(Sport, List<Workout>)> groupWorkouts(List<Workout> workouts) {
   for (final list in groups.values) {
     list.sort((a, b) => b.start.compareTo(a.start));
   }
-  final ordered = groups.entries.toList()
-    ..sort((a, b) => b.value.first.start.compareTo(a.value.first.start));
+  final ordered = groups.entries.toList()..sort((a, b) => b.value.first.start.compareTo(a.value.first.start));
   return [for (final e in ordered) (e.key, e.value)];
 }
 
@@ -127,13 +122,10 @@ class _SportGroup extends StatelessWidget {
                   DateFormat.yMMMEd().add_Hm().format(w.start),
                   if (w.kcal != null) '${w.kcal!.round()} kcal',
                   if (w.avgHr != null) 'Ø ${w.avgHr} bpm',
-                  if (workoutAppName(w.app) case final app when app.isNotEmpty)
-                    app,
+                  if (workoutAppName(w.app) case final app when app.isNotEmpty) app,
                 ].join(' · '),
               ),
-              trailing: w.source == WorkoutSource.health
-                  ? const Icon(LucideIcons.watch, size: 16)
-                  : null,
+              trailing: w.source == WorkoutSource.health ? const Icon(LucideIcons.watch, size: 16) : null,
               onTap: () => openWorkout(w),
             ),
         ],

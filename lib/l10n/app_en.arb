@@ -5261,5 +5261,6 @@
     }
   },
   "energy_restarted": "The strap was off overnight: Energy started from your usual wake value.",
-  "energy_explain": "A body battery from your heart rate minutes, unstrap's model: sleep recharges, lasting effort and being awake drain. An estimate, not a measurement."
+  "energy_explain": "A body battery from your heart rate minutes, unstrap's model: sleep recharges, lasting effort and being awake drain. An estimate, not a measurement.",
+  "helio_find_stop": "Stop buzzing"
 }

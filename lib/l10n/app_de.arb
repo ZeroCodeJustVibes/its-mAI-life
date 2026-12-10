@@ -2251,5 +2251,6 @@
   "energy_now": "jetzt {value}",
   "energy_flows": "Aufgeladen {sleep} · Anstrengung {effort} · wach sein {awake}",
   "energy_restarted": "Das Band war nachts abgelegt: Energie startet bei deinem üblichen Wert beim Aufwachen.",
-  "energy_explain": "Eine Körperbatterie aus deinen Puls-Minuten nach dem Modell von unstrap: Schlaf lädt auf, anhaltende Anstrengung und Wachsein zehren. Eine Schätzung, keine Messung."
+  "energy_explain": "Eine Körperbatterie aus deinen Puls-Minuten nach dem Modell von unstrap: Schlaf lädt auf, anhaltende Anstrengung und Wachsein zehren. Eine Schätzung, keine Messung.",
+  "helio_find_stop": "Vibration stoppen"
 }

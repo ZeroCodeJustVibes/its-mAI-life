@@ -405,11 +405,26 @@ class _HelioPageState extends State<HelioPage> {
                       label: Text(l.helio_sync),
                     ),
                   ),
-                  OutlinedButton.icon(
-                    onPressed: _working ? null : () => _run(() => Helio.find()),
-                    icon: const Icon(LucideIcons.vibrate, size: 18),
-                    label: Text(l.helio_find),
-                  ),
+                  if (s.finding)
+                    FilledButton.tonalIcon(
+                      onPressed: () async {
+                        await _run(() => Helio.find(on: false));
+                        await _refresh();
+                      },
+                      icon: const Icon(LucideIcons.circleStop, size: 18),
+                      label: Text(l.helio_find_stop),
+                    )
+                  else
+                    OutlinedButton.icon(
+                      onPressed: _working
+                          ? null
+                          : () async {
+                              await _run(() => Helio.find());
+                              await _refresh();
+                            },
+                      icon: const Icon(LucideIcons.vibrate, size: 18),
+                      label: Text(l.helio_find),
+                    ),
                 ],
               ),
             ],

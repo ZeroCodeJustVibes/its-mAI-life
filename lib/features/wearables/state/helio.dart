@@ -25,6 +25,7 @@ class HelioState {
     this.hr,
     this.live = false,
     this.canFind = false,
+    this.finding = false,
   });
 
   final String status;
@@ -40,6 +41,9 @@ class HelioState {
   final int? hr;
   final bool live;
   final bool canFind;
+
+  /// Find strap is buzzing now.
+  final bool finding;
 
   bool get busy => status == 'connecting' || status == 'syncing';
 
@@ -57,6 +61,7 @@ class HelioState {
     hr: (m['hr'] as num?)?.toInt(),
     live: m['live'] == true,
     canFind: m['find'] == true,
+    finding: m['finding'] == true,
   );
 }
 
@@ -174,8 +179,7 @@ class Helio {
     return hex.length == 32 && hex.length == s.replaceAll(RegExp(r'[\s:\-]'), '').length ? hex : null;
   }
 
-  static Future<void> pair(String address, String key) =>
-      _write({'address': address, 'key': key, 'synced': 0});
+  static Future<void> pair(String address, String key) => _write({'address': address, 'key': key, 'synced': 0});
 
   static Future<void> forget() async {
     final a = address;
@@ -209,8 +213,7 @@ class Helio {
     }
   }
 
-  static Future<String> log() async =>
-      await _channel.invokeMethod<String>('log') ?? '';
+  static Future<String> log() async => await _channel.invokeMethod<String>('log') ?? '';
 
   /// Opens Zepp's sign-in; the strap's address and key, or an error
   /// ('noStrap', 'noKey' or a message), or null when closed.
@@ -238,8 +241,7 @@ class Helio {
 
   static Future<void> commit() => _channel.invokeMethod<Object?>('commit');
 
-  static Future<bool> find({bool on = true}) async =>
-      await _call<bool>('find', {'on': on}) ?? false;
+  static Future<bool> find({bool on = true}) async => await _call<bool>('find', {'on': on}) ?? false;
 
   static Future<bool> restart() async => await _call<bool>('restart') ?? false;
 
@@ -293,8 +295,7 @@ class Helio {
   static Future<bool> saveAlarm(HelioAlarm alarm, {required bool isNew}) async =>
       await _call<bool>('saveAlarm', {'alarm': alarm.toMap(), 'isNew': isNew}) ?? false;
 
-  static Future<bool> deleteAlarm(int index) async =>
-      await _call<bool>('deleteAlarm', {'index': index}) ?? false;
+  static Future<bool> deleteAlarm(int index) async => await _call<bool>('deleteAlarm', {'index': index}) ?? false;
 
   static Future<void> live(bool on) => _call<Object?>('live', {'on': on});
 

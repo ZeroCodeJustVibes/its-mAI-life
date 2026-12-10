@@ -107,6 +107,7 @@ object HelioStrap {
         "battery" to battery, "charging" to charging, "firmware" to firmware, "hardware" to hardware, "serial" to serial,
         "hr" to heartRate.takeIf { System.currentTimeMillis() - heartRateAt < HR_STALE_MS },
         "live" to liveWanted, "find" to (session?.services?.has(Endpoints.FIND_DEVICE) == true),
+        "finding" to finding,
     )
 
     /** Runs [block] on a connected, authenticated strap, connecting first if needed. */
@@ -196,6 +197,7 @@ object HelioStrap {
         settingsVersion = null
         alarmCaps = null
         findBuzzOn = false
+        finding = false
         pulseJob?.cancel()
         pulseJob = null
         appContext?.let { setWorn(it, null) }
@@ -300,7 +302,12 @@ object HelioStrap {
     /** The strap's own buzz ending (07). */
     private suspend fun watchFound(s: ChannelSession) {
         if (!s.services.has(Endpoints.FIND_DEVICE)) return
-        s.messagesFor(Endpoints.FIND_DEVICE).collect { p -> if (p.isNotEmpty() && p.u8(0) == FindDevice.FOUND) findBuzzOn = false }
+        s.messagesFor(Endpoints.FIND_DEVICE).collect { p ->
+            if (p.isNotEmpty() && p.u8(0) == FindDevice.FOUND) {
+                findBuzzOn = false
+                finding = false
+            }
+        }
     }
 
     /** Settings pushes carrying the wear status (DEVICE_INFORMATION key 16). */
@@ -537,19 +544,32 @@ object HelioStrap {
         PrefCursors(context.applicationContext, addr).forget()
     }
 
+    /** True while Find strap buzzes: from the strap's yes until Stop, the strap's own stop or the 60 s limit. */
+    @Volatile var finding = false
+        private set
+    private var findJob: Job? = null
+
     suspend fun find(context: Context, addr: String, key: String, on: Boolean): Boolean =
         withStrap(context, addr, key) { s, _ ->
             if (!s.services.has(Endpoints.FIND_DEVICE)) throw HelioException("the strap has no find")
+            findJob?.cancel()
+            findJob = null
             if (on) {
                 val r = s.request(Endpoints.FIND_DEVICE, FindDevice.BUZZ, SHORT_MS) { it.isNotEmpty() && it.u8(0) == 0x04 }
                 val ok = FindDevice.isBuzzOk(r)
-                if (ok) scope.launch {
-                    delay(FindDevice.FIND_TIMEOUT_MS)
-                    catching { session?.send(Endpoints.FIND_DEVICE, FindDevice.STOP, wantReply = false) }
+                if (ok) {
+                    finding = true
+                    findBuzzOn = true
+                    findJob = scope.launch {
+                        delay(FindDevice.FIND_TIMEOUT_MS)
+                        finding = false
+                        catching { session?.let { stopFind(it) } }
+                    }
                 }
                 ok
             } else {
-                s.send(Endpoints.FIND_DEVICE, FindDevice.STOP, wantReply = false)
+                finding = false
+                stopFind(s)
                 true
             }
         }
