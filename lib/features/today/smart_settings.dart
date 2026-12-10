@@ -8,12 +8,16 @@ import 'package:provider/provider.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/icons/habit_icons.dart';
+import 'package:its_mai_life/features/profile/state/profile_controller.dart';
+import 'package:its_mai_life/features/special/data/recommended.dart';
+import 'package:its_mai_life/features/special/state/workouts_controller.dart';
+import 'package:its_mai_life/services/health_sync.dart';
 import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/pages/habit_details_page.dart';
 import 'package:its_mai_life/features/habits/pages/habit_form_page.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
-import 'package:its_mai_life/features/special/widgets/recommended_sheet.dart';
 import 'package:its_mai_life/features/today/today_life.dart';
 import 'package:its_mai_life/features/trackers/widgets/log_trackers.dart';
 import 'package:its_mai_life/features/wearables/pages/metric_page.dart';
@@ -150,17 +154,51 @@ class _SmartSettingsSheet extends StatelessWidget {
   }
 }
 
-/// Settings › Smart views: every smart card, whether it shows on Home, and
-/// its settings.
-class SmartViewsSettingsPage extends StatelessWidget {
+/// Settings › Smart views: every smart habit and tracker the app knows,
+/// each with two switches: active (it exists and records), and shown in
+/// full on Home. Tapping an active one opens its settings.
+class SmartViewsSettingsPage extends StatefulWidget {
   const SmartViewsSettingsPage({super.key});
+
+  @override
+  State<SmartViewsSettingsPage> createState() => _SmartViewsSettingsPageState();
+}
+
+class _SmartViewsSettingsPageState extends State<SmartViewsSettingsPage> {
+  final _busy = <String>{};
+
+  Future<void> _setActive(RecommendedHabit r, Habit? active, bool on) async {
+    final habits = context.read<HabitsController>();
+    setState(() => _busy.add(r.key));
+    try {
+      if (!on) {
+        if (active != null) await habits.archive(active.id);
+        return;
+      }
+      // An archived one comes back with its history.
+      final archived = habits.archived.where((h) => h.special == r.special).firstOrNull;
+      if (archived != null) {
+        await habits.restore(archived.id);
+      } else {
+        final profile = context.read<ProfileController>().profile;
+        final workouts = context.read<WorkoutsController>();
+        await r.create(context, habits, profile);
+        await workouts.backfill(habits);
+        await HealthSync.sync(habits);
+      }
+    } finally {
+      if (mounted) setState(() => _busy.remove(r.key));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final muted = context.tokens.muted;
+    final habits = context.watch<HabitsController>().habits;
     final smart = [
-      for (final h in context.watch<HabitsController>().habits)
-        if (hasSmartCard(h)) h,
+      for (final r in RecommendedHabit.all)
+        if (r.isSmart) r,
     ];
     return Scaffold(
       appBar: AppBar(title: Text(l.smart_views)),
@@ -171,45 +209,125 @@ class SmartViewsSettingsPage extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(6, 0, 6, 12),
-              child: Text(
-                l.smart_settings_help,
-                style: TextStyle(fontSize: 13, color: context.tokens.muted),
-              ),
+              child: Text(l.smart_settings_help, style: TextStyle(fontSize: 13, color: muted)),
             ),
-            if (smart.isNotEmpty)
-              Card(
-                child: Column(
+            for (final (title, group) in [
+              (l.templates_habits, smart.where((r) => !r.isTracker)),
+              (l.templates_trackers, smart.where((r) => r.isTracker)),
+            ]) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+                child: Row(
                   children: [
-                    for (final h in smart)
-                      SwitchListTile(
-                        secondary: Icon(smartIcon(h), color: h.color),
-                        title: Text(h.name),
-                        subtitle: Text(
-                          HomeTrackers.shows(h.id) ? l.smart_on_home : l.smart_in_views,
+                    Expanded(
+                      child: Text(
+                        title.toUpperCase(),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
-                        value: HomeTrackers.shows(h.id),
-                        onChanged: (on) => HomeTrackers.setShown(h.id, on),
                       ),
+                    ),
+                    SizedBox(
+                      width: 64,
+                      child: Text(
+                        l.smart_active,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 11.5, color: muted),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 64,
+                      child: Text(
+                        l.smart_home,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 11.5, color: muted),
+                      ),
+                    ),
                   ],
                 ),
               ),
-            const SizedBox(height: 8),
-            Card(
+              Card(
+                child: Column(
+                  children: [
+                    for (final (i, r) in group.indexed) ...[
+                      if (i > 0) const Divider(height: 1, indent: 60),
+                      _SmartRow(
+                        recommended: r,
+                        habit: habits.where((h) => h.special == r.special).firstOrNull,
+                        busy: _busy.contains(r.key),
+                        onActive: (h, on) => _setActive(r, h, on),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SmartRow extends StatelessWidget {
+  const _SmartRow({required this.recommended, required this.habit, required this.busy, required this.onActive});
+
+  final RecommendedHabit recommended;
+  final Habit? habit;
+  final bool busy;
+  final void Function(Habit? habit, bool on) onActive;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final h = habit;
+    final color = h?.color ?? Color(recommended.color);
+    final home = h != null && HomeTrackers.shows(h.id);
+    return InkWell(
+      onTap: h == null ? null : () => showSmartSettings(context, h),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 6, 0, 6),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 18,
+              backgroundColor: color.withValues(alpha: 0.16),
+              child: Icon(h != null ? smartIcon(h) : HabitIcons.resolve(recommended.icon), color: color, size: 19),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final h in smart)
-                    ListTile(
-                      leading: const Icon(LucideIcons.settings2),
-                      title: Text(l.smart_settings_of(h.name)),
-                      trailing: const Icon(LucideIcons.chevronRight),
-                      onTap: () => showSmartSettings(context, h),
-                    ),
-                  ListTile(
-                    leading: const Icon(LucideIcons.plus),
-                    title: Text(l.smart_add),
-                    onTap: () => showRecommendedHabits(context),
+                  Text(h?.name ?? recommended.title(context), style: const TextStyle(fontWeight: FontWeight.w600)),
+                  Text(
+                    h == null ? recommended.subtitle(context) : (home ? l.smart_on_home : l.smart_in_views),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, color: context.tokens.muted),
                   ),
                 ],
+              ),
+            ),
+            SizedBox(
+              width: 64,
+              child: busy
+                  ? const Center(
+                      child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+                    )
+                  : Switch(
+                      value: h != null,
+                      onChanged: (on) => onActive(h, on),
+                    ),
+            ),
+            SizedBox(
+              width: 64,
+              child: Switch(
+                value: home,
+                onChanged: h == null ? null : (on) => HomeTrackers.setShown(h.id, on),
               ),
             ),
           ],

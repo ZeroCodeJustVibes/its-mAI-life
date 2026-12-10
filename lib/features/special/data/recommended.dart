@@ -35,6 +35,10 @@ class RecommendedHabit {
   /// something you do and tick off.
   bool get isTracker => Habit.trackerTypes.contains(special);
 
+  /// Smart habits and trackers live under Settings › Smart views, not
+  /// among the templates.
+  bool get isSmart => special.isNotEmpty;
+
   String title(BuildContext context) {
     final l = context.l10n;
     return switch (key) {

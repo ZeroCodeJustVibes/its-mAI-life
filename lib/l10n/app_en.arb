@@ -4913,7 +4913,7 @@
   "wd_route_none": "Health Connect has no route for this workout.",
   "smart_settings": "Settings",
   "smart_settings_sub": "Which smart habits and trackers show on Home",
-  "smart_settings_help": "Turn a card on to show it in full on Home. The others stay behind the Smart views row.",
+  "smart_settings_help": "Switch on what you want to use. \"On Home\" shows its card in full on Home, the others stay behind the Smart views row. Tap one for its settings. Switching one off archives it, its history stays.",
   "smart_settings_of": "{name}: settings",
   "@smart_settings_of": {
     "placeholders": {
@@ -5451,5 +5451,7 @@
     }
   },
   "sleep_before_night": "The day before",
-  "factor_caffeine_over": "Over your caffeine limit"
+  "factor_caffeine_over": "Over your caffeine limit",
+  "smart_active": "Active",
+  "smart_home": "On Home"
 }

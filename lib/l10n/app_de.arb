@@ -2096,7 +2096,7 @@
   "wd_route_none": "Health Connect hat keine Strecke zu diesem Training.",
   "smart_settings": "Einstellungen",
   "smart_settings_sub": "Welche smarten Gewohnheiten und Tracker auf der Startseite stehen",
-  "smart_settings_help": "Schalte eine Karte ein, damit sie ganz auf der Startseite steht. Die übrigen bleiben hinter der Zeile „Smarte Ansichten“.",
+  "smart_settings_help": "Schalte ein, was du nutzen willst. „Startseite“ zeigt die Karte ganz auf der Startseite, die übrigen bleiben hinter der Zeile „Smarte Ansichten“. Tippe auf einen Eintrag für seine Einstellungen. Ausschalten archiviert ihn, der Verlauf bleibt.",
   "smart_settings_of": "{name}: Einstellungen",
   "smart_show_home": "Auf der Startseite zeigen",
   "smart_show_home_sub": "Die ganze Karte, nicht nur hinter „Smarte Ansichten“",
@@ -2325,5 +2325,7 @@
   "drink_by_drink": "Nach Getränk",
   "drink_times": "{count, plural, =1{einmal} other{{count}-mal}}",
   "sleep_before_night": "Am Tag davor",
-  "factor_caffeine_over": "Über deinem Koffein-Limit"
+  "factor_caffeine_over": "Über deinem Koffein-Limit",
+  "smart_active": "Aktiv",
+  "smart_home": "Startseite"
 }

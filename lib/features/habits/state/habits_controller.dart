@@ -656,7 +656,11 @@ class HabitsController extends ChangeNotifier {
     _habits[id] = archived;
     await LocalStore.writeHabit(archived);
     notifyListeners();
-    await _notifications.cancelFor(id);
+    try {
+      await _notifications.cancelFor(id);
+    } catch (e) {
+      debugPrint('Could not cancel reminders of $id: $e');
+    }
     await HomeWidgetService.sync(asMap);
   }
 

@@ -53,7 +53,8 @@ class _RecommendedSheetState extends State<_RecommendedSheet> {
     final profile = context.watch<ProfileController>().profile;
     final list = [
       for (final r in RecommendedHabit.forProfile(profile))
-        if (!r.existsIn(habits.habits, context)) r,
+        // The templates page leaves smart ones to Settings › Smart views.
+        if (!(widget.page && r.isSmart) && !r.existsIn(habits.habits, context)) r,
     ];
     final picked = _picked ??= {
       for (final r in list)
@@ -88,9 +89,7 @@ class _RecommendedSheetState extends State<_RecommendedSheet> {
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxHeight: widget.page
-              ? double.infinity
-              : MediaQuery.sizeOf(context).height * 0.85,
+          maxHeight: widget.page ? double.infinity : MediaQuery.sizeOf(context).height * 0.85,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -133,9 +132,7 @@ class _RecommendedSheetState extends State<_RecommendedSheet> {
                         CheckboxListTile(
                           value: picked.contains(r.key),
                           onChanged: (on) => setState(() {
-                            on == true
-                                ? picked.add(r.key)
-                                : picked.remove(r.key);
+                            on == true ? picked.add(r.key) : picked.remove(r.key);
                           }),
                           secondary: CircleAvatar(
                             backgroundColor: Color(
