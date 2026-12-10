@@ -5301,5 +5301,71 @@
   "strap_day_floors": "Floors",
   "strap_day_before": "Day before",
   "strap_day_after": "Next day",
-  "strap_day_none": "Nothing was recorded on this day."
+  "strap_day_none": "Nothing was recorded on this day.",
+  "hh_title": "Heart health",
+  "hh_sub": "Resting heart rate, HRV, blood oxygen, blood pressure, blood glucose and cardio fitness",
+  "hh_low": "Low",
+  "hh_high": "High",
+  "hh_normal": "Normal",
+  "hh_athletic": "Athletic",
+  "hh_below_usual": "Below your usual",
+  "hh_above_usual": "Above your usual",
+  "hh_raised": "Raised",
+  "hh_last_week": "Mean of the last 7 days",
+  "hh_last_night": "Last night",
+  "hh_resting_vs": "{diff} bpm against the month before ({before})",
+  "@hh_resting_vs": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "hh_hrv_learning": "Learning your usual value (2 weeks)",
+  "hh_hrv_vs": "Your usual: {usual} ms",
+  "@hh_hrv_vs": {
+    "placeholders": {
+      "usual": {
+        "type": "String"
+      }
+    }
+  },
+  "hh_spo2_min": "Last night, lowest {min} %",
+  "@hh_spo2_min": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "hh_pressure": "Blood pressure",
+  "hh_glucose": "Blood glucose",
+  "hh_fasting": "ranges for fasting",
+  "hh_vo2_measured": "From your workouts",
+  "hh_vo2_estimated": "Estimated from resting heart rate and age",
+  "hh_vo2_estimate": "estimate {value}",
+  "@hh_vo2_estimate": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "hh_fitness_age": "fitness age {age}",
+  "@hh_fitness_age": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "hh_fit_low": "Poor",
+  "hh_fit_fair": "Fair",
+  "hh_fit_good": "Good",
+  "hh_fit_excellent": "Excellent",
+  "hh_fit_superior": "Superior",
+  "hh_note": "Rough comparisons with common ranges, not a diagnosis. Fitness levels follow the Cooper Institute norms for your age and sex in the profile."
 }

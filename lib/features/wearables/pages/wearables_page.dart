@@ -35,6 +35,7 @@ import 'package:its_mai_life/features/wearables/state/helio_sync.dart';
 import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
 import 'package:its_mai_life/features/wearables/widgets/data_sources.dart';
 import 'package:its_mai_life/features/wearables/widgets/energy_card.dart';
+import 'package:its_mai_life/features/wearables/widgets/heart_health_card.dart';
 import 'package:its_mai_life/services/health_sync.dart';
 
 const heartColor = Color(0xFFFF375F);
@@ -184,6 +185,7 @@ class _WearablesPageState extends State<WearablesPage> {
                 ),
               ),
               _Header(l.metric_all),
+              const HeartHealthCard(),
               const _Metrics(),
               _Header(l.wear_section_devices),
               DataSourcesCard(
