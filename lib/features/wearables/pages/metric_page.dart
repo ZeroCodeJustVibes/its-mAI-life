@@ -16,6 +16,8 @@ import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
+import 'package:its_mai_life/features/wearables/data/strap_series.dart';
+import 'package:its_mai_life/features/wearables/pages/strap_day_page.dart';
 import 'package:its_mai_life/features/wearables/state/helio_sync.dart';
 import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
 import 'package:its_mai_life/services/health_sync.dart';
@@ -37,6 +39,12 @@ enum HealthMetric {
   skin,
   vo2max,
   weight;
+
+  /// Whether the strap's readings through a day can be shown for it.
+  bool get hasDayCourse => switch (this) {
+    hrv || heartAvg || sleep || spo2 || breathing || stress || skin => true,
+    _ => false,
+  };
 
   /// Whether a higher value is the better one; null where neither is.
   bool? get higherIsBetter => switch (this) {
@@ -331,6 +339,27 @@ class _MetricPageState extends State<MetricPage> {
                         ),
                 ),
                 if (metric == HealthMetric.sleep) _SleepDetails(days: days),
+                if (metric == HealthMetric.sleep)
+                  if ([
+                        for (final d in days) ...?StrapSeriesStore.on(d)?.naps,
+                      ]
+                      case final naps when naps.isNotEmpty)
+                    NapsSection(naps: naps.reversed.toList(), showDay: true),
+                if (metric.hasDayCourse)
+                  Card(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    child: ListTile(
+                      leading: Icon(LucideIcons.chartSpline, color: color),
+                      title: Text(l.strap_day_title),
+                      subtitle: Text(l.strap_day_open_sub),
+                      trailing: const Icon(LucideIcons.chevronRight, size: 18),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => StrapDayPage(day: selected != null ? days[selected] : null),
+                        ),
+                      ),
+                    ),
+                  ),
                 _Weekdays(metric: metric, all: all, days: days),
                 _History(metric: metric, all: all, days: days),
               ],

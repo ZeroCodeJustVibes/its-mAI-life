@@ -34,8 +34,7 @@ class WearableSync {
 
   static bool get monitoring => LocalStore.setting<bool>(monitorKey, false);
 
-  static Future<void> setMonitoring(bool on) =>
-      LocalStore.writeSetting(monitorKey, on);
+  static Future<void> setMonitoring(bool on) => LocalStore.writeSetting(monitorKey, on);
 
   static final busy = ValueNotifier(false);
 

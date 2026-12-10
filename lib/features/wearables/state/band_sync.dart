@@ -36,8 +36,7 @@ class BandSync {
     return paired.isNotEmpty && paired == band ? paired : null;
   }
 
-  static bool isBand(String address) =>
-      LocalStore.setting<String>(_bandKey, '') == address;
+  static bool isBand(String address) => LocalStore.setting<String>(_bandKey, '') == address;
 
   /// Notes that the sensor at [address] is a band.
   static Future<void> remember(String address) async {
@@ -148,8 +147,7 @@ class BandSync {
   static Future<(int, int)> store(List<HeartLog> logs, List<StepSlot> slots) async {
     final rows = <List<num>>[
       for (final log in logs)
-        for (final (t, bpm) in log.readings)
-          [t.millisecondsSinceEpoch ~/ 60000, bpm, bpm, bpm, -1],
+        for (final (t, bpm) in log.readings) [t.millisecondsSinceEpoch ~/ 60000, bpm, bpm, bpm, -1],
     ];
     if (rows.isNotEmpty) {
       final days = await HrMinutes.addOwn(rows);

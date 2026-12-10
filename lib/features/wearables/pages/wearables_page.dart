@@ -29,6 +29,7 @@ import 'package:its_mai_life/features/trackers/widgets/recovery_card.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
 import 'package:its_mai_life/features/wearables/data/hr_minutes.dart';
 import 'package:its_mai_life/features/wearables/pages/metric_page.dart';
+import 'package:its_mai_life/features/wearables/pages/strap_day_page.dart';
 import 'package:its_mai_life/features/wearables/state/band_sync.dart';
 import 'package:its_mai_life/features/wearables/state/helio_sync.dart';
 import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
@@ -170,6 +171,18 @@ class _WearablesPageState extends State<WearablesPage> {
               _HeartDay(day: _day, cursor: _cursor),
               _SleepNight(day: _day),
               _WeekCard(day: _day),
+              Card(
+                margin: const EdgeInsets.only(bottom: 12),
+                child: ListTile(
+                  leading: const Icon(LucideIcons.chartSpline),
+                  title: Text(l.strap_day_title),
+                  subtitle: Text(l.strap_day_open_sub),
+                  trailing: const Icon(LucideIcons.chevronRight, size: 18),
+                  onTap: () => Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute<void>(builder: (_) => StrapDayPage(day: _day))),
+                ),
+              ),
               _Header(l.metric_all),
               const _Metrics(),
               _Header(l.wear_section_devices),

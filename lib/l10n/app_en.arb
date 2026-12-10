@@ -5262,5 +5262,44 @@
   },
   "energy_restarted": "The strap was off overnight: Energy started from your usual wake value.",
   "energy_explain": "A body battery from your heart rate minutes, unstrap's model: sleep recharges, lasting effort and being awake drain. An estimate, not a measurement.",
-  "helio_find_stop": "Stop buzzing"
+  "helio_find_stop": "Stop buzzing",
+  "strap_day_title": "Day in detail",
+  "strap_day_open_sub": "Every reading through a day: heart rate, stress, blood oxygen, HRV, skin temperature, breathing, naps",
+  "strap_day_range": "{low} – {high}, average {avg}",
+  "@strap_day_range": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "avg": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "strap_day_disturbances": "Breathing disturbances",
+  "strap_day_events": "Oxygen dips",
+  "strap_day_per_hour": "per hour",
+  "strap_day_score": "Strap score",
+  "strap_day_disturbances_note": "The strap counts drops in blood oxygen while you sleep. This is no diagnosis. If you often have many, talk to a doctor.",
+  "strap_day_naps": "Naps",
+  "strap_day_naps_sub": "{count, plural, =1{1 nap} other{{count} naps}}, {time} h",
+  "@strap_day_naps_sub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "strap_day_activity": "Activity",
+  "strap_day_distance": "Distance",
+  "strap_day_floors": "Floors",
+  "strap_day_before": "Day before",
+  "strap_day_after": "Next day",
+  "strap_day_none": "Nothing was recorded on this day."
 }

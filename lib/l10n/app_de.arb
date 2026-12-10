@@ -2252,5 +2252,21 @@
   "energy_flows": "Aufgeladen {sleep} · Anstrengung {effort} · wach sein {awake}",
   "energy_restarted": "Das Band war nachts abgelegt: Energie startet bei deinem üblichen Wert beim Aufwachen.",
   "energy_explain": "Eine Körperbatterie aus deinen Puls-Minuten nach dem Modell von unstrap: Schlaf lädt auf, anhaltende Anstrengung und Wachsein zehren. Eine Schätzung, keine Messung.",
-  "helio_find_stop": "Vibration stoppen"
+  "helio_find_stop": "Vibration stoppen",
+  "strap_day_title": "Tag im Detail",
+  "strap_day_open_sub": "Alle Messwerte eines Tages: Puls, Stress, Blutsauerstoff, HRV, Hauttemperatur, Atmung, Nickerchen",
+  "strap_day_range": "{low} – {high}, Ø {avg}",
+  "strap_day_disturbances": "Atemstörungen",
+  "strap_day_events": "Sauerstoffabfälle",
+  "strap_day_per_hour": "pro Stunde",
+  "strap_day_score": "Wert des Bands",
+  "strap_day_disturbances_note": "Das Band zählt Abfälle des Blutsauerstoffs im Schlaf. Das ist keine Diagnose. Wenn du oft viele hast, sprich mit einer Ärztin oder einem Arzt.",
+  "strap_day_naps": "Nickerchen",
+  "strap_day_naps_sub": "{count, plural, =1{1 Nickerchen} other{{count} Nickerchen}}, {time} h",
+  "strap_day_activity": "Aktivität",
+  "strap_day_distance": "Strecke",
+  "strap_day_floors": "Etagen",
+  "strap_day_before": "Vortag",
+  "strap_day_after": "Nächster Tag",
+  "strap_day_none": "An diesem Tag wurde nichts aufgezeichnet."
 }

@@ -1,0 +1,112 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/trackers/data/measurements.dart';
+import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
+import 'package:its_mai_life/features/wearables/data/strap_series.dart';
+import 'package:its_mai_life/features/wearables/data/hr_minutes.dart';
+import 'package:its_mai_life/features/wearables/pages/strap_day_page.dart';
+import 'package:its_mai_life/features/wearables/state/helio_sync.dart';
+
+import 'support/app_harness.dart';
+
+void main() {
+  useEmptyStore();
+
+  final day = AppClock.today().addDays(-1);
+  int sec(DateTime t) => t.millisecondsSinceEpoch ~/ 1000;
+  int ms(DateTime t) => t.millisecondsSinceEpoch;
+  final nine = day.add(const Duration(hours: 9));
+  final bed = day.subtract(const Duration(hours: 1));
+  final wake = day.add(const Duration(hours: 7));
+  final napStart = day.add(const Duration(hours: 14));
+  final napEnd = napStart.add(const Duration(minutes: 40));
+
+  Map<String, Object?> data() => {
+    'sleep': [
+      {
+        'main': true,
+        'start': ms(bed),
+        'end': ms(wake),
+        'stages': [
+          [ms(bed), ms(wake), 4],
+        ],
+        'naps': [
+          [ms(napStart), ms(napEnd)],
+        ],
+        'napStages': [
+          [ms(napStart), ms(napStart.add(const Duration(minutes: 30))), 4],
+          [ms(napStart.add(const Duration(minutes: 30))), ms(napEnd), 5],
+        ],
+      },
+    ],
+    'stress': [
+      [sec(nine), 30, 1],
+      [sec(nine.add(const Duration(minutes: 1))), 45, 1],
+    ],
+    'spo2': [
+      [sec(day.add(const Duration(hours: 3))), 95, 2],
+      [sec(nine), 98, 0],
+    ],
+    'hrv': [
+      [sec(day.add(const Duration(hours: 3))), -40.0],
+    ],
+    'temp': [
+      [sec(day.add(const Duration(hours: 2))), 34.56],
+    ],
+    'breath': [
+      [sec(day.add(const Duration(hours: 2))), 15],
+    ],
+    'osa': [
+      [sec(day.add(const Duration(hours: 6))), 12, 8 * 3600, 90],
+    ],
+    'extended': [
+      [sec(nine), 4000, 150, 250000, 3],
+      [sec(nine.add(const Duration(hours: 5))), 8000, 320, 520000, 7],
+    ],
+  };
+
+  test('the strap readings are kept as they came, naps apart from the night', () async {
+    await HelioSync.store(data());
+    final s = StrapSeriesStore.on(day)!;
+    expect(s.stress.map((p) => p.value), [30, 45]);
+    expect(s.stress.first.minute, 9 * 60);
+    expect(s.oxygen.map((p) => p.kind), [2, 0]);
+    expect(s.hrv.single.value, 40);
+    expect(s.skin.single.value, closeTo(34.56, 0.001));
+    expect(s.breath.single.value, 15);
+    expect(s.naps.single.start, napStart);
+    expect(s.naps.single.stages.length, 2);
+    expect(s.disturbances!.events, 12);
+    expect(s.disturbances!.perHour, 1.5);
+    expect(s.disturbances!.score, 90);
+
+    // The night counts only the night itself.
+    expect(SleepNights.on(day)!.asleepMinutes, 8 * 60);
+
+    final a = activityDays.on(day)!;
+    expect(a.kcal, 320);
+    expect(a.meters, 5200);
+    expect(a.floors, 7);
+
+    // A second sync adds without doubling.
+    await HelioSync.store(data());
+    final again = StrapSeriesStore.on(day)!;
+    expect(again.stress.length, 2);
+    expect(again.naps.length, 1);
+  });
+
+  testWidgets('the day page draws what the strap measured', (tester) async {
+    await tester.runAsync(() => HelioSync.store(data()));
+    await pumpScreen(tester, StrapDayPage(day: day));
+    await tester.runAsync(() => HrMinutes.load(day));
+    await tester.pumpAndSettle();
+    expect(find.text('Day in detail'), findsOneWidget);
+    expect(find.textContaining('30 – 45'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Naps'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Naps'), findsOneWidget);
+    expect(find.text('1 nap, 0:40 h'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Floors'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('5.2 km'), findsOneWidget);
+  });
+}

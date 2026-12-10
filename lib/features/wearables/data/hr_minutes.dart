@@ -14,9 +14,7 @@ import 'package:its_mai_life/services/health_sync.dart';
 /// (RMSSD, ms) where the sensor sends beat intervals.
 @immutable
 class HrMinute {
-  const HrMinute(this.minute, this.avg, {int? low, int? high, this.hrv})
-    : low = low ?? 0,
-      high = high ?? 0;
+  const HrMinute(this.minute, this.avg, {int? low, int? high, this.hrv}) : low = low ?? 0, high = high ?? 0;
 
   /// Minutes after midnight, 0..1439.
   final int minute;
@@ -63,8 +61,7 @@ class HrDayStats {
   final int minutes;
   final int ownMinutes;
 
-  HeartDay toHeartDay() =>
-      HeartDay(min: min, avg: avg, max: max, resting: resting, hrv: hrv);
+  HeartDay toHeartDay() => HeartDay(min: min, avg: avg, max: max, resting: resting, hrv: hrv);
 }
 
 /// Resting heart rate of a day: the lowest mean over ten readings in a row
@@ -171,8 +168,7 @@ class HrMinutes {
     ];
   }
 
-  static List<HrMinute> _held(String key, RowCodec codec) =>
-      _decoded[key] ??= _decode(HealthDb.cached(key), codec);
+  static List<HrMinute> _held(String key, RowCodec codec) => _decoded[key] ??= _decode(HealthDb.cached(key), codec);
 
   static Future<List<HrMinute>> _read(String key, RowCodec codec) async {
     if (_decoded[key] case final held? when held.isNotEmpty || !HealthDb.hasRaw(key)) {
@@ -194,15 +190,12 @@ class HrMinutes {
     for (final k in HealthDb.rawKeys('hr.')) k.substring(k.indexOf('|') + 1),
   };
 
-  static List<HrMinute> own(DateTime day) =>
-      _held(HealthDb.hrOwnKey(day.dayKey), HealthDb.hrOwn);
+  static List<HrMinute> own(DateTime day) => _held(HealthDb.hrOwnKey(day.dayKey), HealthDb.hrOwn);
 
-  static List<HrMinute> health(DateTime day) =>
-      _held(HealthDb.hrHealthKey(day.dayKey), HealthDb.hrHealth);
+  static List<HrMinute> health(DateTime day) => _held(HealthDb.hrHealthKey(day.dayKey), HealthDb.hrHealth);
 
   /// The day's merged course, sorted by minute, as far as it was loaded.
-  static List<HrMinute> course(DateTime day) =>
-      mergeMinutes(own(day), health(day));
+  static List<HrMinute> course(DateTime day) => mergeMinutes(own(day), health(day));
 
   static HrDayStats? stats(DateTime day) {
     final o = own(day);
@@ -238,8 +231,7 @@ class HrMinutes {
       final m = t.hour * 60 + t.minute;
       final hrv = r.length > 4 && r[4] >= 0 ? r[4].toDouble() : null;
       final held = byDay[day] ??= {
-        for (final x in await _read(HealthDb.hrOwnKey(day.dayKey), HealthDb.hrOwn))
-          x.minute: x,
+        for (final x in await _read(HealthDb.hrOwnKey(day.dayKey), HealthDb.hrOwn)) x.minute: x,
       };
       held[m] = HrMinute(m, r[1].toDouble(), low: r[2].toInt(), high: r[3].toInt(), hrv: hrv);
     }

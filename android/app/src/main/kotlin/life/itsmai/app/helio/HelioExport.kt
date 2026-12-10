@@ -6,6 +6,7 @@ import org.openstrap.protocol.history.ActivitySample
 import org.openstrap.protocol.history.DailyMaxHeartRate
 import org.openstrap.protocol.history.HrvRmssd
 import org.openstrap.protocol.history.HrvSdnn
+import org.openstrap.protocol.history.OsaResult
 import org.openstrap.protocol.history.PaiRecord
 import org.openstrap.protocol.history.RestHrRealtime
 import org.openstrap.protocol.history.RestingHeartRate
@@ -51,6 +52,8 @@ internal object HelioExport {
         val effects = mutableListOf<Map<String, Any?>>()
         val extended = mutableListOf<List<Long>>()
         val sleeps = mutableListOf<Map<String, Any?>>()
+        // Breathing disturbances in a night: [belong time, desaturations, valid seconds, score].
+        val osa = mutableListOf<List<Long>>()
         for (r in h.records) when (r) {
             is ActivitySample -> if (r.isWorn || r.steps > 0) {
                 minutes += listOf(r.timestamp, r.steps.toLong(), (r.heartRate ?: -1).toLong(), r.mode.toLong(), r.intensity.toLong())
@@ -76,6 +79,7 @@ internal object HelioExport {
             )
             is TodayActivityExtended -> extended += listOf(r.timestamp, r.steps.toLong(), r.calories.toLong(), r.distanceCm.toLong(), r.floorCount.toLong())
             is SleepResult -> sleepOf(r, zone)?.let { sleeps += it }
+            is OsaResult -> if (r.odiValidTime > 0) osa += listOf(r.timestamp, r.odNumRefined.toLong(), r.odiValidTime, r.odiScore.toLong())
             else -> Unit
         }
         val workouts = h.workouts.map { w ->
@@ -101,7 +105,7 @@ internal object HelioExport {
             "minutes" to minutes,
             "hrMinutes" to seconds.map { (m, v) -> listOf(m, v.average().toLong(), v.min().toLong(), v.max().toLong()) },
             "spot" to spot, "spo2" to spo2, "stress" to stress, "temp" to temp, "hrv" to hrv, "resting" to resting,
-            "maxHr" to maxHr, "breath" to breath, "pai" to pai, "effects" to effects, "extended" to extended,
+            "maxHr" to maxHr, "breath" to breath, "pai" to pai, "effects" to effects, "extended" to extended, "osa" to osa,
             "sleep" to sleeps, "workouts" to workouts, "readiness" to readiness,
             "failed" to h.failedTypes, "fastRecharge" to h.fastRecharge,
         )

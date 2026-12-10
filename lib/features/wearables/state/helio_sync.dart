@@ -15,6 +15,7 @@ import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/features/wearables/data/hr_minutes.dart';
+import 'package:its_mai_life/features/wearables/data/strap_series.dart';
 import 'package:its_mai_life/features/wearables/state/helio.dart';
 import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
 import 'package:its_mai_life/services/health_connect.dart';
@@ -185,8 +186,11 @@ class HelioSync {
       });
     }
 
-    // Sleep, with the strap's stages.
+    // Sleep, with the strap's stages. Naps are kept apart from the night,
+    // as Zepp shows them.
     final sessions = <SleepSession>[];
+    final series = <String, StrapSeries>{};
+    void add(String day, StrapSeries s) => series[day] = (series[day] ?? const StrapSeries()).merge(s);
     final scores = <String, int>{};
     for (final s in (data['sleep'] as List? ?? const [])) {
       if (s is! Map) continue;
@@ -202,9 +206,23 @@ class HelioSync {
           if (s['score'] case final num score) scores[_nightOf(end)] = score.toInt();
         }
       }
+      final napStages = stages(s['napStages']);
       for (final n in _rows(s['naps'])) {
         if (n.length >= 2 && n[1] > n[0]) {
-          sessions.add(SleepSession(start: _ms(n[0]), end: _ms(n[1]), source: 'Helio Strap'));
+          final start = _ms(n[0]);
+          final end = _ms(n[1]);
+          add(
+            start.atMidnight.dayKey,
+            StrapSeries(
+              naps: [
+                Nap(start, end, [
+                  for (final st in napStages)
+                    if (!st.start.isBefore(start) && !st.end.isAfter(end))
+                      (start: st.start, end: st.end, type: st.type),
+                ]),
+              ],
+            ),
+          );
         }
       }
     }
@@ -310,6 +328,63 @@ class HelioSync {
       if (r.length >= 2) put(_sec(r[0]).atMidnight.dayKey, StrapDay(maxHr: r[1].toInt()));
     }
     await strapDays.save(days);
+
+    // Every reading as it came, per day, for the day charts.
+    int minuteOf(DateTime t) => t.hour * 60 + t.minute;
+    void points(Object? raw, StrapSeries Function(DayPoint p) make, {bool abs = false}) {
+      for (final r in _rows(raw)) {
+        if (r.length < 2) continue;
+        final t = _sec(r[0]);
+        final v = r[1].toDouble();
+        add(t.atMidnight.dayKey, make((minute: minuteOf(t), value: abs ? v.abs() : v)));
+      }
+    }
+
+    points(data['stress'], (p) => StrapSeries(stress: [p]));
+    points(data['hrv'], (p) => StrapSeries(hrv: [p]), abs: true);
+    points(data['temp'], (p) => StrapSeries(skin: [p]));
+    points(data['breath'], (p) => StrapSeries(breath: [p]));
+    for (final r in _rows(data['spo2'])) {
+      if (r.length < 2) continue;
+      final t = _sec(r[0]);
+      add(
+        t.atMidnight.dayKey,
+        StrapSeries(oxygen: [(minute: minuteOf(t), value: r[1].toDouble(), kind: r.length > 2 ? r[2].toInt() : 1)]),
+      );
+    }
+    for (final r in _rows(data['osa'])) {
+      if (r.length < 3) continue;
+      // The valid time reads as seconds; a night is between half an hour and 16 hours.
+      final hours = r[2] / 3600;
+      add(
+        _nightOf(_sec(r[0])),
+        StrapSeries(
+          disturbances: (
+            events: r[1].toInt(),
+            perHour: hours >= 0.5 && hours <= 16 ? r[1] / hours : null,
+            score: r.length > 3 && r[3] > 0 ? r[3].toInt() : null,
+          ),
+        ),
+      );
+    }
+    await StrapSeriesStore.add(series);
+
+    // Calories, distance and floors; the day's latest total counts, and a
+    // higher count from Health Connect stays.
+    final activity = <String, ActivityDay>{};
+    final keptActivity = activityDays.all();
+    for (final r in _rows(data['extended'])) {
+      if (r.length < 5) continue;
+      final day = _sec(r[0]).atMidnight.dayKey;
+      final old = activity[day] ?? keptActivity[day] ?? const ActivityDay();
+      double? most(double? a, num b) => b <= 0 ? a : math.max(a ?? 0, b.toDouble());
+      activity[day] = ActivityDay(
+        kcal: most(old.kcal, r[2]),
+        meters: most(old.meters, r[3] / 100),
+        floors: most(old.floors, r[4]),
+      );
+    }
+    await activityDays.save(activity);
 
     // The heart and sleep trackers, as Health Connect would fill them.
     if (habits != null) {

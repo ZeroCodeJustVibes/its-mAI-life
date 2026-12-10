@@ -79,9 +79,7 @@ final readHeartSettingsPacket = bandPacket(BandCmd.heartSettings, [1]);
 
 /// Asks for the heart rate log of the UTC day starting at [dayUtc].
 List<int> heartLogPacket(DateTime dayUtc) {
-  final ts = DateTime.utc(dayUtc.year, dayUtc.month, dayUtc.day)
-          .millisecondsSinceEpoch ~/
-      1000;
+  final ts = DateTime.utc(dayUtc.year, dayUtc.month, dayUtc.day).millisecondsSinceEpoch ~/ 1000;
   return bandPacket(BandCmd.heartLog, [
     ts & 0xFF,
     (ts >> 8) & 0xFF,
@@ -153,8 +151,7 @@ class HeartLogReader {
 }
 
 /// Asks for the steps of the day [daysAgo] days back on the band's clock.
-List<int> stepsPacket(int daysAgo) =>
-    bandPacket(BandCmd.steps, [daysAgo, 0x0F, 0x00, 0x5F, 0x01]);
+List<int> stepsPacket(int daysAgo) => bandPacket(BandCmd.steps, [daysAgo, 0x0F, 0x00, 0x5F, 0x01]);
 
 /// A quarter of an hour of movement.
 class StepSlot {

@@ -165,9 +165,7 @@ class _DataSourcesCardState extends State<DataSourcesCard> {
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          r != null
-              ? l.helio_synced(r.minutes, r.nights, r.workouts)
-              : l.helio_failed(error ?? '—'),
+          r != null ? l.helio_synced(r.minutes, r.nights, r.workouts) : l.helio_failed(error ?? '—'),
         ),
       ),
     );
@@ -182,9 +180,7 @@ class _DataSourcesCardState extends State<DataSourcesCard> {
       color: _deviceColor,
       title: 'Helio Strap',
       status: [
-        synced == null
-            ? l.helio_never
-            : l.helio_last_sync(TimeOfDay.fromDateTime(synced).format(context)),
+        synced == null ? l.helio_never : l.helio_last_sync(TimeOfDay.fromDateTime(synced).format(context)),
         if (Helio.lastBattery case final b?) '$b %',
       ].join(' · '),
       on: Helio.auto,
@@ -224,9 +220,7 @@ class _DataSourcesCardState extends State<DataSourcesCard> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          result == null
-              ? l.src_band_failed
-              : l.src_band_done(result.heartReadings, result.stepDays),
+          result == null ? l.src_band_failed : l.src_band_done(result.heartReadings, result.stepDays),
         ),
       ),
     );
@@ -237,8 +231,7 @@ class _DataSourcesCardState extends State<DataSourcesCard> {
   Future<void> _setHealth(bool on) async {
     if (on) {
       await HealthConnect.setEnabled(true);
-      if (await HealthConnect.access(const [HealthKind.heart]) !=
-          HealthAccess.granted) {
+      if (await HealthConnect.access(const [HealthKind.heart]) != HealthAccess.granted) {
         await HealthConnect.request(wearableKinds);
       }
     } else {
@@ -271,9 +264,7 @@ class _DataSourcesCardState extends State<DataSourcesCard> {
     final deviceStatus = !paired
         ? l.src_device_none
         : band
-        ? (synced == null
-              ? l.src_band_never
-              : l.src_band_read(TimeOfDay.fromDateTime(synced).format(context)))
+        ? (synced == null ? l.src_band_never : l.src_band_read(TimeOfDay.fromDateTime(synced).format(context)))
         : !_monitoring
         ? l.src_device_workouts
         : live == null || !live.connected
@@ -290,10 +281,7 @@ class _DataSourcesCardState extends State<DataSourcesCard> {
         : _access == HealthAccess.granted
         ? l.wear_hc_on
         : l.src_health_not_allowed;
-    final nothing =
-        !(_monitoring && paired) &&
-        !(_health && _access == HealthAccess.granted) &&
-        !Helio.paired;
+    final nothing = !(_monitoring && paired) && !(_health && _access == HealthAccess.granted) && !Helio.paired;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -331,9 +319,7 @@ class _DataSourcesCardState extends State<DataSourcesCard> {
                             ValueListenableBuilder(
                               valueListenable: BandSync.busy,
                               builder: (context, busy, _) => TextButton.icon(
-                                onPressed: busy
-                                    ? null
-                                    : () => _readBand(prefs.sensorAddress),
+                                onPressed: busy ? null : () => _readBand(prefs.sensorAddress),
                                 icon: busy
                                     ? const SizedBox.square(
                                         dimension: 14,
@@ -349,12 +335,9 @@ class _DataSourcesCardState extends State<DataSourcesCard> {
                               ),
                             ),
                           TextButton.icon(
-                            onPressed: () =>
-                                AppNavigator.push(const SensorPage()),
+                            onPressed: () => AppNavigator.push(const SensorPage()),
                             icon: Icon(
-                              paired
-                                  ? LucideIcons.settings2
-                                  : LucideIcons.bluetooth,
+                              paired ? LucideIcons.settings2 : LucideIcons.bluetooth,
                               size: 16,
                             ),
                             label: Text(
@@ -493,8 +476,7 @@ class _Source extends StatelessWidget {
               style: TextStyle(fontSize: 12, color: muted),
             ),
           ),
-          if (action != null)
-            Align(alignment: Alignment.centerRight, child: action),
+          if (action != null) Align(alignment: Alignment.centerRight, child: action),
         ],
       ),
     );
