@@ -15,6 +15,7 @@ const backupSettingKeys = {
   'lifeHomeTrackers',
   'lifeDrinks',
   'lifeSymptoms',
+  'lifeWork',
   'lifeCheckins',
   'lifeCheckinPrefs',
   'lifeBloodPressure',

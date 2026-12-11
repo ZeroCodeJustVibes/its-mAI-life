@@ -5460,5 +5460,96 @@
   "sleep_rate_sub": "Your own feeling, kept next to what was measured.",
   "sleep_your_rating": "Your rating",
   "sleep_not_rated": "Not rated",
-  "sleep_avg_rating": "Your average rating"
+  "sleep_avg_rating": "Your average rating",
+  "rec_work": "Work time",
+  "rec_work_sub": "Check in and out, hours against your goal, overtime.",
+  "work_add": "Add work time",
+  "work_edit": "Edit work time",
+  "work_add_short": "Add",
+  "work_in": "Checked in",
+  "work_out": "Checked out",
+  "work_running": "still running",
+  "work_end_before_start": "The end is before the start.",
+  "work_none_today": "No work today",
+  "work_of_goal": "{worked} of {goal}",
+  "@work_of_goal": {
+    "placeholders": {
+      "worked": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "work_in_since": "In since {time} · {worked}",
+  "@work_in_since": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "worked": {
+        "type": "String"
+      }
+    }
+  },
+  "work_out_at": "Checked out at {time}",
+  "@work_out_at": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "work_not_in": "Not checked in",
+  "work_today_line": "Today {worked} of {goal}",
+  "@work_today_line": {
+    "placeholders": {
+      "worked": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "work_week_line": "This week {worked} of {goal}",
+  "@work_week_line": {
+    "placeholders": {
+      "worked": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "work_long": "Checked in for over 12 hours. Forgot to check out? Fix it on the page.",
+  "work_check_in": "Check in",
+  "work_check_out": "Check out",
+  "work_this_week": "This week",
+  "work_avg_day": "Per work day",
+  "work_days": "Work days",
+  "work_overtime": "Overtime",
+  "work_avg_start": "Avg. start",
+  "work_chart": "Hours per day",
+  "work_goal_day": "Goal {goal} a day",
+  "@work_goal_day": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "work_goal_week": "Goal {goal} a week",
+  "@work_goal_week": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "work_none": "No work time yet",
+  "work_by_week": "By week",
+  "work_sessions": "Sessions"
 }

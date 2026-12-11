@@ -617,6 +617,7 @@ class Habit {
     'caffeine',
     'alcohol',
     'recovery',
+    'work',
   };
 
   bool get isTracker => trackerTypes.contains(special);
