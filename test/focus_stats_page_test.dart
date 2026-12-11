@@ -14,25 +14,23 @@ FocusSession _session({
   required String habitId,
   required DateTime startedAt,
   required int minutes,
-}) =>
-    FocusSession(
-      id: id,
-      habitId: habitId,
-      targetMinutes: minutes,
-      seconds: minutes * 60,
-      completed: true,
-      startedAt: startedAt,
-    );
+}) => FocusSession(
+  id: id,
+  habitId: habitId,
+  targetMinutes: minutes,
+  seconds: minutes * 60,
+  completed: true,
+  startedAt: startedAt,
+);
 
 Future<void> _seedSessions(
   WidgetTester tester,
   List<FocusSession> sessions,
-) =>
-    tester.runAsync(() async {
-      for (final session in sessions) {
-        await LocalStore.writeFocusSession(session);
-      }
-    });
+) => tester.runAsync(() async {
+  for (final session in sessions) {
+    await LocalStore.writeFocusSession(session);
+  }
+});
 
 Future<void> _waitFor(WidgetTester tester, Finder target) async {
   for (var i = 0; i < 80; i++) {
@@ -54,8 +52,7 @@ void main() {
     expect(find.byType(ValueBars), findsNothing);
   });
 
-  testWidgets('it totals today, the week, the month and everything',
-      (tester) async {
+  testWidgets('it totals today, the week, the month and everything', (tester) async {
     final today = AppClock.now();
     await seedHabits(tester, [
       testHabit(id: 'a', name: 'Read'),
@@ -115,13 +112,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Log a session'), findsOneWidget);
 
+    // The sheet starts the session now and runs it 25 minutes; from 23:35
+    // on it crosses midnight and is kept as one piece per day.
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, now.day, now.hour, now.minute);
+    final crosses = start.add(const Duration(minutes: 25)).day != start.day;
+
     await tester.runAsync(() => tester.tap(find.text('Save')));
     await _waitFor(tester, find.text('Free session'));
-    await _waitFor(tester, find.text('25m'));
+    if (!crosses) await _waitFor(tester, find.text('25m'));
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('Free session'), findsOneWidget);
-    expect(find.text('25m'), findsOneWidget);
+    if (crosses) {
+      expect(find.text('Free session'), findsNWidgets(2));
+    } else {
+      expect(find.text('Free session'), findsOneWidget);
+      expect(find.text('25m'), findsOneWidget);
+    }
 
     await tester.pumpAndSettle();
   });
