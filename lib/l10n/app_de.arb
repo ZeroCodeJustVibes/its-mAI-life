@@ -2327,5 +2327,22 @@
   "sleep_before_night": "Am Tag davor",
   "factor_caffeine_over": "Über deinem Koffein-Limit",
   "smart_active": "Aktiv",
-  "smart_home": "Startseite"
+  "smart_home": "Startseite",
+  "sleep_rate": "Schlaf bewerten",
+  "sleep_rerate": "Deine Bewertung",
+  "sleep_rate_title": "Wie hast du geschlafen?",
+  "sleep_rate_sub": "Dein eigenes Gefühl, gespeichert neben den Messwerten.",
+  "sleep_face_1": "Schrecklich",
+  "sleep_face_2": "Schlecht",
+  "sleep_face_3": "Okay",
+  "sleep_face_4": "Gut",
+  "sleep_face_5": "Super",
+  "sleep_your_rating": "Deine Bewertung",
+  "sleep_not_rated": "Nicht bewertet",
+  "sleep_avg_rating": "Deine durchschnittliche Bewertung",
+  "sleep_log": "Schlaf eintragen",
+  "sleep_connect": "Aus Health Connect lesen",
+  "sleep_not_logged": "Noch nicht eingetragen",
+  "sleep_window": "Bett {bed} · auf {wake}",
+  "sleep_last_night": "{asleep} von {goal}"
 }

@@ -19,6 +19,8 @@ import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/pages/sleep_settings_page.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
+import 'package:its_mai_life/features/trackers/data/sleep_rating.dart';
+import 'package:its_mai_life/features/trackers/widgets/sleep_rating_sheet.dart';
 import 'package:its_mai_life/features/trackers/data/drinks.dart';
 import 'package:its_mai_life/features/trackers/widgets/log_trackers.dart' show drinkAmountText, drinkLimit;
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
@@ -206,9 +208,9 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
     final habit = context.watch<HabitsController>().byId(widget.habitId);
     final profile = context.watch<ProfileController>().profile;
     if (habit == null) return const Scaffold();
-    return ValueListenableBuilder<int>(
-      valueListenable: SleepNights.revision,
-      builder: (context, _, _) => _build(context, habit, sleepGoalsOf(habit, profile)),
+    return ListenableBuilder(
+      listenable: Listenable.merge([SleepNights.revision, Measurements.revision]),
+      builder: (context, _) => _build(context, habit, sleepGoalsOf(habit, profile)),
     );
   }
 
@@ -376,6 +378,7 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
                         ],
                       ),
                       _DrinksBefore(day: parseDayKey(night.day).addDays(-1)),
+                      _RatingLine(day: parseDayKey(night.day)),
                       const SizedBox(height: 14),
                       if (night.stages.isNotEmpty) ...[
                         Hypnogram(night: night, color: color),
@@ -414,6 +417,9 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
                     ],
                   ),
           ),
+          const SizedBox(height: 12),
+          _RatingsSection(nights: byDay, goals: goals, color: color),
+          const SizedBox(height: 12),
           Center(
             child: TrackerRangePicker(
               value: _range,
@@ -986,6 +992,120 @@ class _DrinksBefore extends StatelessWidget {
       child: Text.rich(
         TextSpan(text: '${l.sleep_before_night}: ', children: parts),
         style: TextStyle(fontSize: 12.5, color: muted),
+      ),
+    );
+  }
+}
+
+/// Your own rating of the night that ended on [day], tap to change it.
+class _RatingLine extends StatelessWidget {
+  const _RatingLine({required this.day});
+
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final r = sleepRatings.on(day);
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: () => rateSleep(context, day),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            children: [
+              Text(
+                '${l.sleep_your_rating}: ',
+                style: TextStyle(fontSize: 12.5, color: context.tokens.muted),
+              ),
+              if (r == null)
+                Text(
+                  l.sleep_rate,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                )
+              else
+                Text(
+                  '${sleepRatingFaces[r - 1]} ${sleepRatingName(context, r)}',
+                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The last two weeks: your rating next to the measured quality, and your
+/// average over the last 30 days.
+class _RatingsSection extends StatelessWidget {
+  const _RatingsSection({required this.nights, required this.goals, required this.color});
+
+  final Map<String, SleepNight> nights;
+  final SleepGoals goals;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    final today = AppClock.today();
+    final ratings = sleepRatings.all();
+    final month = [
+      for (var i = 0; i < 30; i++) ?ratings[today.addDays(-i).dayKey],
+    ];
+    final avg = month.isEmpty ? null : month.reduce((a, b) => a + b) / month.length;
+    final locale = Localizations.localeOf(context).toString();
+    final days = [for (var i = 13; i >= 0; i--) today.addDays(-i)];
+    return TrackerSection(
+      title: l.sleep_your_rating,
+      subtitle: avg == null
+          ? l.sleep_rate_sub
+          : '${l.sleep_avg_rating}: ${sleepRatingFaces[avg.round() - 1]} ${avg.toStringAsFixed(1)} / 5',
+      child: Row(
+        children: [
+          for (final d in days)
+            Expanded(
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => rateSleep(context, d),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Column(
+                    children: [
+                      FittedBox(
+                        child: Text(
+                          switch (ratings[d.dayKey]) {
+                            final r? => sleepRatingFaces[r - 1],
+                            null => '·',
+                          },
+                          style: TextStyle(fontSize: 18, color: muted),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        switch (nights[d.dayKey]) {
+                          final n? => '${SleepQuality.of(n, goals).score}',
+                          null => '',
+                        },
+                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: color),
+                      ),
+                      Text(
+                        DateFormat.E(locale).format(d).substring(0, 1),
+                        style: TextStyle(fontSize: 10, color: muted),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
