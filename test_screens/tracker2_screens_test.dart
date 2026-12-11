@@ -87,8 +87,10 @@ Future<void> seedMore(WidgetTester tester) async {
         .copyWith(special: 'temp', tracking: true),
     testHabit(id: 'sy', name: 'Symptoms', kind: HabitKind.quantitative, perDayTarget: 0, color: const Color(0xFFFF9500))
         .copyWith(special: 'symptoms', tracking: true),
-    testHabit(id: 'dr', name: 'Caffeine & alcohol', kind: HabitKind.quantitative, perDayTarget: 0, color: const Color(0xFF8D6E63))
-        .copyWith(special: 'drinks', tracking: true),
+    testHabit(id: 'dr', name: 'Caffeine', kind: HabitKind.quantitative, perDayTarget: 400, color: const Color(0xFF8D6E63))
+        .copyWith(special: 'caffeine', atMost: true),
+    testHabit(id: 'al', name: 'Alcohol', kind: HabitKind.quantitative, perDayTarget: 1, color: const Color(0xFFBF5AF2))
+        .copyWith(special: 'alcohol', atMost: true),
     testHabit(id: 'rc', name: 'Recovery', kind: HabitKind.quantitative, perDayTarget: 0, color: const Color(0xFF30D158))
         .copyWith(special: 'recovery', tracking: true),
     testHabit(id: 'st', name: 'Steps', kind: HabitKind.quantitative, perDayTarget: 8000, color: const Color(0xFF30D158))
@@ -151,13 +153,16 @@ void main() {
     await shoot(tester, 'tracker2_symptom_entry');
   });
 
-  testWidgets('drinks page', (tester) async {
+  testWidgets('caffeine and alcohol pages', (tester) async {
     await seedMore(tester);
-    await pumpScreen(tester, backed(const DrinksPage(habitId: 'dr')));
-    await shoot(tester, 'tracker2_drinks');
+    await pumpScreen(tester, backed(const DrinkTrackerPage(habitId: 'dr')));
+    await shoot(tester, 'tracker2_caffeine');
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -700));
     await tester.pumpAndSettle();
-    await shoot(tester, 'tracker2_drinks_2');
+    await shoot(tester, 'tracker2_caffeine_2');
+    await tester.pumpWidget(const SizedBox());
+    await pumpScreen(tester, backed(const DrinkTrackerPage(habitId: 'al')));
+    await shoot(tester, 'tracker2_alcohol');
   });
 
   testWidgets('recovery page', (tester) async {
