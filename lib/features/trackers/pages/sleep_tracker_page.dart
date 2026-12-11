@@ -14,6 +14,7 @@ import 'package:its_mai_life/core/widgets/life_dialogs.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/pages/habit_details_page.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/habits/widgets/scale_faces.dart';
 import 'package:its_mai_life/features/profile/data/user_profile.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/pages/sleep_settings_page.dart';
@@ -1030,9 +1031,13 @@ class _RatingLine extends StatelessWidget {
                   ),
                 )
               else
-                Text(
-                  '${sleepRatingFaces[r - 1]} ${sleepRatingName(context, r)}',
-                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ScaleFace(level: r, size: 16),
+                    const SizedBox(width: 5),
+                    Text(scaleLabel(context, r), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                  ],
                 ),
             ],
           ),
@@ -1067,7 +1072,7 @@ class _RatingsSection extends StatelessWidget {
       title: l.sleep_your_rating,
       subtitle: avg == null
           ? l.sleep_rate_sub
-          : '${l.sleep_avg_rating}: ${sleepRatingFaces[avg.round() - 1]} ${avg.toStringAsFixed(1)} / 5',
+          : '${l.sleep_avg_rating}: ${scaleLabel(context, avg.round())} · ${avg.toStringAsFixed(1)} / 5',
       child: Row(
         children: [
           for (final d in days)
@@ -1079,15 +1084,7 @@ class _RatingsSection extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Column(
                     children: [
-                      FittedBox(
-                        child: Text(
-                          switch (ratings[d.dayKey]) {
-                            final r? => sleepRatingFaces[r - 1],
-                            null => '·',
-                          },
-                          style: TextStyle(fontSize: 18, color: muted),
-                        ),
-                      ),
+                      ScaleFace(level: ratings[d.dayKey] ?? 0, size: 20),
                       const SizedBox(height: 2),
                       Text(
                         switch (nights[d.dayKey]) {

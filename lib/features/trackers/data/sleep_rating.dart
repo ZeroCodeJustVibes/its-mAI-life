@@ -9,6 +9,3 @@ final sleepRatings = DayStore<int>(
   (v) => {'r': v},
   (m) => (m['r'] as num).toInt().clamp(1, 5),
 );
-
-/// The faces for ratings 1 to 5.
-const sleepRatingFaces = ['😫', '😕', '😐', '🙂', '😄'];

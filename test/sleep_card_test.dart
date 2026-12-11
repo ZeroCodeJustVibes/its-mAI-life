@@ -54,7 +54,7 @@ void main() {
     await tester.tap(find.text('Rate sleep'));
     await tester.pumpAndSettle();
     expect(find.text('How did you sleep?'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('sleep-face-4')));
+    await tester.tap(find.text('Good').last);
     await settle(tester);
 
     expect(sleepRatings.on(today), 4);

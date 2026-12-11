@@ -12,6 +12,7 @@ import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/core/widgets/life_dialogs.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/habits/widgets/scale_faces.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/widgets/special_card.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
@@ -187,8 +188,8 @@ class _SleepCardState extends State<SleepCard> {
                 if (run > 1) _Pill(icon: LucideIcons.flame, text: l.sleep_card_run(run), color: color),
                 if (rating != null)
                   _Pill(
-                    face: sleepRatingFaces[rating - 1],
-                    text: sleepRatingName(context, rating),
+                    face: rating,
+                    text: scaleLabel(context, rating),
                     color: color,
                   ),
               ],
@@ -218,9 +219,7 @@ class _SleepCardState extends State<SleepCard> {
                 child: OutlinedButton.icon(
                   key: const ValueKey('sleep-rate'),
                   onPressed: () => rateSleep(context, today),
-                  icon: rating == null
-                      ? const Icon(LucideIcons.smile, size: 16)
-                      : Text(sleepRatingFaces[rating - 1], style: const TextStyle(fontSize: 16)),
+                  icon: rating == null ? const Icon(LucideIcons.smile, size: 16) : ScaleFace(level: rating, size: 18),
                   label: Text(
                     rating == null ? l.sleep_rate : l.sleep_rerate,
                     maxLines: 1,
@@ -240,7 +239,7 @@ class _Pill extends StatelessWidget {
   const _Pill({this.icon, this.face, required this.text, required this.color});
 
   final IconData? icon;
-  final String? face;
+  final int? face;
   final String text;
   final Color color;
 
@@ -254,7 +253,7 @@ class _Pill extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (face != null) Text(face!, style: const TextStyle(fontSize: 13)) else Icon(icon, size: 13, color: color),
+        if (face != null) ScaleFace(level: face!, size: 14) else Icon(icon, size: 13, color: color),
         const SizedBox(width: 5),
         Text(
           text,

@@ -5458,11 +5458,6 @@
   "sleep_rerate": "Your rating",
   "sleep_rate_title": "How did you sleep?",
   "sleep_rate_sub": "Your own feeling, kept next to what was measured.",
-  "sleep_face_1": "Terrible",
-  "sleep_face_2": "Poor",
-  "sleep_face_3": "Okay",
-  "sleep_face_4": "Good",
-  "sleep_face_5": "Great",
   "sleep_your_rating": "Your rating",
   "sleep_not_rated": "Not rated",
   "sleep_avg_rating": "Your average rating"
