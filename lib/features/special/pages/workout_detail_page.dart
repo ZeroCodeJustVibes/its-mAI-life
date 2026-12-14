@@ -17,6 +17,7 @@ import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
 import 'package:its_mai_life/features/special/data/resting_hr.dart';
+import 'package:its_mai_life/features/special/data/run_analysis.dart';
 import 'package:its_mai_life/features/special/data/workout_series.dart';
 import 'package:its_mai_life/features/special/pages/workout_form_page.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
@@ -312,6 +313,11 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
                     ],
                   ),
           ),
+          if (w.sport == Sport.running && hasCourse)
+            _RunTrained(
+              analysis: analyzeRun(w, s, maxHr, restingHrFor(profile)),
+              color: workoutColor,
+            ),
           if (!hasCourse)
             TrackerSection(
               title: l.wd_no_course,
@@ -769,3 +775,127 @@ void openWorkout(Workout w) => unawaited(AppNavigator.push(WorkoutDetailPage(wor
 String minutesLabel(BuildContext context, double minutes) => formatDuration(
   Duration(minutes: minutes.round()),
 );
+
+/// What a run trained, with the reasons: the time in each intensity, the
+/// repeats, the halves and how steady the heart stayed.
+class _RunTrained extends StatelessWidget {
+  const _RunTrained({required this.analysis, required this.color});
+
+  final RunAnalysis analysis;
+  final Color color;
+
+  static const _bandColors = [Color(0xFF34C07A), Color(0xFFF2C14B), Color(0xFFF2803A), Color(0xFFE5484D)];
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final a = analysis;
+    final muted = context.tokens.muted;
+    final (name, about) = switch (a.type) {
+      RunType.recovery => (l.run_recovery, l.run_recovery_sub),
+      RunType.easy => (l.run_easy, l.run_easy_sub),
+      RunType.long => (l.run_long, l.run_long_sub),
+      RunType.steady => (l.run_steady, l.run_steady_sub),
+      RunType.tempo => (l.run_tempo, l.run_tempo_sub),
+      RunType.threshold => (l.run_threshold, l.run_threshold_sub),
+      RunType.intervals => (l.run_intervals, l.run_intervals_sub),
+      RunType.progression => (l.run_progression, l.run_progression_sub),
+    };
+    final bands = [l.run_band_easy, l.run_band_tempo, l.run_band_threshold, l.run_band_max];
+    String pct(double v) => '${(v.abs() * 100).round()} %';
+    final lines = <(IconData, String)>[
+      if (a.reps case final r?)
+        (
+          LucideIcons.repeat,
+          l.run_reps(
+            r.count,
+            formatClock(Duration(seconds: r.seconds.round())),
+            r.pace == null ? '' : ' · ${formatPace(r.pace!)}',
+            r.restPace == null ? '' : l.run_reps_rest(formatPace(r.restPace!)),
+          ),
+        ),
+      if (a.halfChange case final h?)
+        (
+          h < 0 ? LucideIcons.trendingUp : LucideIcons.trendingDown,
+          h.abs() < 0.02
+              ? l.run_half_even
+              : h < 0
+              ? l.run_half_faster(pct(h))
+              : l.run_half_slower(pct(h)),
+        ),
+      if (a.decoupling case final d?)
+        (
+          LucideIcons.heartPulse,
+          d < 0.05
+              ? l.run_drift_good(pct(d))
+              : d < 0.1
+              ? l.run_drift_ok(pct(d))
+              : l.run_drift_high(pct(d)),
+        ),
+    ];
+    return TrackerSection(
+      title: l.run_trained,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            name,
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: color),
+          ),
+          const SizedBox(height: 4),
+          Text(about, style: TextStyle(fontSize: 13, color: muted)),
+          if (a.shares case final sh?) ...[
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: SizedBox(
+                height: 12,
+                child: Row(
+                  children: [
+                    for (var i = 0; i < 4; i++)
+                      if (sh[i] > 0.005)
+                        Expanded(
+                          flex: (sh[i] * 1000).round(),
+                          child: ColoredBox(color: _bandColors[i]),
+                        ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                for (var i = 0; i < 4; i++)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(color: _bandColors[i], shape: BoxShape.circle),
+                      ),
+                      const SizedBox(width: 4),
+                      Text('${bands[i]} ${pct(sh[i])}', style: TextStyle(fontSize: 12, color: muted)),
+                    ],
+                  ),
+              ],
+            ),
+          ],
+          for (final (icon, text) in lines) ...[
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, size: 16, color: color),
+                const SizedBox(width: 8),
+                Expanded(child: Text(text, style: const TextStyle(fontSize: 13))),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

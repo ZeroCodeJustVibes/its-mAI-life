@@ -5597,5 +5597,92 @@
         "type": "String"
       }
     }
+  },
+  "run_trained": "What you trained",
+  "run_recovery": "Recovery run",
+  "run_recovery_sub": "Light enough to help you recover while keeping the legs moving.",
+  "run_easy": "Base run",
+  "run_easy_sub": "Easy aerobic running: builds endurance, fat burning and capillaries. Most of your running should look like this.",
+  "run_long": "Long run",
+  "run_long_sub": "Endurance and fatigue resistance: teaches the body to keep going for a long time.",
+  "run_steady": "Steady run",
+  "run_steady_sub": "Aerobic endurance at an even pace. With heart rate the analysis can say more.",
+  "run_tempo": "Tempo run",
+  "run_tempo_sub": "Comfortably hard: raises the pace you can hold for a long time (aerobic power).",
+  "run_threshold": "Threshold run",
+  "run_threshold_sub": "Lots of time near your lactate threshold: lifts the pace you can hold for about an hour.",
+  "run_intervals": "Intervals",
+  "run_intervals_sub": "Hard repeats with recoveries between: VO₂max and speed.",
+  "run_progression": "Progression run",
+  "run_progression_sub": "Endurance with a faster finish: practises running fast on tired legs.",
+  "run_band_easy": "Easy",
+  "run_band_tempo": "Tempo",
+  "run_band_threshold": "Threshold",
+  "run_band_max": "Max",
+  "run_reps": "{count} × {time}{pace}{rest}",
+  "@run_reps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      },
+      "pace": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "run_reps_rest": ", recoveries {pace}",
+  "@run_reps_rest": {
+    "placeholders": {
+      "pace": {
+        "type": "String"
+      }
+    }
+  },
+  "run_half_even": "Even halves: well paced.",
+  "run_half_faster": "Second half {pct} faster: a negative split.",
+  "@run_half_faster": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "run_half_slower": "Second half {pct} slower: started too fast or tired.",
+  "@run_half_slower": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "run_drift_good": "Pace per heartbeat dropped {pct}: steady endurance.",
+  "@run_drift_good": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "run_drift_ok": "Pace per heartbeat dropped {pct}: endurance is getting stretched.",
+  "@run_drift_ok": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "run_drift_high": "Pace per heartbeat dropped {pct}: your endurance limit; heat or fatigue may play in.",
+  "@run_drift_high": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
   }
 }
