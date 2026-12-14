@@ -98,6 +98,16 @@ void main() {
     expect(workoutLoad(w, null, 200), 90);
     expect(workoutLoad(run('b', start, 30, avgHr: 150), null, 200), 90);
     expect(loadLevelOf(90), LoadLevel.moderate);
+    // 3.5 h of bouldering: four minutes resting at 95, one climbing at 150.
+    final boulder = WorkoutSeries(
+      hr: [for (var t = 0; t < 210 * 60; t += 30) Pt(t.toDouble(), (t ~/ 60) % 5 == 4 ? 150 : 95)],
+    );
+    final session = Workout(id: 'b', sport: Sport.climbing, start: start, duration: const Duration(minutes: 210));
+    final load = workoutLoad(session, boulder, 190, restHr: 55);
+    expect(load, closeTo(42 * 3, 3));
+    expect(loadLevelOf(load), LoadLevel.moderate);
+    expect(hrLoadWeight(95, 190, 55), 0);
+    expect(hrLoadWeight(90, 190, 0), 0); // under half the maximum
     expect(loadLevelOf(181), LoadLevel.hard);
     final many = [for (var i = 0; i < 5000; i++) Pt(i.toDouble(), i.isEven ? 100 : 110)];
     final d = downsample(many);

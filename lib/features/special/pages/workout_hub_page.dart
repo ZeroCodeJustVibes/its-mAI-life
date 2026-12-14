@@ -16,6 +16,7 @@ import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
 import 'package:its_mai_life/features/special/data/workout_plan.dart';
+import 'package:its_mai_life/features/special/data/resting_hr.dart';
 import 'package:its_mai_life/features/special/data/workout_series.dart';
 import 'package:its_mai_life/features/special/pages/workout_detail_page.dart';
 import 'package:its_mai_life/features/special/pages/sensor_page.dart';
@@ -101,13 +102,14 @@ class _WorkoutHubPageState extends State<WorkoutHubPage> {
         : profile.weeklyWorkouts;
     final maxHr = maxHrFor(profile.maxHeartRateOn(today), controller.workouts);
     final series = WorkoutSeriesStore.all();
+    final restHr = restingHrFor(profile);
     final since = today.addDays(-35);
     final recent = [
       for (final w in controller.workouts)
         if (!w.start.isBefore(since)) w,
     ];
     final loads = {
-      for (final w in recent) w.id: workoutLoad(w, series[w.id], maxHr),
+      for (final w in recent) w.id: workoutLoad(w, series[w.id], maxHr, restHr: restHr),
     };
     return ValueListenableBuilder<int>(
       valueListenable: SleepNights.revision,

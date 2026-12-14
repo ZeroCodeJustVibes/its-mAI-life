@@ -16,6 +16,7 @@ import 'package:its_mai_life/core/widgets/life_dialogs.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
+import 'package:its_mai_life/features/special/data/resting_hr.dart';
 import 'package:its_mai_life/features/special/data/workout_series.dart';
 import 'package:its_mai_life/features/special/pages/workout_form_page.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
@@ -131,14 +132,17 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
     if (!mounted || w == null) return;
     final hr = _series?.hr ?? const <Pt>[];
     final covered = hr.length < 2 ? 0 : ((hr.last.t - hr.first.t) / 60).round();
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          hr.isEmpty ? l.wd_history_none : l.wd_history_found(covered.clamp(1, 1 << 20), w.duration.inMinutes),
-        ),
-      ),
+    final profile = context.read<ProfileController>().profile;
+    final all = context.read<WorkoutsController>().workouts;
+    final load = workoutLoad(
+      w,
+      _series,
+      maxHrFor(profile.maxHeartRateOn(w.start), all),
+      restHr: restingHrFor(profile),
     );
+    final found = hr.isEmpty ? l.wd_history_none : l.wd_history_found(covered.clamp(1, 1 << 20), w.duration.inMinutes);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(content: Text('$found ${l.wd_load_now(load.round())}')));
   }
 
   /// Asks Health Connect for the route of an imported workout.
@@ -172,7 +176,7 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
     );
     final s = _series ?? const WorkoutSeries();
     final length = w.duration.inSeconds.toDouble();
-    final load = workoutLoad(w, s, maxHr);
+    final load = workoutLoad(w, s, maxHr, restHr: restingHrFor(profile));
     final level = loadLevelOf(load);
 
     final hrStats = statsOf(s.hr);

@@ -24,8 +24,7 @@ class ScreenTimeCard extends StatefulWidget {
   State<ScreenTimeCard> createState() => _ScreenTimeCardState();
 }
 
-class _ScreenTimeCardState extends State<ScreenTimeCard>
-    with WidgetsBindingObserver {
+class _ScreenTimeCardState extends State<ScreenTimeCard> with WidgetsBindingObserver {
   bool? _access;
   bool _syncing = false;
 
@@ -169,8 +168,7 @@ class _ScreenTimeCardState extends State<ScreenTimeCard>
                           child: LinearProgressIndicator(
                             value: todayUsage.total.inSeconds == 0
                                 ? 0
-                                : app.time.inSeconds /
-                                      todayUsage.total.inSeconds,
+                                : app.time.inSeconds / todayUsage.total.inSeconds,
                             minHeight: 6,
                             color: habit.color.withValues(alpha: 0.75),
                             backgroundColor: muted.withValues(alpha: 0.15),
@@ -220,9 +218,7 @@ class _ScreenTimeCardState extends State<ScreenTimeCard>
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    todayUsage == null
-                        ? l.screen_card_hint
-                        : l.screen_card_unlocks(todayUsage.unlocks),
+                    todayUsage == null ? l.screen_card_hint : l.screen_card_unlocks(todayUsage.unlocks),
                     style: TextStyle(fontSize: 12.5, color: muted),
                   ),
                 ),

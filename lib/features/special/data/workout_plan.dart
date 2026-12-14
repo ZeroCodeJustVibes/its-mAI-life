@@ -90,9 +90,7 @@ class TrainingLoad {
   /// before the last 7 days to compare to.
   double? get ratio {
     if (daysToBaseline > 0) return null;
-    final before = daily
-        .take(daily.length - 7)
-        .fold(0.0, (a, b) => a + (b ?? 0));
+    final before = daily.take(daily.length - 7).fold(0.0, (a, b) => a + (b ?? 0));
     return chronic <= 0 || before <= 0 ? null : acute / chronic;
   }
 
@@ -143,17 +141,14 @@ class WorkoutPlan {
     DateTime? since,
   }) {
     today = today.atMidnight;
-    DateTime dayOf(Workout w) =>
-        w.start.subtract(Duration(hours: cutoffHour)).atMidnight;
+    DateTime dayOf(Workout w) => w.start.subtract(Duration(hours: cutoffHour)).atMidnight;
     double loadOn(DateTime d) => [
       for (final w in workouts)
         if (dayOf(w) == d) loads[w.id] ?? 0,
     ].fold(0.0, (a, b) => a + b);
 
     final start = since?.atMidnight ?? loadStart(workouts, cutoffHour);
-    final days = start == null
-        ? 28
-        : (today.difference(start).inHours / 24).round().clamp(0, 27) + 1;
+    final days = start == null ? 28 : (today.difference(start).inHours / 24).round().clamp(0, 27) + 1;
     final all = [for (var i = 27; i >= 0; i--) loadOn(today.addDays(-i))];
     final daily = [
       for (var i = 0; i < 28; i++) i >= 28 - days ? all[i] : null,
@@ -161,8 +156,7 @@ class WorkoutPlan {
     final counted = [for (final v in daily) ?v];
     final acute = counted.reversed.take(7).fold(0.0, (a, b) => a + b);
     // The weekly mean of the days there are, at least a week.
-    final chronic =
-        counted.fold(0.0, (a, b) => a + b) / math.max(7, days) * 7;
+    final chronic = counted.fold(0.0, (a, b) => a + b) / math.max(7, days) * 7;
     final load = TrainingLoad(
       acute: acute,
       chronic: chronic,
@@ -208,9 +202,7 @@ class WorkoutPlan {
       for (final w in recent)
         if (w.sport == favourite) w.duration.inMinutes,
     ]..sort();
-    final usual = durations.isEmpty
-        ? 45
-        : durations[durations.length ~/ 2].clamp(20, 120);
+    final usual = durations.isEmpty ? 45 : durations[durations.length ~/ 2].clamp(20, 120);
 
     (int, int) range(double f) {
       final m = usual * f;
@@ -268,9 +260,7 @@ class WorkoutPlan {
       );
     } else if (remaining == 0) {
       suggestion = pick(Intensity.easy, [PlanReason.goalReached]);
-    } else if (recovery == RecoveryLevel.high &&
-        sinceHard >= 2 &&
-        status != LoadStatus.high) {
+    } else if (recovery == RecoveryLevel.high && sinceHard >= 2 && status != LoadStatus.high) {
       suggestion = pick(Intensity.hard, [
         PlanReason.recoveryHigh,
         if (behind) PlanReason.behind,
@@ -297,8 +287,7 @@ class WorkoutPlan {
       math.max(0, remaining - (trainsToday ? 1 : 0)),
     );
     final planned = <DateTime, Intensity>{};
-    var hard =
-        hardThisWeek || suggestion.intensity == Intensity.hard;
+    var hard = hardThisWeek || suggestion.intensity == Intensity.hard;
     for (var i = 0; i < left; i++) {
       final at = ((i + 0.5) * future.length / left - 0.5).round();
       final d = future[at.clamp(0, future.length - 1)];

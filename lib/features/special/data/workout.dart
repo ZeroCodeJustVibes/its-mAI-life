@@ -175,9 +175,7 @@ class Workout {
       sport: Sport.byName(map['sport'] as String?),
       start: DateTime.tryParse('${map['start'] ?? ''}') ?? DateTime(2000),
       duration: Duration(seconds: i(map['seconds']) ?? 0),
-      source:
-          WorkoutSource.values.asNameMap()[map['source']] ??
-          WorkoutSource.manual,
+      source: WorkoutSource.values.asNameMap()[map['source']] ?? WorkoutSource.manual,
       healthId: '${map['healthId'] ?? ''}',
       app: '${map['app'] ?? ''}',
       title: '${map['title'] ?? ''}',
@@ -269,8 +267,7 @@ class WorkoutPrefs {
     'useSensor': useSensor,
     if (sensorAddress.isNotEmpty) 'sensorAddress': sensorAddress,
     if (sensorName.isNotEmpty) 'sensorName': sensorName,
-    if (loadSince != null)
-      'loadSince': loadSince!.toIso8601String().substring(0, 10),
+    if (loadSince != null) 'loadSince': loadSince!.toIso8601String().substring(0, 10),
   };
 
   factory WorkoutPrefs.fromMap(Map<dynamic, dynamic> map) => WorkoutPrefs(
@@ -295,8 +292,7 @@ String workoutAppName(String package) => switch (package) {
   'com.strava' => 'Strava',
   'com.garmin.android.apps.connectmobile' => 'Garmin Connect',
   'com.google.android.apps.fitness' => 'Google Fit',
-  'com.samsung.android.app.health' ||
-  'com.sec.android.app.shealth' => 'Samsung Health',
+  'com.samsung.android.app.health' || 'com.sec.android.app.shealth' => 'Samsung Health',
   'com.fitbit.FitbitMobile' => 'Fitbit',
   'fi.polar.polarflow' => 'Polar Flow',
   'com.stt.android.suunto' => 'Suunto',
@@ -308,7 +304,6 @@ String workoutAppName(String package) => switch (package) {
   'com.komoot.android' => 'komoot',
   'com.nike.plusgps' => 'Nike Run Club',
   'com.runtastic.android' => 'adidas Running',
-  'com.google.android.apps.fitness.wear' ||
-  'com.google.android.wearable.healthservices' => 'Pixel Watch',
+  'com.google.android.apps.fitness.wear' || 'com.google.android.wearable.healthservices' => 'Pixel Watch',
   _ => '',
 };

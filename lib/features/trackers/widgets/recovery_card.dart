@@ -11,6 +11,7 @@ import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
+import 'package:its_mai_life/features/special/data/resting_hr.dart';
 import 'package:its_mai_life/features/special/data/workout_series.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/special/widgets/special_card.dart';
@@ -60,13 +61,12 @@ Map<String, double> _trainingBefore(BuildContext context, DateTime day) {
   }
   final profile = context.read<ProfileController>().profile;
   final maxHr = maxHrFor(profile.maxHeartRateOn(day), workouts.workouts);
+  final restHr = restingHrFor(profile);
   final out = <String, double>{};
   for (var i = 1; i <= 2; i++) {
     final d = day.addDays(-i);
     for (final w in workouts.on(d)) {
-      out[d.dayKey] =
-          (out[d.dayKey] ?? 0) +
-          workoutLoad(w, WorkoutSeriesStore.of(w.id), maxHr);
+      out[d.dayKey] = (out[d.dayKey] ?? 0) + workoutLoad(w, WorkoutSeriesStore.of(w.id), maxHr, restHr: restHr);
     }
   }
   return out;
@@ -144,8 +144,7 @@ class _Parts extends StatelessWidget {
     }
 
     final rows = [
-      if (r.sleep != null)
-        (l.recovery_sleep, r.sleep!, l.sleep_quality_value(r.sleepScore!)),
+      if (r.sleep != null) (l.recovery_sleep, r.sleep!, l.sleep_quality_value(r.sleepScore!)),
       if (r.hrv != null)
         (
           l.heart_hrv,
@@ -345,8 +344,7 @@ class _RecoveryPageState extends State<RecoveryPage> {
     final today = AppClock.today();
     final first = today.addDays(-(_range.days - 1));
     final scores = [
-      for (var i = 0; i < _range.days; i++)
-        recoveryOn(context, first.addDays(i)),
+      for (var i = 0; i < _range.days; i++) recoveryOn(context, first.addDays(i)),
     ];
     final values = [for (final r in scores) r?.score.toDouble()];
     final present = [for (final v in values) ?v];
@@ -370,17 +368,12 @@ class _RecoveryPageState extends State<RecoveryPage> {
                 strong: true,
               ),
               TrackerStat(
-                value: week.isEmpty
-                    ? '–'
-                    : (week.reduce((a, b) => a + b) / week.length)
-                          .round()
-                          .toString(),
+                value: week.isEmpty ? '–' : (week.reduce((a, b) => a + b) / week.length).round().toString(),
                 label: l.recovery_avg_7,
                 color: color,
               ),
               TrackerStat(
-                value:
-                    '${scores.where((r) => r?.level == RecoveryLevel.high).length}',
+                value: '${scores.where((r) => r?.level == RecoveryLevel.high).length}',
                 label: l.recovery_high_days,
                 color: color,
               ),
@@ -483,8 +476,7 @@ class RecoverySummary extends StatelessWidget {
           ? null
           : IconButton(
               visualDensity: VisualDensity.compact,
-              onPressed: () =>
-                  AppNavigator.push(RecoveryPage(habitId: tracker.id)),
+              onPressed: () => AppNavigator.push(RecoveryPage(habitId: tracker.id)),
               icon: const Icon(LucideIcons.chevronRight),
             ),
       child: r == null

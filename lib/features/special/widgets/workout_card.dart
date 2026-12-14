@@ -54,15 +54,9 @@ class _WorkoutCardState extends State<WorkoutCard> {
     final profile = context.watch<ProfileController>().profile;
     final color = widget.habit.color;
     final week = workouts.weekOf(AppClock.today());
-    final goal = widget.habit.interval == HabitInterval.weekly
-        ? widget.habit.targetFrequency
-        : profile.weeklyWorkouts;
+    final goal = widget.habit.interval == HabitInterval.weekly ? widget.habit.targetFrequency : profile.weeklyWorkouts;
     final sports = workouts.quickSports;
-    final sport =
-        _picked ??
-        (sports.contains(workouts.prefs.lastSport)
-            ? workouts.prefs.lastSport
-            : sports.first);
+    final sport = _picked ?? (sports.contains(workouts.prefs.lastSport) ? workouts.prefs.lastSport : sports.first);
     final last = workouts.workouts.isEmpty ? null : workouts.workouts.first;
 
     return SpecialCard(
@@ -118,9 +112,7 @@ class _WorkoutCardState extends State<WorkoutCard> {
                   children: [
                     Expanded(
                       child: Text(
-                        last == null
-                            ? l.workout_none_yet
-                            : l.workout_last(workoutSummary(context, last)),
+                        last == null ? l.workout_none_yet : l.workout_last(workoutSummary(context, last)),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -150,16 +142,14 @@ class _WorkoutCardState extends State<WorkoutCard> {
   }
 }
 
-
 /// Notes a workout that was not recorded: the sport, how hard it felt
 /// and roughly how long, today or yesterday.
-Future<void> showQuickWorkout(BuildContext context, Sport sport) =>
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (_) => _QuickWorkoutSheet(sport: sport),
-    );
+Future<void> showQuickWorkout(BuildContext context, Sport sport) => showModalBottomSheet<void>(
+  context: context,
+  showDragHandle: true,
+  isScrollControlled: true,
+  builder: (_) => _QuickWorkoutSheet(sport: sport),
+);
 
 class _QuickWorkoutSheet extends StatefulWidget {
   const _QuickWorkoutSheet({required this.sport});
@@ -186,9 +176,7 @@ class _QuickWorkoutSheetState extends State<_QuickWorkoutSheet> {
     final now = DateTime.now();
     final duration = Duration(minutes: _minutes);
     // Today it ended just now; yesterday in the early evening.
-    final start = _yesterday
-        ? AppClock.today().addDays(-1).add(const Duration(hours: 18))
-        : now.subtract(duration);
+    final start = _yesterday ? AppClock.today().addDays(-1).add(const Duration(hours: 18)) : now.subtract(duration);
     final w = Workout(
       id: 'quick-${now.millisecondsSinceEpoch}',
       sport: _sport,
@@ -313,9 +301,7 @@ Future<void> startWorkout(BuildContext context, Sport sport) async {
     messenger.showSnackBar(SnackBar(content: Text(l.workout_permission_denied)));
   }
   // The paired heart rate strap records along, when Bluetooth allows it.
-  final sensor = prefs.hasSensor && await HrSensor.permissions()
-      ? prefs.sensorAddress
-      : null;
+  final sensor = prefs.hasSensor && await HrSensor.permissions() ? prefs.sensorAddress : null;
   // Without another strap, the Helio Strap's live heart rate records along.
   final helio = sensor == null && Helio.paired && await HrSensor.permissions();
   await recorder.start(
@@ -380,23 +366,19 @@ class RecordingPanel extends StatelessWidget {
         ? (state.meters / 1000) / (state.elapsed.inSeconds / 3600)
         : null;
     final tiles = <(String, String)>[
-      if (sport.has(SportMetric.distance) && sport.gps)
-        (l.workout_distance, formatKm(state.meters)),
-      if (sport.has(SportMetric.pace) && sport.gps)
-        (l.workout_pace, pace == null ? '–' : formatPace(pace)),
+      if (sport.has(SportMetric.distance) && sport.gps) (l.workout_distance, formatKm(state.meters)),
+      if (sport.has(SportMetric.pace) && sport.gps) (l.workout_pace, pace == null ? '–' : formatPace(pace)),
       if (sport.has(SportMetric.speed))
         (
           l.workout_speed,
           speed == null ? '–' : '${speed.toStringAsFixed(1)} km/h',
         ),
       if (sport.has(SportMetric.steps)) (l.workout_steps, '${state.steps}'),
-      if (sport.has(SportMetric.elevation) && sport.gps)
-        (l.workout_elevation, '${state.elevation.round()} m'),
+      if (sport.has(SportMetric.elevation) && sport.gps) (l.workout_elevation, '${state.elevation.round()} m'),
       // A strap with running dynamics, for indoor runs without GPS.
       if (state.sensor case final s? when s.speed > 0 && !sport.gps)
         (l.workout_speed, '${(s.speed * 3.6).toStringAsFixed(1)} km/h'),
-      if (state.sensor case final s? when s.bikeRpm > 0)
-        (l.wd_bike_cadence, '${s.bikeRpm.round()} rpm'),
+      if (state.sensor case final s? when s.bikeRpm > 0) (l.wd_bike_cadence, '${s.bikeRpm.round()} rpm'),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -519,8 +501,7 @@ Future<void> importWorkouts(BuildContext context) async {
   final text = context.l10n.workout_imported;
   // Asks only for what is missing, such as heart rate for workouts
   // connected before it was part of the request.
-  if (await HealthConnect.access([HealthKind.exercise]) ==
-      HealthAccess.granted) {
+  if (await HealthConnect.access([HealthKind.exercise]) == HealthAccess.granted) {
     await HealthConnect.request([HealthKind.exercise]);
   }
   final count = await workouts.importFromHealth(habits);
@@ -532,5 +513,4 @@ Future<void> importWorkouts(BuildContext context) async {
   }
 }
 
-void scheduleWorkoutImport(BuildContext context) =>
-    unawaited(importWorkouts(context));
+void scheduleWorkoutImport(BuildContext context) => unawaited(importWorkouts(context));

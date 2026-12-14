@@ -640,26 +640,58 @@ List<Pt> downsample(List<Pt> list, [int max = WorkoutSeries.maxPoints]) {
   return out;
 }
 
-/// Training load: minutes weighted by heart rate zone (1–5, as in Edwards'
-/// TRIMP). Without a heart rate course the mean heart rate stands in, and
-/// without any heart rate an estimate from the sport and how hard it felt.
-double workoutLoad(Workout w, WorkoutSeries? series, int maxHr) {
+/// Training load: minutes weighted by heart rate zone (1–5, Edwards'
+/// TRIMP), the zones taken from the heart rate reserve when the resting
+/// heart rate [restHr] is known, else from the maximum. Below 50 % the
+/// heart works little more than at rest: such minutes (the pauses between
+/// boulders or sets) count nothing. Without a heart rate course the mean
+/// heart rate stands in, and without any heart rate an estimate from the
+/// sport and how it felt.
+double workoutLoad(Workout w, WorkoutSeries? series, int maxHr, {int restHr = 0}) {
   final hr = series?.hr ?? const [];
   if (hr.length >= 5) {
-    final z = series!.zones(maxHr);
     var load = 0.0;
-    for (var i = 0; i < 5; i++) {
-      load += z[i] / 60 * (i + 1);
+    var covered = 0.0;
+    for (var i = 0; i < hr.length; i++) {
+      final dt = i + 1 < hr.length ? math.min(hr[i + 1].t - hr[i].t, 120.0) : 1.0;
+      load += dt / 60 * hrLoadWeight(hr[i].v, maxHr, restHr);
+      covered += dt;
     }
-    // Stretches without heart rate count at the mean zone.
-    final covered = z.fold(0.0, (a, b) => a + b);
+    // Stretches without heart rate count at the mean weight.
     final missing = w.duration.inSeconds - covered;
     if (missing > 60 && covered > 0) load += missing / 60 * (load / (covered / 60));
     return load;
   }
   final minutes = w.duration.inSeconds / 60;
-  if (w.avgHr != null) return minutes * (zoneOf(w.avgHr!.toDouble(), maxHr) + 1);
+  if (w.avgHr != null) {
+    // A mean hides the hard minutes of stop-and-go sports: at least half a
+    // zone, and never more than the sport's estimate would allow above it.
+    return minutes * math.max(0.5, hrLoadWeight(w.avgHr!.toDouble(), maxHr, restHr));
+  }
   return estimatedLoad(w.sport, minutes, w.effort);
+}
+
+/// The share of the heart rate reserve (0 at rest, 1 at the maximum), or
+/// of the maximum without a resting heart rate.
+double hrIntensity(double bpm, int maxHr, int restHr) {
+  if (restHr > 0 && maxHr > restHr + 20) return (bpm - restHr) / (maxHr - restHr);
+  return bpm / maxHr;
+}
+
+/// Edwards' weight of a heart rate: 0 under 50 %, then 1 to 5 per 10 %.
+double hrLoadWeight(double bpm, int maxHr, int restHr) {
+  final p = hrIntensity(bpm, maxHr, restHr);
+  return p < 0.5
+      ? 0
+      : p < 0.6
+      ? 1
+      : p < 0.7
+      ? 2
+      : p < 0.8
+      ? 3
+      : p < 0.9
+      ? 4
+      : 5;
 }
 
 /// A sport's mean zone weight over a whole session (1 = zone 1 … 5 =

@@ -39,9 +39,7 @@ class RouteMap extends StatelessWidget {
           maxZoom: 17,
         ),
         interactionOptions: InteractionOptions(
-          flags: interactive
-              ? InteractiveFlag.all & ~InteractiveFlag.rotate
-              : InteractiveFlag.none,
+          flags: interactive ? InteractiveFlag.all & ~InteractiveFlag.rotate : InteractiveFlag.none,
         ),
       ),
       children: [

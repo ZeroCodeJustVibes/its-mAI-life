@@ -41,9 +41,7 @@ class SpecialCard extends StatelessWidget {
     final radius = settings.isExpressStyle ? 28.0 : 20.0;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      shape: settings.isNeonStyle
-          ? null
-          : RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
+      shape: settings.isNeonStyle ? null : RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 6, 14),
         child: Column(
@@ -51,9 +49,7 @@ class SpecialCard extends StatelessWidget {
           children: [
             InkWell(
               borderRadius: BorderRadius.circular(12),
-              onTap:
-                  onOpen ??
-                  () => AppNavigator.push(HabitDetailsPage(habitId: habit.id)),
+              onTap: onOpen ?? () => AppNavigator.push(HabitDetailsPage(habitId: habit.id)),
               child: Row(
                 children: [
                   Container(
@@ -93,9 +89,7 @@ class SpecialCard extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
-                                habit.isTracker
-                                    ? context.l10n.tracker_card_badge
-                                    : context.l10n.special_card_badge,
+                                habit.isTracker ? context.l10n.tracker_card_badge : context.l10n.special_card_badge,
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,

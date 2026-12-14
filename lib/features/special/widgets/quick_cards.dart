@@ -98,8 +98,7 @@ class _StepsCardState extends State<StepsCard> {
               Expanded(
                 child: Text(
                   l.steps_card_detail(
-                    (activity?.meters != null ? activity!.meters! / 1000 : km)
-                        .toStringAsFixed(1),
+                    (activity?.meters != null ? activity!.meters! / 1000 : km).toStringAsFixed(1),
                     habit.amountText(avg.roundToDouble()),
                   ),
                   style: TextStyle(fontSize: 13, color: context.tokens.muted),
@@ -299,9 +298,7 @@ class _HeartCardState extends State<HeartCard> {
             children: [
               Expanded(
                 child: Text(
-                  week.isEmpty
-                      ? l.heart_card_hint
-                      : l.heart_card_week(avg.round(), lo.round(), hi.round()),
+                  week.isEmpty ? l.heart_card_hint : l.heart_card_week(avg.round(), lo.round(), hi.round()),
                   style: TextStyle(fontSize: 13, color: muted),
                 ),
               ),
@@ -431,6 +428,5 @@ class _HeartRangePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_HeartRangePainter old) =>
-      old.days != days || old.color != color || old.highlight != highlight;
+  bool shouldRepaint(_HeartRangePainter old) => old.days != days || old.color != color || old.highlight != highlight;
 }

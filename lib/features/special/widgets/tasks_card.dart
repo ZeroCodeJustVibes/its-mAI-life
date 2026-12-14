@@ -53,9 +53,7 @@ class TasksCard extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              dueCount > 0
-                  ? l.tasks_card_due(dueCount, open)
-                  : l.tasks_card_open(open),
+              dueCount > 0 ? l.tasks_card_due(dueCount, open) : l.tasks_card_open(open),
               style: TextStyle(fontSize: 13, color: muted),
             ),
           ),

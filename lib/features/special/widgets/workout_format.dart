@@ -5,9 +5,8 @@ import 'package:its_mai_life/core/widgets/life_dialogs.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
 
-String formatKm(double meters) => meters >= 10000
-    ? '${(meters / 1000).toStringAsFixed(1)} km'
-    : '${(meters / 1000).toStringAsFixed(2)} km';
+String formatKm(double meters) =>
+    meters >= 10000 ? '${(meters / 1000).toStringAsFixed(1)} km' : '${(meters / 1000).toStringAsFixed(2)} km';
 
 String formatPace(double minPerKm) {
   final total = (minPerKm * 60).round();
@@ -36,8 +35,7 @@ String workoutSummary(BuildContext context, Workout w) {
   final parts = <String>[
     if (w.title.isNotEmpty) w.title else sportLabel(context, w.sport),
     formatDuration(w.duration),
-    if (w.meters != null && w.sport.has(SportMetric.distance))
-      formatKm(w.meters!),
+    if (w.meters != null && w.sport.has(SportMetric.distance)) formatKm(w.meters!),
     if (w.routes != null) '${w.routes} ${context.l10n.workout_routes}',
     if (w.sets != null) '${w.sets}×${w.reps ?? '?'}',
     if (w.effort case final e?) effortLabel(context, e),

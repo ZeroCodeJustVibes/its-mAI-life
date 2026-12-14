@@ -61,12 +61,8 @@ class RecordingState {
       gpsFix: map['fix'] == true,
       accuracy: (map['accuracy'] as num?)?.toDouble() ?? 0,
       start: start > 0 ? DateTime.fromMillisecondsSinceEpoch(start) : null,
-      sensor: map['sensor'] is Map
-          ? SensorState.fromMap(map['sensor'] as Map)
-          : null,
-      sensorSeries: map['sensorSeries'] is Map
-          ? map['sensorSeries'] as Map
-          : const {},
+      sensor: map['sensor'] is Map ? SensorState.fromMap(map['sensor'] as Map) : null,
+      sensorSeries: map['sensorSeries'] is Map ? map['sensorSeries'] as Map : const {},
       track: _doubles(map['track']),
       baro: _doubles(map['baro']),
       stepLog: _doubles(map['stepLog']),
@@ -74,7 +70,10 @@ class RecordingState {
   }
 
   static List<double> _doubles(Object? raw) => raw is List
-      ? [for (final v in raw) if (v is num) v.toDouble()]
+      ? [
+          for (final v in raw)
+            if (v is num) v.toDouble(),
+        ]
       : const [];
 }
 
@@ -223,9 +222,7 @@ class WorkoutRecorder extends ChangeNotifier {
       }
     }
     final start = state.start ?? _fallbackStart ?? DateTime.now();
-    final elapsed = state.elapsed > Duration.zero
-        ? state.elapsed
-        : DateTime.now().difference(start);
+    final elapsed = state.elapsed > Duration.zero ? state.elapsed : DateTime.now().difference(start);
     _sample(state, force: true);
     final phone = phoneCourse(
       track: state.track,
@@ -270,9 +267,7 @@ class WorkoutRecorder extends ChangeNotifier {
       duration: elapsed,
       source: WorkoutSource.recorded,
       meters: meters,
-      elevation: (phone.climb ?? state.elevation) > 0
-          ? phone.climb ?? state.elevation
-          : null,
+      elevation: (phone.climb ?? state.elevation) > 0 ? phone.climb ?? state.elevation : null,
       steps: state.steps > 0 ? state.steps : null,
       avgHr: hrStats.avg?.round(),
       maxHr: hrStats.max?.round(),

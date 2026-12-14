@@ -283,8 +283,7 @@ class RecommendedHabit {
   ];
 
   /// Recommendations sorted by the user's focus areas, smart ones first.
-  static RecommendedHabit byKey(String key) =>
-      all.firstWhere((r) => r.key == key);
+  static RecommendedHabit byKey(String key) => all.firstWhere((r) => r.key == key);
 
   static List<RecommendedHabit> forProfile(UserProfile profile) {
     int score(RecommendedHabit r) =>
@@ -300,9 +299,7 @@ class RecommendedHabit {
   bool existsIn(List<Habit> habits, BuildContext context) {
     final name = title(context).toLowerCase();
     return habits.any(
-      (h) =>
-          (special.isNotEmpty && h.special == special) ||
-          h.name.toLowerCase() == name,
+      (h) => (special.isNotEmpty && h.special == special) || h.name.toLowerCase() == name,
     );
   }
 

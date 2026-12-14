@@ -158,11 +158,11 @@ bool preferredSensor(String name) {
   return n.contains('helio') || n.contains('h59') || n.contains('amazfit');
 }
 
-List<FoundSensor> sortSensors(Iterable<FoundSensor> list) =>
-    list.toList()..sort((a, b) {
-      final r = a.rank.compareTo(b.rank);
-      return r != 0 ? r : b.rssi.compareTo(a.rssi);
-    });
+List<FoundSensor> sortSensors(Iterable<FoundSensor> list) => list.toList()
+  ..sort((a, b) {
+    final r = a.rank.compareTo(b.rank);
+    return r != 0 ? r : b.rssi.compareTo(a.rssi);
+  });
 
 class HrSensor {
   const HrSensor._();
@@ -180,15 +180,13 @@ class HrSensor {
     }
   }
 
-  static Future<bool> permissions() async =>
-      await _call<bool>('permissions') ?? false;
+  static Future<bool> permissions() async => await _call<bool>('permissions') ?? false;
 
   static Future<bool> enabled() async => await _call<bool>('enabled') ?? false;
 
   static Future<void> openBluetooth() => _call<bool>('openBluetooth');
 
-  static Future<bool> scanStart() async =>
-      await _call<bool>('scanStart') ?? false;
+  static Future<bool> scanStart() async => await _call<bool>('scanStart') ?? false;
 
   static Future<void> scanStop() => _call<bool>('scanStop');
 
@@ -206,8 +204,7 @@ class HrSensor {
     ]);
   }
 
-  static Future<bool> connect(String address) async =>
-      await _call<bool>('connect', {'address': address}) ?? false;
+  static Future<bool> connect(String address) async => await _call<bool>('connect', {'address': address}) ?? false;
 
   static Future<void> disconnect() => _call<bool>('disconnect');
 
@@ -227,8 +224,7 @@ class HrSensor {
 
   static Future<void> monitorStop() => _call<bool>('monitorStop');
 
-  static Future<bool> monitorActive() async =>
-      await _call<bool>('monitorActive') ?? false;
+  static Future<bool> monitorActive() async => await _call<bool>('monitorActive') ?? false;
 
   /// The minutes monitored since the last call: [epoch minute, mean, low,
   /// high, rmssd or -1].
@@ -241,8 +237,7 @@ class HrSensor {
   }
 
   /// Sends a 16-byte packet to a band.
-  static Future<bool> bandWrite(List<int> bytes) async =>
-      await _call<bool>('bandWrite', {'bytes': bytes}) ?? false;
+  static Future<bool> bandWrite(List<int> bytes) async => await _call<bool>('bandWrite', {'bytes': bytes}) ?? false;
 
   /// The band's packets since the last call.
   static Future<List<List<int>>> bandTake() async {
