@@ -15,6 +15,8 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 class RecordingState {
   const RecordingState({
     this.running = false,
+    this.paused = false,
+    this.pauses = const [],
     this.elapsed = Duration.zero,
     this.meters = 0,
     this.elevation = 0,
@@ -42,6 +44,15 @@ class RecordingState {
   final Map<dynamic, dynamic> sensorSeries;
 
   final bool running;
+
+  /// Paused: time, distance and steps stand still.
+  final bool paused;
+
+  /// The pauses as seconds since the start: from, to, from, to, ...;
+  /// filled when the recording stops.
+  final List<double> pauses;
+
+  /// Time without the pauses.
   final Duration elapsed;
   final double meters;
   final double elevation;
@@ -54,6 +65,8 @@ class RecordingState {
     final start = (map['start'] as num?)?.toInt() ?? 0;
     return RecordingState(
       running: map['running'] == true,
+      paused: map['paused'] == true,
+      pauses: _doubles(map['pauses']),
       elapsed: Duration(seconds: (map['seconds'] as num?)?.toInt() ?? 0),
       meters: (map['meters'] as num?)?.toDouble() ?? 0,
       elevation: (map['elevation'] as num?)?.toDouble() ?? 0,
@@ -76,6 +89,58 @@ class RecordingState {
         ]
       : const [];
 }
+
+/// Takes the pauses ([from, to] pairs in seconds since the start, flat)
+/// out of a time line: points inside a pause go, later ones move up by
+/// the pause time before them.
+double? withoutPauses(double t, List<double> pauses) {
+  var shift = 0.0;
+  for (var i = 0; i + 1 < pauses.length; i += 2) {
+    final from = pauses[i];
+    final to = pauses[i + 1];
+    if (t < from) break;
+    if (t < to) return null;
+    shift += to - from;
+  }
+  return t - shift;
+}
+
+List<Pt> cutPauses(List<Pt> list, List<double> pauses) => pauses.isEmpty
+    ? list
+    : [
+        for (final p in list)
+          if (withoutPauses(p.t, pauses) case final t?) Pt(t, p.v),
+      ];
+
+/// [flat] holds records of [fields] values, the first the time.
+List<double> cutPausesFlat(List<double> flat, int fields, List<double> pauses) {
+  if (pauses.isEmpty) return flat;
+  final out = <double>[];
+  for (var i = 0; i + fields <= flat.length; i += fields) {
+    final t = withoutPauses(flat[i], pauses);
+    if (t == null) continue;
+    out
+      ..add(t)
+      ..addAll(flat.sublist(i + 1, i + fields));
+  }
+  return out;
+}
+
+WorkoutSeries cutSeriesPauses(WorkoutSeries s, List<double> pauses) => pauses.isEmpty
+    ? s
+    : WorkoutSeries(
+        hr: cutPauses(s.hr, pauses),
+        rr: cutPauses(s.rr, pauses),
+        speed: cutPauses(s.speed, pauses),
+        cadence: cutPauses(s.cadence, pauses),
+        bikeCadence: cutPauses(s.bikeCadence, pauses),
+        power: cutPauses(s.power, pauses),
+        spo2: cutPauses(s.spo2, pauses),
+        distance: cutPauses(s.distance, pauses),
+        steps: cutPauses(s.steps, pauses),
+        elevation: cutPauses(s.elevation, pauses),
+        altitude: cutPauses(s.altitude, pauses),
+      );
 
 /// The sensor's recording as a course: heart rate, beat intervals, speed
 /// and cadence, by seconds since the start.
@@ -127,6 +192,49 @@ class WorkoutRecorder extends ChangeNotifier {
   Sport? get sport => _sport;
   RecordingState get state => _state;
   bool get isRecording => _sport != null;
+  bool get isPaused => _state.paused;
+
+  /// Without the native side: when the pause began, the pauses so far
+  /// and their total.
+  DateTime? _pausedAt;
+  final _pauses = <double>[];
+  Duration _pausedTotal = Duration.zero;
+
+  /// Stops the clock, distance and steps until [resume].
+  Future<void> pause() => _setPaused(true);
+
+  Future<void> resume() => _setPaused(false);
+
+  Future<void> _setPaused(bool on) async {
+    if (!isRecording || isPaused == on) return;
+    if (_native) {
+      try {
+        final map = await _channel.invokeMethod<Map<dynamic, dynamic>>(on ? 'pause' : 'resume');
+        if (map != null) {
+          _state = RecordingState.fromMap(map);
+          notifyListeners();
+          return;
+        }
+      } on MissingPluginException {
+        _native = false;
+      } on PlatformException {
+        return;
+      }
+    }
+    final start = _fallbackStart;
+    if (start == null) return;
+    final now = DateTime.now();
+    if (on) {
+      _pausedAt = now;
+    } else if (_pausedAt case final at?) {
+      _pauses
+        ..add(at.difference(start).inMilliseconds / 1000)
+        ..add(now.difference(start).inMilliseconds / 1000);
+      _pausedTotal += now.difference(at);
+      _pausedAt = null;
+    }
+    await _poll();
+  }
 
   Future<void> _restore() async {
     final map = LocalStore.settingMap(_storeKey);
@@ -221,16 +329,18 @@ class WorkoutRecorder extends ChangeNotifier {
         // Keep the last state.
       }
     }
+    if (!_native && _pausedAt != null) await _setPaused(false);
     final start = state.start ?? _fallbackStart ?? DateTime.now();
-    final elapsed = state.elapsed > Duration.zero ? state.elapsed : DateTime.now().difference(start);
+    final pauses = state.pauses.isNotEmpty ? state.pauses : List<double>.of(_pauses);
+    final elapsed = state.elapsed > Duration.zero ? state.elapsed : DateTime.now().difference(start) - _pausedTotal;
     _sample(state, force: true);
     final phone = phoneCourse(
-      track: state.track,
-      baro: state.baro,
-      steps: state.stepLog,
+      track: cutPausesFlat(state.track, 6, pauses),
+      baro: cutPausesFlat(state.baro, 2, pauses),
+      steps: cutPausesFlat(state.stepLog, 2, pauses),
     );
     final gps = phone.course.distance.isNotEmpty;
-    var fromSensor = sensorCourse(state.sensorSeries);
+    var fromSensor = cutSeriesPauses(sensorCourse(state.sensorSeries), pauses);
     if (gps) {
       // GPS distance beats a strap's estimated running speed.
       fromSensor = WorkoutSeries(
@@ -252,6 +362,9 @@ class WorkoutRecorder extends ChangeNotifier {
         ? rscMeters
         : null;
     _resetCourse();
+    _pauses.clear();
+    _pausedAt = null;
+    _pausedTotal = Duration.zero;
     _ticker?.cancel();
     _ticker = null;
     _sport = null;
@@ -344,9 +457,11 @@ class WorkoutRecorder extends ChangeNotifier {
     }
     final start = _fallbackStart;
     if (start == null) return;
+    final now = DateTime.now();
     _state = RecordingState(
       running: true,
-      elapsed: DateTime.now().difference(start),
+      paused: _pausedAt != null,
+      elapsed: now.difference(start) - _pausedTotal - (_pausedAt == null ? Duration.zero : now.difference(_pausedAt!)),
       start: start,
     );
     notifyListeners();

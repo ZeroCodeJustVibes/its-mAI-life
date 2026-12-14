@@ -5573,5 +5573,29 @@
         "type": "int"
       }
     }
+  },
+  "workout_finish_title": "Finish workout?",
+  "workout_finish_body": "{time} recorded. Save it, go on, or throw it away?",
+  "workout_resume": "Resume",
+  "workout_pause": "Pause",
+  "workout_paused": "Paused",
+  "workout_discard_title": "Discard this training?",
+  "workout_discard_sure": "All {time} of recording, heart rate and route included, will be lost. This cannot be undone.",
+  "workout_unsaved_title": "Not saved yet",
+  "workout_unsaved_body": "This recorded workout is not saved. Leaving without saving throws it away.",
+  "workout_keep_editing": "Keep editing",
+  "@workout_finish_body": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@workout_discard_sure": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

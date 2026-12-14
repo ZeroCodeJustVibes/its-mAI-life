@@ -46,8 +46,20 @@ object WorkoutBridge {
                         result.success(false)
                     }
                 }
+                "pause" -> {
+                    WorkoutService.pause(activity.applicationContext)
+                    result.success(state())
+                }
+                "resume" -> {
+                    WorkoutService.resume(activity.applicationContext)
+                    result.success(state())
+                }
                 "stop" -> {
+                    val seconds = WorkoutService.activeMs() / 1000
+                    WorkoutService.closePause()
                     val state = state() + mapOf(
+                        "seconds" to seconds,
+                        "pauses" to WorkoutService.pauseArray(),
                         "sensorSeries" to HrSensor.Recording.result(),
                         "track" to WorkoutService.trackArray(),
                         "baro" to WorkoutService.baroArray(),
@@ -71,9 +83,9 @@ object WorkoutBridge {
 
     private fun state(): Map<String, Any?> = mapOf(
         "running" to WorkoutService.running,
+        "paused" to WorkoutService.paused,
         "start" to WorkoutService.startedWall,
-        "seconds" to if (WorkoutService.running)
-            (SystemClock.elapsedRealtime() - WorkoutService.startedAt) / 1000 else 0L,
+        "seconds" to WorkoutService.activeMs() / 1000,
         "meters" to WorkoutService.meters,
         "elevation" to WorkoutService.elevation,
         "steps" to WorkoutService.steps,

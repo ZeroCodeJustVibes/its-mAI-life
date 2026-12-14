@@ -37,6 +37,7 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
             return START_NOT_STICKY
         }
         val title = intent?.getStringExtra(EXTRA_TITLE) ?: "Workout"
+        Companion.title = title
         useGps = intent?.getBooleanExtra(EXTRA_GPS, false) == true && hasLocation()
         useSteps = intent?.getBooleanExtra(EXTRA_STEPS, false) == true
         val sensor = intent?.getStringExtra(EXTRA_SENSOR)
@@ -48,15 +49,8 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
         val open = packageManager.getLaunchIntentForPackage(packageName)?.let {
             PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
-        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_notify)
-            .setContentTitle(title)
-            .setUsesChronometer(true)
-            .setWhen(System.currentTimeMillis() - (SystemClock.elapsedRealtime() - startedAt).coerceAtLeast(0))
-            .setOngoing(true)
-            .setSilent(true)
-            .setContentIntent(open)
-            .build()
+        contentIntent = open
+        val notification = buildNotification(this)
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 var type = if (useGps) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
@@ -150,6 +144,8 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
     override fun onLocationChanged(location: Location) {
         fix = true
         accuracy = location.accuracy.toDouble()
+        // Paused: no distance, no track; the way back counts from the next fix.
+        if (paused) return
         // Ignore poor fixes; they add zig-zag distance.
         if (location.hasAccuracy() && location.accuracy > 25f) return
         val previous = last
@@ -216,6 +212,7 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
         // Sensor timestamps use different clocks on different phones.
         val t = secondsOf(SystemClock.elapsedRealtime())
         if (event.sensor.type == Sensor.TYPE_PRESSURE) {
+            if (paused) return
             val hpa = event.values.firstOrNull() ?: return
             val altitude = SensorManager.getAltitude(SensorManager.PRESSURE_STANDARD_ATMOSPHERE, hpa).toDouble()
             hasBaro = true
@@ -230,6 +227,8 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
             return
         }
         val total = event.values.firstOrNull()?.toLong() ?: return
+        lastStepTotal = total
+        if (paused) return
         if (stepBase < 0) stepBase = total
         steps = total - stepBase
         synchronized(stepLog) {
@@ -271,6 +270,16 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
         const val EXTRA_HELIO_SPORT = "helioSport"
 
         @Volatile var running = false
+        @Volatile var paused = false
+        @Volatile private var pausedAt = 0L
+        @Volatile private var pausedMs = 0L
+        @Volatile private var lastStepTotal = -1L
+        @Volatile private var pauseStepTotal = -1L
+        @Volatile var title = "Workout"
+        private var contentIntent: PendingIntent? = null
+
+        /// Each pause as seconds since the start: from, to, from, to, ...
+        val pauses = ArrayList<Double>()
         @Volatile var startedAt = 0L
         @Volatile var startedWall = 0L
         @Volatile var meters = 0.0
@@ -308,8 +317,76 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
         fun baroArray(): DoubleArray = synchronized(baroLog) { baroLog.toDoubleArray() }
         fun stepArray(): DoubleArray = synchronized(stepLog) { stepLog.toDoubleArray() }
 
+        /// Time recorded without the pauses, in ms.
+        fun activeMs(): Long {
+            if (!running) return 0L
+            val now = SystemClock.elapsedRealtime()
+            return (now - startedAt - pausedMs - (if (paused) now - pausedAt else 0L)).coerceAtLeast(0L)
+        }
+
+        fun pause(context: Context) {
+            if (!running || paused) return
+            pausedAt = SystemClock.elapsedRealtime()
+            pauseStepTotal = lastStepTotal
+            paused = true
+            notifyState(context)
+        }
+
+        fun resume(context: Context) {
+            if (!paused) return
+            closePause()
+            // Steps walked during the pause do not count.
+            if (stepBase >= 0 && lastStepTotal >= 0 && pauseStepTotal >= 0) stepBase += lastStepTotal - pauseStepTotal
+            last = null
+            climbRef = null
+            climbing = false
+            notifyState(context)
+        }
+
+        /// Ends a running pause now, e.g. when the recording stops.
+        fun closePause() {
+            if (!paused) return
+            val now = SystemClock.elapsedRealtime()
+            synchronized(pauses) {
+                pauses.add(secondsOf(pausedAt))
+                pauses.add(secondsOf(now))
+            }
+            pausedMs += now - pausedAt
+            paused = false
+        }
+
+        fun pauseArray(): DoubleArray = synchronized(pauses) { pauses.toDoubleArray() }
+
+        fun buildNotification(context: Context): android.app.Notification {
+            val b = NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_notify)
+                .setContentTitle(title)
+                .setOngoing(true)
+                .setSilent(true)
+                .setContentIntent(contentIntent)
+            if (paused) {
+                b.setUsesChronometer(false).setShowWhen(false).setContentText("⏸")
+            } else {
+                b.setUsesChronometer(true).setWhen(System.currentTimeMillis() - activeMs())
+            }
+            return b.build()
+        }
+
+        private fun notifyState(context: Context) {
+            try {
+                val manager = context.getSystemService(NotificationManager::class.java) ?: return
+                manager.notify(NOTIFICATION_ID, buildNotification(context))
+            } catch (_: Exception) {}
+        }
+
         fun reset() {
             running = true
+            paused = false
+            pausedAt = 0L
+            pausedMs = 0L
+            lastStepTotal = -1L
+            pauseStepTotal = -1L
+            synchronized(pauses) { pauses.clear() }
             startedAt = SystemClock.elapsedRealtime()
             startedWall = System.currentTimeMillis()
             meters = 0.0

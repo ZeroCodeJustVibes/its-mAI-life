@@ -16,6 +16,7 @@ import 'package:its_mai_life/features/settings/widgets/minimal_settings_widgets.
 import 'package:its_mai_life/features/settings/widgets/settings_rows.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
+import 'package:its_mai_life/features/special/data/workout_series.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/special/widgets/workout_format.dart';
 
@@ -242,164 +243,208 @@ class _WorkoutFormPageState extends State<WorkoutFormPage> {
         ),
     ];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.isNew ? l.workout_new : l.workout_edit),
-        actions: [
-          if (!widget.isNew)
-            IconButton(
-              tooltip: l.workout_delete,
-              onPressed: _delete,
-              icon: const Icon(LucideIcons.trash2),
-            ),
-          TextButton(onPressed: _save, child: Text(l.save)),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        children: [
-          Card(
-            child: Column(
-              children: [
-                PickerRow(
-                  icon: sport.icon,
-                  title: l.workout_sport,
-                  value: sportLabel(context, sport),
-                  onTap: () => showOptionSheet(
-                    context,
-                    title: l.workout_sport,
-                    options: [for (final s in sports) sportLabel(context, s)],
-                    index: sports.indexOf(sport),
-                    onSelected: (i) => _set(w.copyWith(sport: sports[i])),
-                  ),
-                ),
-                settingsDivider(context),
-                PickerRow(
-                  icon: LucideIcons.calendarClock,
-                  title: l.workout_when,
-                  value: DateFormat.MMMEd().add_Hm().format(w.start),
-                  onTap: () async {
-                    final day = await showDatePicker(
-                      context: context,
-                      initialDate: w.start,
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime.now(),
-                    );
-                    if (day == null || !context.mounted) return;
-                    final minute = await pickMinuteOfDay(
-                      context,
-                      w.start.hour * 60 + w.start.minute,
-                    );
-                    final m = minute ?? w.start.hour * 60 + w.start.minute;
-                    _set(
-                      w.copyWith(
-                        start: DateTime(
-                          day.year,
-                          day.month,
-                          day.day,
-                          m ~/ 60,
-                          m % 60,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                settingsDivider(context),
-                PickerRow(
-                  icon: LucideIcons.timer,
-                  title: l.workout_duration,
-                  value: formatDuration(w.duration),
-                  onTap: () async {
-                    final v = await showNumberKeypadDialog(
-                      context,
-                      title: l.workout_duration,
-                      value: w.duration.inMinutes.toDouble(),
-                      clock: true,
-                    );
-                    if (v != null && v > 0) {
-                      _set(w.copyWith(duration: Duration(minutes: v.round())));
-                    }
-                  },
-                ),
-              ],
-            ),
-          ),
-          if (metricRows.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            SectionLabel(sportLabel(context, sport)),
+    // A finished recording is not kept until it is saved: leaving asks.
+    final unsaved = widget.isNew && _w.source == WorkoutSource.recorded;
+    return PopScope(
+      canPop: !unsaved,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(widget.isNew ? l.workout_new : l.workout_edit),
+          actions: [
+            if (!widget.isNew)
+              IconButton(
+                tooltip: l.workout_delete,
+                onPressed: _delete,
+                icon: const Icon(LucideIcons.trash2),
+              ),
+            TextButton(onPressed: _save, child: Text(l.save)),
+          ],
+        ),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          children: [
             Card(
               child: Column(
                 children: [
-                  for (var i = 0; i < metricRows.length; i++) ...[
-                    if (i > 0) settingsDivider(context),
-                    metricRows[i],
-                  ],
+                  PickerRow(
+                    icon: sport.icon,
+                    title: l.workout_sport,
+                    value: sportLabel(context, sport),
+                    onTap: () => showOptionSheet(
+                      context,
+                      title: l.workout_sport,
+                      options: [for (final s in sports) sportLabel(context, s)],
+                      index: sports.indexOf(sport),
+                      onSelected: (i) => _set(w.copyWith(sport: sports[i])),
+                    ),
+                  ),
+                  settingsDivider(context),
+                  PickerRow(
+                    icon: LucideIcons.calendarClock,
+                    title: l.workout_when,
+                    value: DateFormat.MMMEd().add_Hm().format(w.start),
+                    onTap: () async {
+                      final day = await showDatePicker(
+                        context: context,
+                        initialDate: w.start,
+                        firstDate: DateTime(2000),
+                        lastDate: DateTime.now(),
+                      );
+                      if (day == null || !context.mounted) return;
+                      final minute = await pickMinuteOfDay(
+                        context,
+                        w.start.hour * 60 + w.start.minute,
+                      );
+                      final m = minute ?? w.start.hour * 60 + w.start.minute;
+                      _set(
+                        w.copyWith(
+                          start: DateTime(
+                            day.year,
+                            day.month,
+                            day.day,
+                            m ~/ 60,
+                            m % 60,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  settingsDivider(context),
+                  PickerRow(
+                    icon: LucideIcons.timer,
+                    title: l.workout_duration,
+                    value: formatDuration(w.duration),
+                    onTap: () async {
+                      final v = await showNumberKeypadDialog(
+                        context,
+                        title: l.workout_duration,
+                        value: w.duration.inMinutes.toDouble(),
+                        clock: true,
+                      );
+                      if (v != null && v > 0) {
+                        _set(w.copyWith(duration: Duration(minutes: v.round())));
+                      }
+                    },
+                  ),
                 ],
               ),
             ),
-          ],
-          const SizedBox(height: 16),
-          Card(
-            child: Column(
-              children: [
-                PickerRow(
-                  icon: LucideIcons.type,
-                  title: l.workout_title_field,
-                  value: w.title.isEmpty ? '–' : w.title,
-                  onTap: () async {
-                    final v = await showTextInputDialog(
-                      context,
-                      title: l.workout_title_field,
-                      initial: w.title,
-                    );
-                    if (v != null) _set(w.copyWith(title: v.trim()));
-                  },
+            if (metricRows.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              SectionLabel(sportLabel(context, sport)),
+              Card(
+                child: Column(
+                  children: [
+                    for (var i = 0; i < metricRows.length; i++) ...[
+                      if (i > 0) settingsDivider(context),
+                      metricRows[i],
+                    ],
+                  ],
                 ),
-                settingsDivider(context),
-                SettingRow(
-                  icon: LucideIcons.gauge,
-                  title: l.effort_title,
-                  trailing: Segmented(
-                    options: ['–', l.effort_easy, l.effort_medium, l.effort_hard],
-                    index: w.effort ?? 0,
-                    onChanged: (i) => _set(w.copyWith(effort: i)),
+              ),
+            ],
+            const SizedBox(height: 16),
+            Card(
+              child: Column(
+                children: [
+                  PickerRow(
+                    icon: LucideIcons.type,
+                    title: l.workout_title_field,
+                    value: w.title.isEmpty ? '–' : w.title,
+                    onTap: () async {
+                      final v = await showTextInputDialog(
+                        context,
+                        title: l.workout_title_field,
+                        initial: w.title,
+                      );
+                      if (v != null) _set(w.copyWith(title: v.trim()));
+                    },
                   ),
-                ),
-                settingsDivider(context),
-                PickerRow(
-                  icon: LucideIcons.notebookPen,
-                  title: l.workout_notes,
-                  subtitle: w.notes.isEmpty ? null : w.notes,
-                  value: w.notes.isEmpty ? '–' : null,
-                  onTap: () async {
-                    final v = await showTextInputDialog(
-                      context,
-                      title: l.workout_notes,
-                      initial: w.notes,
-                      maxLines: 5,
-                    );
-                    if (v != null) _set(w.copyWith(notes: v.trim()));
-                  },
-                ),
-              ],
+                  settingsDivider(context),
+                  SettingRow(
+                    icon: LucideIcons.gauge,
+                    title: l.effort_title,
+                    trailing: Segmented(
+                      options: ['–', l.effort_easy, l.effort_medium, l.effort_hard],
+                      index: w.effort ?? 0,
+                      onChanged: (i) => _set(w.copyWith(effort: i)),
+                    ),
+                  ),
+                  settingsDivider(context),
+                  PickerRow(
+                    icon: LucideIcons.notebookPen,
+                    title: l.workout_notes,
+                    subtitle: w.notes.isEmpty ? null : w.notes,
+                    value: w.notes.isEmpty ? '–' : null,
+                    onTap: () async {
+                      final v = await showTextInputDialog(
+                        context,
+                        title: l.workout_notes,
+                        initial: w.notes,
+                        maxLines: 5,
+                      );
+                      if (v != null) _set(w.copyWith(notes: v.trim()));
+                    },
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text(
-              switch (w.source) {
-                WorkoutSource.health =>
-                  workoutAppName(w.app).isEmpty ? l.workout_source_health : l.workout_source_app(workoutAppName(w.app)),
-                WorkoutSource.recorded => l.workout_source_recorded,
-                WorkoutSource.manual => l.workout_source_manual,
-              },
-              style: Theme.of(context).textTheme.bodySmall,
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                switch (w.source) {
+                  WorkoutSource.health =>
+                    workoutAppName(w.app).isEmpty
+                        ? l.workout_source_health
+                        : l.workout_source_app(workoutAppName(w.app)),
+                  WorkoutSource.recorded => l.workout_source_recorded,
+                  WorkoutSource.manual => l.workout_source_manual,
+                },
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Leaving an unsaved recording: save it, stay, or throw it away.
+  Future<void> _leave() async {
+    final l = context.l10n;
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(l.workout_unsaved_title),
+        content: Text(l.workout_unsaved_body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, 'discard'),
+            style: TextButton.styleFrom(foregroundColor: Theme.of(dialog).colorScheme.error),
+            child: Text(l.workout_discard),
           ),
+          TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l.workout_keep_editing)),
+          FilledButton(onPressed: () => Navigator.pop(dialog, 'save'), child: Text(l.save)),
         ],
       ),
     );
+    if (!mounted) return;
+    if (choice == 'save') return _save();
+    if (choice != 'discard') return;
+    final sure = await showAppConfirmDialog(
+      context,
+      title: l.workout_discard_title,
+      message: l.workout_discard_sure(formatClock(_w.duration)),
+      confirmLabel: l.workout_discard,
+    );
+    if (sure != true || !mounted) return;
+    final navigator = Navigator.of(context);
+    await WorkoutSeriesStore.remove(_w.id);
+    navigator.pop();
   }
 }
 

@@ -2374,5 +2374,15 @@
   "wd_history_none": "Für diese Zeit ist kein Puls gespeichert.",
   "wd_history_found": "Puls für {found} von {total} Min. gefunden.",
   "wd_load_estimated": "Kein Puls für dieses Training: Die Belastung wird aus Sportart, Dauer und Gefühl geschätzt. Pausen (etwa beim Klettern oder Krafttraining) zählen wenig.",
-  "wd_load_now": "Trainingsbelastung: {load}."
+  "wd_load_now": "Trainingsbelastung: {load}.",
+  "workout_finish_title": "Training beenden?",
+  "workout_finish_body": "{time} aufgezeichnet. Speichern, weitermachen oder verwerfen?",
+  "workout_resume": "Weiter",
+  "workout_pause": "Pause",
+  "workout_paused": "Pausiert",
+  "workout_discard_title": "Training verwerfen?",
+  "workout_discard_sure": "Die ganze Aufzeichnung von {time}, mit Puls und Strecke, geht verloren. Das lässt sich nicht rückgängig machen.",
+  "workout_unsaved_title": "Noch nicht gespeichert",
+  "workout_unsaved_body": "Dieses aufgezeichnete Training ist nicht gespeichert. Ohne Speichern zu gehen wirft es weg.",
+  "workout_keep_editing": "Weiter bearbeiten"
 }

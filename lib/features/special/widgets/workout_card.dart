@@ -316,24 +316,57 @@ Future<void> startWorkout(BuildContext context, Sport sport) async {
   await workouts.setPrefs(prefs.copyWith(lastSport: sport));
 }
 
-/// Stops the recording and opens the new workout to save it.
+/// Asks whether to save, go on or throw the recording away; the clock
+/// stands still while it asks. Saving stops it and opens the new workout.
 Future<void> finishWorkout(BuildContext context) async {
   final recorder = context.read<WorkoutRecorder>();
-  final workout = await recorder.stop();
-  if (workout == null || !context.mounted) return;
-  await AppNavigator.push(WorkoutFormPage(workout: workout, isNew: true));
+  final l = context.l10n;
+  final wasPaused = recorder.isPaused;
+  if (!wasPaused) await recorder.pause();
+  if (!context.mounted) return;
+  final choice = await showDialog<String>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      title: Text(l.workout_finish_title),
+      content: Text(l.workout_finish_body(formatClock(recorder.state.elapsed))),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialog, 'discard'),
+          style: TextButton.styleFrom(foregroundColor: Theme.of(dialog).colorScheme.error),
+          child: Text(l.workout_discard),
+        ),
+        TextButton(onPressed: () => Navigator.pop(dialog, 'resume'), child: Text(l.workout_resume)),
+        FilledButton(onPressed: () => Navigator.pop(dialog, 'save'), child: Text(l.save)),
+      ],
+    ),
+  );
+  if (!context.mounted) return;
+  switch (choice) {
+    case 'save':
+      final workout = await recorder.stop();
+      if (workout == null || !context.mounted) return;
+      await AppNavigator.push(WorkoutFormPage(workout: workout, isNew: true));
+    case 'discard':
+      if (!await discardWorkout(context) && !wasPaused) await recorder.resume();
+    default:
+      if (!wasPaused) await recorder.resume();
+  }
 }
 
-Future<void> discardWorkout(BuildContext context) async {
+/// Throws the recording away after asking; true when it went.
+Future<bool> discardWorkout(BuildContext context) async {
+  final recorder = context.read<WorkoutRecorder>();
   final ok = await showAppConfirmDialog(
     context,
-    title: context.l10n.workout_discard,
-    message: context.l10n.workout_discard_body,
+    title: context.l10n.workout_discard_title,
+    message: context.l10n.workout_discard_sure(formatClock(recorder.state.elapsed)),
     confirmLabel: context.l10n.workout_discard,
   );
   if (ok == true && context.mounted) {
-    await context.read<WorkoutRecorder>().discard();
+    await recorder.discard();
+    return true;
   }
+  return false;
 }
 
 class RecordingPanel extends StatelessWidget {
@@ -408,8 +441,15 @@ class RecordingPanel extends StatelessWidget {
             fontSize: large ? 56 : 40,
             fontWeight: FontWeight.w900,
             fontFeatures: [FontFeature.tabularFigures()],
+            color: state.paused ? context.tokens.muted : null,
           ),
         ),
+        if (state.paused)
+          Text(
+            l.workout_paused,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFFFF9500)),
+          ),
         if (state.sensor case final s?) ...[
           const SizedBox(height: 8),
           LiveHeart(sensor: s, large: large),
@@ -448,6 +488,16 @@ class RecordingPanel extends StatelessWidget {
           children: [
             TextButton(onPressed: onDiscard, child: Text(l.workout_discard)),
             const Spacer(),
+            OutlinedButton.icon(
+              key: const ValueKey('workout-pause'),
+              onPressed: () {
+                final recorder = context.read<WorkoutRecorder>();
+                state.paused ? recorder.resume() : recorder.pause();
+              },
+              icon: Icon(state.paused ? LucideIcons.play : LucideIcons.pause, size: 16),
+              label: Text(state.paused ? l.workout_resume : l.workout_pause),
+            ),
+            const SizedBox(width: 8),
             FilledButton.icon(
               style: FilledButton.styleFrom(backgroundColor: color),
               onPressed: onStop,
