@@ -2004,7 +2004,7 @@
   "recovery_training": "Hartes Training am Vortag: −{points}",
   "tinfo_title": "So wird gerechnet",
   "tinfo_load_t": "Belastung eines Trainings",
-  "tinfo_load_b": "Minuten in jeder Pulszone mal die Zonennummer (1–5), aufsummiert (TRIMP nach Edwards). Abschnitte ohne Puls zählen mit der mittleren Zone des Trainings. Ohne Pulsverlauf zählt die Zone des Durchschnittspulses, ganz ohne Puls eine Intensität je Sportart. Unter 70 ist leicht, unter 140 mittel, unter 220 hart, darüber sehr hart.",
+  "tinfo_load_b": "Minuten in jeder Pulszone mal die Zonennummer (1–5), aufsummiert (TRIMP nach Edwards). Abschnitte ohne Puls zählen mit der mittleren Zone des Trainings. Ohne Pulsverlauf zählt die Zone des Durchschnittspulses, ganz ohne Puls eine Schätzung aus Sportart und Gefühl, in der Pausen (Klettern, Krafttraining) wenig zählen und Minuten nach der ersten Stunde weniger. Ein nachträglich eingetragenes Training holt sich den Puls aus dem, was Band oder Health Connect für diese Zeit gespeichert haben. Unter 70 ist leicht, unter 140 mittel, unter 220 hart, darüber sehr hart.",
   "tinfo_zones_t": "Pulszonen",
   "tinfo_zones_b": "Zone 1 unter 60 %, Zone 2 60–70 %, Zone 3 70–80 %, Zone 4 80–90 %, Zone 5 über 90 % deines Maximalpulses. Der Maximalpuls ist 220 minus dein Alter aus dem Profil, sonst der höchste Puls aus einem Training (mindestens 160), sonst 190.",
   "tinfo_ratio_t": "Letzte 7 Tage, Wochenschnitt und Verhältnis",
@@ -2369,5 +2369,9 @@
   "work_goal_week": "Ziel {goal} pro Woche",
   "work_none": "Noch keine Arbeitszeit",
   "work_by_week": "Nach Woche",
-  "work_sessions": "Einträge"
+  "work_sessions": "Einträge",
+  "wd_history_load": "Puls im Verlauf suchen",
+  "wd_history_none": "Für diese Zeit ist kein Puls gespeichert.",
+  "wd_history_found": "Puls für {found} von {total} Min. gefunden.",
+  "wd_load_estimated": "Kein Puls für dieses Training: Die Belastung wird aus Sportart, Dauer und Gefühl geschätzt. Pausen (etwa beim Klettern oder Krafttraining) zählen wenig."
 }

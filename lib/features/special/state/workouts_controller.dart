@@ -9,6 +9,7 @@ import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
 import 'package:its_mai_life/features/special/data/workout_series.dart';
+import 'package:its_mai_life/features/wearables/data/hr_minutes.dart';
 import 'package:its_mai_life/services/health_connect.dart';
 import 'package:its_mai_life/services/health_steps.dart';
 
@@ -31,8 +32,7 @@ class WorkoutsController extends ChangeNotifier {
   WorkoutPrefs get prefs => _prefs;
 
   void reload() {
-    final list =
-        LocalStore.settingMap(storeKey)['workouts'] as List? ?? const [];
+    final list = LocalStore.settingMap(storeKey)['workouts'] as List? ?? const [];
     _workouts = [
       for (final m in list)
         if (m is Map) Workout.fromMap(m),
@@ -55,8 +55,7 @@ class WorkoutsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  static bool isWorkoutHabit(Habit h) =>
-      h.special == 'workout' && h.kind == HabitKind.positive && !h.isArchived;
+  static bool isWorkoutHabit(Habit h) => h.special == 'workout' && h.kind == HabitKind.positive && !h.isArchived;
 
   Map<Sport, int> get usage {
     final counts = <Sport, int>{};
@@ -90,42 +89,64 @@ class WorkoutsController extends ChangeNotifier {
   }
 
   /// The course of [w]: what Health Connect has for its time (heart rate
-  /// from a band works with a workout recorded elsewhere), with the
-  /// phone's own distance and steps for recordings. Falls back to what was
-  /// kept before.
+  /// from a band works with a workout recorded elsewhere) and the minutes
+  /// the strap kept, whichever covers more, with the phone's own distance
+  /// and steps for recordings. Falls back to what was kept before. A
+  /// workout logged afterwards takes its heart rate and steps from this.
   Future<WorkoutSeries?> loadSeries(Workout w) async {
     final kept = await WorkoutSeriesStore.load(w.id);
     // The Helio Strap's own workouts keep the strap's heart rate.
     if (w.id.startsWith('helio-') && kept != null) return kept;
-    final raw = await HealthConnect.workoutSeries(w.start, w.end);
-    if (raw == null) return kept;
+    final raw = {...?await HealthConnect.workoutSeries(w.start, w.end)};
+    final strap = await historyHeartRate(w.start, w.end);
+    if (strap.length > (raw['hr']?.length ?? 0)) raw['hr'] = strap;
     var fresh = WorkoutSeries.fromHealth(raw, w.start, w.end);
-    // A recording keeps what the phone and the strap measured; Health
-    // Connect only fills in the rest.
-    if (w.source == WorkoutSource.recorded && kept != null) {
-      fresh = kept.merge(fresh);
-    }
+    // A recording keeps what the phone and the strap measured; the history
+    // only fills in the rest.
+    final recorded = w.source == WorkoutSource.recorded;
+    if (recorded && kept != null) fresh = kept.merge(fresh);
     if (fresh.isEmpty) return kept;
     await WorkoutSeriesStore.save(w.id, fresh, live: _workouts);
-    // Recorded without a strap: the watch's or band's heart rate.
-    if (w.avgHr == null && fresh.hr.isNotEmpty) {
-      final hr = statsOf(fresh.hr);
-      _workouts = [
-        for (final x in _workouts)
-          x.id == w.id
-              ? x.copyWith(avgHr: hr.avg!.round(), maxHr: hr.max!.round())
-              : x,
-      ];
-      await _write();
+    // The heart rate and steps of that time, for a workout without its own.
+    final hr = statsOf(fresh.hr);
+    final steps = fresh.steps.lastOrNull?.v.round();
+    final current = _workouts.where((x) => x.id == w.id).firstOrNull;
+    if (current != null) {
+      var next = current;
+      if (hr.avg != null && (current.avgHr == null || !recorded)) {
+        next = next.copyWith(avgHr: hr.avg!.round(), maxHr: hr.max!.round());
+      }
+      if (current.steps == null && steps != null && steps > 0 && w.sport.has(SportMetric.steps)) {
+        next = next.copyWith(steps: steps);
+      }
+      if (!identical(next, current)) {
+        _workouts = [for (final x in _workouts) x.id == w.id ? next : x];
+        await _write();
+      }
     }
     return fresh;
+  }
+
+  /// The heart rate the strap (and Health Connect, as far as it was read)
+  /// kept for a time, minute by minute, as [time ms, bpm] points.
+  static Future<List<List<num>>> historyHeartRate(DateTime start, DateTime end) async {
+    final out = <List<num>>[];
+    for (var d = start.atMidnight; !d.isAfter(end); d = d.addDays(1)) {
+      await HrMinutes.load(d);
+      for (final m in HrMinutes.course(d)) {
+        final t = d.add(Duration(minutes: m.minute, seconds: 30));
+        if (m.avg > 0 && !t.isBefore(start) && !t.isAfter(end)) {
+          out.add([t.millisecondsSinceEpoch, m.avg]);
+        }
+      }
+    }
+    return out;
   }
 
   /// Heart rate for workouts recorded on the phone or typed in without a
   /// strap: what a watch or band wrote to Health Connect for their time.
   /// Returns how many got one.
   Future<int> fillHeartRate({int days = _importDays}) async {
-    if (!HealthConnect.enabled) return 0;
     final since = DateTime.now().subtract(Duration(days: days));
     var n = 0;
     for (final w in [..._workouts]) {
@@ -141,8 +162,7 @@ class WorkoutsController extends ChangeNotifier {
     return n;
   }
 
-  static DateTime _dayOf(Workout w) =>
-      w.start.subtract(Duration(hours: AppClock.cutoffHour)).atMidnight;
+  static DateTime _dayOf(Workout w) => w.start.subtract(Duration(hours: AppClock.cutoffHour)).atMidnight;
 
   Future<void> setPrefs(WorkoutPrefs prefs) async {
     _prefs = prefs;
@@ -155,6 +175,20 @@ class WorkoutsController extends ChangeNotifier {
       for (final w in _workouts)
         if (w.id == workout.id) w,
     ];
+    // A workout moved in time loses the course and heart rate found for the
+    // old time; [loadSeries] looks again.
+    final old = before.firstOrNull;
+    if (old != null &&
+        workout.source == WorkoutSource.manual &&
+        (old.start != workout.start || old.duration != workout.duration) &&
+        WorkoutSeriesStore.ids().contains(workout.id)) {
+      await WorkoutSeriesStore.remove(workout.id);
+      workout = Workout.fromMap(
+        {...workout.toMap()}
+          ..remove('avgHr')
+          ..remove('maxHr'),
+      );
+    }
     _workouts = [
       for (final w in _workouts)
         if (w.id != workout.id) w,
@@ -240,8 +274,7 @@ class WorkoutsController extends ChangeNotifier {
   Future<void> _import(HabitsController habits, int days, bool force) async {
     _lastImported = 0;
     if (!force && !_prefs.autoImport) return;
-    if (await HealthConnect.access([HealthKind.exercise]) !=
-        HealthAccess.granted) {
+    if (await HealthConnect.access([HealthKind.exercise]) != HealthAccess.granted) {
       return;
     }
     final now = DateTime.now();
@@ -252,9 +285,7 @@ class WorkoutsController extends ChangeNotifier {
     if (sessions == null) return;
     if (force && sessions.isNotEmpty) {
       // A history import: let the workout habits start at the oldest one.
-      final first = sessions
-          .map((s) => s.start)
-          .reduce((a, b) => a.isBefore(b) ? a : b);
+      final first = sessions.map((s) => s.start).reduce((a, b) => a.isBefore(b) ? a : b);
       for (final h in habits.habits.where(isWorkoutHabit).toList()) {
         await habits.extendStart(h.id, first.atMidnight);
       }
@@ -327,13 +358,9 @@ class WorkoutsController extends ChangeNotifier {
     final sport = Sport.fromHealthType(s.type);
     final next = old.copyWith(
       sport: old.sport == Sport.other ? sport : null,
-      app: old.app.isEmpty && old.healthId == s.id && s.source.isNotEmpty
-          ? s.source
-          : null,
+      app: old.app.isEmpty && old.healthId == s.id && s.source.isNotEmpty ? s.source : null,
       title: old.title.isEmpty && s.title.isNotEmpty ? s.title : null,
-      duration: old.duration == Duration.zero && s.duration > Duration.zero
-          ? s.duration
-          : null,
+      duration: old.duration == Duration.zero && s.duration > Duration.zero ? s.duration : null,
       meters: old.meters == null ? _positive(s.meters) : null,
       kcal: old.kcal == null ? _positive(s.kcal) : null,
       steps: old.steps == null && (s.steps ?? 0) > 0 ? s.steps : null,

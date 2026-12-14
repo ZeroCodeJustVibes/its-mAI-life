@@ -22,13 +22,17 @@ void main() {
   final ms = start.millisecondsSinceEpoch;
 
   test('distance intervals become a running total, overlaps counted once', () {
-    final total = cumulative([
-      [ms, ms + 60000, 200],
-      [ms + 60000, ms + 120000, 210],
-      // A second app wrote the same minute again.
-      [ms + 30000, ms + 90000, 205],
-      [ms + 120000, ms + 180000, 190],
-    ], ms, 600);
+    final total = cumulative(
+      [
+        [ms, ms + 60000, 200],
+        [ms + 60000, ms + 120000, 210],
+        // A second app wrote the same minute again.
+        [ms + 30000, ms + 90000, 205],
+        [ms + 120000, ms + 180000, 190],
+      ],
+      ms,
+      600,
+    );
     expect(total.last, const Pt(180, 600));
     expect(total.first, const Pt(0, 0));
   });
@@ -91,7 +95,7 @@ void main() {
     expect(z[3], 840 + 1); // 85 %, the last sample counts a second
     final w = run('a', start, 30);
     expect(workoutLoad(w, s, 200), closeTo(15 * 2 + 841 / 60 * 4, 0.1));
-    expect(workoutLoad(w, null, 200), 30 * (9.8 / 3.5).clamp(1, 3));
+    expect(workoutLoad(w, null, 200), 90);
     expect(workoutLoad(run('b', start, 30, avgHr: 150), null, 200), 90);
     expect(loadLevelOf(90), LoadLevel.moderate);
     expect(loadLevelOf(181), LoadLevel.hard);
@@ -114,7 +118,11 @@ void main() {
       final out = <double>[];
       var m = 0.0;
       for (var t = 0; t <= 1590; t++) {
-        final speed = t < 615 ? 1000 / 300 : t < 735 ? 0.0 : 1000 / 270;
+        final speed = t < 615
+            ? 1000 / 300
+            : t < 735
+            ? 0.0
+            : 1000 / 270;
         if (t > 0) m += speed;
         if (m > 5200) m = 5200;
         out.addAll([t.toDouble(), 50 + m / 1e5, 8 + m / 1e5, 100 + (t % 7) * 3.0, m, 5]);
@@ -304,9 +312,16 @@ void main() {
 
     test('the strap recording becomes a course with HRV', () {
       final course = sensorCourse({
-        'hr': [for (var t = 0; t < 600; t++) [t.toDouble(), 140 + t % 5]],
-        'rr': [for (var i = 0; i < 900; i++) [i * 0.4, i.isEven ? 400.0 : 420.0]],
-        'cadence': [[1.0, 170], [2.0, 0]],
+        'hr': [
+          for (var t = 0; t < 600; t++) [t.toDouble(), 140 + t % 5],
+        ],
+        'rr': [
+          for (var i = 0; i < 900; i++) [i * 0.4, i.isEven ? 400.0 : 420.0],
+        ],
+        'cadence': [
+          [1.0, 170],
+          [2.0, 0],
+        ],
         'energyKj': 300,
       });
       expect(course.hr.length, lessThanOrEqualTo(WorkoutSeries.maxPoints));
@@ -367,9 +382,25 @@ void main() {
   });
 
   test('a quick workout counts by how hard it felt', () {
-    final w = Workout(id: 'q', sport: Sport.other, start: DateTime(2026, 12, 9, 19), duration: const Duration(minutes: 40), effort: 3);
-    expect(workoutLoad(w, null, 190), 160);
-    expect(workoutLoad(w.copyWith(effort: 1), null, 190), 60);
+    final w = Workout(
+      id: 'q',
+      sport: Sport.other,
+      start: DateTime(2026, 12, 9, 19),
+      duration: const Duration(minutes: 40),
+      effort: 3,
+    );
+    expect(workoutLoad(w, null, 190), closeTo(40 * 2.0 * 1.35, 0.01));
+    expect(workoutLoad(w.copyWith(effort: 1), null, 190), closeTo(40 * 1.4, 0.01));
+    // Two hours of climbing without heart rate: moderate, not very hard.
+    final climb = Workout(
+      id: 'c',
+      sport: Sport.climbing,
+      start: DateTime(2026, 12, 9, 18),
+      duration: const Duration(hours: 2),
+    );
+    expect(workoutLoad(climb, null, 190), closeTo((60 + 60 * 0.6) * 1.4, 0.01));
+    expect(loadLevelOf(workoutLoad(climb, null, 190)), LoadLevel.moderate);
+    expect(loadLevelOf(workoutLoad(climb.copyWith(effort: 3), null, 190)), LoadLevel.hard);
     final back = Workout.fromMap(w.toMap());
     expect(back.effort, 3);
     expect(back.copyWith(effort: 0).effort, isNull);

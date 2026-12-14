@@ -4780,7 +4780,7 @@
   },
   "tinfo_title": "How it is calculated",
   "tinfo_load_t": "Training load of a workout",
-  "tinfo_load_b": "Minutes in each heart rate zone times the zone number (1–5), added up (Edwards’ TRIMP). Stretches without heart rate count at the workout’s mean zone. Without a heart rate course the average heart rate’s zone is used, without any heart rate an intensity for the sport. Under 70 is light, under 140 moderate, under 220 hard, above that very hard.",
+  "tinfo_load_b": "Minutes in each heart rate zone times the zone number (1–5), added up (Edwards’ TRIMP). Stretches without heart rate count at the workout’s mean zone. Without a heart rate course the average heart rate’s zone is used, without any heart rate an estimate from the sport and how it felt, in which pauses (climbing, strength) count lightly and minutes past the first hour count less. A workout logged afterwards takes its heart rate from what the strap or Health Connect stored for that time. Under 70 is light, under 140 moderate, under 220 hard, above that very hard.",
   "tinfo_zones_t": "Heart rate zones",
   "tinfo_zones_b": "Zone 1 below 60 %, zone 2 60–70 %, zone 3 70–80 %, zone 4 80–90 %, zone 5 above 90 % of your maximum heart rate. The maximum is 220 minus your age from the profile, otherwise the highest heart rate seen in a workout (at least 160), otherwise 190.",
   "tinfo_ratio_t": "Last 7 days, weekly mean and ratio",
@@ -5551,5 +5551,19 @@
   },
   "work_none": "No work time yet",
   "work_by_week": "By week",
-  "work_sessions": "Sessions"
+  "work_sessions": "Sessions",
+  "wd_history_load": "Look up heart rate in history",
+  "wd_history_none": "No heart rate stored for this time.",
+  "wd_history_found": "Heart rate found for {found} of {total} min.",
+  "wd_load_estimated": "No heart rate for this workout: the load is estimated from the sport, its length and how it felt. Pauses (as in climbing or strength) count lightly.",
+  "@wd_history_found": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -62,6 +64,11 @@ class _WorkoutFormPageState extends State<WorkoutFormPage> {
     final navigator = Navigator.of(context);
     await workouts.save(_w, habits);
     navigator.pop();
+    // Logged afterwards: its heart rate and steps from what was stored.
+    final saved = workouts.workouts.where((w) => w.id == _w.id).firstOrNull;
+    if (saved != null && !saved.end.isAfter(DateTime.now()) && saved.source != WorkoutSource.recorded) {
+      unawaited(workouts.loadSeries(saved));
+    }
   }
 
   Future<void> _delete() async {

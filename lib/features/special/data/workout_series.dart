@@ -140,8 +140,7 @@ class WorkoutSeries {
 
   /// Kinds missing here are taken from [other].
   WorkoutSeries merge(WorkoutSeries other) => _with([
-    for (var i = 0; i < _keys.length; i++)
-      _all[i].isNotEmpty ? _all[i] : other._all[i],
+    for (var i = 0; i < _keys.length; i++) _all[i].isNotEmpty ? _all[i] : other._all[i],
   ]);
 
   /// Flat [t, v, t, v…] lists, rounded, to keep the store small.
@@ -162,8 +161,7 @@ class WorkoutSeries {
       if (raw is! List) return const [];
       return [
         for (var i = 0; i + 1 < raw.length; i += 2)
-          if (raw[i] is num && raw[i + 1] is num)
-            Pt((raw[i] as num).toDouble(), (raw[i + 1] as num).toDouble()),
+          if (raw[i] is num && raw[i + 1] is num) Pt((raw[i] as num).toDouble(), (raw[i + 1] as num).toDouble()),
       ];
     }
 
@@ -189,8 +187,7 @@ class WorkoutSeries {
       ]);
     }
 
-    List<Pt> total(String key) =>
-        downsample(cumulative(raw[key] ?? const [], s, length));
+    List<Pt> total(String key) => downsample(cumulative(raw[key] ?? const [], s, length));
 
     return WorkoutSeries(
       hr: points('hr'),
@@ -209,8 +206,7 @@ class WorkoutSeries {
   double? get totalMeters => distance.isEmpty ? null : distance.last.v;
 
   /// Speed in m/s over time: measured, or from the distance over a minute.
-  List<Pt> get speedCourse =>
-      speed.isNotEmpty ? smooth(speed, 30) : rate(distance, 60, perMinute: false);
+  List<Pt> get speedCourse => speed.isNotEmpty ? smooth(speed, 30) : rate(distance, 60, perMinute: false);
 
   /// Minutes per km while moving (slower than 30 min/km counts as a stop).
   List<Pt> get paceCourse => [
@@ -256,7 +252,12 @@ class WorkoutSeries {
   List<Pt> get cadenceCourse {
     if (cadence.isNotEmpty) return cadence;
     final r = rate(steps, 60, perMinute: true);
-    return r.length < 4 ? const [] : [for (final p in r) if (p.v > 0) p];
+    return r.length < 4
+        ? const []
+        : [
+            for (final p in r)
+              if (p.v > 0) p,
+          ];
   }
 
   /// Heart rate variability (RMSSD, ms) of the whole workout.
@@ -326,9 +327,7 @@ class WorkoutSeries {
   List<double> zones(int maxHr) {
     final out = List<double>.filled(5, 0);
     for (var i = 0; i < hr.length; i++) {
-      final dt = i + 1 < hr.length
-          ? math.min(hr[i + 1].t - hr[i].t, 120.0)
-          : 1.0;
+      final dt = i + 1 < hr.length ? math.min(hr[i + 1].t - hr[i].t, 120.0) : 1.0;
       out[zoneOf(hr[i].v, maxHr)] += dt;
     }
     return out;
@@ -452,10 +451,7 @@ class GpsTrack {
     return b.toString();
   }
 
-  static String _xml(String s) => s
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;');
+  static String _xml(String s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
 /// What the phone recorded natively: the GPS fixes (6 values each: seconds,
@@ -491,20 +487,14 @@ class GpsTrack {
   // The barometer when there is one: GPS altitude is off by many metres.
   final useBaro = baroAlt.length >= 10;
   final alt = useBaro ? baroAlt : gpsAlt;
-  final climb = useBaro
-      ? climbOf(alt, step: 2, window: 10)
-      : climbOf(alt, step: 5, window: 30);
+  final climb = useBaro ? climbOf(alt, step: 2, window: 10) : climbOf(alt, step: 5, window: 30);
   final moving = distance.isNotEmpty && distance.last.v > 0;
   return (
     course: WorkoutSeries(
       distance: moving ? downsample(distance) : const [],
       steps: stepPts.any((p) => p.v > 0) ? downsample(stepPts) : const [],
-      altitude: alt.length >= 2
-          ? downsample(centered(alt, useBaro ? 10 : 30))
-          : const [],
-      elevation: climb.isNotEmpty && climb.last.v > 0
-          ? downsample(climb)
-          : const [],
+      altitude: alt.length >= 2 ? downsample(centered(alt, useBaro ? 10 : 30)) : const [],
+      elevation: climb.isNotEmpty && climb.last.v > 0 ? downsample(climb) : const [],
     ),
     track: GpsTrack(route),
     climb: climb.isEmpty ? null : climb.last.v,
@@ -651,8 +641,8 @@ List<Pt> downsample(List<Pt> list, [int max = WorkoutSeries.maxPoints]) {
 }
 
 /// Training load: minutes weighted by heart rate zone (1–5, as in Edwards'
-/// TRIMP). Without a heart rate course the mean heart rate or the sport's
-/// intensity stands in.
+/// TRIMP). Without a heart rate course the mean heart rate stands in, and
+/// without any heart rate an estimate from the sport and how hard it felt.
 double workoutLoad(Workout w, WorkoutSeries? series, int maxHr) {
   final hr = series?.hr ?? const [];
   if (hr.length >= 5) {
@@ -669,9 +659,44 @@ double workoutLoad(Workout w, WorkoutSeries? series, int maxHr) {
   }
   final minutes = w.duration.inSeconds / 60;
   if (w.avgHr != null) return minutes * (zoneOf(w.avgHr!.toDouble(), maxHr) + 1);
-  // How hard it felt: easy as zone 1–2, medium zone 3, hard zone 4.
-  if (w.effort case final e?) return minutes * const [1.5, 2.5, 4.0][(e - 1).clamp(0, 2)];
-  return minutes * (w.sport.met / 3.5).clamp(1.0, 3.0);
+  return estimatedLoad(w.sport, minutes, w.effort);
+}
+
+/// A sport's mean zone weight over a whole session (1 = zone 1 … 5 =
+/// zone 5). Breaks between climbs, sets, rallies or poses count, so
+/// stop-and-go sports sit well below how hard they are while moving.
+double sportLoadWeight(Sport s) => switch (s) {
+  Sport.running => 3.0,
+  Sport.walking => 1.3,
+  Sport.hiking => 2.0,
+  Sport.cycling => 2.5,
+  Sport.swimming => 2.6,
+  Sport.climbing => 1.4,
+  Sport.strength => 1.6,
+  Sport.hiit => 3.2,
+  Sport.yoga => 1.1,
+  Sport.rowing => 2.8,
+  Sport.skiing => 2.0,
+  Sport.teamSport => 2.4,
+  Sport.racket => 2.2,
+  Sport.martialArts => 2.5,
+  Sport.dancing => 1.8,
+  Sport.other => 2.0,
+};
+
+/// The load of a workout without any heart rate: the sport's weight, made
+/// lighter or harder by how it felt (1 easy, 2 medium, 3 hard), over its
+/// minutes, of which those past the first hour count less: nobody keeps a
+/// session's intensity up for hours, and long sessions are mostly pauses.
+double estimatedLoad(Sport sport, double minutes, int? effort) {
+  final feel = switch (effort) {
+    1 => 0.7,
+    3 => 1.35,
+    _ => 1.0,
+  };
+  final weight = (sportLoadWeight(sport) * feel).clamp(1.0, 4.5);
+  final counted = minutes <= 60 ? minutes : 60 + (minutes - 60) * 0.6;
+  return counted * weight;
 }
 
 /// Courses of workouts on the phone, by workout id, for the newest
@@ -774,8 +799,7 @@ class WorkoutSeriesStore {
 }
 
 /// Speed or pace suits the sport: pace on foot and in the water.
-bool showsPace(Sport s) =>
-    s.has(SportMetric.pace) || s == Sport.walking || s == Sport.hiking;
+bool showsPace(Sport s) => s.has(SportMetric.pace) || s == Sport.walking || s == Sport.hiking;
 
 enum LoadLevel { light, moderate, hard, veryHard }
 

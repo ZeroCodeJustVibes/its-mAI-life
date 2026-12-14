@@ -121,6 +121,26 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
     });
   }
 
+  /// Looks in the stored history (strap and Health Connect) for the
+  /// workout's heart rate and steps, and says what it found.
+  Future<void> _lookUp() async {
+    final l = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    await _load();
+    final w = _workout;
+    if (!mounted || w == null) return;
+    final hr = _series?.hr ?? const <Pt>[];
+    final covered = hr.length < 2 ? 0 : ((hr.last.t - hr.first.t) / 60).round();
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          hr.isEmpty ? l.wd_history_none : l.wd_history_found(covered.clamp(1, 1 << 20), w.duration.inMinutes),
+        ),
+      ),
+    );
+  }
+
   /// Asks Health Connect for the route of an imported workout.
   Future<void> _loadRoute(Workout w) async {
     final l = context.l10n;
@@ -223,8 +243,8 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
             )
           else
             IconButton(
-              tooltip: l.sleep_connect,
-              onPressed: _load,
+              tooltip: l.wd_history_load,
+              onPressed: _lookUp,
               icon: const Icon(LucideIcons.refreshCw),
             ),
           IconButton(
@@ -269,9 +289,23 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
             trailing: _LoadBadge(load: load, level: level),
             child: s.hr.length >= 5
                 ? _Zones(zones: s.zones(maxHr), maxHr: maxHr)
-                : Text(
-                    l.wd_zones_none,
-                    style: TextStyle(fontSize: 12.5, color: context.tokens.muted),
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        w.avgHr != null ? l.wd_zones_none : l.wd_load_estimated,
+                        style: TextStyle(fontSize: 12.5, color: context.tokens.muted),
+                      ),
+                      if (!w.end.isAfter(DateTime.now()) && !_loading) ...[
+                        const SizedBox(height: 6),
+                        OutlinedButton.icon(
+                          key: const ValueKey('wd-history'),
+                          onPressed: () => _lookUp(),
+                          icon: const Icon(LucideIcons.history, size: 16),
+                          label: Text(l.wd_history_load),
+                        ),
+                      ],
+                    ],
                   ),
           ),
           if (!hasCourse)
