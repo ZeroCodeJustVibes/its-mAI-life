@@ -26,6 +26,7 @@ object WorkoutBridge {
                 )
                 "start" -> {
                     WorkoutService.reset()
+                    RunCoach.configure(call.argument<List<Int>>("coach"))
                     val intent = Intent(activity, WorkoutService::class.java)
                         .putExtra(WorkoutService.EXTRA_TITLE, call.argument<String>("title") ?: "Workout")
                         .putExtra(WorkoutService.EXTRA_GPS, call.argument<Boolean>("gps") == true)
@@ -40,6 +41,7 @@ object WorkoutBridge {
                         } else {
                             activity.startService(intent)
                         }
+                        RunCoach.start(activity.applicationContext)
                         result.success(true)
                     } catch (e: Exception) {
                         WorkoutService.running = false
@@ -65,6 +67,8 @@ object WorkoutBridge {
                         "baro" to WorkoutService.baroArray(),
                         "stepLog" to WorkoutService.stepArray(),
                     )
+                    RunCoach.stop()
+                    RunCoach.configure(null)
                     HrSensor.Recording.stop()
                     HrSensor.release()
                     try {

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/features/special/data/run_modes.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
 import 'package:its_mai_life/features/special/data/workout_series.dart';
@@ -194,6 +195,10 @@ class WorkoutRecorder extends ChangeNotifier {
   bool get isRecording => _sport != null;
   bool get isPaused => _state.paused;
 
+  /// The guided run being followed, with the heart rates it counts from.
+  ({RunMode mode, List<RunPhase> plan, int maxHr, int restHr, String title})? _coach;
+  ({RunMode mode, List<RunPhase> plan, int maxHr, int restHr, String title})? get coach => _coach;
+
   /// Without the native side: when the pause began, the pauses so far
   /// and their total.
   DateTime? _pausedAt;
@@ -236,11 +241,26 @@ class WorkoutRecorder extends ChangeNotifier {
     await _poll();
   }
 
+  Map<String, Object> get _coachMap => switch (_coach) {
+    final c? => {'mode': c.mode.name, 'maxHr': c.maxHr, 'restHr': c.restHr, 'modeTitle': c.title},
+    null => const {},
+  };
+
   Future<void> _restore() async {
     final map = LocalStore.settingMap(_storeKey);
     final name = map['sport'] as String?;
     if (name == null) return;
     _sport = Sport.byName(name);
+    final mode = RunMode.values.asNameMap()[map['mode']];
+    if (mode != null && mode != RunMode.free) {
+      _coach = (
+        mode: mode,
+        plan: phasesOf(mode),
+        maxHr: (map['maxHr'] as num?)?.toInt() ?? 190,
+        restHr: (map['restHr'] as num?)?.toInt() ?? 0,
+        title: '${map['modeTitle'] ?? ''}',
+      );
+    }
     _fallbackStart = DateTime.tryParse('${map['start'] ?? ''}');
     if (map['series'] case final Map<dynamic, dynamic> saved) {
       final s = WorkoutSeries.fromMap(saved);
@@ -281,14 +301,20 @@ class WorkoutRecorder extends ChangeNotifier {
     bool keepScreenOn = false,
     String? sensor,
     ({String address, String key})? helio,
+    ({RunMode mode, int maxHr, int restHr, String title})? guide,
   }) async {
     if (isRecording) return;
     _sport = sport;
+    final plan = guide == null ? const <RunPhase>[] : phasesOf(guide.mode);
+    _coach = guide == null || guide.mode == RunMode.free
+        ? null
+        : (mode: guide.mode, plan: plan, maxHr: guide.maxHr, restHr: guide.restHr, title: guide.title);
     _fallbackStart = DateTime.now();
     _resetCourse();
     await LocalStore.writeSetting(_storeKey, {
       'sport': sport.name,
       'start': _fallbackStart!.toIso8601String(),
+      ..._coachMap,
     });
     if (_native) {
       try {
@@ -301,6 +327,7 @@ class WorkoutRecorder extends ChangeNotifier {
           'helioKey': ?helio?.key,
           // The strap runs a workout of its own alongside.
           if (helio != null) 'helioSport': helioSportOf(sport),
+          if (_coach case final c?) 'coach': coachPlan(c.plan, c.maxHr, c.restHr),
         });
         if (ok != true) _native = false;
       } on MissingPluginException {
@@ -361,6 +388,8 @@ class WorkoutRecorder extends ChangeNotifier {
         : rscMeters != null && rscMeters > 0
         ? rscMeters
         : null;
+    final coachTitle = _coach?.title ?? '';
+    _coach = null;
     _resetCourse();
     _pauses.clear();
     _pausedAt = null;
@@ -379,6 +408,7 @@ class WorkoutRecorder extends ChangeNotifier {
       start: start,
       duration: elapsed,
       source: WorkoutSource.recorded,
+      title: coachTitle,
       meters: meters,
       elevation: (phone.climb ?? state.elevation) > 0 ? phone.climb ?? state.elevation : null,
       steps: state.steps > 0 ? state.steps : null,
@@ -424,6 +454,7 @@ class WorkoutRecorder extends ChangeNotifier {
         'sport': _sport!.name,
         'start': _fallbackStart?.toIso8601String(),
         'series': _course.toMap(),
+        ..._coachMap,
       }),
     );
   }

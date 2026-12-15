@@ -15,13 +15,17 @@ import 'package:its_mai_life/core/widgets/life_dialogs.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
+import 'package:its_mai_life/features/special/data/resting_hr.dart';
+import 'package:its_mai_life/features/special/data/run_modes.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
+import 'package:its_mai_life/features/special/data/workout_series.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
 import 'package:its_mai_life/features/special/pages/workout_form_page.dart';
 import 'package:its_mai_life/features/special/state/hr_sensor.dart';
 import 'package:its_mai_life/features/wearables/state/helio.dart';
 import 'package:its_mai_life/features/special/state/workout_recorder.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
+import 'package:its_mai_life/features/special/widgets/run_mode_widgets.dart';
 import 'package:its_mai_life/features/special/widgets/sensor_widgets.dart';
 import 'package:its_mai_life/features/special/widgets/special_card.dart';
 import 'package:its_mai_life/features/special/widgets/workout_format.dart';
@@ -304,6 +308,21 @@ Future<void> startWorkout(BuildContext context, Sport sport) async {
   final sensor = prefs.hasSensor && await HrSensor.permissions() ? prefs.sensorAddress : null;
   // Without another strap, the Helio Strap's live heart rate records along.
   final helio = sensor == null && Helio.paired && await HrSensor.permissions();
+  // A run can be guided: zone 2, endurance, tempo, intervals.
+  ({RunMode mode, int maxHr, int restHr, String title})? guide;
+  if (sport == Sport.running && context.mounted) {
+    final profile = context.read<ProfileController>().profile;
+    final maxHr = maxHrFor(profile.maxHeartRateOn(AppClock.today()), workouts.workouts);
+    final restHr = restingHrFor(profile);
+    final mode = await pickRunMode(context, maxHr: maxHr, restHr: restHr, hasHr: sensor != null || helio);
+    if (mode == null || !context.mounted) return;
+    guide = (
+      mode: mode,
+      maxHr: maxHr,
+      restHr: restHr,
+      title: mode == RunMode.free ? '' : runModeName(context, mode),
+    );
+  }
   await recorder.start(
     sport,
     title: title,
@@ -312,6 +331,7 @@ Future<void> startWorkout(BuildContext context, Sport sport) async {
     keepScreenOn: prefs.keepScreenOn,
     sensor: sensor,
     helio: helio ? (address: Helio.address, key: Helio.key) : null,
+    guide: guide,
   );
   await workouts.setPrefs(prefs.copyWith(lastSport: sport));
 }
@@ -450,6 +470,10 @@ class RecordingPanel extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFFFF9500)),
           ),
+        if (context.watch<WorkoutRecorder>().coach case final c?) ...[
+          const SizedBox(height: 8),
+          CoachBanner(coach: c, state: state, color: color),
+        ],
         if (state.sensor case final s?) ...[
           const SizedBox(height: 8),
           LiveHeart(sensor: s, large: large),

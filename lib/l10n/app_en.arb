@@ -5684,5 +5684,43 @@
         "type": "String"
       }
     }
+  },
+  "rm_title": "Which run?",
+  "rm_codes": "Phone and strap vibrate: two long = ease off, three short = pick up, one tap = back in the zone. Short-short-long starts a repeat, one long starts a recovery, three long: plan done.",
+  "rm_no_hr": "No heart rate sensor: the plan guides by time only. Pair a strap for the zone vibrations.",
+  "rm_free": "Free run",
+  "rm_free_sub": "No plan, no vibrations.",
+  "rm_zone2": "Zone 2",
+  "rm_zone2_sub": "Easy, talking pace the whole run. Builds the aerobic base; vibrates when you go too fast or too slow.",
+  "rm_endurance": "Endurance run",
+  "rm_endurance_sub": "Long and steady, zones 2–3, after a 10 min warm-up. For long runs.",
+  "rm_tempo": "Tempo run",
+  "rm_tempo_sub": "10 min warm-up, 20 min comfortably hard just under the threshold, then cool down.",
+  "rm_vo2max": "VO₂max intervals",
+  "rm_vo2max_sub": "12 min warm-up, 5 × 3 min hard (90 % +) with 3 min easy jogging between, cool down.",
+  "rm_hiit": "HIIT",
+  "rm_hiit_sub": "10 min warm-up, 10 × 30 s all-out sprints with 30 s easy between. Guided by time.",
+  "rm_warmup": "Warm-up",
+  "rm_cooldown": "Cool-down",
+  "rm_recover": "Recovery",
+  "rm_rep": "Repeat {n} of {count}",
+  "rm_all_out": "all out",
+  "rm_easy": "easy",
+  "rm_target": "Target",
+  "rm_ease_off": "Ease off",
+  "rm_pick_up": "Pick up",
+  "rm_in_zone": "In zone",
+  "rm_no_hr_short": "No heart rate",
+  "rm_done": "Plan done",
+  "rm_done_sub": "Run on or finish when you like.",
+  "@rm_rep": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

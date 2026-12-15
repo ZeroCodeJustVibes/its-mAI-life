@@ -380,6 +380,12 @@ object HelioStrap {
     @Volatile private var findBuzzOn = false
     @Volatile private var pulseJob: Job? = null
 
+    /** [buzz] without waiting, while the strap is recording a workout (the run coach). */
+    fun buzzSoon(context: Context, pattern: List<Int>) {
+        if (!recording) return
+        scope.launch { buzz(context, pattern) }
+    }
+
     /** Plays [pattern] (vibrate, pause, … ms); a strap without the motor module gets a short find buzz. A ringing call wins. */
     suspend fun buzz(context: Context, pattern: List<Int>) {
         if (callHold || updating) return
