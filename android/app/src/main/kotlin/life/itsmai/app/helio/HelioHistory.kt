@@ -210,7 +210,7 @@ internal class HelioHistory(
     private suspend fun dataOut(type: HistoryDataType, received: List<HistoryRecord>, next: Long?) {
         val now = System.currentTimeMillis() / 1000
         val records = if (type == HistoryDataType.ACTIVITY) ZeppCursors.activityKept(received, now) else received
-        val saved = ZeppCursors.saved(type, records, next)
+        val saved = ZeppCursors.saved(type, records, next, now)
         haul.records += storable(type, records, now)
         log("history $type: ${records.size} records")
         if (saved == null) return

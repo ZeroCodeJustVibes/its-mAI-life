@@ -112,6 +112,10 @@ class _StrapDayPageState extends State<StrapDayPage> {
             );
           }
 
+          // HRV and breathing come only from the night: say so, so a line
+          // ending at wake-up does not read as lost data.
+          String sleepOnly(String r) => r.isEmpty ? l.strap_day_sleep_only : '$r · ${l.strap_day_sleep_only}';
+
           final children = <Widget>[
             if (hr.isNotEmpty)
               chart(
@@ -152,7 +156,7 @@ class _StrapDayPageState extends State<StrapDayPage> {
                 pts(s.hrv),
                 const Color(0xFF7E57C2),
                 (v) => '${v.round()} ms',
-                subtitle: range(s.hrv.map((p) => p.value)),
+                subtitle: sleepOnly(range(s.hrv.map((p) => p.value))),
               ),
             if (s.skin.isNotEmpty)
               chart(
@@ -174,7 +178,7 @@ class _StrapDayPageState extends State<StrapDayPage> {
                 pts(s.breath),
                 const Color(0xFF64D2FF),
                 (v) => '${v.round()} /min',
-                subtitle: range(s.breath.map((p) => p.value)),
+                subtitle: sleepOnly(range(s.breath.map((p) => p.value))),
               ),
             if (s.disturbances case final d?)
               TrackerSection(

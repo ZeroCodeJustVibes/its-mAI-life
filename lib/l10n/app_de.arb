@@ -2441,5 +2441,6 @@
   "rm_in_zone": "In der Zone",
   "rm_no_hr_short": "Kein Puls",
   "rm_done": "Plan geschafft",
-  "rm_done_sub": "Lauf weiter oder beende, wann du willst."
+  "rm_done_sub": "Lauf weiter oder beende, wann du willst.",
+  "strap_day_sleep_only": "Wird im Schlaf gemessen"
 }

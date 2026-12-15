@@ -5722,5 +5722,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "strap_day_sleep_only": "Measured while you sleep"
 }

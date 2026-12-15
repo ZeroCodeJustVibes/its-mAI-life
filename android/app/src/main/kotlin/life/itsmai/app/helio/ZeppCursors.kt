@@ -4,6 +4,8 @@ package life.itsmai.app.helio
 import org.openstrap.protocol.history.ActivitySample
 import org.openstrap.protocol.history.HistoryDataType
 import org.openstrap.protocol.history.HistoryRecord
+import org.openstrap.protocol.history.SkinTemperatureSample
+import org.openstrap.protocol.history.StressSample
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
@@ -114,10 +116,20 @@ internal object ZeppCursors {
      * What is written back for [type] once its records are stored, or null to leave it. [records] are all the
      * sync's records for the type (after [activityKept] for activity), [next] the last next cursor of the loop.
      */
-    fun saved(type: HistoryDataType, records: List<HistoryRecord>, next: Long?): Long? {
+    fun saved(type: HistoryDataType, records: List<HistoryRecord>, next: Long?, now: Long = Long.MAX_VALUE): Long? {
         if (records.isEmpty()) return null
         val last = records.maxOf { it.timestamp }
         return when (type) {
+            // its mAI life: the strap hands out its per-minute stress and skin temperature blocks ahead of time,
+            // with the minutes it has not worked out yet left blank. Zepp's cursor (header + N min) steps over
+            // them, and what the strap fills in later never comes. So the cursor stays at the minute after the
+            // last reading, and goes no further back than a few hours when nothing was read (strap off).
+            HistoryDataType.STRESS_ALL_DAY, HistoryDataType.BODY_TEMPERATURE_ALL_DAY -> {
+                val end = next ?: (last + 1)
+                val read = records.filter(::isReading).maxOfOrNull { it.timestamp + MINUTE }
+                val floor = now - RECHECK
+                minOf(end, maxOf(read ?: floor, floor))
+            }
             // The minute after the last one kept (`yfk.N`).
             HistoryDataType.ACTIVITY -> last + MINUTE
             HistoryDataType.HRV_RMSSD, HistoryDataType.HRV_SDNN, HistoryDataType.RECOVERY_HEART_RATE -> last + 1
@@ -136,6 +148,17 @@ internal object ZeppCursors {
             else -> next ?: (last + 1)
         }
     }
+
+    /** How far back a per-minute series is read again when its last minutes came blank. */
+    private const val RECHECK = 3 * HOUR
+
+    private fun isReading(r: HistoryRecord) = when (r) {
+        is StressSample -> !r.isLikelyGap && r.stress <= MAX_STRESS
+        is SkinTemperatureSample -> r.skinCelsius != null
+        else -> true
+    }
+
+    private const val MAX_STRESS = 100
 
     /** The key a type's cursor is written under: second HR v2 writes 76's (`r2v`). */
     fun keyType(type: HistoryDataType): HistoryDataType = when (type) {

@@ -143,6 +143,15 @@ void main() {
     expect(strap.stressMax, 50);
     expect(strap.pai, 12.5);
     expect(strap.paiTotal, 80);
+    // A later sync with only the last hours keeps the whole day's stress.
+    await HelioSync.store({
+      'stress': [
+        [sec(nine.add(const Duration(hours: 2))), 70, 1],
+      ],
+    });
+    expect(strapDays.on(day)!.stress, 50);
+    expect(strapDays.on(day)!.stressMax, 70);
+    expect(strapDays.on(day)!.pai, 12.5);
     expect(strap.readiness, 72);
     expect(strap.sleepScore, 81);
     expect(strap.skin, 34.5);

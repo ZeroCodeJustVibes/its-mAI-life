@@ -283,19 +283,6 @@ class HelioSync {
     final days = <String, StrapDay>{};
     final keptDays = strapDays.all();
     void put(String day, StrapDay d) => days[day] = (days[day] ?? keptDays[day] ?? const StrapDay()).merge(d);
-    final stress = <String, List<int>>{};
-    for (final r in _rows(data['stress'])) {
-      if (r.length >= 2) stress.putIfAbsent(_sec(r[0]).atMidnight.dayKey, () => []).add(r[1].toInt());
-    }
-    for (final e in stress.entries) {
-      put(
-        e.key,
-        StrapDay(
-          stress: (e.value.reduce((a, b) => a + b) / e.value.length).round(),
-          stressMax: e.value.reduce(math.max),
-        ),
-      );
-    }
     for (final r in _rows(data['pai'])) {
       if (r.length >= 3) put(_sec(r[0]).atMidnight.dayKey, StrapDay(pai: r[1].toDouble(), paiTotal: r[2].toDouble()));
     }
@@ -368,6 +355,22 @@ class HelioSync {
       );
     }
     await StrapSeriesStore.add(series);
+
+    // The day's stress from all its readings kept, not only this sync's:
+    // a sync often brings just the last hours.
+    final stressDays = <String, StrapDay>{};
+    final kept = strapDays.all();
+    for (final day in {
+      for (final r in _rows(data['stress']))
+        if (r.length >= 2) _sec(r[0]).atMidnight,
+    }) {
+      final v = [for (final p in StrapSeriesStore.on(day)?.stress ?? const <DayPoint>[]) p.value];
+      if (v.isEmpty) continue;
+      stressDays[day.dayKey] = (kept[day.dayKey] ?? const StrapDay()).merge(
+        StrapDay(stress: (v.reduce((a, b) => a + b) / v.length).round(), stressMax: v.reduce(math.max).round()),
+      );
+    }
+    await strapDays.save(stressDays);
 
     // Calories, distance and floors; the day's latest total counts, and a
     // higher count from Health Connect stays.
