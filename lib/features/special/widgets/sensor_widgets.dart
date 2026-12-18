@@ -8,6 +8,7 @@ import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
+import 'package:its_mai_life/features/special/data/resting_hr.dart';
 import 'package:its_mai_life/features/special/data/workout_series.dart';
 import 'package:its_mai_life/features/special/pages/workout_detail_page.dart';
 import 'package:its_mai_life/features/special/state/hr_sensor.dart';
@@ -39,15 +40,16 @@ class LiveHeart extends StatelessWidget {
     final s = sensor;
     final muted = context.tokens.muted;
     final live = s.connected && s.hr > 0;
-    final zone = live ? zoneOf(s.hr.toDouble(), maxHr) : -1;
-    final color = zone < 0 ? muted : zoneColors[zone];
+    final restHr = restingHrFor(profile);
+    final zone = live ? zoneOf(s.hr.toDouble(), maxHr, restHr: restHr) : -1;
+    final color = zone < 0 ? muted : hrZoneColors[zone];
     final status = !s.connected
         ? l.sensor_connecting
         : s.noContact
         ? l.sensor_no_contact
         : s.hr <= 0
         ? l.sensor_waiting
-        : 'Z${zone + 1} ${zoneName(context, zone)}';
+        : 'Z$zone ${zoneName(context, zone)}';
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
       decoration: BoxDecoration(
@@ -96,7 +98,7 @@ class LiveHeart extends StatelessWidget {
           ),
           if (live) ...[
             const SizedBox(height: 8),
-            _ZoneBar(hr: s.hr, maxHr: maxHr),
+            _ZoneBar(hr: s.hr, maxHr: maxHr, restHr: restHr),
           ],
           const SizedBox(height: 6),
           Row(
@@ -135,16 +137,17 @@ class LiveHeart extends StatelessWidget {
 }
 
 class _ZoneBar extends StatelessWidget {
-  const _ZoneBar({required this.hr, required this.maxHr});
+  const _ZoneBar({required this.hr, required this.maxHr, required this.restHr});
 
   final int hr;
   final int maxHr;
+  final int restHr;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      // From 50 % to 100 % of the max heart rate.
-      final f = ((hr / maxHr - 0.5) / 0.5).clamp(0.0, 1.0);
+      // Zones 1 to 5: from 50 % to 100 % of the reserve.
+      final f = ((zoneShare(hr.toDouble(), maxHr, restHr: restHr) - 0.5) / 0.5).clamp(0.0, 1.0);
       return SizedBox(
         height: 14,
         child: Stack(
@@ -160,7 +163,7 @@ class _ZoneBar extends StatelessWidget {
                       child: Container(
                         margin: const EdgeInsets.symmetric(horizontal: 1),
                         decoration: BoxDecoration(
-                          color: zoneColors[i].withValues(alpha: 0.6),
+                          color: hrZoneColors[i + 1].withValues(alpha: 0.6),
                           borderRadius: BorderRadius.circular(3),
                         ),
                       ),

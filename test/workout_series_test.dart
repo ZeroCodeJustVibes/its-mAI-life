@@ -91,8 +91,15 @@ void main() {
       hr: [for (var t = 0; t < 1800; t += 60) Pt(t.toDouble(), t < 900 ? 130 : 170)],
     );
     final z = s.zones(200);
-    expect(z[1], 900); // 130 of 200 is 65 %
-    expect(z[3], 840 + 1); // 85 %, the last sample counts a second
+    expect(z[2], 900); // 130 of 200 is 65 %: Z2
+    expect(z[4], 840 + 1); // 85 %: Z4, the last sample counts a second
+    // With a resting heart rate the zones come from the reserve: rest 55 and
+    // max 190 put Z2 at 136–149 bpm.
+    expect(zoneOf(145, 190, restHr: 55), 2);
+    expect(zoneOf(150, 190, restHr: 55), 3);
+    expect(zoneOf(100, 190, restHr: 55), 0);
+    expect(zoneOf(125, 190, restHr: 55), 1);
+    expect(zoneBpm(0.7, 190, restHr: 55), closeTo(149.5, 0.01));
     final w = run('a', start, 30);
     expect(workoutLoad(w, s, 200), closeTo(15 * 2 + 841 / 60 * 4, 0.1));
     expect(workoutLoad(w, null, 200), 90);

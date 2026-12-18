@@ -316,7 +316,7 @@ class _TodayCard extends StatelessWidget {
         : intensityName(context, s.intensity);
     final details = [
       if (training || s.intensity == Intensity.rest) l.plan_minutes(s.minutes.$1, s.minutes.$2),
-      if (s.zone > 0) l.plan_zone(s.zone, zoneName(context, s.zone - 1)),
+      if (s.zone > 0) l.plan_zone(s.zone, zoneName(context, s.zone)),
       if (s.intensity == Intensity.rest) l.plan_rest_sub,
       if (s.intensity == Intensity.hard) l.plan_hard_sub,
       if (s.intensity == Intensity.easy) l.plan_easy_sub,

@@ -42,9 +42,13 @@ const zoneColors = [
   Color(0xFFFF3B30),
 ];
 
-String zoneName(BuildContext context, int i) {
+/// Colours of the heart rate zones Z0 to Z5, as [zoneOf] counts them.
+const hrZoneColors = [Color(0xFF636366), ...zoneColors];
+
+/// The name of heart rate zone [zone], 0 to 5.
+String zoneName(BuildContext context, int zone) {
   final l = context.l10n;
-  return [l.wd_zone_1, l.wd_zone_2, l.wd_zone_3, l.wd_zone_4, l.wd_zone_5][i];
+  return [l.wd_zone_0, l.wd_zone_1, l.wd_zone_2, l.wd_zone_3, l.wd_zone_4, l.wd_zone_5][zone];
 }
 
 String loadName(BuildContext context, LoadLevel level) {
@@ -177,7 +181,8 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
     );
     final s = _series ?? const WorkoutSeries();
     final length = w.duration.inSeconds.toDouble();
-    final load = workoutLoad(w, s, maxHr, restHr: restingHrFor(profile));
+    final restHr = restingHrFor(profile);
+    final load = workoutLoad(w, s, maxHr, restHr: restHr);
     final level = loadLevelOf(load);
 
     final hrStats = statsOf(s.hr);
@@ -293,7 +298,11 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
             subtitle: l.wd_load_sub,
             trailing: _LoadBadge(load: load, level: level),
             child: s.hr.length >= 5
-                ? _Zones(zones: s.zones(maxHr), maxHr: maxHr)
+                ? _Zones(
+                    zones: s.zones(maxHr, restHr: restHr),
+                    maxHr: maxHr,
+                    restHr: restHr,
+                  )
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -355,9 +364,9 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
                 bands: [
                   for (var i = 0; i < 5; i++)
                     (
-                      maxHr * (0.5 + i * 0.1),
-                      maxHr * (i == 4 ? 1.1 : 0.6 + i * 0.1),
-                      zoneColors[i],
+                      zoneBpm(0.5 + i * 0.1, maxHr, restHr: restHr),
+                      i == 4 ? maxHr * 1.1 : zoneBpm(0.6 + i * 0.1, maxHr, restHr: restHr),
+                      hrZoneColors[i + 1],
                     ),
                 ],
               ),
@@ -615,10 +624,11 @@ class _LoadBadge extends StatelessWidget {
 }
 
 class _Zones extends StatelessWidget {
-  const _Zones({required this.zones, required this.maxHr});
+  const _Zones({required this.zones, required this.maxHr, required this.restHr});
 
   final List<double> zones;
   final int maxHr;
+  final int restHr;
 
   @override
   Widget build(BuildContext context) {
@@ -628,47 +638,48 @@ class _Zones extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (var i = 4; i >= 0; i--)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 92,
-                  child: Text(
-                    'Z${i + 1} ${zoneName(context, i)}',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+        for (var i = 5; i >= 0; i--)
+          if (i > 0 || zones[0] > 0)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 92,
+                    child: Text(
+                      'Z$i ${zoneName(context, i)}',
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, box) => Align(
-                      alignment: Alignment.centerLeft,
-                      child: Container(
-                        height: 14,
-                        width: most <= 0 ? 0 : math.max(3, box.maxWidth * zones[i] / most),
-                        decoration: BoxDecoration(
-                          color: zoneColors[i],
-                          borderRadius: BorderRadius.circular(4),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, box) => Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          height: 14,
+                          width: most <= 0 ? 0 : math.max(3, box.maxWidth * zones[i] / most),
+                          decoration: BoxDecoration(
+                            color: hrZoneColors[i],
+                            borderRadius: BorderRadius.circular(4),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                SizedBox(
-                  width: 78,
-                  child: Text(
-                    '${(zones[i] / 60).round()} min · ${total <= 0 ? 0 : (zones[i] / total * 100).round()}%',
-                    textAlign: TextAlign.right,
-                    style: TextStyle(fontSize: 11.5, color: context.tokens.muted),
+                  SizedBox(
+                    width: 78,
+                    child: Text(
+                      '${(zones[i] / 60).round()} min · ${total <= 0 ? 0 : (zones[i] / total * 100).round()}%',
+                      textAlign: TextAlign.right,
+                      style: TextStyle(fontSize: 11.5, color: context.tokens.muted),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
         const SizedBox(height: 6),
         Text(
-          l.wd_zones_sub(maxHr),
+          restHr > 0 && maxHr > restHr + 20 ? l.wd_zones_sub_reserve(maxHr, restHr) : l.wd_zones_sub(maxHr),
           style: TextStyle(fontSize: 11.5, color: context.tokens.muted),
         ),
       ],

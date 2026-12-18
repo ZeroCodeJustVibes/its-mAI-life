@@ -322,13 +322,13 @@ class WorkoutSeries {
     return out;
   }
 
-  /// Seconds in each of the five heart rate zones (50–60, 60–70, 70–80,
-  /// 80–90, 90+ % of [maxHr]; below 50 % counts to the first).
-  List<double> zones(int maxHr) {
-    final out = List<double>.filled(5, 0);
+  /// Seconds below the zones (Z0) and in each of the five heart rate zones,
+  /// as [zoneOf] counts them.
+  List<double> zones(int maxHr, {int restHr = 0}) {
+    final out = List<double>.filled(6, 0);
     for (var i = 0; i < hr.length; i++) {
       final dt = i + 1 < hr.length ? math.min(hr[i + 1].t - hr[i].t, 120.0) : 1.0;
-      out[zoneOf(hr[i].v, maxHr)] += dt;
+      out[zoneOf(hr[i].v, maxHr, restHr: restHr)] += dt;
     }
     return out;
   }
@@ -517,16 +517,33 @@ double? rmssdOf(List<double> rr) {
   return n < 5 ? null : math.sqrt(sum / n);
 }
 
-/// Zone index 0–4 of a heart rate.
-int zoneOf(double bpm, int maxHr) {
-  final p = bpm / maxHr;
+/// How far a heart rate is between rest and the maximum (the heart rate
+/// reserve, Karvonen), or the share of the maximum when the resting heart
+/// rate is not known.
+double zoneShare(double bpm, int maxHr, {int restHr = 0}) {
+  if (restHr > 0 && maxHr > restHr + 20) return (bpm - restHr) / (maxHr - restHr);
+  return bpm / maxHr;
+}
+
+/// The heart rate at share [p] of the reserve, the inverse of [zoneShare].
+double zoneBpm(double p, int maxHr, {int restHr = 0}) {
+  if (restHr > 0 && maxHr > restHr + 20) return restHr + p * (maxHr - restHr);
+  return p * maxHr;
+}
+
+/// The heart rate zone: 1 to 5 for 50–60, 60–70, 70–80, 80–90 and 90+ % of
+/// the reserve ([zoneShare]); 0 below, which is no training zone.
+int zoneOf(double bpm, int maxHr, {int restHr = 0}) {
+  final p = zoneShare(bpm, maxHr, restHr: restHr);
   return p >= 0.9
-      ? 4
+      ? 5
       : p >= 0.8
-      ? 3
+      ? 4
       : p >= 0.7
-      ? 2
+      ? 3
       : p >= 0.6
+      ? 2
+      : p >= 0.5
       ? 1
       : 0;
 }

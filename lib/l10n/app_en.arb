@@ -5723,5 +5723,17 @@
       }
     }
   },
-  "strap_day_sleep_only": "Measured while you sleep"
+  "strap_day_sleep_only": "Measured while you sleep",
+  "wd_zone_0": "Below zones",
+  "wd_zones_sub_reserve": "Zones from your heart rate reserve: resting {rest} to max {max} bpm (Karvonen). Z2 is 60–70 % of the range.",
+  "@wd_zones_sub_reserve": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      },
+      "rest": {
+        "type": "int"
+      }
+    }
+  }
 }
