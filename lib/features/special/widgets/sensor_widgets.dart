@@ -33,10 +33,7 @@ class LiveHeart extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final profile = context.watch<ProfileController>().profile;
-    final maxHr = maxHrFor(
-      profile.maxHeartRateOn(AppClock.today()),
-      context.read<WorkoutsController>().workouts,
-    );
+    final maxHr = maxHrFor(profile, context.read<WorkoutsController>().workouts, AppClock.today());
     final s = sensor;
     final muted = context.tokens.muted;
     final live = s.connected && s.hr > 0;

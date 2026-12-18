@@ -60,7 +60,7 @@ Map<String, double> _trainingBefore(BuildContext context, DateTime day) {
     return const {};
   }
   final profile = context.read<ProfileController>().profile;
-  final maxHr = maxHrFor(profile.maxHeartRateOn(day), workouts.workouts);
+  final maxHr = maxHrFor(profile, workouts.workouts, day);
   final restHr = restingHrFor(profile);
   final out = <String, double>{};
   for (var i = 1; i <= 2; i++) {

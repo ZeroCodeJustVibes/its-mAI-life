@@ -18,7 +18,6 @@ import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/data/resting_hr.dart';
 import 'package:its_mai_life/features/special/data/run_modes.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
-import 'package:its_mai_life/features/special/data/workout_series.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
 import 'package:its_mai_life/features/special/pages/workout_form_page.dart';
 import 'package:its_mai_life/features/special/state/hr_sensor.dart';
@@ -312,7 +311,7 @@ Future<void> startWorkout(BuildContext context, Sport sport) async {
   ({RunMode mode, int maxHr, int restHr, String title})? guide;
   if (sport == Sport.running && context.mounted) {
     final profile = context.read<ProfileController>().profile;
-    final maxHr = maxHrFor(profile.maxHeartRateOn(AppClock.today()), workouts.workouts);
+    final maxHr = maxHrFor(profile, workouts.workouts, AppClock.today());
     final restHr = zoneRestHrFor(profile);
     final mode = await pickRunMode(context, maxHr: maxHr, restHr: restHr, hasHr: sensor != null || helio);
     if (mode == null || !context.mounted) return;

@@ -2445,6 +2445,15 @@
   "strap_day_sleep_only": "Wird im Schlaf gemessen",
   "wd_zone_0": "Unter den Zonen",
   "wd_zones_sub_reserve": "Zonen aus deiner Herzfrequenzreserve: Ruhepuls {rest} bis Maximalpuls {max} bpm (Karvonen). Z2 sind 60–70 % dieses Bereichs.",
-  "profile_hr_zones_reserve": "Zonen aus Herzfrequenzreserve",
-  "profile_hr_zones_reserve_sub": "Aus: Zonen als Anteil des Maximalpulses. An: Anteil des Bereichs von Ruhe- bis Maximalpuls (Karvonen), dadurch liegen sie höher."
+  "profile_hr_zones_reserve": "Karvonen-Pulszonen",
+  "profile_hr_zones_reserve_sub": "An: Zonen als Anteil des Bereichs von Ruhe- bis Maximalpuls. Aus: Anteil des Maximalpulses.",
+  "profile_hr_manual": "Puls von Hand festlegen",
+  "profile_hr_manual_sub": "Aus: Ruhe- und Maximalpuls werden aus deinen Aufzeichnungen erkannt.",
+  "profile_hr_set_manually": "Von Hand festgelegt",
+  "profile_hr_rest_detected": "Erkannt: Median aus {days} gemessenen Tagen",
+  "profile_hr_rest_none": "Noch nicht gemessen",
+  "profile_max_hr_title": "Maximalpuls",
+  "profile_hr_max_detected": "Erkannt aus {count} Trainings, Ausreißer ausgenommen",
+  "profile_hr_max_age": "Geschätzt: 220 − Alter, bis genug harte Trainings aufgezeichnet sind",
+  "profile_hr_max_default": "Standardwert, noch kein Alter oder Training"
 }

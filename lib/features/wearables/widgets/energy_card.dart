@@ -6,11 +6,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:its_mai_life/features/special/data/resting_hr.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
-import 'package:its_mai_life/features/special/data/workout_series.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/trackers/data/energy.dart';
 import 'package:its_mai_life/features/trackers/data/readiness.dart';
@@ -93,7 +93,7 @@ class _EnergyCardState extends State<EnergyCard> {
     } on ProviderNotFoundException {
       workouts = null;
     }
-    final maxHr = maxHrFor(profile.maxHeartRateOn(widget.day), workouts?.workouts ?? const []);
+    final maxHr = maxHrFor(profile, workouts?.workouts ?? const [], widget.day);
     return energyOf(widget.day, maxHr: maxHr, needMinutes: profile.sleepGoalMinutes);
   }
 

@@ -100,7 +100,7 @@ class _WorkoutHubPageState extends State<WorkoutHubPage> {
     final goal = habit != null && habit.interval == HabitInterval.weekly
         ? habit.targetFrequency
         : profile.weeklyWorkouts;
-    final maxHr = maxHrFor(profile.maxHeartRateOn(today), controller.workouts);
+    final maxHr = maxHrFor(profile, controller.workouts, today);
     final series = WorkoutSeriesStore.all();
     final restHr = restingHrFor(profile);
     final since = today.addDays(-35);

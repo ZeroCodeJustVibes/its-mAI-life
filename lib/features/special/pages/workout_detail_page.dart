@@ -142,7 +142,7 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
     final load = workoutLoad(
       w,
       _series,
-      maxHrFor(profile.maxHeartRateOn(w.start), all),
+      maxHrFor(profile, all, w.start),
       restHr: restingHrFor(profile),
     );
     final found = hr.isEmpty ? l.wd_history_none : l.wd_history_found(covered.clamp(1, 1 << 20), w.duration.inMinutes);
@@ -175,10 +175,7 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
     final w = controller.workouts.where((w) => w.id == widget.workoutId).firstOrNull;
     if (w == null) return const Scaffold();
     final profile = context.watch<ProfileController>().profile;
-    final maxHr = maxHrFor(
-      profile.maxHeartRateOn(w.start),
-      controller.workouts,
-    );
+    final maxHr = maxHrFor(profile, controller.workouts, w.start);
     final s = _series ?? const WorkoutSeries();
     final length = w.duration.inSeconds.toDouble();
     final restHr = zoneRestHrFor(profile);

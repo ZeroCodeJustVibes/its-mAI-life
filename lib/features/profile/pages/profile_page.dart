@@ -10,6 +10,10 @@ import 'package:its_mai_life/core/widgets/section_label.dart';
 import 'package:its_mai_life/features/profile/data/user_profile.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/settings/settings_actions.dart';
+import 'package:its_mai_life/features/special/data/resting_hr.dart';
+import 'package:its_mai_life/features/special/data/workout_series.dart';
+import 'package:its_mai_life/features/special/state/workouts_controller.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 import 'package:its_mai_life/features/settings/widgets/minimal_settings_widgets.dart';
 import 'package:its_mai_life/features/settings/widgets/settings_rows.dart';
@@ -28,6 +32,8 @@ class ProfilePage extends StatelessWidget {
     final age = p.ageOn(today);
     final bmi = p.bmi;
     Future<void> save(UserProfile next) => controller.update(next);
+    final hp = heartProfileOf(p, context.watch<WorkoutsController>().workouts, AppClock.today());
+    final zoneRest = p.hrZonesReserve ? hp.restHr : 0;
 
     Future<int?> number(String title, num value, {String unit = ''}) async {
       final v = await showNumberKeypadDialog(
@@ -139,29 +145,79 @@ class ProfilePage extends StatelessWidget {
                   },
                 ),
                 settingsDivider(context),
+                SettingRow(
+                  icon: LucideIcons.pencil,
+                  title: l.profile_hr_manual,
+                  subtitle: l.profile_hr_manual_sub,
+                  trailing: Switch(
+                    value: p.hrManual,
+                    onChanged: (v) => save(
+                      p.copyWith(
+                        hrManual: v,
+                        // Start from what was detected.
+                        maxHeartRate: v && p.maxHeartRate <= 0 ? hp.maxHr : null,
+                        restingHeartRate: v && p.restingHeartRate <= 0 && hp.restHr > 0 ? hp.restHr : null,
+                      ),
+                    ),
+                  ),
+                ),
+                settingsDivider(context),
                 PickerRow(
                   icon: LucideIcons.heartPulse,
                   title: l.profile_resting_hr,
-                  subtitle: p.maxHeartRateOn(today) == null
-                      ? null
-                      : l.profile_max_hr(p.maxHeartRateOn(today)!),
-                  value: p.restingHeartRate > 0
-                      ? '${p.restingHeartRate} bpm'
-                      : l.profile_not_set,
+                  subtitle: switch (hp.restSource) {
+                    HrSource.manual => l.profile_hr_set_manually,
+                    HrSource.detected => l.profile_hr_rest_detected(hp.restDays),
+                    _ => l.profile_hr_rest_none,
+                  },
+                  value: hp.restHr > 0 ? '${hp.restHr} bpm' : l.profile_not_set,
                   onTap: () async {
-                    final v = await number(
-                      l.profile_resting_hr,
-                      p.restingHeartRate > 0 ? p.restingHeartRate : 60,
-                      unit: 'bpm',
-                    );
-                    if (v != null) await save(p.copyWith(restingHeartRate: v));
+                    final v = await number(l.profile_resting_hr, hp.restHr > 0 ? hp.restHr : 60, unit: 'bpm');
+                    if (v != null) {
+                      await save(
+                        p.copyWith(
+                          hrManual: true,
+                          restingHeartRate: v,
+                          maxHeartRate: p.maxHeartRate > 0 ? null : hp.maxHr,
+                        ),
+                      );
+                    }
+                  },
+                ),
+                settingsDivider(context),
+                PickerRow(
+                  icon: LucideIcons.heartPulse,
+                  title: l.profile_max_hr_title,
+                  subtitle: switch (hp.maxSource) {
+                    HrSource.manual => l.profile_hr_set_manually,
+                    HrSource.detected => l.profile_hr_max_detected(hp.maxWorkouts),
+                    HrSource.age => l.profile_hr_max_age,
+                    _ => l.profile_hr_max_default,
+                  },
+                  value: '${hp.maxHr} bpm',
+                  onTap: () async {
+                    final v = await number(l.profile_max_hr_title, hp.maxHr, unit: 'bpm');
+                    if (v != null) {
+                      await save(
+                        p.copyWith(
+                          hrManual: true,
+                          maxHeartRate: v,
+                          restingHeartRate: p.restingHeartRate > 0 || hp.restHr <= 0 ? null : hp.restHr,
+                        ),
+                      );
+                    }
                   },
                 ),
                 settingsDivider(context),
                 SettingRow(
                   icon: LucideIcons.gauge,
                   title: l.profile_hr_zones_reserve,
-                  subtitle: l.profile_hr_zones_reserve_sub,
+                  subtitle: [
+                    l.profile_hr_zones_reserve_sub,
+                    for (var z = 1; z <= 5; z++)
+                      'Z$z  ${zoneBpm(0.4 + z * 0.1, hp.maxHr, restHr: zoneRest).round()}'
+                          '${z == 5 ? '+' : '–${zoneBpm(0.5 + z * 0.1, hp.maxHr, restHr: zoneRest).round() - 1}'} bpm',
+                  ].join('\n'),
                   trailing: Switch(
                     value: p.hrZonesReserve,
                     onChanged: (v) => save(p.copyWith(hrZonesReserve: v)),

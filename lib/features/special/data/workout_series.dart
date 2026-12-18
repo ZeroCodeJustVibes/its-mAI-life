@@ -859,10 +859,3 @@ LoadLevel loadLevelOf(double load) => load < 70
     : load < 220
     ? LoadLevel.hard
     : LoadLevel.veryHard;
-
-/// Max heart rate: from the age, else the highest seen, else 190.
-int maxHrFor(int? fromAge, Iterable<Workout> workouts) {
-  if (fromAge != null) return fromAge;
-  final seen = [for (final w in workouts) ?w.maxHr];
-  return seen.isEmpty ? 190 : math.max(seen.reduce(math.max), 160);
-}

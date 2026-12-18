@@ -103,11 +103,11 @@ void main() {
     expect(zoneOf(125, 190, restHr: 55), 1);
     expect(zoneBpm(0.7, 190, restHr: 55), closeTo(149.5, 0.01));
     // Zones from the reserve only when the profile asks for them.
-    const off = UserProfile(restingHeartRate: 55);
-    expect(off.hrZonesReserve, isFalse);
-    expect(zoneRestHrFor(off), 0);
-    final on = UserProfile.fromMap(off.copyWith(hrZonesReserve: true).toMap());
+    const on = UserProfile(restingHeartRate: 55, hrManual: true);
+    expect(on.hrZonesReserve, isTrue);
     expect(zoneRestHrFor(on), 55);
+    final off = UserProfile.fromMap(on.copyWith(hrZonesReserve: false).toMap());
+    expect(zoneRestHrFor(off), 0);
     final w = run('a', start, 30);
     expect(workoutLoad(w, s, 200), closeTo(15 * 2 + 841 / 60 * 4, 0.1));
     expect(workoutLoad(w, null, 200), 90);
@@ -130,10 +130,38 @@ void main() {
     expect(d.first.v, closeTo(105, 1));
   });
 
-  test('max heart rate falls back to the highest seen', () {
-    expect(maxHrFor(185, const []), 185);
-    expect(maxHrFor(null, const []), 190);
-    expect(maxHrFor(null, [run('a', start, 30).copyWith(maxHr: 176)]), 176);
+  test('max heart rate comes from the workouts, outliers left out', () {
+    final day = start.add(const Duration(days: 1));
+    WorkoutSeries? none(String id) => null;
+    expect(detectMaxHr(const [], day, series: none), isNull);
+    // One workout: believed as it is.
+    expect(detectMaxHr([run('a', start, 30).copyWith(maxHr: 176)], day, series: none)!.bpm, 176);
+    // A spike far above the rest is not.
+    final ws = [
+      run('a', start, 30).copyWith(maxHr: 214),
+      run('b', start, 30).copyWith(maxHr: 186),
+      run('c', start, 30).copyWith(maxHr: 183),
+      run('d', start, 30).copyWith(maxHr: 160),
+    ];
+    final d = detectMaxHr(ws, day, series: none)!;
+    expect(d.bpm, 186);
+    expect(d.workouts, 4);
+    // Within a workout, a reading has to hold for a few seconds.
+    final s = WorkoutSeries(hr: [for (var t = 0; t < 20; t++) Pt(t.toDouble(), t == 10 ? 230 : 170.0 + t % 3)]);
+    expect(sustainedPeak(s.hr), 172);
+    expect(detectMaxHr([run('a', start, 30).copyWith(maxHr: 230)], day, series: (_) => s)!.bpm, 172);
+  });
+
+  test('the heart profile: detected, by age, or by hand', () {
+    final day = start.add(const Duration(days: 1));
+    final p = UserProfile(birthDate: DateTime(day.year - 30, 1, 1));
+    expect(heartProfileOf(p, const [], day).maxHr, 190);
+    expect(heartProfileOf(p, const [], day).maxSource, HrSource.age);
+    final hand = p.copyWith(hrManual: true, maxHeartRate: 197, restingHeartRate: 48);
+    final h = heartProfileOf(hand, const [], day);
+    expect((h.maxHr, h.restHr, h.maxSource), (197, 48, HrSource.manual));
+    final back = UserProfile.fromMap(hand.toMap());
+    expect((back.hrManual, back.maxHeartRate, back.hrZonesReserve), (true, 197, true));
   });
 
   group('phone track', () {

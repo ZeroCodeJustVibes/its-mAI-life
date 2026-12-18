@@ -5736,6 +5736,29 @@
       }
     }
   },
-  "profile_hr_zones_reserve": "Zones from heart rate reserve",
-  "profile_hr_zones_reserve_sub": "Off: zones are a share of your max heart rate. On: a share of the range from resting to max (Karvonen), which puts them higher."
+  "profile_hr_zones_reserve": "Karvonen heart rate zones",
+  "profile_hr_zones_reserve_sub": "On: zones as a share of the range from resting to max heart rate. Off: a share of the max.",
+  "profile_hr_manual": "Set heart rate by hand",
+  "profile_hr_manual_sub": "Off: resting and max heart rate are detected from your recordings.",
+  "profile_hr_set_manually": "Set by hand",
+  "profile_hr_rest_detected": "Detected: median of {days} days measured",
+  "profile_hr_rest_none": "Not measured yet",
+  "profile_max_hr_title": "Max heart rate",
+  "profile_hr_max_detected": "Detected from {count} workouts, outliers left out",
+  "profile_hr_max_age": "Estimated: 220 − age, until enough hard workouts are recorded",
+  "profile_hr_max_default": "Default, no age or workouts yet",
+  "@profile_hr_rest_detected": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@profile_hr_max_detected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

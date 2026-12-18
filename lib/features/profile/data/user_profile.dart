@@ -18,7 +18,9 @@ class UserProfile {
     this.heightCm = 0,
     this.weightKg = 0,
     this.restingHeartRate = 0,
-    this.hrZonesReserve = false,
+    this.maxHeartRate = 0,
+    this.hrManual = false,
+    this.hrZonesReserve = true,
     this.activity = ActivityLevel.unspecified,
     this.sleepGoalMinutes = 480,
     this.bedtimeMinute = 23 * 60,
@@ -36,8 +38,15 @@ class UserProfile {
   final double weightKg;
   final int restingHeartRate;
 
-  /// Heart rate zones from the heart rate reserve (Karvonen) instead of the
-  /// share of the maximum. Off unless chosen.
+  /// Maximum heart rate set by hand; 0 when not set.
+  final int maxHeartRate;
+
+  /// Resting and maximum heart rate as set by hand instead of detected from
+  /// what was recorded.
+  final bool hrManual;
+
+  /// Heart rate zones from the heart rate reserve (Karvonen), the default,
+  /// instead of the share of the maximum.
   final bool hrZonesReserve;
   final ActivityLevel activity;
 
@@ -91,6 +100,8 @@ class UserProfile {
     double? heightCm,
     double? weightKg,
     int? restingHeartRate,
+    int? maxHeartRate,
+    bool? hrManual,
     bool? hrZonesReserve,
     ActivityLevel? activity,
     int? sleepGoalMinutes,
@@ -107,6 +118,8 @@ class UserProfile {
     heightCm: heightCm ?? this.heightCm,
     weightKg: weightKg ?? this.weightKg,
     restingHeartRate: restingHeartRate ?? this.restingHeartRate,
+    maxHeartRate: maxHeartRate ?? this.maxHeartRate,
+    hrManual: hrManual ?? this.hrManual,
     hrZonesReserve: hrZonesReserve ?? this.hrZonesReserve,
     activity: activity ?? this.activity,
     sleepGoalMinutes: sleepGoalMinutes ?? this.sleepGoalMinutes,
@@ -129,7 +142,9 @@ class UserProfile {
     'heightCm': heightCm,
     'weightKg': weightKg,
     'restingHeartRate': restingHeartRate,
-    'hrZonesReserve': hrZonesReserve,
+    'maxHeartRate': maxHeartRate,
+    'hrManual': hrManual,
+    'hrZonesKarvonen': hrZonesReserve,
     'activity': activity.name,
     'sleepGoalMinutes': sleepGoalMinutes,
     'bedtimeMinute': bedtimeMinute,
@@ -157,7 +172,9 @@ class UserProfile {
       heightCm: n(map['heightCm'], 0).toDouble(),
       weightKg: n(map['weightKg'], 0).toDouble(),
       restingHeartRate: n(map['restingHeartRate'], 0).toInt(),
-      hrZonesReserve: map['hrZonesReserve'] == true,
+      maxHeartRate: n(map['maxHeartRate'], 0).toInt(),
+      hrManual: map['hrManual'] == true,
+      hrZonesReserve: map['hrZonesKarvonen'] != false,
       activity: pick(
         ActivityLevel.values,
         map['activity'],
