@@ -162,52 +162,79 @@ class ProfilePage extends StatelessWidget {
                   ),
                 ),
                 settingsDivider(context),
-                PickerRow(
-                  icon: LucideIcons.heartPulse,
-                  title: l.profile_resting_hr,
-                  subtitle: switch (hp.restSource) {
-                    HrSource.manual => l.profile_hr_set_manually,
-                    HrSource.detected => l.profile_hr_rest_detected(hp.restDays),
-                    _ => l.profile_hr_rest_none,
-                  },
-                  value: hp.restHr > 0 ? '${hp.restHr} bpm' : l.profile_not_set,
-                  onTap: () async {
-                    final v = await number(l.profile_resting_hr, hp.restHr > 0 ? hp.restHr : 60, unit: 'bpm');
-                    if (v != null) {
-                      await save(
-                        p.copyWith(
-                          hrManual: true,
-                          restingHeartRate: v,
-                          maxHeartRate: p.maxHeartRate > 0 ? null : hp.maxHr,
-                        ),
-                      );
-                    }
-                  },
-                ),
-                settingsDivider(context),
-                PickerRow(
-                  icon: LucideIcons.heartPulse,
-                  title: l.profile_max_hr_title,
-                  subtitle: switch (hp.maxSource) {
-                    HrSource.manual => l.profile_hr_set_manually,
-                    HrSource.detected => l.profile_hr_max_detected(hp.maxWorkouts),
-                    HrSource.age => l.profile_hr_max_age,
-                    _ => l.profile_hr_max_default,
-                  },
-                  value: '${hp.maxHr} bpm',
-                  onTap: () async {
-                    final v = await number(l.profile_max_hr_title, hp.maxHr, unit: 'bpm');
-                    if (v != null) {
-                      await save(
-                        p.copyWith(
-                          hrManual: true,
-                          maxHeartRate: v,
-                          restingHeartRate: p.restingHeartRate > 0 || hp.restHr <= 0 ? null : hp.restHr,
-                        ),
-                      );
-                    }
-                  },
-                ),
+                if (p.hrManual) ...[
+                  PickerRow(
+                    icon: LucideIcons.heartPulse,
+                    title: l.profile_resting_hr,
+                    subtitle: l.profile_hr_set_manually,
+                    value: hp.restHr > 0 ? '${hp.restHr} bpm' : l.profile_not_set,
+                    onTap: () async {
+                      final v = await number(l.profile_resting_hr, hp.restHr > 0 ? hp.restHr : 60, unit: 'bpm');
+                      if (v != null) await save(p.copyWith(restingHeartRate: v));
+                    },
+                  ),
+                  settingsDivider(context),
+                  PickerRow(
+                    icon: LucideIcons.heartPulse,
+                    title: l.profile_max_hr_title,
+                    subtitle: l.profile_hr_set_manually,
+                    value: '${hp.maxHr} bpm',
+                    onTap: () async {
+                      final v = await number(l.profile_max_hr_title, hp.maxHr, unit: 'bpm');
+                      if (v != null) await save(p.copyWith(maxHeartRate: v));
+                    },
+                  ),
+                ] else ...[
+                  // Detected: shown, not edited; the switch above sets them by hand.
+                  SettingRow(
+                    key: const ValueKey('profile-rest-auto'),
+                    icon: LucideIcons.heartPulse,
+                    title: l.profile_resting_hr,
+                    subtitle: hp.restSource == HrSource.detected
+                        ? l.profile_hr_rest_detected(hp.restDays)
+                        : l.profile_hr_rest_none,
+                    trailing: Text(
+                      hp.restHr > 0 ? '${hp.restHr} bpm' : l.profile_not_set,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  settingsDivider(context),
+                  SettingRow(
+                    key: const ValueKey('profile-max-auto'),
+                    icon: LucideIcons.heartPulse,
+                    title: l.profile_max_hr_title,
+                    subtitle: switch (hp.maxSource) {
+                      HrSource.detected => l.profile_hr_max_detected(hp.maxWorkouts),
+                      HrSource.age => l.profile_hr_max_age,
+                      _ => l.profile_hr_max_default,
+                    },
+                    trailing: Text('${hp.maxHr} bpm', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  ),
+                  settingsDivider(context),
+                  PickerRow(
+                    key: const ValueKey('profile-hr-recalc'),
+                    icon: LucideIcons.refreshCw,
+                    title: l.profile_hr_recalc,
+                    subtitle: l.profile_hr_recalc_sub,
+                    value: '',
+                    onTap: () async {
+                      final workouts = context.read<WorkoutsController>().workouts;
+                      await recalculateHeartProfile(workouts, AppClock.today());
+                      final again = heartProfileOf(p, workouts, AppClock.today());
+                      // Saving the same profile redraws the page with the new values.
+                      await save(p);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              l.profile_hr_recalc_done(again.restHr > 0 ? '${again.restHr}' : '–', again.maxHr),
+                            ),
+                          ),
+                        );
+                      }
+                    },
+                  ),
+                ],
                 settingsDivider(context),
                 SettingRow(
                   icon: LucideIcons.gauge,

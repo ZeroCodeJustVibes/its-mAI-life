@@ -171,10 +171,7 @@ class WorkoutSettingsPage extends StatelessWidget {
                     subtitle: Text(goalAbout(context, g)),
                     // Picked in order of importance: the first one counts most.
                     onChanged: (on) => controller.setPrefs(
-                      p.copyWith(
-                        goals: on == true ? [...p.goals, g] : [...p.goals]
-                          ..remove(g),
-                      ),
+                      p.copyWith(goals: on == true ? [...p.goals, g] : [...p.goals.where((x) => x != g)]),
                     ),
                   ),
                 ],

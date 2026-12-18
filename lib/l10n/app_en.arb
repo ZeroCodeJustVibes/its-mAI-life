@@ -5902,5 +5902,18 @@
         "type": "String"
       }
     }
+  },
+  "profile_hr_recalc": "Recalculate from recordings",
+  "profile_hr_recalc_sub": "Reads all workouts and days of the last year again, in case the values drifted.",
+  "profile_hr_recalc_done": "Resting {rest} bpm, max {max} bpm",
+  "@profile_hr_recalc_done": {
+    "placeholders": {
+      "rest": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
   }
 }

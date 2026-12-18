@@ -2529,5 +2529,8 @@
   "ta_resting": "Ruhepuls",
   "ta_resting_sub": "Niedriger heißt fitter oder erholter",
   "ta_hrv_sub": "Höher heißt besser erholt",
-  "ta_vo2max_sub": "Aerobe Kapazität"
+  "ta_vo2max_sub": "Aerobe Kapazität",
+  "profile_hr_recalc": "Aus Aufzeichnungen neu berechnen",
+  "profile_hr_recalc_sub": "Liest alle Trainings und Tage des letzten Jahres neu ein, falls die Werte abgedriftet sind.",
+  "profile_hr_recalc_done": "Ruhepuls {rest} bpm, Maximalpuls {max} bpm"
 }

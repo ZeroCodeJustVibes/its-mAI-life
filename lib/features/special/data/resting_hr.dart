@@ -54,6 +54,18 @@ int? sustainedPeak(List<Pt> hr) {
 
 ({Object key, ({int bpm, int workouts})? value})? _maxCache;
 
+/// Detects again from all that was recorded: reads the heart rate course of
+/// every workout of the last year (only those lately opened are at hand
+/// otherwise), then forgets the last answer.
+Future<void> recalculateHeartProfile(Iterable<Workout> workouts, DateTime day) async {
+  final since = day.addDays(-365);
+  await WorkoutSeriesStore.preload([
+    for (final w in workouts)
+      if (!w.start.isBefore(since)) w.id,
+  ]);
+  _maxCache = null;
+}
+
 ({int bpm, int workouts})? _detectMaxHr(
   Iterable<Workout> workouts,
   DateTime day,

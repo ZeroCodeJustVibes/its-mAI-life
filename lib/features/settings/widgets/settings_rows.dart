@@ -297,6 +297,9 @@ class PickerRow extends StatelessWidget {
         ? null
         : Text(
             value!,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.end,
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
@@ -333,7 +336,8 @@ class PickerRow extends StatelessWidget {
               ),
               if (!stacked && shown != null) ...[
                 const SizedBox(width: 12),
-                shown,
+                // A long value gives way rather than pushing the row over.
+                Flexible(child: shown),
               ],
               if (trailing != null) trailing!,
               const SizedBox(width: 6),
