@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
+import 'package:its_mai_life/features/special/data/training_goals.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
 import 'package:its_mai_life/features/trackers/data/recovery.dart';
 
@@ -22,6 +23,7 @@ enum PlanReason {
   restedLong,
   spacing,
   steady,
+  energyLow,
 }
 
 /// Acute (7 days) against chronic (28 days) training load. [building]
@@ -35,7 +37,11 @@ class Suggestion {
     this.minutes = (0, 0),
     this.zone = 0,
     this.reasons = const [],
+    this.session,
   });
+
+  /// The session for the training goals, when goals are set.
+  final Session? session;
 
   final Intensity intensity;
   final Sport sport;
@@ -139,6 +145,9 @@ class WorkoutPlan {
     RecoveryLevel? recovery,
     int cutoffHour = 0,
     DateTime? since,
+    List<TrainingGoal> goals = const [],
+    double? energy,
+    int maxHr = 190,
   }) {
     today = today.atMidnight;
     DateTime dayOf(Workout w) => w.start.subtract(Duration(hours: cutoffHour)).atMidnight;
@@ -273,6 +282,34 @@ class WorkoutPlan {
       suggestion = pick(Intensity.moderate, [PlanReason.restedLong]);
     } else {
       suggestion = pick(Intensity.moderate, [PlanReason.steady]);
+    }
+
+    // Today's energy can shorten the session or take the edge off it.
+    if (suggestion.intensity case Intensity.easy || Intensity.moderate || Intensity.hard) {
+      final e = energyAdjusted(suggestion.intensity, energy);
+      if (e.lowered) {
+        final base = pick(e.intensity, [...suggestion.reasons, PlanReason.energyLow]);
+        suggestion = Suggestion(
+          intensity: base.intensity,
+          sport: base.sport,
+          minutes: ((base.minutes.$1 * e.scale / 5).round() * 5, (base.minutes.$2 * e.scale / 5).round() * 5),
+          zone: base.zone,
+          reasons: base.reasons,
+        );
+      }
+      // The session that serves the goal that got the least work lately.
+      if (nextGoal(goals, workouts, today, maxHr: maxHr) case final goal?) {
+        if (sessionFor(goal, suggestion.intensity, weekend: today.weekday >= 6, scale: e.scale) case final s?) {
+          suggestion = Suggestion(
+            intensity: suggestion.intensity,
+            sport: s.sport,
+            minutes: s.minutes,
+            zone: suggestion.zone,
+            reasons: suggestion.reasons,
+            session: s,
+          );
+        }
+      }
     }
 
     // The rest of the week: sessions still needed, spread out evenly,

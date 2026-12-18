@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import 'package:flutter/material.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/features/special/data/training_goals.dart';
+import 'package:its_mai_life/features/special/widgets/training_goal_names.dart';
 import 'package:intl/intl.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/special/data/workout_plan.dart';
@@ -144,6 +147,37 @@ class WorkoutSettingsPage extends StatelessWidget {
                     onChanged: (v) => controller.setPrefs(p.copyWith(keepScreenOn: v)),
                   ),
                 ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          SectionLabel(l.goal_section),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+            child: Text(l.goal_section_sub, style: TextStyle(fontSize: 12.5, color: context.tokens.muted)),
+          ),
+          Card(
+            child: Column(
+              children: [
+                for (final (i, g) in TrainingGoal.values.indexed) ...[
+                  if (i > 0) settingsDivider(context),
+                  CheckboxListTile(
+                    key: ValueKey('goal-${g.name}'),
+                    value: p.goals.contains(g),
+                    secondary: Icon(goalIcon(g)),
+                    title: Text(
+                      p.goals.contains(g) ? '${p.goals.indexOf(g) + 1}. ${goalName(context, g)}' : goalName(context, g),
+                    ),
+                    subtitle: Text(goalAbout(context, g)),
+                    // Picked in order of importance: the first one counts most.
+                    onChanged: (on) => controller.setPrefs(
+                      p.copyWith(
+                        goals: on == true ? [...p.goals, g] : [...p.goals]
+                          ..remove(g),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

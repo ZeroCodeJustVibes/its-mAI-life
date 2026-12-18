@@ -5790,5 +5790,38 @@
   "alert_every_distance": "Every",
   "alert_every_time": "Every",
   "alert_pace_faster": "Pace faster than",
-  "alert_pace_slower": "Pace slower than"
+  "alert_pace_slower": "Pace slower than",
+  "goal_section": "Training goals",
+  "goal_section_sub": "What you train for, in order of importance. The plan picks today's session for the goal that got the least work in the last two weeks, and fits it to your recovery and energy.",
+  "goal_endurance": "Endurance",
+  "goal_endurance_sub": "A bigger aerobic base: longer at the same heart rate.",
+  "goal_speed": "Speed",
+  "goal_speed_sub": "Faster: tempo runs and intervals.",
+  "goal_uphill": "Uphill strength",
+  "goal_uphill_sub": "Power on climbs: hill climbs and hill repeats.",
+  "goal_trail": "Trail endurance",
+  "goal_trail_sub": "Long days on trails: hours on your feet, with climbs.",
+  "goal_strength": "Strength",
+  "goal_strength_sub": "Strength training, with mobility on easy days.",
+  "goal_health": "Fitness & health",
+  "goal_health_sub": "A bit of everything, nothing too hard.",
+  "session_zone2": "Zone 2 run",
+  "session_long_run": "Long run",
+  "session_tempo": "Tempo run",
+  "session_intervals": "Intervals",
+  "session_hill_climb": "Steady hill climb",
+  "session_hill_repeats": "Hill repeats",
+  "session_long_trail": "Long trail outing",
+  "session_strength": "Strength training",
+  "session_easy_hike": "Easy hike with climbs",
+  "session_mobility": "Mobility",
+  "plan_for_goal": "For {goal}",
+  "plan_why_energy_low": "Your energy is low today, so the session is shorter or easier.",
+  "@plan_for_goal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  }
 }

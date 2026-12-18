@@ -16,6 +16,8 @@ import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
 import 'package:its_mai_life/features/special/data/workout_plan.dart';
+import 'package:its_mai_life/features/special/widgets/training_goal_names.dart';
+import 'package:its_mai_life/features/wearables/widgets/energy_card.dart';
 import 'package:its_mai_life/features/special/data/resting_hr.dart';
 import 'package:its_mai_life/features/special/data/workout_series.dart';
 import 'package:its_mai_life/features/special/pages/workout_detail_page.dart';
@@ -75,6 +77,7 @@ String reasonText(BuildContext context, PlanReason r, WorkoutPlan plan) {
     PlanReason.restedLong => l.plan_why_rested,
     PlanReason.spacing => l.plan_why_spacing,
     PlanReason.steady => l.plan_why_steady,
+    PlanReason.energyLow => l.plan_why_energy_low,
   };
 }
 
@@ -87,6 +90,22 @@ class WorkoutHubPage extends StatefulWidget {
 
 class _WorkoutHubPageState extends State<WorkoutHubPage> {
   Sport? _picked;
+
+  /// Today's energy now, 0–100, once worked out.
+  double? _energy;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final profile = context.read<ProfileController>().profile;
+      final today = AppClock.today();
+      final maxHr = maxHrFor(profile, context.read<WorkoutsController>().workouts, today);
+      final e = await energyOf(today, maxHr: maxHr, needMinutes: profile.sleepGoalMinutes);
+      if (mounted && e?.now != null) setState(() => _energy = e!.now);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -123,6 +142,9 @@ class _WorkoutHubPageState extends State<WorkoutHubPage> {
           recovery: recovery?.level,
           cutoffHour: AppClock.cutoffHour,
           since: controller.prefs.loadSince ?? loadStart(controller.workouts, AppClock.cutoffHour),
+          goals: controller.prefs.goals,
+          energy: _energy,
+          maxHr: maxHr,
         );
         final sports = controller.quickSports;
         final sport =
@@ -311,10 +333,14 @@ class _TodayCard extends StatelessWidget {
       Intensity.easy || Intensity.moderate || Intensity.hard => true,
       _ => false,
     };
-    final title = training
+    final session = s.session;
+    final title = session != null
+        ? sessionName(context, session.kind)
+        : training
         ? l.plan_title(intensityName(context, s.intensity), sportLabel(context, s.sport))
         : intensityName(context, s.intensity);
     final details = [
+      if (session?.goal case final g?) l.plan_for_goal(goalName(context, g)),
       if (training || s.intensity == Intensity.rest) l.plan_minutes(s.minutes.$1, s.minutes.$2),
       if (s.zone > 0) l.plan_zone(s.zone, zoneName(context, s.zone)),
       if (s.intensity == Intensity.rest) l.plan_rest_sub,
@@ -395,7 +421,9 @@ class _TodayCard extends StatelessWidget {
             Align(
               alignment: Alignment.centerRight,
               child: FilledButton.tonalIcon(
-                onPressed: context.watch<WorkoutRecorder>().isRecording ? null : () => startWorkout(context, s.sport),
+                onPressed: context.watch<WorkoutRecorder>().isRecording
+                    ? null
+                    : () => startWorkout(context, s.sport, mode: session?.runMode, option: session?.runOption),
                 icon: Icon(s.sport.icon, size: 18),
                 label: Text(l.workout_start_sport(sportLabel(context, s.sport))),
               ),

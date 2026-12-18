@@ -291,7 +291,9 @@ class _QuickWorkoutSheetState extends State<_QuickWorkoutSheet> {
 }
 
 /// Starts recording [sport] with the GPS and step counter as set.
-Future<void> startWorkout(BuildContext context, Sport sport) async {
+/// Starts recording [sport]; a run asks for its mode unless [mode] (with
+/// [option]) is given, as the plan does.
+Future<void> startWorkout(BuildContext context, Sport sport, {RunMode? mode, int? option}) async {
   final workouts = context.read<WorkoutsController>();
   final recorder = context.read<WorkoutRecorder>();
   final prefs = workouts.prefs;
@@ -314,15 +316,17 @@ Future<void> startWorkout(BuildContext context, Sport sport) async {
     final profile = context.read<ProfileController>().profile;
     final maxHr = maxHrFor(profile, workouts.workouts, AppClock.today());
     final restHr = zoneRestHrFor(profile);
-    final pick = await pickRunMode(context, maxHr: maxHr, restHr: restHr, hasHr: sensor != null || helio);
+    final pick = mode != null
+        ? (mode: mode, option: option ?? defaultOption(mode))
+        : await pickRunMode(context, maxHr: maxHr, restHr: restHr, hasHr: sensor != null || helio);
     if (pick == null || !context.mounted) return;
-    final mode = pick.mode;
+    final chosen = pick.mode;
     guide = (
-      mode: mode,
+      mode: chosen,
       option: pick.option,
       maxHr: maxHr,
       restHr: restHr,
-      title: mode == RunMode.free ? '' : runModeName(context, mode),
+      title: chosen == RunMode.free ? '' : runModeName(context, chosen),
     );
   }
   await recorder.start(

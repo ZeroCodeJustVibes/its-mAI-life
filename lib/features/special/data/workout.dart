@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import 'package:its_mai_life/features/special/data/sport.dart';
+import 'package:its_mai_life/features/special/data/training_goals.dart';
 
 enum WorkoutSource { manual, recorded, health }
 
@@ -209,7 +210,11 @@ class WorkoutPrefs {
     this.sensorAddress = '',
     this.sensorName = '',
     this.loadSince,
+    this.goals = const [],
   });
+
+  /// What the training is for, most important first.
+  final List<TrainingGoal> goals;
 
   /// The day the training load and the plan start counting from; null
   /// for the day of the first workout.
@@ -244,6 +249,7 @@ class WorkoutPrefs {
     String? sensorName,
     DateTime? loadSince,
     bool clearLoadSince = false,
+    List<TrainingGoal>? goals,
   }) => WorkoutPrefs(
     autoImport: autoImport ?? this.autoImport,
     useGps: useGps ?? this.useGps,
@@ -255,6 +261,7 @@ class WorkoutPrefs {
     sensorAddress: sensorAddress ?? this.sensorAddress,
     sensorName: sensorName ?? this.sensorName,
     loadSince: clearLoadSince ? null : loadSince ?? this.loadSince,
+    goals: goals ?? this.goals,
   );
 
   Map<String, dynamic> toMap() => {
@@ -268,6 +275,7 @@ class WorkoutPrefs {
     if (sensorAddress.isNotEmpty) 'sensorAddress': sensorAddress,
     if (sensorName.isNotEmpty) 'sensorName': sensorName,
     if (loadSince != null) 'loadSince': loadSince!.toIso8601String().substring(0, 10),
+    'goals': [for (final g in goals) g.name],
   };
 
   factory WorkoutPrefs.fromMap(Map<dynamic, dynamic> map) => WorkoutPrefs(
@@ -284,6 +292,10 @@ class WorkoutPrefs {
     sensorAddress: '${map['sensorAddress'] ?? ''}',
     sensorName: '${map['sensorName'] ?? ''}',
     loadSince: DateTime.tryParse('${map['loadSince'] ?? ''}'),
+    goals: [
+      for (final n in (map['goals'] as List? ?? const []))
+        if (TrainingGoal.values.asNameMap()[n] case final g?) g,
+    ],
   );
 }
 
