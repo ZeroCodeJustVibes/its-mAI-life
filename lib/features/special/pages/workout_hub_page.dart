@@ -16,6 +16,7 @@ import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
 import 'package:its_mai_life/features/special/data/workout_plan.dart';
+import 'package:its_mai_life/features/special/pages/training_analysis_page.dart';
 import 'package:its_mai_life/features/special/widgets/training_goal_names.dart';
 import 'package:its_mai_life/features/wearables/widgets/energy_card.dart';
 import 'package:its_mai_life/features/special/data/resting_hr.dart';
@@ -160,6 +161,12 @@ class _WorkoutHubPageState extends State<WorkoutHubPage> {
                 tooltip: l.tinfo_title,
                 onPressed: () => AppNavigator.push(const TrainingInfoPage()),
                 icon: const Icon(LucideIcons.info),
+              ),
+              IconButton(
+                key: const ValueKey('training-analysis'),
+                tooltip: l.ta_title,
+                onPressed: () => AppNavigator.push(const TrainingAnalysisPage()),
+                icon: const Icon(LucideIcons.chartLine),
               ),
               IconButton(
                 tooltip: l.workouts_title,

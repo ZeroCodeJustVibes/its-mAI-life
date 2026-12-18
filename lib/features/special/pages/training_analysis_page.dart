@@ -1,0 +1,360 @@
+// its mAI life: what the training does: goals, trends, intensity mix.
+// SPDX-License-Identifier: GPL-3.0-only
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/features/profile/state/profile_controller.dart';
+import 'package:its_mai_life/features/special/data/resting_hr.dart';
+import 'package:its_mai_life/features/special/data/training_analysis.dart';
+import 'package:its_mai_life/features/special/data/workout_series.dart';
+import 'package:its_mai_life/features/special/state/workouts_controller.dart';
+import 'package:its_mai_life/features/special/widgets/training_goal_names.dart';
+import 'package:its_mai_life/features/special/widgets/workout_format.dart';
+import 'package:its_mai_life/features/trackers/data/measurements.dart';
+import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
+
+const _good = Color(0xFF30D158);
+const _bad = Color(0xFFFF453A);
+
+String metricName(BuildContext context, Metric m) {
+  final l = context.l10n;
+  return switch (m) {
+    Metric.efficiency => l.ta_efficiency,
+    Metric.bestPace => l.ta_best_pace,
+    Metric.climbRate => l.ta_climb_rate,
+    Metric.weeklyMinutes => l.ta_weekly,
+    Metric.longest => l.ta_longest,
+    Metric.restingHr => l.ta_resting,
+    Metric.hrv => 'HRV',
+    Metric.vo2max => 'VO₂max',
+  };
+}
+
+String metricAbout(BuildContext context, Metric m) {
+  final l = context.l10n;
+  return switch (m) {
+    Metric.efficiency => l.ta_efficiency_sub,
+    Metric.bestPace => l.ta_best_pace_sub,
+    Metric.climbRate => l.ta_climb_rate_sub,
+    Metric.weeklyMinutes => l.ta_weekly_sub,
+    Metric.longest => l.ta_longest_sub,
+    Metric.restingHr => l.ta_resting_sub,
+    Metric.hrv => l.ta_hrv_sub,
+    Metric.vo2max => l.ta_vo2max_sub,
+  };
+}
+
+String metricValue(Metric m, double v) => switch (m) {
+  Metric.efficiency => '${v.toStringAsFixed(2)} m/beat',
+  Metric.bestPace => formatPace(v),
+  Metric.climbRate => '${v.round()} m/h',
+  Metric.weeklyMinutes || Metric.longest => '${v.round()} min',
+  Metric.restingHr => '${v.round()} bpm',
+  Metric.hrv => '${v.round()} ms',
+  Metric.vo2max => v.toStringAsFixed(1),
+};
+
+class TrainingAnalysisPage extends StatefulWidget {
+  const TrainingAnalysisPage({super.key});
+
+  @override
+  State<TrainingAnalysisPage> createState() => _TrainingAnalysisPageState();
+}
+
+class _TrainingAnalysisPageState extends State<TrainingAnalysisPage> {
+  bool _loaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final since = AppClock.today().addDays(-2 * window);
+      final ids = [
+        for (final w in context.read<WorkoutsController>().workouts)
+          if (!w.start.isBefore(since)) w.id,
+      ];
+      await WorkoutSeriesStore.preload(ids);
+      if (mounted) setState(() => _loaded = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    final controller = context.watch<WorkoutsController>();
+    final profile = context.watch<ProfileController>().profile;
+    final today = AppClock.today();
+    final hp = heartProfileOf(profile, controller.workouts, today);
+    final a = analyzeTraining(
+      workouts: controller.workouts,
+      series: WorkoutSeriesStore.of,
+      today: today,
+      maxHr: hp.maxHr,
+      restHr: zoneRestHrFor(profile),
+      goals: controller.prefs.goals,
+      vo2max: [for (final m in Measurements.of(MeasureType.vo2max)) (m.at, m.value)],
+    );
+    final shown = [
+      for (final t in a.trends.values)
+        if (t.recent != null) t,
+    ];
+    return Scaffold(
+      appBar: AppBar(title: Text(l.ta_title)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 32),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+            child: Text(l.ta_intro, style: TextStyle(fontSize: 12.5, height: 1.4, color: muted)),
+          ),
+          if (!_loaded) const LinearProgressIndicator(),
+          TrackerSection(
+            title: l.ta_goals,
+            child: a.goals.isEmpty
+                ? Text(l.ta_no_goals, style: TextStyle(color: muted))
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [for (final g in a.goals) _GoalRow(dose: g, analysis: a)],
+                  ),
+          ),
+          if (a.mix case final m?)
+            TrackerSection(
+              title: l.ta_mix,
+              subtitle: l.ta_mix_sub,
+              child: _MixBar(mix: m),
+            ),
+          TrackerSection(
+            title: l.ta_trends,
+            subtitle: l.ta_trends_sub,
+            child: shown.isEmpty
+                ? Text(l.ta_no_data, style: TextStyle(color: muted))
+                : Column(children: [for (final t in shown) _TrendRow(trend: t)]),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Color? _verdictColor(int? v) => switch (v) {
+  1 => _good,
+  -1 => _bad,
+  _ => null,
+};
+
+class _GoalRow extends StatelessWidget {
+  const _GoalRow({required this.dose, required this.analysis});
+
+  final GoalDose dose;
+  final TrainingAnalysis analysis;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    final share = (dose.sessions / dose.target).clamp(0.0, 1.0);
+    final enough = dose.sessions >= dose.target;
+    final trends = [
+      for (final m in metricsFor(dose.goal))
+        if (analysis.trends[m] case final t? when t.verdict != null) t,
+    ];
+    final lines = [
+      enough ? l.ta_dose_ok(dose.sessions) : l.ta_dose_more(dose.sessions, dose.target),
+      for (final t in trends)
+        switch (t.verdict) {
+          1 => l.ta_better(metricName(context, t.metric), (t.change!.abs() * 100).round()),
+          -1 => l.ta_worse(metricName(context, t.metric), (t.change!.abs() * 100).round()),
+          _ => l.ta_same(metricName(context, t.metric)),
+        },
+    ];
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(goalIcon(dose.goal), size: 22, color: enough ? _good : const Color(0xFFFF9F0A)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(goalName(context, dose.goal), style: const TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: share,
+                    minHeight: 6,
+                    color: enough ? _good : const Color(0xFFFF9F0A),
+                    backgroundColor: muted.withValues(alpha: 0.2),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                for (final t in lines) Text(t, style: TextStyle(fontSize: 12.5, color: muted)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TrendRow extends StatelessWidget {
+  const _TrendRow({required this.trend});
+
+  final MetricTrend trend;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = context.tokens.muted;
+    final c = trend.change;
+    final color = _verdictColor(trend.verdict) ?? muted;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(metricName(context, trend.metric), style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text(metricAbout(context, trend.metric), style: TextStyle(fontSize: 11.5, color: muted)),
+              ],
+            ),
+          ),
+          SizedBox(
+            width: 70,
+            height: 26,
+            child: CustomPaint(painter: _Spark(trend.points.map((p) => p.$2).toList(), color)),
+          ),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 92,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(metricValue(trend.metric, trend.recent!), style: const TextStyle(fontWeight: FontWeight.w800)),
+                if (c != null)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Icon(
+                        c.abs() < 0.03
+                            ? LucideIcons.arrowRight
+                            : c > 0
+                            ? LucideIcons.arrowUpRight
+                            : LucideIcons.arrowDownRight,
+                        size: 14,
+                        color: color,
+                      ),
+                      Text(
+                        '${c >= 0 ? '+' : '−'}${(c.abs() * 100).round()} %',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MixBar extends StatelessWidget {
+  const _MixBar({required this.mix});
+
+  final IntensityMix mix;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    final parts = [
+      (mix.easy, const Color(0xFF0A84FF), l.ta_mix_easy),
+      (mix.middle, const Color(0xFFFF9F0A), l.ta_mix_middle),
+      (mix.hard, const Color(0xFFFF453A), l.ta_mix_hard),
+    ];
+    final note = mix.middle > 0.3
+        ? l.ta_mix_grey
+        : mix.easy < 0.7
+        ? l.ta_mix_too_hard
+        : mix.hard < 0.05
+        ? l.ta_mix_no_hard
+        : l.ta_mix_good;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: SizedBox(
+            height: 14,
+            child: Row(
+              children: [
+                for (final (share, color, _) in parts)
+                  if (share > 0)
+                    Expanded(
+                      flex: math.max(1, (share * 1000).round()),
+                      child: ColoredBox(color: color),
+                    ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 12,
+          children: [
+            for (final (share, color, label) in parts)
+              Text(
+                '$label ${(share * 100).round()} %',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color),
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(note, style: TextStyle(fontSize: 12.5, color: muted)),
+      ],
+    );
+  }
+}
+
+class _Spark extends CustomPainter {
+  _Spark(this.values, this.color);
+
+  final List<double> values;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (values.length < 2) return;
+    final lo = values.reduce(math.min);
+    final hi = values.reduce(math.max);
+    final span = hi - lo == 0 ? 1 : hi - lo;
+    final path = Path();
+    for (var i = 0; i < values.length; i++) {
+      final x = size.width * i / (values.length - 1);
+      final y = size.height - (values[i] - lo) / span * size.height;
+      i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Spark old) => old.values != values || old.color != color;
+}

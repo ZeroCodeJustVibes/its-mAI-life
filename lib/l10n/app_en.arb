@@ -5823,5 +5823,84 @@
         "type": "String"
       }
     }
+  },
+  "ta_title": "Training analysis",
+  "ta_intro": "What your training does, from your workouts, heart rate and body signals. Each trend compares the median of the last six weeks with the six before, so single days do not count much.",
+  "ta_goals": "Your goals",
+  "ta_no_goals": "Set training goals in the workout settings to see how each is going.",
+  "ta_dose_ok": "{count} sessions in 4 weeks: a good dose",
+  "ta_dose_more": "{count} of {target} sessions in 4 weeks: do more of it",
+  "ta_better": "{metric} better by {pct} %",
+  "ta_worse": "{metric} worse by {pct} %",
+  "ta_same": "{metric} about the same",
+  "ta_mix": "Intensity mix",
+  "ta_mix_sub": "Heart rate time of the last 4 weeks",
+  "ta_mix_easy": "Easy",
+  "ta_mix_middle": "Middle",
+  "ta_mix_hard": "Hard",
+  "ta_mix_grey": "Much time in zone 3: too hard to recover from, too easy to get faster. Make easy days easier and hard days harder.",
+  "ta_mix_too_hard": "Less than 70 % easy: most endurance gains come from easy time, about 80 %.",
+  "ta_mix_no_hard": "Almost no hard time: one interval or tempo session a week brings speed.",
+  "ta_mix_good": "A good mix: mostly easy, some hard.",
+  "ta_trends": "Trends",
+  "ta_trends_sub": "Last 6 weeks against the 6 before",
+  "ta_no_data": "Not enough workouts yet.",
+  "ta_efficiency": "Running economy",
+  "ta_efficiency_sub": "Metres per heartbeat on runs: up means fitter",
+  "ta_best_pace": "Best kilometre",
+  "ta_best_pace_sub": "Fastest kilometre of the runs",
+  "ta_climb_rate": "Climb rate",
+  "ta_climb_rate_sub": "Metres climbed per hour on hilly outings",
+  "ta_weekly": "Weekly training",
+  "ta_weekly_sub": "Minutes per week",
+  "ta_longest": "Longest session",
+  "ta_longest_sub": "The longest workout of each week",
+  "ta_resting": "Resting heart rate",
+  "ta_resting_sub": "Down means fitter or more rested",
+  "ta_hrv_sub": "Up means better recovered",
+  "ta_vo2max_sub": "Aerobic capacity",
+  "@ta_dose_ok": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@ta_dose_more": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "@ta_better": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "@ta_worse": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "@ta_same": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      }
+    }
   }
 }
