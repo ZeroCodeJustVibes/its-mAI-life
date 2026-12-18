@@ -31,44 +31,79 @@ int bpmAt(double p, int maxHr, int restHr) {
   return (p * maxHr).round();
 }
 
-List<RunPhase> phasesOf(RunMode mode) => switch (mode) {
+/// What can be chosen for a mode: the minutes of a steady run, the minutes
+/// at tempo, or the repeats of intervals.
+List<int> runOptions(RunMode m) => switch (m) {
   RunMode.free => const [],
-  // All of it in zone 2: talking pace, the base of endurance.
-  RunMode.zone2 => const [
-    RunPhase(PhaseKind.warmup, 5 * 60, 0.5, 0.7, guardLow: false),
-    RunPhase(PhaseKind.steady, 0, 0.6, 0.7),
-  ],
-  // Long and easy, zones 2 to 3, the heart may drift up late.
-  RunMode.endurance => const [
-    RunPhase(PhaseKind.warmup, 10 * 60, 0.5, 0.7, guardLow: false),
-    RunPhase(PhaseKind.steady, 0, 0.6, 0.78),
-  ],
-  // 20 minutes comfortably hard, just under the threshold.
-  RunMode.tempo => const [
-    RunPhase(PhaseKind.warmup, 10 * 60, 0.5, 0.7, guardLow: false),
-    RunPhase(PhaseKind.work, 20 * 60, 0.78, 0.87),
-    RunPhase(PhaseKind.cooldown, 0, 0.0, 0.7, guardLow: false),
-  ],
-  // 5 × 3 minutes hard, 3 minutes easy: VO2max.
-  RunMode.vo2max => [
-    const RunPhase(PhaseKind.warmup, 12 * 60, 0.5, 0.7, guardLow: false),
-    for (var i = 0; i < 5; i++) ...[
-      // The heart lags: no "pick up" in a repeat's first minute.
-      const RunPhase(PhaseKind.work, 3 * 60, 0.88, 1.0, guardHigh: false),
-      const RunPhase(PhaseKind.recover, 3 * 60, 0.0, 0.72, guardLow: false),
-    ],
-    const RunPhase(PhaseKind.cooldown, 0, 0.0, 0.7, guardLow: false),
-  ],
-  // 10 × 30 s all out, 30 s easy: too short for the heart, the time leads.
-  RunMode.hiit => [
-    const RunPhase(PhaseKind.warmup, 10 * 60, 0.5, 0.7, guardLow: false),
-    for (var i = 0; i < 10; i++) ...[
-      const RunPhase(PhaseKind.work, 30, 0, 1.0, guardLow: false, guardHigh: false),
-      const RunPhase(PhaseKind.recover, 30, 0, 1.0, guardLow: false, guardHigh: false),
-    ],
-    const RunPhase(PhaseKind.cooldown, 0, 0.0, 0.7, guardLow: false),
-  ],
+  // Zone 2 pays off from about 45 minutes; past 90 it is a long run.
+  RunMode.zone2 => const [45, 60, 75, 90],
+  RunMode.endurance => const [75, 90, 120, 150],
+  RunMode.tempo => const [15, 20, 30],
+  RunMode.vo2max => const [4, 5, 6],
+  RunMode.hiit => const [8, 10, 12],
 };
+
+/// Whether a mode's options are repeats (else minutes).
+bool optionIsRepeats(RunMode m) => m == RunMode.vo2max || m == RunMode.hiit;
+
+int defaultOption(RunMode m) => switch (m) {
+  RunMode.free => 0,
+  RunMode.zone2 => 60,
+  RunMode.endurance => 90,
+  RunMode.tempo => 20,
+  RunMode.vo2max => 5,
+  RunMode.hiit => 10,
+};
+
+/// The planned length of [plan] in minutes, warm-up and cool-down in.
+int planMinutes(List<RunPhase> plan) => plan.fold(0, (a, p) => a + p.seconds) ~/ 60;
+
+/// The plan of [mode] with [option] (its default when null or not one of
+/// [runOptions]): warm-up, the main part and a cool-down, all timed, so the
+/// coach says when the run is done.
+List<RunPhase> phasesOf(RunMode mode, [int? option]) {
+  final o = runOptions(mode).contains(option) ? option! : defaultOption(mode);
+  return switch (mode) {
+    RunMode.free => const [],
+    // All of it in zone 2: talking pace, the base of endurance.
+    RunMode.zone2 => [
+      const RunPhase(PhaseKind.warmup, 5 * 60, 0.5, 0.7, guardLow: false),
+      RunPhase(PhaseKind.steady, (o - 10) * 60, 0.6, 0.7),
+      const RunPhase(PhaseKind.cooldown, 5 * 60, 0.0, 0.7, guardLow: false),
+    ],
+    // Long and easy, zones 2 to 3, the heart may drift up late.
+    RunMode.endurance => [
+      const RunPhase(PhaseKind.warmup, 10 * 60, 0.5, 0.7, guardLow: false),
+      RunPhase(PhaseKind.steady, (o - 15) * 60, 0.6, 0.78),
+      const RunPhase(PhaseKind.cooldown, 5 * 60, 0.0, 0.7, guardLow: false),
+    ],
+    // Comfortably hard, just under the threshold.
+    RunMode.tempo => [
+      const RunPhase(PhaseKind.warmup, 10 * 60, 0.5, 0.7, guardLow: false),
+      RunPhase(PhaseKind.work, o * 60, 0.78, 0.87),
+      const RunPhase(PhaseKind.cooldown, 10 * 60, 0.0, 0.7, guardLow: false),
+    ],
+    // Repeats of 3 minutes hard, 3 minutes easy: VO2max.
+    RunMode.vo2max => [
+      const RunPhase(PhaseKind.warmup, 12 * 60, 0.5, 0.7, guardLow: false),
+      for (var i = 0; i < o; i++) ...[
+        // The heart lags: no "pick up" in a repeat's first minute.
+        const RunPhase(PhaseKind.work, 3 * 60, 0.88, 1.0, guardHigh: false),
+        const RunPhase(PhaseKind.recover, 3 * 60, 0.0, 0.72, guardLow: false),
+      ],
+      const RunPhase(PhaseKind.cooldown, 10 * 60, 0.0, 0.7, guardLow: false),
+    ],
+    // 30 s all out, 30 s easy: too short for the heart, the time leads.
+    RunMode.hiit => [
+      const RunPhase(PhaseKind.warmup, 10 * 60, 0.5, 0.7, guardLow: false),
+      for (var i = 0; i < o; i++) ...[
+        const RunPhase(PhaseKind.work, 30, 0, 1.0, guardLow: false, guardHigh: false),
+        const RunPhase(PhaseKind.recover, 30, 0, 1.0, guardLow: false, guardHigh: false),
+      ],
+      const RunPhase(PhaseKind.cooldown, 10 * 60, 0.0, 0.7, guardLow: false),
+    ],
+  };
+}
 
 /// Where a plan is after [seconds]: the phase, its index and the seconds
 /// left in it (null when open-ended), or null past the last timed phase

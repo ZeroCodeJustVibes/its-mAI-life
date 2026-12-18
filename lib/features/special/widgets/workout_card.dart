@@ -308,15 +308,17 @@ Future<void> startWorkout(BuildContext context, Sport sport) async {
   // Without another strap, the Helio Strap's live heart rate records along.
   final helio = sensor == null && Helio.paired && await HrSensor.permissions();
   // A run can be guided: zone 2, endurance, tempo, intervals.
-  ({RunMode mode, int maxHr, int restHr, String title})? guide;
+  ({RunMode mode, int option, int maxHr, int restHr, String title})? guide;
   if (sport == Sport.running && context.mounted) {
     final profile = context.read<ProfileController>().profile;
     final maxHr = maxHrFor(profile, workouts.workouts, AppClock.today());
     final restHr = zoneRestHrFor(profile);
-    final mode = await pickRunMode(context, maxHr: maxHr, restHr: restHr, hasHr: sensor != null || helio);
-    if (mode == null || !context.mounted) return;
+    final pick = await pickRunMode(context, maxHr: maxHr, restHr: restHr, hasHr: sensor != null || helio);
+    if (pick == null || !context.mounted) return;
+    final mode = pick.mode;
     guide = (
       mode: mode,
+      option: pick.option,
       maxHr: maxHr,
       restHr: restHr,
       title: mode == RunMode.free ? '' : runModeName(context, mode),

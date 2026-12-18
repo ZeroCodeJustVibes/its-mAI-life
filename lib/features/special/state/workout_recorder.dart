@@ -199,6 +199,7 @@ class WorkoutRecorder extends ChangeNotifier {
   /// The guided run being followed, with the heart rates it counts from.
   ({RunMode mode, List<RunPhase> plan, int maxHr, int restHr, String title})? _coach;
   ({RunMode mode, List<RunPhase> plan, int maxHr, int restHr, String title})? get coach => _coach;
+  int _coachOption = 0;
 
   /// Without the native side: when the pause began, the pauses so far
   /// and their total.
@@ -243,7 +244,13 @@ class WorkoutRecorder extends ChangeNotifier {
   }
 
   Map<String, Object> get _coachMap => switch (_coach) {
-    final c? => {'mode': c.mode.name, 'maxHr': c.maxHr, 'restHr': c.restHr, 'modeTitle': c.title},
+    final c? => {
+      'mode': c.mode.name,
+      'option': _coachOption,
+      'maxHr': c.maxHr,
+      'restHr': c.restHr,
+      'modeTitle': c.title,
+    },
     null => const {},
   };
 
@@ -256,7 +263,7 @@ class WorkoutRecorder extends ChangeNotifier {
     if (mode != null && mode != RunMode.free) {
       _coach = (
         mode: mode,
-        plan: phasesOf(mode),
+        plan: phasesOf(mode, _coachOption = (map['option'] as num?)?.toInt() ?? defaultOption(mode)),
         maxHr: (map['maxHr'] as num?)?.toInt() ?? 190,
         restHr: (map['restHr'] as num?)?.toInt() ?? 0,
         title: '${map['modeTitle'] ?? ''}',
@@ -302,11 +309,12 @@ class WorkoutRecorder extends ChangeNotifier {
     bool keepScreenOn = false,
     String? sensor,
     ({String address, String key})? helio,
-    ({RunMode mode, int maxHr, int restHr, String title})? guide,
+    ({RunMode mode, int option, int maxHr, int restHr, String title})? guide,
   }) async {
     if (isRecording) return;
     _sport = sport;
-    final plan = guide == null ? const <RunPhase>[] : phasesOf(guide.mode);
+    _coachOption = guide?.option ?? 0;
+    final plan = guide == null ? const <RunPhase>[] : phasesOf(guide.mode, guide.option);
     _coach = guide == null || guide.mode == RunMode.free
         ? null
         : (mode: guide.mode, plan: plan, maxHr: guide.maxHr, restHr: guide.restHr, title: guide.title);

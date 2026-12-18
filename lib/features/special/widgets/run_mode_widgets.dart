@@ -10,6 +10,7 @@ import 'package:its_mai_life/features/special/state/workout_recorder.dart';
 import 'package:its_mai_life/features/special/widgets/workout_format.dart';
 
 const _modeKey = 'lifeRunMode';
+const _pickKey = 'lifeRunPick';
 
 String runModeName(BuildContext context, RunMode m) {
   final l = context.l10n;
@@ -54,48 +55,96 @@ String? runModeTarget(RunMode m, int maxHr, int restHr) {
   return main.high >= 1.0 ? '≥ $lo bpm' : '$lo–$hi bpm';
 }
 
-/// Asks which run to do; null when the sheet was closed.
-Future<RunMode?> pickRunMode(BuildContext context, {required int maxHr, required int restHr, required bool hasHr}) {
-  final last = RunMode.values.asNameMap()[LocalStore.setting<String>(_modeKey, 'free')] ?? RunMode.free;
-  return showModalBottomSheet<RunMode>(
+/// How an option of [m] reads: "60 min", "20 min" or "5 ×".
+String runOptionLabel(RunMode m, int option) => optionIsRepeats(m) ? '$option ×' : '$option min';
+
+/// Asks which run to do and how long; null when the sheet was closed.
+Future<({RunMode mode, int option})?> pickRunMode(
+  BuildContext context, {
+  required int maxHr,
+  required int restHr,
+  required bool hasHr,
+}) {
+  // The last pick, and the length last chosen for each mode.
+  final kept = LocalStore.settingMap(_pickKey);
+  final last = RunMode.values.asNameMap()[kept['mode'] ?? LocalStore.setting<String>(_modeKey, 'free')] ?? RunMode.free;
+  final keptOptions = kept['options'] is Map ? kept['options'] as Map : const {};
+  final options = {
+    for (final m in RunMode.values)
+      m: switch (keptOptions[m.name]) {
+        final int o when runOptions(m).contains(o) => o,
+        _ => defaultOption(m),
+      },
+  };
+  return showModalBottomSheet<({RunMode mode, int option})>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
     builder: (sheet) {
       final l = sheet.l10n;
       final muted = sheet.tokens.muted;
-      return SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheet).height * 0.85),
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(l.rm_title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-                child: Text(hasHr ? l.rm_codes : l.rm_no_hr, style: TextStyle(fontSize: 12.5, color: muted)),
-              ),
-              for (final m in RunMode.values)
-                ListTile(
-                  key: ValueKey('run-mode-${m.name}'),
-                  leading: Icon(runModeIcon(m)),
-                  selected: m == last,
-                  title: Text(runModeName(sheet, m), style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text(
-                    [runModeAbout(sheet, m), ?runModeTarget(m, maxHr, restHr)].join('\n'),
-                    style: TextStyle(fontSize: 12.5, color: muted),
-                  ),
-                  isThreeLine: true,
-                  onTap: () async {
-                    await LocalStore.writeSetting(_modeKey, m.name);
-                    if (sheet.mounted) Navigator.pop(sheet, m);
-                  },
+      return StatefulBuilder(
+        builder: (sheet, setSheet) => SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheet).height * 0.85),
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(l.rm_title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                 ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                  child: Text(hasHr ? l.rm_codes : l.rm_no_hr, style: TextStyle(fontSize: 12.5, color: muted)),
+                ),
+                for (final m in RunMode.values) ...[
+                  ListTile(
+                    key: ValueKey('run-mode-${m.name}'),
+                    leading: Icon(runModeIcon(m)),
+                    selected: m == last,
+                    title: Text(runModeName(sheet, m), style: const TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text(
+                      [
+                        runModeAbout(sheet, m),
+                        [
+                          ?runModeTarget(m, maxHr, restHr),
+                          if (m != RunMode.free) l.rm_total(planMinutes(phasesOf(m, options[m]))),
+                        ].join(' · '),
+                      ].where((t) => t.isNotEmpty).join('\n'),
+                      style: TextStyle(fontSize: 12.5, color: muted),
+                    ),
+                    isThreeLine: true,
+                    onTap: () async {
+                      await LocalStore.writeSetting(_pickKey, {
+                        'mode': m.name,
+                        'options': {for (final e in options.entries) e.key.name: e.value},
+                      });
+                      if (sheet.mounted) Navigator.pop(sheet, (mode: m, option: options[m]!));
+                    },
+                  ),
+                  if (runOptions(m).isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 72, right: 12, bottom: 6),
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          for (final o in runOptions(m))
+                            ChoiceChip(
+                              key: ValueKey('run-option-${m.name}-$o'),
+                              label: Text(runOptionLabel(m, o)),
+                              selected: options[m] == o,
+                              visualDensity: VisualDensity.compact,
+                              onSelected: (_) => setSheet(() => options[m] = o),
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
+              ],
+            ),
           ),
         ),
       );

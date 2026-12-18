@@ -25,13 +25,19 @@ void main() {
     expect(first.phase.kind, PhaseKind.work);
     expect(first.left, 180);
     expect(phaseAt(plan, 12 * 60 + 200)!.phase.kind, PhaseKind.recover);
-    expect(phaseAt(plan, 99999)!.phase.kind, PhaseKind.cooldown);
-    expect(phaseAt(phasesOf(RunMode.zone2), 3600)!.left, isNull);
+    expect(phaseAt(plan, 12 * 60 + 30 * 60 + 60)!.phase.kind, PhaseKind.cooldown);
+    // Every plan has a length, and the run is done after it.
+    expect(phaseAt(plan, 99999), isNull);
+    expect(planMinutes(phasesOf(RunMode.zone2)), 60);
+    expect(planMinutes(phasesOf(RunMode.zone2, 90)), 90);
+    expect(planMinutes(phasesOf(RunMode.zone2, 33)), 60); // not an option: the default
+    expect(phasesOf(RunMode.vo2max, 6).where((p) => p.kind == PhaseKind.work).length, 6);
+    expect(phaseAt(phasesOf(RunMode.zone2, 45), 30 * 60)!.left, 10 * 60);
     expect(coachPlan(plan, 190, 55).length, plan.length * 5);
   });
 
   test('the heart against the target', () {
-    final z2 = phasesOf(RunMode.zone2).last;
+    final z2 = phasesOf(RunMode.zone2)[1];
     expect(zoneStatus(z2, 160, 190, 55), ZoneStatus.high);
     expect(zoneStatus(z2, 120, 190, 55), ZoneStatus.low);
     expect(zoneStatus(z2, 142, 190, 55), ZoneStatus.inZone);
@@ -41,7 +47,7 @@ void main() {
   });
 
   testWidgets('a run mode is picked and its banner says what to do', (tester) async {
-    RunMode? picked;
+    ({RunMode mode, int option})? picked;
     await pumpScreen(
       tester,
       Scaffold(
@@ -56,10 +62,15 @@ void main() {
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();
     expect(find.textContaining('136–150 bpm'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('run-mode-zone2')));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    expect(find.textContaining('60 min in all'), findsWidgets);
+    await tester.tap(find.byKey(const ValueKey('run-option-zone2-90')));
     await tester.pumpAndSettle();
-    expect(picked, RunMode.zone2);
+    await tester.ensureVisible(find.byKey(const ValueKey('run-mode-zone2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('run-mode-zone2')));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pumpAndSettle();
+    expect(picked, (mode: RunMode.zone2, option: 90));
 
     final coach = (mode: RunMode.zone2, plan: phasesOf(RunMode.zone2), maxHr: 190, restHr: 55, title: 'Zone 2');
     await tester.pumpWidget(const SizedBox());

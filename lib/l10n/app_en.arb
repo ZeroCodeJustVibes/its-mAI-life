@@ -5774,5 +5774,13 @@
         "type": "int"
       }
     }
+  },
+  "rm_total": "{minutes} min in all",
+  "@rm_total": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   }
 }

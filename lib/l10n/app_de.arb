@@ -2459,5 +2459,6 @@
   "debug_title": "Debug-Daten",
   "debug_body": "Packt die Daten für eine Fehlermeldung in ein ZIP zum Teilen: deine Trainings der letzten 90 Tage mit ihren Verläufen, die Rohaufzeichnungen der letzten Trainings (GPS-Punkte, Barometer, Schritte), die Tagesverläufe des Bands und dein Herzprofil. Es enthält, wo du unterwegs warst. Schlüssel, Passwörter, dein Name und Notizen bleiben draußen.",
   "debug_recordings": "Gespeicherte Rohaufzeichnungen: {count} der letzten {max}",
-  "debug_export": "Debug-Daten exportieren"
+  "debug_export": "Debug-Daten exportieren",
+  "rm_total": "{minutes} min insgesamt"
 }
