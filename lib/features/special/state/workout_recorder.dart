@@ -9,6 +9,7 @@ import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/features/special/data/run_modes.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
+import 'package:its_mai_life/features/special/data/workout_alerts.dart';
 import 'package:its_mai_life/features/special/data/workout_series.dart';
 import 'package:its_mai_life/features/special/state/hr_sensor.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -208,6 +209,35 @@ class WorkoutRecorder extends ChangeNotifier {
   Duration _pausedTotal = Duration.zero;
 
   /// Stops the clock, distance and steps until [resume].
+  static const _alertsKey = 'lifeWorkoutAlerts';
+  WorkoutAlerts _alerts = const WorkoutAlerts();
+
+  /// The alerts of this workout.
+  WorkoutAlerts get alerts => _alerts;
+
+  /// The alerts last chosen, values and all, to start the sheet from.
+  WorkoutAlerts get lastAlerts => WorkoutAlerts.fromMap(LocalStore.settingMap(_alertsKey));
+
+  /// Sets the alerts of the running workout; the phone checks them with the
+  /// screen off.
+  Future<void> setAlerts(WorkoutAlerts a) async {
+    _alerts = a;
+    notifyListeners();
+    if (_native) {
+      try {
+        await _channel.invokeMethod<bool>('alerts', a.toNative());
+      } on MissingPluginException {
+        // Not on this platform.
+      } on PlatformException {
+        // The workout goes on without.
+      }
+    }
+    await LocalStore.writeSetting(_alertsKey, a.toMap());
+    if (isRecording) {
+      await LocalStore.writeSetting(_storeKey, {...LocalStore.settingMap(_storeKey), 'alerts': a.toMap()});
+    }
+  }
+
   Future<void> pause() => _setPaused(true);
 
   Future<void> resume() => _setPaused(false);
@@ -270,6 +300,7 @@ class WorkoutRecorder extends ChangeNotifier {
       );
     }
     _fallbackStart = DateTime.tryParse('${map['start'] ?? ''}');
+    if (map['alerts'] case final Map<dynamic, dynamic> a) _alerts = WorkoutAlerts.fromMap(a);
     if (map['series'] case final Map<dynamic, dynamic> saved) {
       final s = WorkoutSeries.fromMap(saved);
       _distance.addAll(s.distance);
@@ -314,6 +345,7 @@ class WorkoutRecorder extends ChangeNotifier {
     if (isRecording) return;
     _sport = sport;
     _coachOption = guide?.option ?? 0;
+    _alerts = const WorkoutAlerts();
     final plan = guide == null ? const <RunPhase>[] : phasesOf(guide.mode, guide.option);
     _coach = guide == null || guide.mode == RunMode.free
         ? null
@@ -420,6 +452,7 @@ class WorkoutRecorder extends ChangeNotifier {
     _ticker = null;
     _sport = null;
     _state = const RecordingState();
+    _alerts = const WorkoutAlerts();
     _native = Platform.isAndroid;
     await LocalStore.writeSetting(_storeKey, <String, dynamic>{});
     unawaited(_wake(false));

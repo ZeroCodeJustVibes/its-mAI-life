@@ -5782,5 +5782,13 @@
         "type": "int"
       }
     }
-  }
+  },
+  "alert_title": "Alerts",
+  "alert_sub": "The phone (and the Helio Strap) vibrates, also with the screen off. Above a bound: two long. Below: three short. Back in range: one tap. Distance: two medium. Time: long, short, short.",
+  "alert_hr_above": "Heart rate above",
+  "alert_hr_below": "Heart rate below",
+  "alert_every_distance": "Every",
+  "alert_every_time": "Every",
+  "alert_pace_faster": "Pace faster than",
+  "alert_pace_slower": "Pace slower than"
 }

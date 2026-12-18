@@ -2460,5 +2460,13 @@
   "debug_body": "Packt die Daten für eine Fehlermeldung in ein ZIP zum Teilen: deine Trainings der letzten 90 Tage mit ihren Verläufen, die Rohaufzeichnungen der letzten Trainings (GPS-Punkte, Barometer, Schritte), die Tagesverläufe des Bands und dein Herzprofil. Es enthält, wo du unterwegs warst. Schlüssel, Passwörter, dein Name und Notizen bleiben draußen.",
   "debug_recordings": "Gespeicherte Rohaufzeichnungen: {count} der letzten {max}",
   "debug_export": "Debug-Daten exportieren",
-  "rm_total": "{minutes} min insgesamt"
+  "rm_total": "{minutes} min insgesamt",
+  "alert_title": "Alarme",
+  "alert_sub": "Das Handy (und das Helio-Band) vibriert, auch bei ausgeschaltetem Bildschirm. Über einer Grenze: zweimal lang. Darunter: dreimal kurz. Wieder im Bereich: ein Tipp. Strecke: zweimal mittel. Zeit: lang, kurz, kurz.",
+  "alert_hr_above": "Puls über",
+  "alert_hr_below": "Puls unter",
+  "alert_every_distance": "Alle",
+  "alert_every_time": "Alle",
+  "alert_pace_faster": "Pace schneller als",
+  "alert_pace_slower": "Pace langsamer als"
 }

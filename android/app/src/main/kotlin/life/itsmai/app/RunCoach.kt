@@ -151,7 +151,7 @@ object RunCoach {
         lastAlert = now
     }
 
-    private fun heartRate(): Int {
+    fun heartRate(): Int {
         if (HrSensor.connected && SystemClock.elapsedRealtime() - HrSensor.lastBeatAt < 5000 && HrSensor.hr > 0) return HrSensor.hr
         val strap = life.itsmai.app.helio.HelioStrap
         if (System.currentTimeMillis() - strap.heartRateAt < 10_000 && strap.heartRate > 0) return strap.heartRate
@@ -159,7 +159,10 @@ object RunCoach {
     }
 
     private fun vibrate(pattern: LongArray) {
-        val context = appContext ?: return
+        vibrate(appContext ?: return, pattern)
+    }
+
+    fun vibrate(context: Context, pattern: LongArray) {
         try {
             val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator

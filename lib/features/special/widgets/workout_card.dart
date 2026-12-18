@@ -25,6 +25,7 @@ import 'package:its_mai_life/features/wearables/state/helio.dart';
 import 'package:its_mai_life/features/special/state/workout_recorder.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/special/widgets/run_mode_widgets.dart';
+import 'package:its_mai_life/features/special/widgets/workout_alerts_sheet.dart';
 import 'package:its_mai_life/features/special/widgets/sensor_widgets.dart';
 import 'package:its_mai_life/features/special/widgets/special_card.dart';
 import 'package:its_mai_life/features/special/widgets/workout_format.dart';
@@ -452,6 +453,17 @@ class RecordingPanel extends StatelessWidget {
                 l.workout_gps_waiting,
                 style: TextStyle(fontSize: 12, color: context.tokens.muted),
               ),
+            IconButton(
+              key: const ValueKey('workout-alerts'),
+              tooltip: l.alert_title,
+              visualDensity: VisualDensity.compact,
+              onPressed: () => showWorkoutAlerts(context, sport),
+              icon: Badge(
+                isLabelVisible: context.watch<WorkoutRecorder>().alerts.count > 0,
+                label: Text('${context.watch<WorkoutRecorder>().alerts.count}'),
+                child: Icon(LucideIcons.bellRing, size: 20, color: color),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 8),

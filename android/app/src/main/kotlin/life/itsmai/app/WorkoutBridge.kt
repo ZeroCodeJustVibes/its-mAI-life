@@ -25,6 +25,7 @@ object WorkoutBridge {
                     result,
                 )
                 "start" -> {
+                    WorkoutAlerts.stop()
                     WorkoutService.reset()
                     RunCoach.configure(call.argument<List<Int>>("coach"))
                     val intent = Intent(activity, WorkoutService::class.java)
@@ -48,6 +49,12 @@ object WorkoutBridge {
                         result.success(false)
                     }
                 }
+                "alerts" -> {
+                    @Suppress("UNCHECKED_CAST")
+                    val map = (call.arguments as? Map<String, Any?>)?.mapNotNull { (k, v) -> (v as? Number)?.let { k to it.toInt() } }?.toMap()
+                    WorkoutAlerts.configure(activity.applicationContext, map)
+                    result.success(true)
+                }
                 "pause" -> {
                     WorkoutService.pause(activity.applicationContext)
                     result.success(state())
@@ -69,6 +76,7 @@ object WorkoutBridge {
                     )
                     RunCoach.stop()
                     RunCoach.configure(null)
+                    WorkoutAlerts.stop()
                     HrSensor.Recording.stop()
                     HrSensor.release()
                     try {
