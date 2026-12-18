@@ -212,6 +212,30 @@ void main() {
       expect(r.track.toGpx(start), contains('<trkpt lat="50.000000"'));
     });
 
+    test('a long climb: noise adds little, the barometer is set to sea level', () {
+      // 60 minutes up from 508 to 869 m and back down to 540, the barometer
+      // 90 m too high from the weather and wobbling by a few metres.
+      double truth(int t) => t < 2400 ? 508 + 361 * t / 2400 : 869 - 329 * (t - 2400) / 1200;
+      var seed = 7;
+      double noise() {
+        seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+        return (seed / 0x7fffffff - 0.5) * 6;
+      }
+
+      final baro = [
+        for (var t = 0; t <= 3600; t += 2) ...[t.toDouble(), truth(t) + 90 + noise()],
+      ];
+      final track = [
+        for (var t = 0; t <= 3600; t += 5) ...[t.toDouble(), 47.0, 8.5, truth(t) + noise() * 3, t * 2.5, 8.0],
+      ];
+      final r = phoneCourse(track: track, baro: baro);
+      // 361 m up; a little more from the noise at most.
+      expect(r.climb!, inInclusiveRange(350, 400));
+      final alt = statsOf(r.course.altitude);
+      expect(alt.max!, closeTo(869, 15));
+      expect(alt.min!, closeTo(508, 15));
+    });
+
     test('without a barometer GPS altitude noise stays small', () {
       final r = phoneCourse(track: track());
       // GPS altitude only wobbles between 100 and 118 m: no real climb.

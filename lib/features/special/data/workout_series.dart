@@ -334,6 +334,31 @@ class WorkoutSeries {
   }
 }
 
+/// The barometer's heights set to sea level: the barometer reads them from
+/// the standard atmosphere, off by the day's weather by up to a few hundred
+/// metres, while GPS heights are right on average but noisy. So the
+/// barometer's course is shifted by the median difference to the GPS
+/// heights (at least 20 of them); as it was without.
+List<Pt> levelBaro(List<Pt> baro, List<Pt> gps) {
+  if (baro.length < 2 || gps.length < 20) return baro;
+  final diffs = <double>[];
+  var j = 0;
+  for (final g in gps) {
+    while (j + 1 < baro.length && baro[j + 1].t <= g.t) {
+      j++;
+    }
+    if (j + 1 >= baro.length || g.t < baro.first.t) continue;
+    final a = baro[j];
+    final b = baro[j + 1];
+    final v = b.t == a.t ? a.v : a.v + (b.v - a.v) * (g.t - a.t) / (b.t - a.t);
+    diffs.add(g.v - v);
+  }
+  if (diffs.length < 20) return baro;
+  diffs.sort();
+  final offset = diffs[diffs.length ~/ 2];
+  return [for (final p in baro) Pt(p.t, p.v + offset)];
+}
+
 /// Metres climbed so far from an altitude course: smoothed over [window]
 /// seconds, then counted with a dead band of [step] metres so noise up and
 /// down adds nothing.
@@ -465,21 +490,27 @@ class GpsTrack {
   const f = 6;
   final distance = <Pt>[];
   final gpsAlt = <Pt>[];
+  // Heights of fixes good enough to set the barometer's level by.
+  final goodAlt = <Pt>[];
   final route = <(double, double, double)>[];
   for (var i = 0; i + f <= track.length; i += f) {
     final t = track[i];
     if (t < 0) continue;
     route.add((t, track[i + 1], track[i + 2]));
     distance.add(Pt(t, track[i + 4]));
-    if (!track[i + 3].isNaN) gpsAlt.add(Pt(t, track[i + 3]));
+    if (!track[i + 3].isNaN) {
+      gpsAlt.add(Pt(t, track[i + 3]));
+      if (track[i + 5] <= 20) goodAlt.add(Pt(t, track[i + 3]));
+    }
   }
   if (distance.isNotEmpty && distance.first.t > 0) {
     distance.insert(0, const Pt(0, 0));
   }
-  final baroAlt = [
+  final rawBaro = [
     for (var i = 0; i + 2 <= baro.length; i += 2)
       if (baro[i] >= 0) Pt(baro[i], baro[i + 1]),
   ];
+  final baroAlt = levelBaro(rawBaro, goodAlt);
   final stepPts = [
     for (var i = 0; i + 2 <= steps.length; i += 2)
       if (steps[i] >= 0) Pt(steps[i], steps[i + 1]),
@@ -487,13 +518,15 @@ class GpsTrack {
   // The barometer when there is one: GPS altitude is off by many metres.
   final useBaro = baroAlt.length >= 10;
   final alt = useBaro ? baroAlt : gpsAlt;
-  final climb = useBaro ? climbOf(alt, step: 2, window: 10) : climbOf(alt, step: 5, window: 30);
+  // As the live count does (WorkoutService.kt): the barometer feels every
+  // step and gust, GPS heights wander by metres.
+  final climb = useBaro ? climbOf(alt, step: 4, window: 30) : climbOf(alt, step: 10, window: 60);
   final moving = distance.isNotEmpty && distance.last.v > 0;
   return (
     course: WorkoutSeries(
       distance: moving ? downsample(distance) : const [],
       steps: stepPts.any((p) => p.v > 0) ? downsample(stepPts) : const [],
-      altitude: alt.length >= 2 ? downsample(centered(alt, useBaro ? 10 : 30)) : const [],
+      altitude: alt.length >= 2 ? downsample(centered(alt, useBaro ? 30 : 60)) : const [],
       elevation: climb.isNotEmpty && climb.last.v > 0 ? downsample(climb) : const [],
     ),
     track: GpsTrack(route),

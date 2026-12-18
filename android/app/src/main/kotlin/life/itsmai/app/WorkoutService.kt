@@ -160,7 +160,11 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
             last = location
         }
         val t = secondsOf(location.elapsedRealtimeNanos / 1_000_000L)
-        if (!hasBaro && location.hasAltitude()) climb(location.altitude, GPS_STEP)
+        // GPS gives the height above the ellipsoid; above sea level differs
+        // by the geoid, the same over a run, so it is looked up once.
+        if (location.hasAltitude()) lookUpGeoid(location)
+        val altitude = if (location.hasAltitude()) location.altitude - (geoid ?: 0.0) else Double.NaN
+        if (!hasBaro && !altitude.isNaN()) climb(smoothed(altitude, t, GPS_SMOOTH_S), GPS_STEP)
         synchronized(points) {
             points.add(doubleArrayOf(location.latitude, location.longitude))
             if (points.size > MAX_POINTS) points.removeAt(0)
@@ -170,11 +174,41 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
                 track.add(t)
                 track.add(location.latitude)
                 track.add(location.longitude)
-                track.add(if (location.hasAltitude()) location.altitude else Double.NaN)
+                track.add(altitude)
                 track.add(meters)
                 track.add(location.accuracy.toDouble())
             }
         }
+    }
+
+    /// The sea level height of [location] (Android 14+), looked up once on a
+    /// background thread: it reads the geoid model from disk.
+    private fun lookUpGeoid(location: Location) {
+        if (geoid != null || geoidAsked || Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return
+        if (location.hasVerticalAccuracy() && location.verticalAccuracyMeters > 30f) return
+        geoidAsked = true
+        val copy = Location(location)
+        val context = applicationContext
+        Thread {
+            try {
+                android.location.altitude.AltitudeConverter().addMslAltitudeToLocation(context, copy)
+                if (copy.hasMslAltitude()) geoid = copy.altitude - copy.mslAltitudeMeters
+            } catch (_: Exception) {}
+        }.start()
+    }
+
+    /// An exponential average of [value] with a time constant of [tau]
+    /// seconds: the barometer sees every step and gust, the GPS wanders.
+    private fun smoothed(value: Double, t: Double, tau: Double): Double {
+        val prev = smoothValue
+        val dt = t - smoothAt
+        smoothAt = t
+        if (prev == null || dt < 0 || dt > 60) {
+            smoothValue = value
+            return value
+        }
+        val a = dt / (tau + dt)
+        return (prev + a * (value - prev)).also { smoothValue = it }
     }
 
     /// Counts climbing with a dead band of [step] metres both ways, so
@@ -215,6 +249,13 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
             if (paused) return
             val hpa = event.values.firstOrNull() ?: return
             val altitude = SensorManager.getAltitude(SensorManager.PRESSURE_STANDARD_ATMOSPHERE, hpa).toDouble()
+            if (!hasBaro) {
+                // Switching from GPS heights to the barometer's: they differ
+                // by the weather, so the climb starts counting afresh.
+                climbRef = null
+                climbing = false
+                smoothValue = null
+            }
             hasBaro = true
             synchronized(baroLog) {
                 if (baroLog.size >= 2 && t - baroLog[baroLog.size - 2] < 2.0) return
@@ -223,7 +264,7 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
                     baroLog.add(altitude)
                 }
             }
-            climb(altitude, BARO_STEP)
+            climb(smoothed(altitude, t, BARO_SMOOTH_S), BARO_STEP)
             return
         }
         val total = event.values.firstOrNull()?.toLong() ?: return
@@ -258,8 +299,12 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
         /// Fixes kept: eight hours at one a second.
         private const val MAX_TRACK = 28800
         const val TRACK_FIELDS = 6
-        private const val BARO_STEP = 2.0
-        private const val GPS_STEP = 6.0
+        // The same smoothing and dead band as the course worked out afterwards
+        // (climbOf in workout_series.dart), so live and saved agree.
+        private const val BARO_STEP = 4.0
+        private const val BARO_SMOOTH_S = 15.0
+        private const val GPS_STEP = 10.0
+        private const val GPS_SMOOTH_S = 30.0
         const val ACTION_STOP = "life.itsmai.app.workout.STOP"
         const val EXTRA_TITLE = "title"
         const val EXTRA_GPS = "gps"
@@ -297,6 +342,10 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
         @Volatile private var hasBaro = false
         private var climbRef: Double? = null
         private var climbing = false
+        private var smoothValue: Double? = null
+        private var smoothAt = 0.0
+        @Volatile private var geoid: Double? = null
+        @Volatile private var geoidAsked = false
         private var last: Location? = null
         val points = ArrayList<DoubleArray>()
 
@@ -340,6 +389,7 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
             last = null
             climbRef = null
             climbing = false
+            smoothValue = null
             notifyState(context)
         }
 
@@ -398,6 +448,9 @@ class WorkoutService : Service(), LocationListener, SensorEventListener {
             last = null
             climbRef = null
             climbing = false
+            smoothValue = null
+            geoid = null
+            geoidAsked = false
             hasBaro = false
             synchronized(points) { points.clear() }
             synchronized(track) { track.clear() }
