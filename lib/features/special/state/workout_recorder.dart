@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:its_mai_life/services/debug_export.dart';
 import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/features/special/data/run_modes.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
@@ -361,6 +362,19 @@ class WorkoutRecorder extends ChangeNotifier {
     final pauses = state.pauses.isNotEmpty ? state.pauses : List<double>.of(_pauses);
     final elapsed = state.elapsed > Duration.zero ? state.elapsed : DateTime.now().difference(start) - _pausedTotal;
     _sample(state, force: true);
+    unawaited(
+      DebugExport.keepRecording(start, {
+        'sport': sport.name,
+        'elapsedS': elapsed.inSeconds,
+        'pauses': pauses,
+        'elevationLive': state.elevation,
+        'track': [for (final v in state.track) v.isNaN ? null : v],
+        'trackFields': 't,lat,lon,alt,m,acc',
+        'baro': state.baro,
+        'steps': state.stepLog,
+        'sensor': {for (final e in state.sensorSeries.entries) '${e.key}': e.value},
+      }),
+    );
     final phone = phoneCourse(
       track: cutPausesFlat(state.track, 6, pauses),
       baro: cutPausesFlat(state.baro, 2, pauses),

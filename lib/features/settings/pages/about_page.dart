@@ -11,6 +11,7 @@ import 'package:its_mai_life/core/widgets/typewriter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:its_mai_life/core/express/express_page.dart';
 import 'package:provider/provider.dart';
+import 'package:its_mai_life/features/settings/pages/debug_page.dart';
 import 'package:its_mai_life/features/settings/state/settings_controller.dart';
 import 'package:its_mai_life/core/express/express_motion.dart';
 import 'package:its_mai_life/core/express/express_surface.dart';
@@ -206,6 +207,16 @@ class _AboutPageState extends State<AboutPage> {
                   ),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: Express.groupGap),
+          Entrance(
+            index: 4,
+            delay: _base,
+            child: _LinkButton(
+              icon: LucideIcons.bug,
+              label: context.l10n.debug_title,
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DebugPage())),
             ),
           ),
 

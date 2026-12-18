@@ -5760,5 +5760,19 @@
         "type": "int"
       }
     }
+  },
+  "debug_title": "Debug data",
+  "debug_body": "Puts the data a bug report needs into one zip to share: your workouts of the last 90 days with their courses, the raw recordings of the last workouts (GPS fixes, barometer, steps), the strap's day series and your heart profile. It includes where you went. Keys, passwords, your name and notes stay out.",
+  "debug_recordings": "Raw recordings kept: {count} of the last {max}",
+  "debug_export": "Export debug data",
+  "@debug_recordings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
   }
 }
