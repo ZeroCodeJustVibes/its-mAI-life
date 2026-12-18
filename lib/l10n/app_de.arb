@@ -2444,5 +2444,7 @@
   "rm_done_sub": "Lauf weiter oder beende, wann du willst.",
   "strap_day_sleep_only": "Wird im Schlaf gemessen",
   "wd_zone_0": "Unter den Zonen",
-  "wd_zones_sub_reserve": "Zonen aus deiner Herzfrequenzreserve: Ruhepuls {rest} bis Maximalpuls {max} bpm (Karvonen). Z2 sind 60–70 % dieses Bereichs."
+  "wd_zones_sub_reserve": "Zonen aus deiner Herzfrequenzreserve: Ruhepuls {rest} bis Maximalpuls {max} bpm (Karvonen). Z2 sind 60–70 % dieses Bereichs.",
+  "profile_hr_zones_reserve": "Zonen aus Herzfrequenzreserve",
+  "profile_hr_zones_reserve_sub": "Aus: Zonen als Anteil des Maximalpulses. An: Anteil des Bereichs von Ruhe- bis Maximalpuls (Karvonen), dadurch liegen sie höher."
 }

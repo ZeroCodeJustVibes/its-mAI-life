@@ -158,6 +158,16 @@ class ProfilePage extends StatelessWidget {
                   },
                 ),
                 settingsDivider(context),
+                SettingRow(
+                  icon: LucideIcons.gauge,
+                  title: l.profile_hr_zones_reserve,
+                  subtitle: l.profile_hr_zones_reserve_sub,
+                  trailing: Switch(
+                    value: p.hrZonesReserve,
+                    onChanged: (v) => save(p.copyWith(hrZonesReserve: v)),
+                  ),
+                ),
+                settingsDivider(context),
                 PickerRow(
                   icon: LucideIcons.activity,
                   title: l.profile_activity,

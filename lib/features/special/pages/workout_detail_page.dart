@@ -181,8 +181,8 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
     );
     final s = _series ?? const WorkoutSeries();
     final length = w.duration.inSeconds.toDouble();
-    final restHr = restingHrFor(profile);
-    final load = workoutLoad(w, s, maxHr, restHr: restHr);
+    final restHr = zoneRestHrFor(profile);
+    final load = workoutLoad(w, s, maxHr, restHr: restingHrFor(profile));
     final level = loadLevelOf(load);
 
     final hrStats = statsOf(s.hr);

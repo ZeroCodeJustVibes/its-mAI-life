@@ -5735,5 +5735,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "profile_hr_zones_reserve": "Zones from heart rate reserve",
+  "profile_hr_zones_reserve_sub": "Off: zones are a share of your max heart rate. On: a share of the range from resting to max (Karvonen), which puts them higher."
 }

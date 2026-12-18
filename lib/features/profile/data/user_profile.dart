@@ -18,6 +18,7 @@ class UserProfile {
     this.heightCm = 0,
     this.weightKg = 0,
     this.restingHeartRate = 0,
+    this.hrZonesReserve = false,
     this.activity = ActivityLevel.unspecified,
     this.sleepGoalMinutes = 480,
     this.bedtimeMinute = 23 * 60,
@@ -34,6 +35,10 @@ class UserProfile {
   final double heightCm;
   final double weightKg;
   final int restingHeartRate;
+
+  /// Heart rate zones from the heart rate reserve (Karvonen) instead of the
+  /// share of the maximum. Off unless chosen.
+  final bool hrZonesReserve;
   final ActivityLevel activity;
 
   /// Wanted sleep per night, in minutes.
@@ -54,8 +59,7 @@ class UserProfile {
     final born = birthDate;
     if (born == null) return null;
     var age = day.year - born.year;
-    if (day.month < born.month ||
-        (day.month == born.month && day.day < born.day)) {
+    if (day.month < born.month || (day.month == born.month && day.day < born.day)) {
       age--;
     }
     return age < 0 ? null : age;
@@ -87,6 +91,7 @@ class UserProfile {
     double? heightCm,
     double? weightKg,
     int? restingHeartRate,
+    bool? hrZonesReserve,
     ActivityLevel? activity,
     int? sleepGoalMinutes,
     int? bedtimeMinute,
@@ -102,6 +107,7 @@ class UserProfile {
     heightCm: heightCm ?? this.heightCm,
     weightKg: weightKg ?? this.weightKg,
     restingHeartRate: restingHeartRate ?? this.restingHeartRate,
+    hrZonesReserve: hrZonesReserve ?? this.hrZonesReserve,
     activity: activity ?? this.activity,
     sleepGoalMinutes: sleepGoalMinutes ?? this.sleepGoalMinutes,
     bedtimeMinute: bedtimeMinute ?? this.bedtimeMinute,
@@ -123,6 +129,7 @@ class UserProfile {
     'heightCm': heightCm,
     'weightKg': weightKg,
     'restingHeartRate': restingHeartRate,
+    'hrZonesReserve': hrZonesReserve,
     'activity': activity.name,
     'sleepGoalMinutes': sleepGoalMinutes,
     'bedtimeMinute': bedtimeMinute,
@@ -150,6 +157,7 @@ class UserProfile {
       heightCm: n(map['heightCm'], 0).toDouble(),
       weightKg: n(map['weightKg'], 0).toDouble(),
       restingHeartRate: n(map['restingHeartRate'], 0).toInt(),
+      hrZonesReserve: map['hrZonesReserve'] == true,
       activity: pick(
         ActivityLevel.values,
         map['activity'],

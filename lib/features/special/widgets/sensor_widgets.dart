@@ -40,7 +40,7 @@ class LiveHeart extends StatelessWidget {
     final s = sensor;
     final muted = context.tokens.muted;
     final live = s.connected && s.hr > 0;
-    final restHr = restingHrFor(profile);
+    final restHr = zoneRestHrFor(profile);
     final zone = live ? zoneOf(s.hr.toDouble(), maxHr, restHr: restHr) : -1;
     final color = zone < 0 ? muted : hrZoneColors[zone];
     final status = !s.connected

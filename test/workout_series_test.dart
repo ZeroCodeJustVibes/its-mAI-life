@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:its_mai_life/features/profile/data/user_profile.dart';
+import 'package:its_mai_life/features/special/data/resting_hr.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
@@ -100,6 +102,12 @@ void main() {
     expect(zoneOf(100, 190, restHr: 55), 0);
     expect(zoneOf(125, 190, restHr: 55), 1);
     expect(zoneBpm(0.7, 190, restHr: 55), closeTo(149.5, 0.01));
+    // Zones from the reserve only when the profile asks for them.
+    const off = UserProfile(restingHeartRate: 55);
+    expect(off.hrZonesReserve, isFalse);
+    expect(zoneRestHrFor(off), 0);
+    final on = UserProfile.fromMap(off.copyWith(hrZonesReserve: true).toMap());
+    expect(zoneRestHrFor(on), 55);
     final w = run('a', start, 30);
     expect(workoutLoad(w, s, 200), closeTo(15 * 2 + 841 / 60 * 4, 0.1));
     expect(workoutLoad(w, null, 200), 90);

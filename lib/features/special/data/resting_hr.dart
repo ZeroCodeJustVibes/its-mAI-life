@@ -17,3 +17,7 @@ int restingHrFor(UserProfile profile) {
   ]..sort();
   return values.isEmpty ? 0 : values[values.length ~/ 2];
 }
+
+/// The resting heart rate the heart rate zones count from: only when the
+/// profile asks for zones from the reserve, else 0 (share of the maximum).
+int zoneRestHrFor(UserProfile profile) => profile.hrZonesReserve ? restingHrFor(profile) : 0;

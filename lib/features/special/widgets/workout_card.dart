@@ -313,7 +313,7 @@ Future<void> startWorkout(BuildContext context, Sport sport) async {
   if (sport == Sport.running && context.mounted) {
     final profile = context.read<ProfileController>().profile;
     final maxHr = maxHrFor(profile.maxHeartRateOn(AppClock.today()), workouts.workouts);
-    final restHr = restingHrFor(profile);
+    final restHr = zoneRestHrFor(profile);
     final mode = await pickRunMode(context, maxHr: maxHr, restHr: restHr, hasHr: sensor != null || helio);
     if (mode == null || !context.mounted) return;
     guide = (
