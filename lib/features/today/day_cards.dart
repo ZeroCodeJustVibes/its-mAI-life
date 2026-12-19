@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import 'package:its_mai_life/features/planner/data/day_planner.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
@@ -230,6 +231,7 @@ class _StartOfDay extends StatelessWidget {
             style: TextStyle(color: context.tokens.muted),
           ),
         ],
+        _WakeRow(day: today, label: l.planner_wake_today),
         const _AskedHabits(when: DayCardAsk.start),
         const SizedBox(height: 4),
       ],
@@ -355,8 +357,42 @@ class _EndOfDay extends StatelessWidget {
             style: muted,
           ),
         for (final t in tasks) Text('☐  $t', style: muted),
+        _WakeRow(day: tomorrow, label: l.planner_wake_tomorrow),
         const SizedBox(height: 4),
       ],
+    );
+  }
+}
+
+
+/// When to get up on [day], for the day planner; a tap sets it.
+class _WakeRow extends StatefulWidget {
+  const _WakeRow({required this.day, required this.label});
+
+  final DateTime day;
+  final String label;
+
+  @override
+  State<_WakeRow> createState() => _WakeRowState();
+}
+
+class _WakeRowState extends State<_WakeRow> {
+  @override
+  Widget build(BuildContext context) {
+    final wake = PlannerPrefs.wakeOn(widget.day) ?? context.watch<ProfileController>().profile.wakeMinute;
+    return ListTile(
+      key: ValueKey('wake-${widget.day.dayKey}'),
+      contentPadding: EdgeInsets.zero,
+      dense: true,
+      leading: const Icon(LucideIcons.alarmClock, size: 20),
+      title: Text(widget.label),
+      trailing: Text(formatMinuteOfDay(context, wake), style: const TextStyle(fontWeight: FontWeight.w800)),
+      onTap: () async {
+        final t = await showTimePicker(context: context, initialTime: TimeOfDay(hour: wake ~/ 60, minute: wake % 60));
+        if (t == null) return;
+        await PlannerPrefs.setWake(widget.day, t.hour * 60 + t.minute);
+        if (mounted) setState(() {});
+      },
     );
   }
 }

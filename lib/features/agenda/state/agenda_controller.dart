@@ -147,7 +147,8 @@ class AgendaController extends ChangeNotifier {
     final today = AppClock.today();
     if (hasCalendars) {
       final ids = resolve(_calendars, await DavSource.calendars());
-      _events = await DavSource.events(today, today.addDays(2), ids);
+      // Yesterday to a week ahead: the day planner shows the week.
+      _events = await DavSource.events(today.addDays(-1), today.addDays(8), ids);
     }
     if (hasTasks) {
       final p = _provider!;

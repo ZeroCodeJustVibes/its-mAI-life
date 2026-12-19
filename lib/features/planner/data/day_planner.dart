@@ -1,0 +1,230 @@
+// its mAI life: the day planner. It lays a day out from getting up to going
+// to bed: calendar events are fixed and come first, then the working hours,
+// a morning routine and winding down; the workout goes where it fits best
+// (after work, else in the morning), and the open tasks fill the gaps, due
+// and important ones first. Calendar and tasks are only read, never moved.
+// SPDX-License-Identifier: GPL-3.0-only
+import 'dart:math' as math;
+
+import 'package:its_mai_life/core/database/local_store.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+
+enum PlanKind { wake, routine, event, work, workout, task, windDown, bed }
+
+/// One block of the day, in minutes of the day.
+class PlanItem {
+  const PlanItem({
+    required this.kind,
+    required this.start,
+    required this.minutes,
+    required this.title,
+    this.priority = 0,
+    this.done = false,
+    this.id,
+  });
+
+  final PlanKind kind;
+  final int start;
+  final int minutes;
+  final String title;
+
+  /// 0 none, 1 low, 2 medium, 3 high.
+  final int priority;
+  final bool done;
+  final String? id;
+
+  int get end => start + minutes;
+}
+
+/// A task to fit in: how long it takes and how much it matters.
+class PlanTask {
+  const PlanTask({
+    required this.id,
+    required this.title,
+    this.minutes = 30,
+    this.priority = 0,
+    this.due,
+    this.at,
+  });
+
+  final String id;
+  final String title;
+  final int minutes;
+
+  /// 0 none, 1 low, 2 medium, 3 high.
+  final int priority;
+
+  /// The day it is due; null when it has none.
+  final DateTime? due;
+
+  /// A time of day it is set for, if any: it is planned there.
+  final int? at;
+}
+
+class DayPlan {
+  const DayPlan({
+    required this.items,
+    this.allDay = const [],
+    this.unplanned = const [],
+    this.freeMinutes = 0,
+  });
+
+  final List<PlanItem> items;
+
+  /// All-day events, shown above the timeline.
+  final List<String> allDay;
+
+  /// Tasks that did not fit; the most important first.
+  final List<PlanTask> unplanned;
+
+  /// Minutes still free after all is planned.
+  final int freeMinutes;
+}
+
+/// Planned blocks: getting up, working, the workout and the open tasks.
+DayPlan planDay({
+  required DateTime day,
+  required int wake,
+  required int bed,
+  List<({int start, int end, String title})> events = const [],
+  List<String> allDay = const [],
+  ({int start, int minutes})? work,
+  ({String title, int minutes})? workout,
+  List<PlanTask> tasks = const [],
+  int? now,
+  int routine = 30,
+  int windDown = 30,
+  int gap = 10,
+}) {
+  // Bed after midnight counts on, as minutes past 24:00.
+  final end = bed <= wake ? bed + 1440 : bed;
+  final items = <PlanItem>[
+    PlanItem(kind: PlanKind.wake, start: wake, minutes: 0, title: ''),
+    PlanItem(kind: PlanKind.routine, start: wake, minutes: routine, title: ''),
+    for (final e in events)
+      if (e.end > wake && e.start < end)
+        PlanItem(kind: PlanKind.event, start: e.start, minutes: math.max(5, e.end - e.start), title: e.title),
+    if (work != null && work.minutes > 0)
+      PlanItem(kind: PlanKind.work, start: work.start, minutes: work.minutes, title: ''),
+    PlanItem(kind: PlanKind.windDown, start: end - windDown, minutes: windDown, title: ''),
+    PlanItem(kind: PlanKind.bed, start: end, minutes: 0, title: ''),
+  ];
+
+  // What is taken: the fixed blocks, with a gap around events.
+  final busy = <(int, int)>[
+    (wake, wake + routine),
+    for (final e in events) (e.start - gap, e.end + gap),
+    if (work != null && work.minutes > 0) (work.start, work.start + work.minutes),
+    (end - windDown, end),
+  ];
+  final from = math.max(wake + routine, now == null ? 0 : ((now + 4) ~/ 5) * 5);
+
+  /// Free stretches between [from] and the start of winding down.
+  List<(int, int)> free() {
+    final sorted = [...busy]..sort((a, b) => a.$1.compareTo(b.$1));
+    final out = <(int, int)>[];
+    var at = from;
+    for (final (s, e) in sorted) {
+      if (s > at) out.add((at, math.min(s, end - windDown)));
+      at = math.max(at, e);
+    }
+    if (at < end - windDown) out.add((at, end - windDown));
+    return [
+      for (final f in out)
+        if (f.$2 - f.$1 >= 10) f,
+    ];
+  }
+
+  /// The first free start of [minutes] within [lo]–[hi], or null.
+  int? place(int minutes, {int lo = 0, int hi = 1 << 20}) {
+    for (final (s, e) in free()) {
+      final a = math.max(s, lo);
+      final b = math.min(e, hi);
+      if (b - a >= minutes) return a;
+    }
+    return null;
+  }
+
+  void take(int start, int minutes) => busy.add((start, start + minutes + gap));
+
+  // The workout: after work and a way home, else before work, else anywhere.
+  if (workout != null && workout.minutes > 0) {
+    final afterWork = work == null ? null : work.start + work.minutes + 30;
+    final at =
+        (afterWork == null ? null : place(workout.minutes, lo: afterWork, hi: end - windDown - 60)) ??
+        (work == null ? null : place(workout.minutes, hi: work.start)) ??
+        place(workout.minutes, lo: 16 * 60) ??
+        place(workout.minutes);
+    if (at != null) {
+      items.add(PlanItem(kind: PlanKind.workout, start: at, minutes: workout.minutes, title: workout.title));
+      take(at, workout.minutes);
+    }
+  }
+
+  // Tasks: overdue and due first, then the important, then the short.
+  final today = day.atMidnight;
+  int urgency(PlanTask t) => t.due == null
+      ? 2
+      : t.due!.isBefore(today)
+      ? 0
+      : t.due!.atMidnight == today
+      ? 1
+      : 3;
+  final order = [...tasks]
+    ..sort((a, b) {
+      final u = urgency(a).compareTo(urgency(b));
+      if (u != 0) return u;
+      final p = b.priority.compareTo(a.priority);
+      if (p != 0) return p;
+      return a.minutes.compareTo(b.minutes);
+    });
+  final unplanned = <PlanTask>[];
+  for (final t in order) {
+    final minutes = t.minutes.clamp(5, 480);
+    final at =
+        (t.at != null && t.at! >= from ? place(minutes, lo: t.at!, hi: t.at! + minutes) : null) ?? place(minutes);
+    if (at == null) {
+      unplanned.add(t);
+      continue;
+    }
+    items.add(
+      PlanItem(kind: PlanKind.task, start: at, minutes: minutes, title: t.title, priority: t.priority, id: t.id),
+    );
+    take(at, minutes);
+  }
+
+  items.sort((a, b) {
+    final s = a.start.compareTo(b.start);
+    return s != 0 ? s : a.kind.index.compareTo(b.kind.index);
+  });
+  final freeLeft = free().fold(0, (a, f) => a + f.$2 - f.$1);
+  return DayPlan(items: items, allDay: allDay, unplanned: unplanned, freeMinutes: freeLeft);
+}
+
+/// Settings of the planner: when work starts, and a wake time set for a day.
+class PlannerPrefs {
+  const PlannerPrefs._();
+
+  static const key = 'lifePlanner';
+
+  static Map<String, dynamic> get _map => LocalStore.settingMap(key);
+
+  /// When work starts, minutes of the day; 9:00 unless set.
+  static int get workStart => (_map['workStart'] as num?)?.toInt() ?? 9 * 60;
+
+  static Future<void> setWorkStart(int minute) => LocalStore.writeSetting(key, {..._map, 'workStart': minute});
+
+  /// The wake time set for [day], if one was.
+  static int? wakeOn(DateTime day) => ((_map['wake'] as Map?)?[day.dayKey] as num?)?.toInt();
+
+  /// Sets the wake time of [day]; keeps the last two weeks.
+  static Future<void> setWake(DateTime day, int minute) async {
+    final from = AppClock.today().addDays(-14).epochDay;
+    final wake = {
+      for (final e in ((_map['wake'] as Map?) ?? const {}).entries)
+        if (dayKeyEpoch('${e.key}') >= from) '${e.key}': e.value,
+      day.dayKey: minute,
+    };
+    await LocalStore.writeSetting(key, {..._map, 'wake': wake});
+  }
+}

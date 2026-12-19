@@ -31,6 +31,7 @@ const backupSettingKeys = {
   'lifeMeasure_drink',
   'lifeMeasure_medication',
   'lifeMedications',
+  'lifePlanner',
   'lifeScreenDays',
   'weatherOn',
   'weatherPlace',

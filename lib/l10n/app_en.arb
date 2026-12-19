@@ -6080,5 +6080,43 @@
         "type": "int"
       }
     }
+  },
+  "planner_tab": "Plan",
+  "planner_title": "Day plan",
+  "planner_work_start": "Work starts at",
+  "planner_summary": "{tasks} tasks fitted in, {hours} h {minutes} min still free.",
+  "planner_summary_left": "{tasks} tasks fitted in, {left} do not fit today.",
+  "planner_nothing": "Nothing planned.",
+  "planner_unplanned": "Does not fit this day",
+  "planner_help": "Calendar events are fixed; work, the workout and your tasks (due and important first, by their time estimate, 30 min without one) are fitted around them. Calendar and tasks are only read. Tap the wake time to change it for that day.",
+  "planner_wake": "Get up",
+  "planner_routine": "Morning routine",
+  "planner_work": "Work",
+  "planner_wind_down": "Wind down",
+  "planner_bed": "Bed",
+  "planner_wake_today": "Get up today",
+  "planner_wake_tomorrow": "Get up tomorrow",
+  "@planner_summary": {
+    "placeholders": {
+      "tasks": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@planner_summary_left": {
+    "placeholders": {
+      "tasks": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
   }
 }

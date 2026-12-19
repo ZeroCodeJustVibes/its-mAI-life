@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:its_mai_life/features/planner/pages/day_planner_page.dart';
 import 'package:its_mai_life/app/home_shell.dart';
 import 'package:its_mai_life/core/shortcuts/app_shortcuts.dart';
 import 'package:its_mai_life/features/habits/pages/habit_form_page.dart';
@@ -58,7 +59,10 @@ void main() {
     await shell(tester);
     expect(find.byType(HomePage), findsOneWidget);
 
-    await chord(tester, LogicalKeyboardKey.digit3);
+    await chord(tester, LogicalKeyboardKey.digit2);
+    expect(find.byType(DayPlannerPage), findsOneWidget);
+
+    await chord(tester, LogicalKeyboardKey.digit4);
     expect(find.byType(WorkoutHubPage), findsOneWidget);
 
     await chord(tester, LogicalKeyboardKey.digit1);
@@ -85,8 +89,8 @@ void main() {
 
   testWidgets('a tab number that does not exist is ignored', (tester) async {
     await shell(tester);
-    await chord(tester, LogicalKeyboardKey.digit5);
-    await chord(tester, LogicalKeyboardKey.digit2);
+    await chord(tester, LogicalKeyboardKey.digit3);
+    await chord(tester, LogicalKeyboardKey.digit9);
     expect(find.byType(StatisticsPage), findsOneWidget);
   });
 

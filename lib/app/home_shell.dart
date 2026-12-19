@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import 'package:its_mai_life/features/planner/pages/day_planner_page.dart';
 import 'package:its_mai_life/services/screen_time_sync.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/app/classic_nav_bar.dart';
@@ -74,7 +75,7 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-enum _Tab { today, workout, wearables, plan, stats, settings }
+enum _Tab { today, planner, workout, wearables, plan, stats, settings }
 
 final _paneTab = ValueNotifier(_Tab.today);
 
@@ -391,6 +392,7 @@ class _HomeShellState extends State<HomeShell>
     final express = settings.isExpressStyle;
     final tabs = [
       _Tab.today,
+      _Tab.planner,
       _Tab.stats,
       _Tab.workout,
       _Tab.wearables,
@@ -517,6 +519,7 @@ Widget _framed(BuildContext context, _Tab tab) =>
 
 Widget _pageOf(_Tab tab) => switch (tab) {
       _Tab.today => const HomePage(),
+      _Tab.planner => const DayPlannerPage(),
       _Tab.workout => const WorkoutHubPage(),
       _Tab.wearables => const WearablesPage(),
       _Tab.plan => const DayTimelinePage(),
@@ -526,6 +529,7 @@ Widget _pageOf(_Tab tab) => switch (tab) {
 
 IconData _iconOf(_Tab tab) => switch (tab) {
       _Tab.today => LucideIcons.house,
+      _Tab.planner => LucideIcons.calendarRange,
       _Tab.workout => LucideIcons.dumbbell,
       _Tab.wearables => LucideIcons.watch,
       _Tab.plan => LucideIcons.calendarClock,
@@ -535,6 +539,7 @@ IconData _iconOf(_Tab tab) => switch (tab) {
 
 String _labelOf(BuildContext context, _Tab tab) => switch (tab) {
       _Tab.today => context.l10n.today,
+      _Tab.planner => context.l10n.planner_tab,
       _Tab.workout => context.l10n.workout_tab,
       _Tab.wearables => context.l10n.wear_tab,
       _Tab.plan => context.l10n.plan_tab,

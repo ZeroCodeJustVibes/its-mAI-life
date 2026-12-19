@@ -2599,5 +2599,20 @@
   "ta_recs_sub": "Wo dein Training hinter deinen Zielen zurückbleibt",
   "ta_rec_more": "Mehr {axis}",
   "ta_rec_detail": "{done} % deiner Zeit, deine Ziele verlangen etwa {wanted} % ({goal}).",
-  "ta_rec_session": "Zum Beispiel: {session}, {from}–{to} min, ein- bis zweimal pro Woche."
+  "ta_rec_session": "Zum Beispiel: {session}, {from}–{to} min, ein- bis zweimal pro Woche.",
+  "planner_tab": "Plan",
+  "planner_title": "Tagesplan",
+  "planner_work_start": "Arbeitsbeginn",
+  "planner_summary": "{tasks} Aufgaben eingeplant, noch {hours} h {minutes} min frei.",
+  "planner_summary_left": "{tasks} Aufgaben eingeplant, {left} passen heute nicht.",
+  "planner_nothing": "Nichts geplant.",
+  "planner_unplanned": "Passt an diesem Tag nicht",
+  "planner_help": "Kalendertermine sind fix; Arbeit, Training und deine Aufgaben (fällige und wichtige zuerst, nach ihrer Zeitschätzung, ohne Schätzung 30 min) werden drumherum eingeplant. Kalender und Aufgaben werden nur gelesen. Tippe auf die Aufstehzeit, um sie für den Tag zu ändern.",
+  "planner_wake": "Aufstehen",
+  "planner_routine": "Morgenroutine",
+  "planner_work": "Arbeit",
+  "planner_wind_down": "Runterkommen",
+  "planner_bed": "Schlafen",
+  "planner_wake_today": "Heute aufstehen",
+  "planner_wake_tomorrow": "Morgen aufstehen"
 }

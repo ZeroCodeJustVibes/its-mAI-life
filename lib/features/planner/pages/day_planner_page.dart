@@ -1,0 +1,534 @@
+// its mAI life: the day planner tab. Yesterday to a week ahead; each day laid
+// out from getting up to going to bed: calendar events (fixed), working
+// hours, the workout and the open tasks fitted into the gaps. Past days show
+// what happened instead.
+// SPDX-License-Identifier: GPL-3.0-only
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
+import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/widgets/life_dialogs.dart' show formatMinuteOfDay;
+import 'package:its_mai_life/features/agenda/state/agenda_controller.dart';
+import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/planner/data/day_planner.dart';
+import 'package:its_mai_life/features/profile/state/profile_controller.dart';
+import 'package:its_mai_life/features/special/data/resting_hr.dart';
+import 'package:its_mai_life/features/special/data/sport.dart';
+import 'package:its_mai_life/features/special/data/workout_plan.dart';
+import 'package:its_mai_life/features/special/data/workout_series.dart';
+import 'package:its_mai_life/features/special/pages/workout_hub_page.dart' show intensityName;
+import 'package:its_mai_life/features/special/state/workouts_controller.dart';
+import 'package:its_mai_life/features/special/widgets/training_goal_names.dart';
+import 'package:its_mai_life/features/todos/data/todo.dart';
+import 'package:its_mai_life/features/todos/state/todos_controller.dart';
+import 'package:its_mai_life/features/trackers/data/work_log.dart';
+import 'package:its_mai_life/features/trackers/widgets/recovery_card.dart';
+
+Color planColor(PlanKind k) => switch (k) {
+  PlanKind.wake || PlanKind.routine => const Color(0xFFFFD60A),
+  PlanKind.event => const Color(0xFF0A84FF),
+  PlanKind.work => const Color(0xFF64748B),
+  PlanKind.workout => const Color(0xFF30D158),
+  PlanKind.task => const Color(0xFFFF9F0A),
+  PlanKind.windDown || PlanKind.bed => const Color(0xFFBF5AF2),
+};
+
+IconData planIcon(PlanKind k) => switch (k) {
+  PlanKind.wake => LucideIcons.sunrise,
+  PlanKind.routine => LucideIcons.coffee,
+  PlanKind.event => LucideIcons.calendar,
+  PlanKind.work => LucideIcons.briefcase,
+  PlanKind.workout => LucideIcons.dumbbell,
+  PlanKind.task => LucideIcons.squareCheck,
+  PlanKind.windDown => LucideIcons.moonStar,
+  PlanKind.bed => LucideIcons.bedDouble,
+};
+
+/// A DAVx5 task's priority (1 highest … 9 lowest, 0 none) on the planner's
+/// 0–3 scale.
+int davPriority(int p) => p == 0
+    ? 0
+    : p <= 3
+    ? 3
+    : p <= 6
+    ? 2
+    : 1;
+
+int todoPriority(TodoPriority p) => switch (p) {
+  TodoPriority.none => 0,
+  TodoPriority.low => 1,
+  TodoPriority.medium => 2,
+  TodoPriority.high => 3,
+};
+
+class DayPlannerPage extends StatefulWidget {
+  const DayPlannerPage({super.key});
+
+  @override
+  State<DayPlannerPage> createState() => _DayPlannerPageState();
+}
+
+class _DayPlannerPageState extends State<DayPlannerPage> {
+  late DateTime _day = AppClock.today();
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    // Today's plan moves on with the clock.
+    _tick = Timer.periodic(const Duration(minutes: 5), (_) {
+      if (mounted) setState(() {});
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(context.read<AgendaController>().refresh());
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  int _minuteOf(DateTime t, DateTime day) {
+    final m = t.difference(day.atMidnight).inMinutes;
+    return m.clamp(0, 1440 + 360);
+  }
+
+  /// The workout plan of this week, as the Workout tab works it out.
+  WorkoutPlan _workoutPlan(BuildContext context, DateTime today) {
+    final controller = context.read<WorkoutsController>();
+    final profile = context.read<ProfileController>().profile;
+    final habit = context.read<HabitsController>().habits.where(WorkoutsController.isWorkoutHabit).firstOrNull;
+    final goal = habit != null && habit.interval == HabitInterval.weekly
+        ? habit.targetFrequency
+        : profile.weeklyWorkouts;
+    final maxHr = maxHrFor(profile, controller.workouts, today);
+    final restHr = restingHrFor(profile);
+    final series = WorkoutSeriesStore.all();
+    final since = today.addDays(-35);
+    return WorkoutPlan.of(
+      today: today,
+      workouts: [
+        for (final w in controller.workouts)
+          if (!w.start.isBefore(since)) w,
+      ],
+      loads: {
+        for (final w in controller.workouts)
+          if (!w.start.isBefore(since)) w.id: workoutLoad(w, series[w.id], maxHr, restHr: restHr),
+      },
+      goal: goal,
+      recovery: recoveryOn(context, today)?.level,
+      cutoffHour: AppClock.cutoffHour,
+      since: controller.prefs.loadSince,
+      goals: controller.prefs.goals,
+      maxHr: maxHr,
+    );
+  }
+
+  /// The plan of [day]: worked out for today and the days ahead, what
+  /// happened for the days before.
+  DayPlan _planOf(BuildContext context, DateTime day) {
+    final l = context.l10n;
+    final today = AppClock.today();
+    final profile = context.watch<ProfileController>().profile;
+    final agenda = context.watch<AgendaController>();
+    final todos = context.watch<TodosController>();
+    final habits = context.watch<HabitsController>().habits;
+    final workouts = context.watch<WorkoutsController>().workouts;
+    final wake = PlannerPrefs.wakeOn(day) ?? profile.wakeMinute;
+    final bed = profile.bedtimeMinute;
+    final events = agenda.eventsOn(day);
+    final timed = [
+      for (final e in events)
+        if (!e.allDay) (start: _minuteOf(e.start, day), end: _minuteOf(e.end, day), title: e.title),
+    ];
+    final allDay = [
+      for (final e in events)
+        if (e.allDay) e.title,
+    ];
+    final workHabit = habits.where((h) => h.special == 'work' && !h.isArchived).firstOrNull;
+
+    if (day.isBefore(today)) {
+      // What happened: events, work, workouts and the tasks ticked off.
+      final items = <PlanItem>[
+        for (final e in timed)
+          PlanItem(kind: PlanKind.event, start: e.start, minutes: math.max(5, e.end - e.start), title: e.title),
+        for (final s in WorkLog.all())
+          if (s.start.atMidnight == day)
+            PlanItem(
+              kind: PlanKind.work,
+              start: _minuteOf(s.start, day),
+              minutes: s.minutesOn(day, DateTime.now()),
+              title: '',
+              done: true,
+            ),
+        for (final w in workouts)
+          if (w.start.atMidnight == day)
+            PlanItem(
+              kind: PlanKind.workout,
+              start: _minuteOf(w.start, day),
+              minutes: w.duration.inMinutes,
+              title: w.title.isNotEmpty ? w.title : sportLabel(context, w.sport),
+              done: true,
+            ),
+        for (final t in todos.all)
+          if (t.done && t.doneAt != null && t.doneAt!.atMidnight == day)
+            PlanItem(
+              kind: PlanKind.task,
+              start: _minuteOf(t.doneAt!, day),
+              minutes: 0,
+              title: t.text.split('\n').first,
+              done: true,
+            ),
+        for (final t in agenda.doneTasks)
+          if (t.completed != null && t.completed!.atMidnight == day)
+            PlanItem(kind: PlanKind.task, start: _minuteOf(t.completed!, day), minutes: 0, title: t.title, done: true),
+      ]..sort((a, b) => a.start.compareTo(b.start));
+      return DayPlan(items: items, allDay: allDay);
+    }
+
+    // Work: from the check-in when there was one today, else as set.
+    ({int start, int minutes})? work;
+    if (workHabit != null && workHabit.isScheduledOn(day)) {
+      final minutes = workHabit.goalOn(day).round();
+      final checkedIn = day == today
+          ? WorkLog.all()
+                .where((s) => s.start.atMidnight == day)
+                .map((s) => s.start)
+                .fold<DateTime?>(
+                  null,
+                  (a, b) => a == null || b.isBefore(a) ? b : a,
+                )
+          : null;
+      work = (start: checkedIn == null ? PlannerPrefs.workStart : _minuteOf(checkedIn, day), minutes: minutes);
+    }
+
+    // The workout: today's suggestion, or what the week plans for the day;
+    // none when it is done already.
+    ({String title, int minutes})? workout;
+    final doneToday = workouts.where((w) => w.start.atMidnight == day).toList();
+    final plan = _workoutPlan(context, today);
+    if (doneToday.isEmpty) {
+      if (day == today) {
+        final s = plan.today;
+        if (s.intensity case Intensity.easy || Intensity.moderate || Intensity.hard) {
+          workout = (
+            title: s.session != null
+                ? sessionName(context, s.session!.kind)
+                : l.plan_title(intensityName(context, s.intensity), sportLabel(context, s.sport)),
+            minutes: ((s.minutes.$1 + s.minutes.$2) / 2).round(),
+          );
+        }
+      } else {
+        final planned = plan.week.where((d) => d.day == day).firstOrNull?.planned;
+        if (planned case Intensity.easy || Intensity.moderate || Intensity.hard) {
+          workout = (
+            title: l.plan_title(intensityName(context, planned!), sportLabel(context, plan.today.sport)),
+            minutes: switch (planned) {
+              Intensity.easy => 40,
+              Intensity.hard => 50,
+              _ => 60,
+            },
+          );
+        }
+      }
+    }
+
+    // Open tasks: due this day, and for today also those overdue or with no
+    // date at all.
+    bool wanted(DateTime? due) =>
+        due == null ? day == today : due.atMidnight == day || (day == today && due.isBefore(day));
+    final tasks = <PlanTask>[
+      for (final t in todos.all)
+        if (!t.done && wanted(t.due))
+          PlanTask(
+            id: t.id,
+            title: t.text.split('\n').first,
+            minutes: t.estimate ?? 30,
+            priority: todoPriority(t.priority),
+            due: t.due,
+            at: t.due != null && t.due!.atMidnight == day ? t.minutes : null,
+          ),
+      for (final t in agenda.openTasks)
+        if (wanted(t.due)) PlanTask(id: 'dav-${t.id}', title: t.title, priority: davPriority(t.priority), due: t.due),
+    ];
+
+    final items = planDay(
+      day: day,
+      wake: wake,
+      bed: bed,
+      events: timed,
+      allDay: allDay,
+      work: work,
+      workout: workout,
+      tasks: tasks,
+      now: day == today ? _minuteOf(DateTime.now(), day) : null,
+    );
+    return DayPlan(
+      items: [
+        ...items.items,
+        for (final w in doneToday)
+          PlanItem(
+            kind: PlanKind.workout,
+            start: _minuteOf(w.start, day),
+            minutes: w.duration.inMinutes,
+            title: w.title.isNotEmpty ? w.title : sportLabel(context, w.sport),
+            done: true,
+          ),
+      ]..sort((a, b) => a.start.compareTo(b.start)),
+      allDay: items.allDay,
+      unplanned: items.unplanned,
+      freeMinutes: items.freeMinutes,
+    );
+  }
+
+  Future<void> _pickWake(int current) async {
+    final t = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: current ~/ 60, minute: current % 60),
+    );
+    if (t == null) return;
+    await PlannerPrefs.setWake(_day, t.hour * 60 + t.minute);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _settings() async {
+    final l = context.l10n;
+    final start = PlannerPrefs.workStart;
+    final t = await showTimePicker(
+      context: context,
+      helpText: l.planner_work_start,
+      initialTime: TimeOfDay(hour: start ~/ 60, minute: start % 60),
+    );
+    if (t == null) return;
+    await PlannerPrefs.setWorkStart(t.hour * 60 + t.minute);
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    final today = AppClock.today();
+    final plan = _planOf(context, _day);
+    final past = _day.isBefore(today);
+    final now = DateTime.now().difference(today).inMinutes;
+    final tasks = plan.items.where((i) => i.kind == PlanKind.task && !i.done).length;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l.planner_title),
+        actions: [
+          IconButton(
+            tooltip: l.planner_work_start,
+            icon: const Icon(LucideIcons.briefcase),
+            onPressed: _settings,
+          ),
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: () => context.read<AgendaController>().refresh(),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 120),
+          children: [
+            _WeekStrip(day: _day, onPick: (d) => setState(() => _day = d)),
+            const SizedBox(height: 8),
+            if (!past)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+                child: Text(
+                  plan.unplanned.isEmpty
+                      ? l.planner_summary(tasks, plan.freeMinutes ~/ 60, plan.freeMinutes % 60)
+                      : l.planner_summary_left(tasks, plan.unplanned.length),
+                  style: TextStyle(fontSize: 13, color: muted),
+                ),
+              ),
+            if (plan.allDay.isNotEmpty)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final t in plan.allDay)
+                        Chip(avatar: const Icon(LucideIcons.calendar, size: 16), label: Text(t)),
+                    ],
+                  ),
+                ),
+              ),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: plan.items.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(l.planner_nothing, style: TextStyle(color: muted)),
+                      )
+                    : Column(
+                        children: [
+                          for (final item in plan.items)
+                            _Row(
+                              item: item,
+                              now: _day == today && item.start <= now && now < math.max(item.end, item.start + 1),
+                              past: _day == today && item.end < now && item.kind != PlanKind.bed,
+                              onTap: item.kind == PlanKind.wake && !past ? () => _pickWake(item.start) : null,
+                            ),
+                        ],
+                      ),
+              ),
+            ),
+            if (plan.unplanned.isNotEmpty)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(l.planner_unplanned, style: const TextStyle(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 4),
+                      for (final t in plan.unplanned)
+                        Text(
+                          '${'!' * t.priority}${t.priority > 0 ? ' ' : ''}${t.title} · ${t.minutes} min',
+                          style: TextStyle(fontSize: 13, color: muted),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(6, 8, 6, 0),
+              child: Text(l.planner_help, style: TextStyle(fontSize: 12, color: muted)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WeekStrip extends StatelessWidget {
+  const _WeekStrip({required this.day, required this.onPick});
+
+  final DateTime day;
+  final ValueChanged<DateTime> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final today = AppClock.today();
+    final locale = Localizations.localeOf(context).toString();
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        for (var i = -1; i <= 6; i++)
+          Expanded(
+            child: GestureDetector(
+              key: ValueKey('planner-day-$i'),
+              onTap: () => onPick(today.addDays(i)),
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 2),
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration: BoxDecoration(
+                  color: today.addDays(i) == day ? scheme.primary : scheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      DateFormat.E(locale).format(today.addDays(i)),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: today.addDays(i) == day ? scheme.onPrimary : context.tokens.muted,
+                      ),
+                    ),
+                    Text(
+                      '${today.addDays(i).day}',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: today.addDays(i) == day ? scheme.onPrimary : null,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({required this.item, required this.now, required this.past, this.onTap});
+
+  final PlanItem item;
+  final bool now;
+  final bool past;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    final color = planColor(item.kind);
+    String clock(int m) => formatMinuteOfDay(context, m % 1440);
+    final title = switch (item.kind) {
+      PlanKind.wake => l.planner_wake,
+      PlanKind.routine => l.planner_routine,
+      PlanKind.work => l.planner_work,
+      PlanKind.windDown => l.planner_wind_down,
+      PlanKind.bed => l.planner_bed,
+      _ => item.title,
+    };
+    final time = item.minutes > 0 ? '${clock(item.start)}–${clock(item.end)}' : clock(item.start);
+    return InkWell(
+      onTap: onTap,
+      child: Opacity(
+        opacity: past || item.done ? 0.55 : 1,
+        child: Container(
+          color: now ? color.withValues(alpha: 0.10) : null,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 92,
+                child: Text(
+                  time,
+                  style: TextStyle(fontSize: 12, color: muted, fontFeatures: const [FontFeature.tabularFigures()]),
+                ),
+              ),
+              Container(
+                width: 4,
+                height: item.minutes >= 60 ? 40 : 28,
+                decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
+              ),
+              const SizedBox(width: 10),
+              Icon(planIcon(item.kind), size: 18, color: color),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  [if (item.priority >= 3) '!', title].join(' '),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: item.kind == PlanKind.event || item.kind == PlanKind.workout ? FontWeight.w700 : null,
+                    decoration: item.done && item.kind == PlanKind.task ? TextDecoration.lineThrough : null,
+                  ),
+                ),
+              ),
+              if (item.done) Icon(LucideIcons.check, size: 16, color: muted),
+              if (onTap != null) Icon(LucideIcons.pencil, size: 15, color: muted),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
