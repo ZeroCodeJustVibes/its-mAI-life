@@ -17,6 +17,7 @@ import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
 import 'package:its_mai_life/features/wearables/data/strap_series.dart';
+import 'package:its_mai_life/features/wearables/data/hr_minutes.dart';
 import 'package:its_mai_life/features/wearables/pages/strap_day_page.dart';
 import 'package:its_mai_life/features/wearables/state/helio_sync.dart';
 import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
@@ -40,9 +41,9 @@ enum HealthMetric {
   vo2max,
   weight;
 
-  /// Whether the strap's readings through a day can be shown for it.
+  /// Whether readings through a day can be shown for it.
   bool get hasDayCourse => switch (this) {
-    hrv || heartAvg || sleep || spo2 || breathing || stress || skin => true,
+    resting || heartAvg || maxHr || hrv || steps || spo2 || breathing || stress || skin => true,
     _ => false,
   };
 
@@ -346,19 +347,10 @@ class _MetricPageState extends State<MetricPage> {
                       case final naps when naps.isNotEmpty)
                     NapsSection(naps: naps.reversed.toList(), showDay: true),
                 if (metric.hasDayCourse)
-                  Card(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    child: ListTile(
-                      leading: Icon(LucideIcons.chartSpline, color: color),
-                      title: Text(l.strap_day_title),
-                      subtitle: Text(l.strap_day_open_sub),
-                      trailing: const Icon(LucideIcons.chevronRight, size: 18),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => StrapDayPage(day: selected != null ? days[selected] : null),
-                        ),
-                      ),
-                    ),
+                  MetricDayCourse(
+                    key: ValueKey('day-course-${selected ?? -1}'),
+                    metric: metric,
+                    day: selected != null ? days[selected] : today,
                   ),
                 _Weekdays(metric: metric, all: all, days: days),
                 _History(metric: metric, all: all, days: days),
@@ -638,6 +630,123 @@ class _History extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// One day of the metric through the day, with a day of its own to pick.
+class MetricDayCourse extends StatefulWidget {
+  const MetricDayCourse({super.key, required this.metric, required this.day});
+
+  final HealthMetric metric;
+  final DateTime day;
+
+  @override
+  State<MetricDayCourse> createState() => _MetricDayCourseState();
+}
+
+class _MetricDayCourseState extends State<MetricDayCourse> {
+  late DateTime _day = widget.day.atMidnight;
+  final _cursor = ValueNotifier<double?>(null);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _cursor.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    await HrMinutes.load(_day);
+    if (mounted) setState(() {});
+  }
+
+  void _move(int days) {
+    final next = _day.addDays(days);
+    if (next.isAfter(AppClock.today())) return;
+    setState(() => _day = next);
+    _load();
+  }
+
+  /// The day's points as seconds since midnight and value.
+  List<(double, double)> _points() {
+    final s = StrapSeriesStore.on(_day) ?? const StrapSeries();
+    List<(double, double)> of(List<DayPoint> p) => [for (final x in p) (x.minute * 60.0, x.value)];
+    return switch (widget.metric) {
+      HealthMetric.resting || HealthMetric.heartAvg || HealthMetric.maxHr => [
+        for (final m in HrMinutes.course(_day)) (m.minute * 60.0, m.avg),
+      ],
+      HealthMetric.hrv => of(s.hrv),
+      HealthMetric.stress => of(s.stress),
+      HealthMetric.spo2 => [for (final p in s.oxygen) (p.minute * 60.0, p.value)],
+      HealthMetric.breathing => of(s.breath),
+      HealthMetric.skin => of(s.skin),
+      // Steps so far through the day.
+      HealthMetric.steps => () {
+        var sum = 0.0;
+        return [
+          for (final e in (StrapActivity.minutes(_day.dayKey).entries.toList()..sort((a, b) => a.key - b.key)))
+            if (e.value[StrapActivity.steps] > 0) (e.key * 60.0, sum += e.value[StrapActivity.steps]),
+        ];
+      }(),
+      _ => const [],
+    };
+  }
+
+  String _clock(double seconds) {
+    final m = (seconds / 60).round().clamp(0, 1439);
+    return MaterialLocalizations.of(context).formatTimeOfDay(
+      TimeOfDay(hour: m ~/ 60, minute: m % 60),
+      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    final metric = widget.metric;
+    final points = _points();
+    final today = AppClock.today();
+    return TrackerSection(
+      title: l.metric_day_course,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            key: const ValueKey('day-course-back'),
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(LucideIcons.chevronLeft, size: 18),
+            onPressed: () => _move(-1),
+          ),
+          Text(
+            _day == today ? l.today : DateFormat.MMMEd().format(_day),
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(LucideIcons.chevronRight, size: 18),
+            onPressed: _day == today ? null : () => _move(1),
+          ),
+        ],
+      ),
+      child: points.length < 2
+          ? Text(l.metric_day_none, style: TextStyle(fontSize: 13, color: muted))
+          : CourseChart(
+              points: points,
+              length: 86400,
+              color: metric.color,
+              cursor: _cursor,
+              format: (v) =>
+                  metric == HealthMetric.steps ? NumberFormat.decimalPattern().format(v.round()) : metric.format(v),
+              timeLabel: _clock,
+              gap: 3600,
+            ),
     );
   }
 }

@@ -6,6 +6,8 @@ import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/pages/home_page.dart';
 import 'package:its_mai_life/features/today/smart_settings.dart';
+import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
+import 'package:its_mai_life/features/wearables/data/strap_series.dart';
 import 'package:its_mai_life/features/wearables/pages/metric_page.dart';
 import 'package:its_mai_life/services/backup_archive.dart';
 import 'package:its_mai_life/services/health_sync.dart';
@@ -65,5 +67,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Show on Home'), findsOneWidget);
     expect(find.text('Health data over time'), findsOneWidget);
+  });
+
+  testWidgets("a metric's page shows a day through the day, a day picked", (tester) async {
+    final today = AppClock.today();
+    await tester.runAsync(() async {
+      await HeartDays.save({today.dayKey: const HeartDay(hrv: 50), today.addDays(-1).dayKey: const HeartDay(hrv: 55)});
+      await StrapSeriesStore.add({
+        today.addDays(-1).dayKey: const StrapSeries(
+          hrv: [(minute: 60, value: 48), (minute: 120, value: 52), (minute: 180, value: 57)],
+        ),
+      });
+    });
+    await pumpScreen(tester, const MetricPage(metric: HealthMetric.hrv));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Through the day'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('No readings through this day.'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('day-course-back')));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    expect(find.text('No readings through this day.'), findsNothing);
+    expect(find.byType(CourseChart), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
   });
 }

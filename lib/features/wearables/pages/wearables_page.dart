@@ -186,9 +186,7 @@ class _WearablesPageState extends State<WearablesPage> {
                   ).push(MaterialPageRoute<void>(builder: (_) => StrapDayPage(day: _day))),
                 ),
               ),
-              _Header(l.metric_all),
               const HeartHealthCard(),
-              const _Metrics(),
               _Header(l.wear_section_devices),
               DataSourcesCard(
                 onChanged: () {
@@ -313,6 +311,10 @@ class _Glance extends StatelessWidget {
     final tiles = <_Tile>[
       (LucideIcons.heartPulse, resting == null ? '–' : '$resting', l.heart_resting, heartColor, HealthMetric.resting),
       (LucideIcons.activity, hrv == null ? '–' : '${hrv.round()} ms', l.heart_hrv, hrvColor, HealthMetric.hrv),
+      if (heart?.avg ?? own?.avg case final a?)
+        (LucideIcons.heart, '$a', HealthMetric.heartAvg.title(context), heartColor, HealthMetric.heartAvg),
+      if (heart?.max ?? own?.max case final m?)
+        (LucideIcons.trendingUp, '$m', HealthMetric.maxHr.title(context), heartColor, HealthMetric.maxHr),
       (
         LucideIcons.moon,
         night == null ? '–' : _duration(night.asleepMinutes),
@@ -658,50 +660,6 @@ extension on int? {
 }
 
 /// Every health value with data, each opening its page over time.
-class _Metrics extends StatelessWidget {
-  const _Metrics();
-
-  @override
-  Widget build(BuildContext context) {
-    final rows = [
-      for (final m in HealthMetric.values)
-        if (m.latest() case final v?) (m, v.$2),
-    ];
-    if (rows.isEmpty) return const SizedBox.shrink();
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        children: [
-          for (final (i, (m, v)) in rows.indexed) ...[
-            if (i > 0) const Divider(height: 1, indent: 60),
-            ListTile(
-              leading: Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: m.color.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(m.icon, size: 18, color: m.color),
-              ),
-              title: Text(m.title(context), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(m.format(v), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
-                  const SizedBox(width: 4),
-                  Icon(LucideIcons.chevronRight, size: 18, color: context.tokens.muted),
-                ],
-              ),
-              onTap: () => _open(m),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
 /// How much the health database keeps.
 class _Storage extends StatelessWidget {
   const _Storage();

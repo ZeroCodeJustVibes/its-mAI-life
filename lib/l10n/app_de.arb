@@ -2532,5 +2532,7 @@
   "ta_vo2max_sub": "Aerobe Kapazität",
   "profile_hr_recalc": "Aus Aufzeichnungen neu berechnen",
   "profile_hr_recalc_sub": "Liest alle Trainings und Tage des letzten Jahres neu ein, falls die Werte abgedriftet sind.",
-  "profile_hr_recalc_done": "Ruhepuls {rest} bpm, Maximalpuls {max} bpm"
+  "profile_hr_recalc_done": "Ruhepuls {rest} bpm, Maximalpuls {max} bpm",
+  "metric_day_course": "Tagesverlauf",
+  "metric_day_none": "Keine Messwerte über diesen Tag."
 }

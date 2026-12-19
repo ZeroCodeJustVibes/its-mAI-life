@@ -5915,5 +5915,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "metric_day_course": "Through the day",
+  "metric_day_none": "No readings through this day."
 }

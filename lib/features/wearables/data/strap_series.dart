@@ -234,6 +234,9 @@ class StrapActivity {
     };
   }
 
+  /// The day's minutes: minute of the day → [kcal, cm, floors, steps].
+  static Map<int, List<num>> minutes(String dayKey) => _minutes(HealthDb.day(key, dayKey));
+
   /// The day's sums; null without strap data on it.
   static ({double kcal, double meters, double floors, int steps})? on(String dayKey) {
     final d = HealthDb.day(key, dayKey);
