@@ -5,6 +5,7 @@ import 'package:its_mai_life/features/checkin/data/checkin.dart';
 import 'package:its_mai_life/features/checkin/data/checkin_store.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
+import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 
 enum CheckinReason { shortSleep, poorSleep, lateTrigger, lateWorkout }
 
@@ -20,9 +21,15 @@ class CheckinAdvice {
   bool get escalated => tier == CheckinTier.audit;
 }
 
-/// Minutes slept last night, from the smart Sleep habit (counted on the day
-/// you wake up).
-double? sleptMinutes(Iterable<Habit> habits, DateTime today) {
+/// Minutes slept last night: the night that ended today, from a strap or
+/// Health Connect. With such a source but no night for today yet (not
+/// synced), null, so an older night is not taken for last night. Without
+/// any source, the smart Sleep habit (counted on the day you wake up).
+double? sleptMinutes(Iterable<Habit> habits, DateTime today, {Map<String, SleepNight>? nights}) {
+  final all = nights ?? SleepNights.all();
+  if (all[today.dayKey] case final n?) return n.asleepMinutes.toDouble();
+  final recent = all.keys.any((k) => dayKeyEpoch(k) >= today.addDays(-7).epochDay);
+  if (recent) return null;
   for (final h in habits) {
     if (h.special != 'sleep' || h.isArchived) continue;
     final minutes = h.completions[today.dayKey]?.count;

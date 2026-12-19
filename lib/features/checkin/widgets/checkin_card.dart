@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
@@ -28,10 +29,13 @@ import 'package:its_mai_life/services/health_steps.dart';
 
 /// Today's advice and wake time, read from sleep, habits and workouts.
 class CheckinMorning {
-  const CheckinMorning(this.advice, this.wakeAt);
+  const CheckinMorning(this.advice, this.wakeAt, [this.day]);
 
   final CheckinAdvice advice;
   final DateTime wakeAt;
+
+  /// The morning this was worked out for.
+  final DateTime? day;
 
   static Future<CheckinMorning> read(BuildContext context) async {
     final habits = context.read<HabitsController>().habits;
@@ -70,7 +74,7 @@ class CheckinMorning {
     );
     final wake = woke ??
         today.add(Duration(minutes: profile.wakeMinute));
-    return CheckinMorning(advice, wake);
+    return CheckinMorning(advice, wake, today);
   }
 }
 
@@ -90,9 +94,33 @@ class _CheckinCardState extends State<CheckinCard> {
   void initState() {
     super.initState();
     unawaited(_load());
+    // Last night may come in later (a strap or Health Connect sync): the
+    // advice follows it instead of keeping what it saw first.
+    SleepNights.revision.addListener(_reload);
+  }
+
+  @override
+  void dispose() {
+    SleepNights.revision.removeListener(_reload);
+    super.dispose();
+  }
+
+  bool _loading = false;
+
+  void _reload() {
+    if (!_loading && mounted) unawaited(_load());
   }
 
   Future<void> _load() async {
+    _loading = true;
+    try {
+      await _read();
+    } finally {
+      _loading = false;
+    }
+  }
+
+  Future<void> _read() async {
     final morning = await CheckinMorning.read(context);
     if (!mounted) return;
     setState(() => _morning = morning);
@@ -130,6 +158,10 @@ class _CheckinCardState extends State<CheckinCard> {
   }
 
   Widget _card(BuildContext context) {
+    // A new morning: work it out again rather than show yesterday's.
+    if (_morning?.day case final d? when d != AppClock.today()) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reload());
+    }
     final l = context.l10n;
     final tokens = context.tokens;
     final all = CheckinStore.all();

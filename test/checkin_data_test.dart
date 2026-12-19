@@ -5,6 +5,7 @@ import 'package:its_mai_life/features/checkin/data/checkin.dart';
 import 'package:its_mai_life/features/checkin/data/checkin_advice.dart';
 import 'package:its_mai_life/features/checkin/data/checkin_store.dart';
 import 'package:its_mai_life/features/habits/data/completion.dart';
+import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 
 import 'support/app_harness.dart';
 
@@ -49,12 +50,14 @@ void main() {
     final day = AppClock.today().dayKey;
     final start = DateTime.now();
     await CheckinStore.save(
-      Checkin(date: day, startedAt: start, tier: CheckinTier.pulse)
-          .withPulse(6, 3),
+      Checkin(date: day, startedAt: start, tier: CheckinTier.pulse).withPulse(6, 3),
     );
     await CheckinStore.save(
-      Checkin(date: day, startedAt: start, tier: CheckinTier.focus)
-          .withPvt(const PvtResult(reactions: [300, 310, 400], falseStarts: 0)),
+      Checkin(
+        date: day,
+        startedAt: start,
+        tier: CheckinTier.focus,
+      ).withPvt(const PvtResult(reactions: [300, 310, 400], falseStarts: 0)),
     );
     final saved = CheckinStore.on(day)!;
     expect(saved.tier, CheckinTier.focus);
@@ -82,15 +85,21 @@ void main() {
   test('a trigger habit counts from the evening hour when it has a time', () {
     final today = AppClock.today();
     final yesterday = today.addDays(-1).dayKey;
-    final late = testHabit(id: 'a', name: 'Drinks').copyWith(completions: {
-      yesterday: Completion(date: yesterday, hour: 22, minute: 10),
-    });
-    final early = testHabit(id: 'b', name: 'Lunch beer').copyWith(completions: {
-      yesterday: Completion(date: yesterday, hour: 13),
-    });
-    final untimed = testHabit(id: 'c', name: 'Wine').copyWith(completions: {
-      yesterday: Completion(date: yesterday),
-    });
+    final late = testHabit(id: 'a', name: 'Drinks').copyWith(
+      completions: {
+        yesterday: Completion(date: yesterday, hour: 22, minute: 10),
+      },
+    );
+    final early = testHabit(id: 'b', name: 'Lunch beer').copyWith(
+      completions: {
+        yesterday: Completion(date: yesterday, hour: 13),
+      },
+    );
+    final untimed = testHabit(id: 'c', name: 'Wine').copyWith(
+      completions: {
+        yesterday: Completion(date: yesterday),
+      },
+    );
     final prefs = const CheckinPrefs(triggerHabits: {'a', 'b', 'c'});
     expect(
       lateTriggers([late, early, untimed], prefs, today).map((h) => h.id),
@@ -101,5 +110,19 @@ void main() {
   test('pearson finds a clean line', () {
     expect(pearson([(1, 2), (2, 4), (3, 6)]), closeTo(1, 1e-9));
     expect(pearson([(1, 1), (2, 2)]), isNull);
+  });
+
+  test('short sleep counts only the night that ended today', () {
+    final today = AppClock.today();
+    SleepNight night(DateTime day, int minutes) => SleepNight(
+      day: day.dayKey,
+      start: day.subtract(const Duration(hours: 1)),
+      end: day.add(const Duration(hours: 7)),
+      asleepMinutes: minutes,
+    );
+    final yesterday = today.addDays(-1);
+    // Last night not synced yet: the night before is not taken for it.
+    expect(sleptMinutes(const [], today, nights: {yesterday.dayKey: night(yesterday, 300)}), isNull);
+    expect(sleptMinutes(const [], today, nights: {today.dayKey: night(today, 420)}), 420);
   });
 }
