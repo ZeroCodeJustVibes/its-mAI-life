@@ -5983,5 +5983,41 @@
         "type": "int"
       }
     }
+  },
+  "ill_clear": "No signs of getting ill",
+  "ill_clear_sub": "{count} signals of last night within your normal",
+  "ill_watch": "Your body may be fighting something",
+  "ill_likely": "You may be getting ill",
+  "ill_days": "{count} nights in a row",
+  "ill_first_night": "Since last night",
+  "ill_signal": "{signal} {delta} against your normal",
+  "ill_alcohol": "Alcohol yesterday evening can also raise the heart rate and lower HRV.",
+  "ill_workout": "A hard workout yesterday can also raise the heart rate and lower HRV.",
+  "ill_advice": "Sleep more, drink enough, keep training easy or rest until it settles.",
+  "ill_disclaimer": "An estimate from your own normal over four weeks, not a diagnosis.",
+  "plan_why_illness": "Signs you may be getting ill: rest helps more than training now.",
+  "@ill_clear_sub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@ill_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@ill_signal": {
+    "placeholders": {
+      "signal": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      }
+    }
   }
 }

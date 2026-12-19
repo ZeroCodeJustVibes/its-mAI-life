@@ -16,6 +16,7 @@ import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/workout.dart';
 import 'package:its_mai_life/features/special/data/workout_plan.dart';
+import 'package:its_mai_life/features/trackers/data/illness_watch.dart';
 import 'package:its_mai_life/features/special/pages/training_analysis_page.dart';
 import 'package:its_mai_life/features/special/widgets/training_goal_names.dart';
 import 'package:its_mai_life/features/wearables/widgets/energy_card.dart';
@@ -79,6 +80,7 @@ String reasonText(BuildContext context, PlanReason r, WorkoutPlan plan) {
     PlanReason.spacing => l.plan_why_spacing,
     PlanReason.steady => l.plan_why_steady,
     PlanReason.energyLow => l.plan_why_energy_low,
+    PlanReason.illness => l.plan_why_illness,
   };
 }
 
@@ -146,6 +148,16 @@ class _WorkoutHubPageState extends State<WorkoutHubPage> {
           goals: controller.prefs.goals,
           energy: _energy,
           maxHr: maxHr,
+          illness:
+              IllnessWatch.on(
+                today,
+                loadBefore: loads.entries
+                    .where(
+                      (e) => controller.workouts.any((w) => w.id == e.key && w.start.atMidnight == today.addDays(-1)),
+                    )
+                    .fold(0.0, (a, e) => a + e.value),
+              )?.level ==
+              IllnessLevel.likely,
         );
         final sports = controller.quickSports;
         final sport =

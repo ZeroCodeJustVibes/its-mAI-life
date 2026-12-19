@@ -35,6 +35,7 @@ import 'package:its_mai_life/features/wearables/pages/strap_day_page.dart';
 import 'package:its_mai_life/features/wearables/state/band_sync.dart';
 import 'package:its_mai_life/features/wearables/state/helio_sync.dart';
 import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
+import 'package:its_mai_life/features/wearables/widgets/illness_card.dart';
 import 'package:its_mai_life/features/wearables/widgets/data_sources.dart';
 import 'package:its_mai_life/features/wearables/widgets/energy_card.dart';
 import 'package:its_mai_life/features/wearables/widgets/heart_health_card.dart';
@@ -170,6 +171,7 @@ class _WearablesPageState extends State<WearablesPage> {
                 trailing: _DayPicker(day: _day, onMove: _moveDay),
               ),
               _Glance(day: _day),
+              IllnessCard(day: _day),
               EnergyCard(day: _day),
               _HeartDay(day: _day, cursor: _cursor),
               _SleepNight(day: _day),

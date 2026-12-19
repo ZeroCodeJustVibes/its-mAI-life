@@ -24,6 +24,7 @@ enum PlanReason {
   spacing,
   steady,
   energyLow,
+  illness,
 }
 
 /// Acute (7 days) against chronic (28 days) training load. [building]
@@ -148,6 +149,7 @@ class WorkoutPlan {
     List<TrainingGoal> goals = const [],
     double? energy,
     int maxHr = 190,
+    bool illness = false,
   }) {
     today = today.atMidnight;
     DateTime dayOf(Workout w) => w.start.subtract(Duration(hours: cutoffHour)).atMidnight;
@@ -253,6 +255,9 @@ class WorkoutPlan {
     Suggestion suggestion;
     if (on(today).isNotEmpty) {
       suggestion = pick(Intensity.done, [PlanReason.doneToday]);
+    } else if (illness) {
+      // Training on a coming infection makes it worse: rest first.
+      suggestion = pick(Intensity.rest, [PlanReason.illness]);
     } else if (recovery == RecoveryLevel.low) {
       suggestion = behind
           ? pick(Intensity.easy, [PlanReason.recoveryLow, PlanReason.behind])

@@ -2559,5 +2559,17 @@
   "med_planned": "Geplant pro Tag",
   "zones_title": "Deine Pulszonen",
   "zones_from_reserve": "Karvonen: von Ruhepuls {rest} bis Maximalpuls {max} bpm, wie im Profil.",
-  "zones_from_max": "Anteil deines Maximalpulses {max} bpm, wie im Profil."
+  "zones_from_max": "Anteil deines Maximalpulses {max} bpm, wie im Profil.",
+  "ill_clear": "Keine Anzeichen einer Erkrankung",
+  "ill_clear_sub": "{count} Signale der letzten Nacht im normalen Bereich",
+  "ill_watch": "Dein Körper kämpft vielleicht gegen etwas",
+  "ill_likely": "Du wirst vielleicht krank",
+  "ill_days": "{count} Nächte in Folge",
+  "ill_first_night": "Seit letzter Nacht",
+  "ill_signal": "{signal} {delta} gegenüber deinem Normalwert",
+  "ill_alcohol": "Alkohol gestern Abend kann den Puls ebenfalls heben und die HRV senken.",
+  "ill_workout": "Ein hartes Training gestern kann den Puls ebenfalls heben und die HRV senken.",
+  "ill_advice": "Mehr schlafen, genug trinken, locker trainieren oder pausieren, bis es sich legt.",
+  "ill_disclaimer": "Eine Schätzung aus deinem eigenen Normalbereich der letzten vier Wochen, keine Diagnose.",
+  "plan_why_illness": "Anzeichen, dass du krank wirst: Ruhe hilft jetzt mehr als Training."
 }
