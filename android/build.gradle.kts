@@ -17,6 +17,18 @@ allprojects {
         google()
         mavenCentral()
     }
+    // Plugins ask for dynamic versions (home_widget: coroutines 1.+, glance
+    // 1.+, work 2.+). Without this a fresh pre-release wins, like coroutines
+    // 1.12.0-rc01 built with Kotlin 2.3, which this Kotlin cannot read; only
+    // stable releases are picked for those.
+    configurations.all {
+        resolutionStrategy.componentSelection.all {
+            val dynamic = candidate.group in setOf("org.jetbrains.kotlinx", "androidx.glance", "androidx.work")
+            if (dynamic && Regex("(?i).*-(alpha|beta|rc|dev|eap)\\d*.*").matches(candidate.version)) {
+                reject("pre-release")
+            }
+        }
+    }
 }
 
 val newBuildDir: Directory =
