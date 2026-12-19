@@ -7,6 +7,7 @@ import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/features/wearables/data/hr_minutes.dart';
+import 'package:its_mai_life/features/wearables/data/strap_series.dart';
 import 'package:its_mai_life/features/wearables/state/helio.dart';
 import 'package:its_mai_life/features/wearables/state/helio_sync.dart';
 import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
@@ -125,6 +126,24 @@ void main() {
     expect(own.first.avg, 70);
     expect(own.first.low, 65);
     expect(stepDays.on(day), 1000);
+    // A later sync brings the next minutes and one already read again: the
+    // day adds up, the repeated minute counts once.
+    await HelioSync.store({
+      'minutes': [
+        for (var i = 9; i < 14; i++) [sec(nine.add(Duration(minutes: i))), 100, 70, 1, 20],
+      ],
+      'extended': [
+        [sec(nine), 0, 5, 8000, 0],
+        [sec(nine.add(const Duration(minutes: 1))), 0, 6, 9000, 1],
+        [sec(nine.add(const Duration(minutes: 1))), 0, 6, 9000, 1],
+      ],
+    });
+    expect(stepDays.on(day), 1400);
+    final act = StrapActivity.on(day.dayKey)!;
+    expect(act.steps, 1400);
+    expect(act.kcal, 11);
+    expect(act.meters, 170);
+    expect(activityOn(day)!.kcal, 11);
 
     final night = SleepNights.on(day)!;
     expect(night.start, bed);

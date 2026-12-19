@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
-import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/features/wearables/data/strap_series.dart';
 import 'package:its_mai_life/features/wearables/data/hr_minutes.dart';
@@ -61,8 +60,9 @@ void main() {
       [sec(day.add(const Duration(hours: 6))), 12, 8 * 3600, 90],
     ],
     'extended': [
-      [sec(nine), 4000, 150, 250000, 3],
-      [sec(nine.add(const Duration(hours: 5))), 8000, 320, 520000, 7],
+      // Per minute: calories, distance in cm, floors.
+      [sec(nine), 0, 160, 26000, 3],
+      [sec(nine.add(const Duration(minutes: 1))), 0, 160, 26000, 4],
     ],
   };
 
@@ -84,13 +84,14 @@ void main() {
     // The night counts only the night itself.
     expect(SleepNights.on(day)!.asleepMinutes, 8 * 60);
 
-    final a = activityDays.on(day)!;
+    final a = activityOn(day)!;
     expect(a.kcal, 320);
-    expect(a.meters, 5200);
+    expect(a.meters, 520);
     expect(a.floors, 7);
 
     // A second sync adds without doubling.
     await HelioSync.store(data());
+    expect(activityOn(day)!.kcal, 320);
     final again = StrapSeriesStore.on(day)!;
     expect(again.stress.length, 2);
     expect(again.naps.length, 1);
@@ -107,6 +108,6 @@ void main() {
     expect(find.text('Naps'), findsOneWidget);
     expect(find.text('1 nap, 0:40 h'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Floors'), 300, scrollable: find.byType(Scrollable).first);
-    expect(find.text('5.2 km'), findsOneWidget);
+    expect(find.text('0.5 km'), findsOneWidget);
   });
 }

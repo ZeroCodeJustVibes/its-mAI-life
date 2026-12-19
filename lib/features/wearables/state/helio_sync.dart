@@ -169,15 +169,34 @@ class HelioSync {
       await WearableSync.heartDaysOf(await HrMinutes.addOwn(hr.values.toList()));
     }
 
-    // Steps per day from the minutes; the higher count stays, as a phone in
-    // the pocket may have counted more.
-    final steps = <String, int>{};
-    for (final r in _rows(data['minutes'])) {
-      if (r.length >= 2 && r[1] > 0) {
-        final day = _sec(r[0]).atMidnight.dayKey;
-        steps[day] = (steps[day] ?? 0) + r[1].toInt();
-      }
+    // Steps, calories, distance and floors come per minute: kept by minute,
+    // so a minute read again is not counted twice, and summed per day.
+    final perMinute = <String, Map<int, List<num>>>{};
+    void minute(DateTime t, int field, num v) {
+      if (v <= 0) return;
+      final m = perMinute
+          .putIfAbsent(t.atMidnight.dayKey, () => {})
+          .putIfAbsent(t.hour * 60 + t.minute, () => [0, 0, 0, 0]);
+      m[field] = v;
     }
+
+    for (final r in _rows(data['minutes'])) {
+      if (r.length >= 2) minute(_sec(r[0]), StrapActivity.steps, r[1]);
+    }
+    for (final r in _rows(data['extended'])) {
+      if (r.length < 5) continue;
+      final t = _sec(r[0]);
+      minute(t, StrapActivity.kcal, r[2]);
+      minute(t, StrapActivity.cm, r[3]);
+      minute(t, StrapActivity.floors, r[4]);
+    }
+    await StrapActivity.add(perMinute);
+    // The day's steps: the higher of the strap's and what was kept (a phone
+    // in the pocket may have counted more).
+    final steps = <String, int>{
+      for (final day in perMinute.keys)
+        if (StrapActivity.on(day)?.steps case final n? when n > 0) day: n,
+    };
     if (steps.isNotEmpty) {
       final kept = stepDays.all();
       await stepDays.save({
@@ -372,23 +391,6 @@ class HelioSync {
     }
     await strapDays.save(stressDays);
 
-    // Calories, distance and floors; the day's latest total counts, and a
-    // higher count from Health Connect stays.
-    final activity = <String, ActivityDay>{};
-    final keptActivity = activityDays.all();
-    for (final r in _rows(data['extended'])) {
-      if (r.length < 5) continue;
-      final day = _sec(r[0]).atMidnight.dayKey;
-      final old = activity[day] ?? keptActivity[day] ?? const ActivityDay();
-      double? most(double? a, num b) => b <= 0 ? a : math.max(a ?? 0, b.toDouble());
-      activity[day] = ActivityDay(
-        kcal: most(old.kcal, r[2]),
-        meters: most(old.meters, r[3] / 100),
-        floors: most(old.floors, r[4]),
-      );
-    }
-    await activityDays.save(activity);
-
     // The heart and sleep trackers, as Health Connect would fill them.
     if (habits != null) {
       await HealthSync.logTrackers(
@@ -398,6 +400,10 @@ class HelioSync {
             if (e.value > 0) epochDayDate(dayKeyEpoch(e.key)): e.value.toDouble(),
         },
         sleep: HealthSync.sleepByWakeDay(sessions),
+        steps: {
+          for (final e in steps.entries)
+            if (e.value > 0) epochDayDate(dayKeyEpoch(e.key)): math.max(e.value, stepDays.all()[e.key] ?? 0).toDouble(),
+        },
       );
     }
 

@@ -74,7 +74,7 @@ class _StrapDayPageState extends State<StrapDayPage> {
         builder: (context, _) {
           final s = StrapSeriesStore.on(_day) ?? const StrapSeries();
           final hr = HrMinutes.course(_day);
-          final activity = activityDays.on(_day);
+          final activity = activityOn(_day);
           List<(double, double)> pts(List<DayPoint> p) => [for (final x in p) (x.minute * 60.0, x.value)];
           Widget chart(
             String title,

@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import 'package:its_mai_life/features/trackers/data/heart_health.dart';
+import 'package:its_mai_life/features/wearables/data/strap_series.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/database/health_db.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
@@ -302,10 +304,10 @@ class _Glance extends StatelessWidget {
     final vitals = vitalsNights.on(day);
     final strap = strapDays.on(day);
     final steps = stepDays.on(day);
-    final activity = activityDays.on(day);
+    final activity = activityOn(day);
     final recovery = recoveryOn(context, day);
     final weight = Measurements.latest(MeasureType.weight);
-    final vo2 = Measurements.latest(MeasureType.vo2max);
+    final vo2 = HeartHealth.latestVo2max(day);
     const calm = Color(0xFF64D2FF);
     const load = Color(0xFFFF9F0A);
     final tiles = <_Tile>[

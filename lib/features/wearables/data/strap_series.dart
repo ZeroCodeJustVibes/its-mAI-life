@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:its_mai_life/core/database/health_db.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
+import 'package:its_mai_life/services/health_connect.dart';
 
 /// One reading at [minute] of its day (0..1439).
 typedef DayPoint = ({int minute, double value});
@@ -176,4 +177,81 @@ class StrapSeriesStore {
     });
     Measurements.revision.value++;
   }
+}
+
+/// The strap's steps, calories, distance and floors by minute of the day,
+/// as it hands them out, and their sums per day. Kept by minute so a minute
+/// read again replaces itself instead of counting twice.
+class StrapActivity {
+  const StrapActivity._();
+
+  static const key = 'lifeStrapActivity';
+
+  /// Fields of a minute: kcal, distance in cm, floors, steps.
+  static const kcal = 0;
+  static const cm = 1;
+  static const floors = 2;
+  static const steps = 3;
+
+  /// [days]: day key → minute of the day → [kcal, cm, floors, steps].
+  static Future<void> add(Map<String, Map<int, List<num>>> days) async {
+    if (days.isEmpty) return;
+    await HealthDb.putDays(key, {
+      for (final e in days.entries)
+        e.key: () {
+          final merged = <int, List<num>>{..._minutes(HealthDb.day(key, e.key))};
+          for (final m in e.value.entries) {
+            final old = merged[m.key] ?? const [0, 0, 0, 0];
+            // A field read now replaces the old one; an empty one keeps it.
+            merged[m.key] = [for (var i = 0; i < 4; i++) m.value[i] > 0 ? m.value[i] : old[i]];
+          }
+          final sum = [0.0, 0.0, 0.0, 0.0];
+          for (final v in merged.values) {
+            for (var i = 0; i < 4; i++) {
+              sum[i] += v[i];
+            }
+          }
+          return <String, Object>{
+            'min': [
+              for (final m in merged.entries) ...[m.key, ...m.value],
+            ],
+            'kcal': sum[kcal],
+            'm': sum[cm] / 100,
+            'floors': sum[floors],
+            'steps': sum[steps],
+          };
+        }(),
+    });
+    Measurements.revision.value++;
+  }
+
+  static Map<int, List<num>> _minutes(Map<dynamic, dynamic>? day) {
+    final flat = day?['min'];
+    if (flat is! List) return const {};
+    return {
+      for (var i = 0; i + 4 < flat.length; i += 5)
+        (flat[i] as num).toInt(): [for (var k = 1; k <= 4; k++) flat[i + k] as num],
+    };
+  }
+
+  /// The day's sums; null without strap data on it.
+  static ({double kcal, double meters, double floors, int steps})? on(String dayKey) {
+    final d = HealthDb.day(key, dayKey);
+    if (d == null) return null;
+    double n(String k) => (d[k] as num?)?.toDouble() ?? 0;
+    return (kcal: n('kcal'), meters: n('m'), floors: n('floors'), steps: n('steps').round());
+  }
+}
+
+/// Calories, distance and floors of [day]: the strap's own count when it has
+/// the day (what its app shows), else Health Connect's.
+ActivityDay? activityOn(DateTime day) {
+  if (StrapActivity.on(day.dayKey) case final s? when s.kcal > 0 || s.meters > 0) {
+    return ActivityDay(
+      kcal: s.kcal > 0 ? s.kcal : null,
+      meters: s.meters > 0 ? s.meters : null,
+      floors: s.floors > 0 ? s.floors : null,
+    );
+  }
+  return activityDays.on(day);
 }

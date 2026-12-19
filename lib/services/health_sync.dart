@@ -208,12 +208,15 @@ class HealthSync {
     HabitsController habits, {
     Map<DateTime, double> heart = const {},
     Map<DateTime, double> sleep = const {},
+    Map<DateTime, double> steps = const {},
   }) async {
     for (final h in [...habits.habits]) {
       if (h.isArchived || h.kind != HabitKind.quantitative) continue;
       final values = switch (h.special) {
         'heart' => heart,
         'sleep' => sleep,
+        // Steps rise to the higher count: a phone in the pocket may know more.
+        'steps' => steps,
         _ => const <DateTime, double>{},
       };
       if (values.isNotEmpty) await habits.logHealth(h.id, _since(h, values));

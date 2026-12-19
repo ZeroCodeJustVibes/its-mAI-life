@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import 'package:its_mai_life/features/wearables/data/strap_series.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
@@ -11,7 +12,6 @@ import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/special/widgets/special_card.dart';
-import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/pages/heart_tracker_page.dart';
 import 'package:its_mai_life/services/health_steps.dart';
 import 'package:its_mai_life/services/health_sync.dart';
@@ -47,7 +47,7 @@ class _StepsCardState extends State<StepsCard> {
       for (var i = 1; i <= 7; i++) habit.amountOn(today.addDays(-i)) ?? 0,
     ];
     final avg = week.reduce((a, b) => a + b) / week.length;
-    final activity = activityDays.on(today);
+    final activity = activityOn(today);
     return SpecialCard(
       habit: habit,
       icon: LucideIcons.footprints,

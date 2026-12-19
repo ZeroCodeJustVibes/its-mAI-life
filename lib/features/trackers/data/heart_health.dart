@@ -163,9 +163,22 @@ class HeartHealth {
     return best >= 120 ? best : null;
   }
 
-  static VO2maxView vo2maxOn(DateTime today, UserProfile profile, {double? resting}) {
+  /// The VO2max to show: the strap's latest from the last four months (what
+  /// its app shows), else the latest from any source.
+  static Measurement? latestVo2max([DateTime? today]) {
     final list = Measurements.of(MeasureType.vo2max);
-    final latest = list.isEmpty ? null : list.reduce((a, b) => a.at.isAfter(b.at) ? a : b);
+    if (list.isEmpty) return null;
+    Measurement newest(Iterable<Measurement> l) => l.reduce((a, b) => a.at.isAfter(b.at) ? a : b);
+    final strap = list.where((m) => m.id.startsWith('helio-'));
+    if (strap.isNotEmpty) {
+      final s = newest(strap);
+      if (s.at.isAfter((today ?? AppClock.today()).addDays(-120))) return s;
+    }
+    return newest(list);
+  }
+
+  static VO2maxView vo2maxOn(DateTime today, UserProfile profile, {double? resting}) {
+    final latest = latestVo2max(today);
     final age = profile.ageOn(today);
     final maxHr = age != null ? 208 - 0.7 * age : _peak(today)?.toDouble();
     final estimate = estimateVo2max(maxHr: maxHr, resting: resting);
