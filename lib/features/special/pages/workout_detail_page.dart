@@ -21,6 +21,7 @@ import 'package:its_mai_life/features/special/data/run_analysis.dart';
 import 'package:its_mai_life/features/special/data/workout_series.dart';
 import 'package:its_mai_life/features/special/pages/workout_form_page.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
+import 'package:its_mai_life/features/special/widgets/hr_zones_table.dart';
 import 'package:its_mai_life/features/special/widgets/route_map.dart';
 import 'package:its_mai_life/features/special/widgets/workout_format.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
@@ -642,10 +643,26 @@ class _Zones extends StatelessWidget {
               child: Row(
                 children: [
                   SizedBox(
-                    width: 92,
-                    child: Text(
-                      'Z$i ${zoneName(context, i)}',
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                    width: 96,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Z$i ${zoneName(context, i)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                        ),
+                        // The zone's bpm, as worked out from the profile.
+                        Text(
+                          switch (i) {
+                            0 => '< ${zoneRange(1, maxHr, restHr).$1}',
+                            5 => '≥ ${zoneRange(5, maxHr, restHr).$1}',
+                            _ => '${zoneRange(i, maxHr, restHr).$1}–${zoneRange(i, maxHr, restHr).$2}',
+                          },
+                          style: TextStyle(fontSize: 10.5, color: context.tokens.muted),
+                        ),
+                      ],
                     ),
                   ),
                   Expanded(

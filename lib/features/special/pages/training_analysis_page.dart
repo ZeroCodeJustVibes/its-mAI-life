@@ -13,6 +13,7 @@ import 'package:its_mai_life/features/special/data/resting_hr.dart';
 import 'package:its_mai_life/features/special/data/training_analysis.dart';
 import 'package:its_mai_life/features/special/data/workout_series.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
+import 'package:its_mai_life/features/special/widgets/hr_zones_table.dart';
 import 'package:its_mai_life/features/special/widgets/training_goal_names.dart';
 import 'package:its_mai_life/features/special/widgets/workout_format.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
@@ -115,6 +116,10 @@ class _TrainingAnalysisPageState extends State<TrainingAnalysisPage> {
             child: Text(l.ta_intro, style: TextStyle(fontSize: 12.5, height: 1.4, color: muted)),
           ),
           if (!_loaded) const LinearProgressIndicator(),
+          TrackerSection(
+            title: l.zones_title,
+            child: HrZonesTable(maxHr: hp.maxHr, restHr: zoneRestHrFor(profile)),
+          ),
           TrackerSection(
             title: l.ta_goals,
             child: a.goals.isEmpty

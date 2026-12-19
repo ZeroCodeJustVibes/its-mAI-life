@@ -60,7 +60,12 @@ void main() {
     await pumpScreen(tester, const TrainingAnalysisPage());
     await tester.pumpAndSettle();
     expect(find.text('Training analysis'), findsOneWidget);
+    await tester.scrollUntilVisible(find.textContaining('Set training goals'), 200);
     expect(find.textContaining('Set training goals'), findsOneWidget);
+    // The zones as worked out: 220 − age is not known here, so a max of 190.
+    expect(find.text('Your heart rate zones'), findsOneWidget);
+    expect(find.text('≥ 171 bpm'), findsOneWidget);
+    expect(find.text('114–132 bpm'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

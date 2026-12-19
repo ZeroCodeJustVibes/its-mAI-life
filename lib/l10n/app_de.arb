@@ -2556,5 +2556,8 @@
   "med_as_needed": "bei Bedarf",
   "med_history": "Einnahmen",
   "med_new": "Neues Medikament",
-  "med_planned": "Geplant pro Tag"
+  "med_planned": "Geplant pro Tag",
+  "zones_title": "Deine Pulszonen",
+  "zones_from_reserve": "Karvonen: von Ruhepuls {rest} bis Maximalpuls {max} bpm, wie im Profil.",
+  "zones_from_max": "Anteil deines Maximalpulses {max} bpm, wie im Profil."
 }

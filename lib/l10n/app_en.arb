@@ -5963,5 +5963,25 @@
         "type": "int"
       }
     }
+  },
+  "zones_title": "Your heart rate zones",
+  "zones_from_reserve": "Karvonen: from resting {rest} to max {max} bpm, as in your profile.",
+  "zones_from_max": "Share of your max heart rate {max} bpm, as in your profile.",
+  "@zones_from_reserve": {
+    "placeholders": {
+      "rest": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@zones_from_max": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
   }
 }
