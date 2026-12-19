@@ -18,7 +18,9 @@ import 'package:its_mai_life/features/agenda/state/agenda_controller.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/features/planner/data/ai_ideas.dart';
 import 'package:its_mai_life/features/planner/data/day_planner.dart';
+import 'package:its_mai_life/features/weather/weather.dart';
 import 'package:its_mai_life/features/planner/data/time_perception.dart';
 import 'package:its_mai_life/features/planner/pages/planner_settings_page.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
@@ -310,6 +312,36 @@ class _DayPlannerPageState extends State<DayPlannerPage> {
     );
   }
 
+  /// Asks the AI model for the day's first-time idea once, when it is on and
+  /// the day has a free hour; the plan shows it as soon as it is there.
+  void _askAi(DayPlan plan, DateTime today) {
+    if (!AiIdeas.on || !TimeLayerStore.enabled || _day.isBefore(today)) return;
+    if (TimeLayerStore.aiIdea(_day) != null) return;
+    final gaps = [
+      for (final g in plan.gaps)
+        if (g.$2 - g.$1 >= 60) g,
+    ]..sort((a, b) => (b.$2 - b.$1).compareTo(a.$2 - a.$1));
+    if (gaps.isEmpty) return;
+    final day = _day;
+    final weather = day == today ? Weather.cached : null;
+    final goals = context.read<WorkoutsController>().prefs.goals;
+    final language = Localizations.localeOf(context).languageCode;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final got = await AiIdeas.fetchFor(
+        day,
+        language: language,
+        minutes: gaps.first.$2 - gaps.first.$1,
+        startMinute: gaps.first.$1,
+        place: Weather.on ? Weather.place?.name : null,
+        weather: weather == null
+            ? null
+            : '${weatherKind(weather.code).name}, ${weather.temp.round()} °C, rain ${weather.rainPct}%',
+        goals: [for (final g in goals) g.name],
+      );
+      if (got && mounted) setState(() {});
+    });
+  }
+
   /// The plan's entries with the layer's suggestions in between, in time
   /// order: (entry, its twist) or (null, a stop, first time or evening).
   List<(PlanItem?, TimeSuggestion?)> _merged(DayPlan plan, List<TimeSuggestion> ideas) {
@@ -371,6 +403,7 @@ class _DayPlannerPageState extends State<DayPlannerPage> {
               ),
           ]
         : timeSuggestions(_day, plan, now: _day == today ? now : null);
+    _askAi(plan, today);
     final tasks = plan.items.where((i) => i.kind == PlanKind.task && !i.done).length;
     return Scaffold(
       appBar: AppBar(

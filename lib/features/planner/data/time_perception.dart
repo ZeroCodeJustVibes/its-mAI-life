@@ -337,6 +337,74 @@ class TimeLayerStore {
   static bool get enabled => _map['on'] != false;
   static Future<void> setEnabled(bool on) => _write({..._map, 'on': on});
 
+  /// Each kind of suggestion on or off.
+  static bool kindOn(PlanKind k) => (_map['kinds'] as Map?)?[k.name] != false;
+  static Future<void> setKindOn(PlanKind k, bool on) => _write({
+    ..._map,
+    'kinds': {...((_map['kinds'] as Map?) ?? const {}), k.name: on},
+  });
+
+  /// Most stops a day.
+  static int get stopsPerDay => (_map['stops'] as num?)?.toInt() ?? 3;
+  static Future<void> setStopsPerDay(int n) => _write({..._map, 'stops': n});
+
+  /// A stretch this long, in minutes, ends with a stop.
+  static int get stopAfter => (_map['stopAfter'] as num?)?.toInt() ?? 90;
+  static Future<void> setStopAfter(int m) => _write({..._map, 'stopAfter': m});
+
+  /// Most twists a day.
+  static int get twistsPerDay => (_map['twists'] as num?)?.toInt() ?? 2;
+  static Future<void> setTwistsPerDay(int n) => _write({..._map, 'twists': n});
+
+  /// A first time only on weekends.
+  static bool get firstsWeekendsOnly => _map['firstsWeekends'] == true;
+  static Future<void> setFirstsWeekendsOnly(bool on) => _write({..._map, 'firstsWeekends': on});
+
+  /// How often one suggestion may come back in 30 days: 1 or 2.
+  static int get repeats => (_map['repeats'] as num?)?.toInt() ?? 2;
+  static Future<void> setRepeats(int n) => _write({..._map, 'repeats': n});
+
+  /// A first-time idea an AI model wrote for [day], if one was.
+  static TimeIdea? aiIdea(DateTime day) {
+    final m = ((_map['ai'] as Map?) ?? const {})[day.dayKey];
+    if (m is! Map || '${m['text'] ?? ''}'.trim().isEmpty) return null;
+    final text = '${m['text']}';
+    return TimeIdea(
+      'ai-${day.dayKey}',
+      TwistCategory.values.asNameMap()['${m['category']}'] ?? TwistCategory.place,
+      text,
+      text,
+      minutes: (m['minutes'] as num?)?.toInt() ?? 60,
+    );
+  }
+
+  static Future<void> setAiIdea(DateTime day, String text, TwistCategory category, int minutes) {
+    final from = AppClock.today().addDays(-60).epochDay;
+    final ai = {
+      for (final e in ((_map['ai'] as Map?) ?? const {}).entries)
+        if (dayKeyEpoch('${e.key}') >= from) '${e.key}': e.value,
+      day.dayKey: {'text': text, 'category': category.name, 'minutes': minutes},
+    };
+    return _write({..._map, 'ai': ai});
+  }
+
+  /// The first-time ideas of the last 30 days, to keep an AI from repeating.
+  static List<String> recentFirsts(DateTime day) {
+    final from = day.addDays(-30).epochDay;
+    final out = <String>[];
+    for (final e in ((_map['ai'] as Map?) ?? const {}).entries) {
+      if (dayKeyEpoch('${e.key}') >= from && e.value is Map) out.add('${(e.value as Map)['text']}');
+    }
+    for (final e in _picked.entries) {
+      if (dayKeyEpoch(e.key) < from) continue;
+      final id = e.value['first'];
+      for (final f in firstIdeas) {
+        if (f.id == id) out.add(f.en);
+      }
+    }
+    return out;
+  }
+
   /// Minute of the day of the evening anchor.
   static int get eveningAt => (_map['evening'] as num?)?.toInt() ?? 21 * 60;
   static Future<void> setEveningAt(int m) => _write({..._map, 'evening': m});
@@ -434,7 +502,7 @@ class TimeLayerStore {
     }
     var pool = [
       for (final i in ideas)
-        if ((counts[i.id] ?? 0) < 2) i,
+        if ((counts[i.id] ?? 0) < repeats) i,
     ];
     if (pool.isEmpty) return null;
     final other = [
@@ -469,8 +537,10 @@ List<TimeSuggestion> timeSuggestions(DateTime day, DayPlan plan, {int? now}) {
   // Prospective stops: at the end of a stretch of 90 min or more, every two
   // hours inside a long work block, after three like blocks in a row.
   var stops = 0;
+  final stopAfter = TimeLayerStore.stopAfter;
   void stop(int at, String slot) {
-    if (stops >= 3 || (now != null && at < now - 30)) return;
+    if (!TimeLayerStore.kindOn(PlanKind.stop) || stops >= TimeLayerStore.stopsPerDay) return;
+    if (now != null && at < now - 30) return;
     final idea = TimeLayerStore.pick(day, slot, stopIdeas);
     if (idea == null) return;
     out.add(TimeSuggestion(slot: slot, idea: idea, kind: PlanKind.stop, at: at));
@@ -482,9 +552,9 @@ List<TimeSuggestion> timeSuggestions(DateTime day, DayPlan plan, {int? now}) {
       for (var t = b.start + 120; t < b.end - 30; t += 120) {
         stop(t, 'stop-work-$t');
       }
-    } else if (b.minutes >= 90 && b.kind != PlanKind.work) {
+    } else if (b.minutes >= stopAfter && b.kind != PlanKind.work) {
       stop(b.end, 'stop-${b.start}');
-    } else if (b.kind == PlanKind.work && b.minutes >= 90) {
+    } else if (b.kind == PlanKind.work && b.minutes >= stopAfter) {
       stop(b.end, 'stop-${b.start}');
     }
   }
@@ -499,7 +569,7 @@ List<TimeSuggestion> timeSuggestions(DateTime day, DayPlan plan, {int? now}) {
   // Twists: at most two a day, on workouts and routine entries.
   var twists = 0;
   for (final i in plan.items) {
-    if (twists >= 2 || i.done) continue;
+    if (!TimeLayerStore.kindOn(PlanKind.task) || twists >= TimeLayerStore.twistsPerDay || i.done) continue;
     final f = twistFor(i);
     if (f == null) continue;
     final slot = 'twist-${i.kind.name}-${i.title}';
@@ -517,16 +587,22 @@ List<TimeSuggestion> timeSuggestions(DateTime day, DayPlan plan, {int? now}) {
     for (final g in plan.gaps)
       if (g.$2 - g.$1 >= 60 && (now == null || g.$2 > now + 60)) g,
   ]..sort((a, b) => (b.$2 - b.$1).compareTo(a.$2 - a.$1));
-  if (gaps.isNotEmpty) {
+  final firstsToday = TimeLayerStore.kindOn(PlanKind.first) && (!TimeLayerStore.firstsWeekendsOnly || day.weekday >= 6);
+  if (gaps.isNotEmpty && firstsToday) {
     final g = gaps.first;
-    final idea = TimeLayerStore.pick(day, 'first', [
-      for (final f in firstIdeas)
-        if (f.minutes <= g.$2 - g.$1) f,
-    ]);
+    // An idea an AI model wrote for the day comes first, when it fits.
+    final ai = TimeLayerStore.aiIdea(day);
+    final idea = ai != null && ai.minutes <= g.$2 - g.$1
+        ? ai
+        : TimeLayerStore.pick(day, 'first', [
+            for (final f in firstIdeas)
+              if (f.minutes <= g.$2 - g.$1) f,
+          ]);
     if (idea != null) out.add(TimeSuggestion(slot: 'first', idea: idea, kind: PlanKind.first, at: g.$1));
   }
 
   // The evening anchor, before winding down at the latest.
+  if (!TimeLayerStore.kindOn(PlanKind.evening)) return out;
   final windDown = plan.items.where((i) => i.kind == PlanKind.windDown).firstOrNull;
   final evening = windDown == null
       ? TimeLayerStore.eveningAt

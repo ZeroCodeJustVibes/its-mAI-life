@@ -1,9 +1,14 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/planner/data/ai_ideas.dart';
 import 'package:its_mai_life/features/planner/data/day_planner.dart';
 import 'package:its_mai_life/features/planner/data/time_perception.dart';
 import 'package:its_mai_life/features/planner/pages/day_planner_page.dart';
+import 'package:its_mai_life/features/planner/pages/time_perception_settings_page.dart';
+import 'package:its_mai_life/services/backup_archive.dart';
 
 import 'support/app_harness.dart';
 
@@ -79,6 +84,88 @@ void main() {
     await tester.pumpAndSettle();
     expect(TimeLayerStore.note(AppClock.today()), 'A new bakery on the way');
     expect(timeFactor(AppClock.today()), 1);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  test('the settings choose which suggestions and how many', () async {
+    final day = DateTime(2026, 12, 22); // a Tuesday
+    await TimeLayerStore.setStopsPerDay(1);
+    await TimeLayerStore.setKindOn(PlanKind.task, false);
+    await TimeLayerStore.setFirstsWeekendsOnly(true);
+    final s = timeSuggestions(day, plan(day));
+    expect(s.where((x) => x.kind == PlanKind.stop).length, 1);
+    expect(s.where((x) => x.forItem != null), isEmpty);
+    expect(s.where((x) => x.kind == PlanKind.first), isEmpty);
+    await TimeLayerStore.setKindOn(PlanKind.evening, false);
+    expect(timeSuggestions(day, plan(day)).where((x) => x.kind == PlanKind.evening), isEmpty);
+    await TimeLayerStore.setStopsPerDay(3);
+    await TimeLayerStore.setKindOn(PlanKind.task, true);
+    await TimeLayerStore.setKindOn(PlanKind.evening, true);
+    await TimeLayerStore.setFirstsWeekendsOnly(false);
+  });
+
+  test('an AI idea: asked once a day, only what it needs, shown in the plan', () async {
+    final day = DateTime(2026, 12, 23);
+    final bodies = <String>[];
+    AiIdeas.send = (body) async {
+      bodies.add(body);
+      return jsonEncode({
+        'choices': [
+          {
+            'message': {
+              'content':
+                  '```json\n{"idea": "Visit the botanical garden glasshouse", "category": "place", "minutes": 60}\n```',
+            },
+          },
+        ],
+      });
+    };
+    addTearDown(() => AiIdeas.send = null);
+    expect(await AiIdeas.fetchFor(day, language: 'en', minutes: 90, startMinute: h(15)), isFalse); // off
+    await AiIdeas.setOn(true);
+    await AiIdeas.setApiKey('sk-or-test');
+    expect(
+      await AiIdeas.fetchFor(day, language: 'en', minutes: 90, startMinute: h(15), place: 'Zürich', goals: ['uphill']),
+      isTrue,
+    );
+    expect(await AiIdeas.fetchFor(day, language: 'en', minutes: 90, startMinute: h(15)), isFalse);
+    expect(bodies, hasLength(1));
+    final body = jsonDecode(bodies.single) as Map;
+    expect(body['model'], AiIdeas.defaultModel);
+    expect(bodies.single, isNot(contains('sk-or-test')));
+    expect(bodies.single, contains('Zürich'));
+    final first = timeSuggestions(day, plan(day)).firstWhere((x) => x.kind == PlanKind.first);
+    expect(first.idea.en, 'Visit the botanical garden glasshouse');
+    expect(backupSettingKeys, isNot(contains(AiIdeas.key)));
+  });
+
+  test('a reply without an idea is none', () {
+    expect(AiIdeas.parse('not json'), isNull);
+    expect(AiIdeas.parse(jsonEncode({'choices': []})), isNull);
+  });
+
+  testWidgets('the settings page switches a kind of suggestion off', (tester) async {
+    await pumpScreen(tester, const TimePerceptionSettingsPage());
+    await tester.pumpAndSettle();
+    expect(find.text('Which suggestions'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('time-kind-stop')));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    expect(TimeLayerStore.kindOn(PlanKind.stop), isFalse);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('ai-on')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(const ValueKey('ai-on')));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('ai-key')), findsOneWidget);
+    await tester.runAsync(() async {
+      await TimeLayerStore.setKindOn(PlanKind.stop, true);
+      await AiIdeas.setOn(false);
+    });
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });
