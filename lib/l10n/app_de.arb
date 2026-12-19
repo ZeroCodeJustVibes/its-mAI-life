@@ -2614,5 +2614,16 @@
   "planner_wind_down": "Runterkommen",
   "planner_bed": "Schlafen",
   "planner_wake_today": "Heute aufstehen",
-  "planner_wake_tomorrow": "Morgen aufstehen"
+  "planner_wake_tomorrow": "Morgen aufstehen",
+  "planner_settings": "Arbeit & Tagesplan",
+  "planner_work_end": "Arbeit endet üblicherweise",
+  "planner_work_end_goal": "Nicht gesetzt: Beginn plus Tagesziel des Arbeitszeit-Trackers",
+  "planner_work_end_sub": "Typisches Ende des Arbeitstags",
+  "planner_commute": "Arbeitsweg",
+  "planner_commute_sub": "Eine Strecke; vor und nach der Arbeit eingeplant",
+  "planner_shower": "Nach dem Sport",
+  "planner_shower_sub": "Abkühlen und Duschen nach jedem Training",
+  "planner_settings_help": "Der Tagesplan blockiert deine Arbeitszeit samt Hin- und Rückweg. Die Erinnerung eines Kalendertermins (5 min bis 3 h vorher) wird als Zeit für den Weg dorthin eingeplant.",
+  "planner_commute_item": "Arbeitsweg",
+  "planner_travel": "Unterwegs: {title}"
 }

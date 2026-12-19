@@ -173,7 +173,7 @@ object DavBridge {
             ContentUris.appendId(it, end)
         }.build()
         val placeholders = calendars.joinToString(",") { "?" }
-        return activity.contentResolver.query(
+        val rows = activity.contentResolver.query(
             uri,
             arrayOf(
                 CalendarContract.Instances.EVENT_ID,
@@ -200,6 +200,26 @@ object DavBridge {
                 "color" to c.int(CalendarContract.Instances.DISPLAY_COLOR),
             )
         }
+        // The reminder before each event, as the time to get there: the
+        // shortest one from 5 minutes to 3 hours (a day ahead is no journey).
+        val ids = rows.mapNotNull { it["id"] as Long? }.distinct()
+        val lead = HashMap<Long, Int>()
+        for (chunk in ids.chunked(400)) {
+            activity.contentResolver.query(
+                CalendarContract.Reminders.CONTENT_URI,
+                arrayOf(CalendarContract.Reminders.EVENT_ID, CalendarContract.Reminders.MINUTES),
+                "${CalendarContract.Reminders.EVENT_ID} IN (${chunk.joinToString(",") { "?" }})",
+                chunk.map { it.toString() }.toTypedArray(),
+                null,
+            )?.use { c ->
+                while (c.moveToNext()) {
+                    val id = c.getLong(0)
+                    val minutes = c.getInt(1)
+                    if (minutes in 5..180) lead[id] = minOf(lead[id] ?: minutes, minutes)
+                }
+            }
+        }
+        return rows.map { r -> lead[r["id"] as Long?]?.let { r + ("reminder" to it) } ?: r }
     }
 
     private fun provider(activity: Activity, key: String): String? {

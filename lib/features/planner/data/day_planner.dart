@@ -9,7 +9,7 @@ import 'dart:math' as math;
 import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 
-enum PlanKind { wake, routine, event, work, workout, task, windDown, bed }
+enum PlanKind { wake, routine, travel, event, commute, work, workout, shower, task, windDown, bed }
 
 /// One block of the day, in minutes of the day.
 class PlanItem {
@@ -86,10 +86,10 @@ DayPlan planDay({
   required DateTime day,
   required int wake,
   required int bed,
-  List<({int start, int end, String title})> events = const [],
+  List<({int start, int end, String title, int lead})> events = const [],
   List<String> allDay = const [],
-  ({int start, int minutes})? work,
-  ({String title, int minutes})? workout,
+  ({int start, int minutes, int commute})? work,
+  ({String title, int minutes, int shower})? workout,
   List<PlanTask> tasks = const [],
   int? now,
   int routine = 30,
@@ -102,10 +102,18 @@ DayPlan planDay({
     PlanItem(kind: PlanKind.wake, start: wake, minutes: 0, title: ''),
     PlanItem(kind: PlanKind.routine, start: wake, minutes: routine, title: ''),
     for (final e in events)
-      if (e.end > wake && e.start < end)
+      if (e.end > wake && e.start < end) ...[
+        // The reminder before it is the time to get there.
+        if (e.lead > 0) PlanItem(kind: PlanKind.travel, start: e.start - e.lead, minutes: e.lead, title: e.title),
         PlanItem(kind: PlanKind.event, start: e.start, minutes: math.max(5, e.end - e.start), title: e.title),
-    if (work != null && work.minutes > 0)
+      ],
+    if (work != null && work.minutes > 0) ...[
+      if (work.commute > 0)
+        PlanItem(kind: PlanKind.commute, start: work.start - work.commute, minutes: work.commute, title: ''),
       PlanItem(kind: PlanKind.work, start: work.start, minutes: work.minutes, title: ''),
+      if (work.commute > 0)
+        PlanItem(kind: PlanKind.commute, start: work.start + work.minutes, minutes: work.commute, title: ''),
+    ],
     PlanItem(kind: PlanKind.windDown, start: end - windDown, minutes: windDown, title: ''),
     PlanItem(kind: PlanKind.bed, start: end, minutes: 0, title: ''),
   ];
@@ -113,8 +121,8 @@ DayPlan planDay({
   // What is taken: the fixed blocks, with a gap around events.
   final busy = <(int, int)>[
     (wake, wake + routine),
-    for (final e in events) (e.start - gap, e.end + gap),
-    if (work != null && work.minutes > 0) (work.start, work.start + work.minutes),
+    for (final e in events) (e.start - e.lead - gap, e.end + gap),
+    if (work != null && work.minutes > 0) (work.start - work.commute, work.start + work.minutes + work.commute),
     (end - windDown, end),
   ];
   final from = math.max(wake + routine, now == null ? 0 : ((now + 4) ~/ 5) * 5);
@@ -147,17 +155,22 @@ DayPlan planDay({
 
   void take(int start, int minutes) => busy.add((start, start + minutes + gap));
 
-  // The workout: after work and a way home, else before work, else anywhere.
+  // The workout, with cooling down and a shower after it: after work and
+  // the way home, else before work, else anywhere.
   if (workout != null && workout.minutes > 0) {
-    final afterWork = work == null ? null : work.start + work.minutes + 30;
+    final whole = workout.minutes + workout.shower;
+    final int? afterWork = work == null ? null : work.start + work.minutes + (work.commute > 15 ? work.commute : 15);
     final at =
-        (afterWork == null ? null : place(workout.minutes, lo: afterWork, hi: end - windDown - 60)) ??
-        (work == null ? null : place(workout.minutes, hi: work.start)) ??
-        place(workout.minutes, lo: 16 * 60) ??
-        place(workout.minutes);
+        (afterWork == null ? null : place(whole, lo: afterWork, hi: end - windDown - 30)) ??
+        (work == null ? null : place(whole, hi: work.start - work.commute)) ??
+        place(whole, lo: 16 * 60) ??
+        place(whole);
     if (at != null) {
       items.add(PlanItem(kind: PlanKind.workout, start: at, minutes: workout.minutes, title: workout.title));
-      take(at, workout.minutes);
+      if (workout.shower > 0) {
+        items.add(PlanItem(kind: PlanKind.shower, start: at + workout.minutes, minutes: workout.shower, title: ''));
+      }
+      take(at, whole);
     }
   }
 
@@ -212,7 +225,29 @@ class PlannerPrefs {
   /// When work starts, minutes of the day; 9:00 unless set.
   static int get workStart => (_map['workStart'] as num?)?.toInt() ?? 9 * 60;
 
-  static Future<void> setWorkStart(int minute) => LocalStore.writeSetting(key, {..._map, 'workStart': minute});
+  /// When work usually ends; null to take the work tracker's daily goal.
+  static int? get workEnd => (_map['workEnd'] as num?)?.toInt();
+
+  /// The way to work, one way, in minutes.
+  static int get commute => (_map['commute'] as num?)?.toInt() ?? 0;
+
+  /// Cooling down and a shower after a workout, in minutes.
+  static int get shower => (_map['shower'] as num?)?.toInt() ?? 20;
+
+  static Future<void> setWorkStart(int minute) => _set('workStart', minute);
+  static Future<void> setWorkEnd(int? minute) => _set('workEnd', minute);
+  static Future<void> setCommute(int minutes) => _set('commute', minutes);
+  static Future<void> setShower(int minutes) => _set('shower', minutes);
+
+  static Future<void> _set(String k, Object? v) =>
+      LocalStore.writeSetting(key, {..._map, k: ?v}..removeWhere((key, value) => key == k && v == null));
+
+  /// Working hours on a work day: the usual end, else start plus [goal].
+  static ({int start, int minutes}) workHours(int goal) {
+    final start = workStart;
+    final end = workEnd;
+    return (start: start, minutes: end != null && end > start ? end - start : goal);
+  }
 
   /// The wake time set for [day], if one was.
   static int? wakeOn(DateTime day) => ((_map['wake'] as Map?)?[day.dayKey] as num?)?.toInt();

@@ -71,12 +71,17 @@ class CalendarEvent {
     this.allDay = false,
     this.location = '',
     this.color,
+    this.reminder,
   });
 
   final int id;
   final String title;
   final DateTime start;
   final DateTime end;
+
+  /// Minutes before the start of its reminder (5 min to 3 h), taken as the
+  /// time to get there.
+  final int? reminder;
   final bool allDay;
   final String location;
   final int? color;
@@ -107,6 +112,7 @@ class CalendarEvent {
       allDay: allDay,
       location: '${map['location'] ?? ''}',
       color: (map['color'] as num?)?.toInt(),
+      reminder: (map['reminder'] as num?)?.toInt(),
     );
   }
 }

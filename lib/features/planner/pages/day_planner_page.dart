@@ -17,7 +17,9 @@ import 'package:its_mai_life/core/widgets/life_dialogs.dart' show formatMinuteOf
 import 'package:its_mai_life/features/agenda/state/agenda_controller.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/features/planner/data/day_planner.dart';
+import 'package:its_mai_life/features/planner/pages/planner_settings_page.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/data/resting_hr.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
@@ -38,6 +40,8 @@ Color planColor(PlanKind k) => switch (k) {
   PlanKind.workout => const Color(0xFF30D158),
   PlanKind.task => const Color(0xFFFF9F0A),
   PlanKind.windDown || PlanKind.bed => const Color(0xFFBF5AF2),
+  PlanKind.travel || PlanKind.commute => const Color(0xFF8E8E93),
+  PlanKind.shower => const Color(0xFF64D2FF),
 };
 
 IconData planIcon(PlanKind k) => switch (k) {
@@ -49,6 +53,8 @@ IconData planIcon(PlanKind k) => switch (k) {
   PlanKind.task => LucideIcons.squareCheck,
   PlanKind.windDown => LucideIcons.moonStar,
   PlanKind.bed => LucideIcons.bedDouble,
+  PlanKind.travel || PlanKind.commute => LucideIcons.carFront,
+  PlanKind.shower => LucideIcons.showerHead,
 };
 
 /// A DAVx5 task's priority (1 highest … 9 lowest, 0 none) on the planner's
@@ -148,7 +154,8 @@ class _DayPlannerPageState extends State<DayPlannerPage> {
     final events = agenda.eventsOn(day);
     final timed = [
       for (final e in events)
-        if (!e.allDay) (start: _minuteOf(e.start, day), end: _minuteOf(e.end, day), title: e.title),
+        if (!e.allDay)
+          (start: _minuteOf(e.start, day), end: _minuteOf(e.end, day), title: e.title, lead: e.reminder ?? 0),
     ];
     final allDay = [
       for (final e in events)
@@ -196,9 +203,9 @@ class _DayPlannerPageState extends State<DayPlannerPage> {
     }
 
     // Work: from the check-in when there was one today, else as set.
-    ({int start, int minutes})? work;
+    ({int start, int minutes, int commute})? work;
     if (workHabit != null && workHabit.isScheduledOn(day)) {
-      final minutes = workHabit.goalOn(day).round();
+      final usual = PlannerPrefs.workHours(workHabit.goalOn(day).round());
       final checkedIn = day == today
           ? WorkLog.all()
                 .where((s) => s.start.atMidnight == day)
@@ -208,12 +215,16 @@ class _DayPlannerPageState extends State<DayPlannerPage> {
                   (a, b) => a == null || b.isBefore(a) ? b : a,
                 )
           : null;
-      work = (start: checkedIn == null ? PlannerPrefs.workStart : _minuteOf(checkedIn, day), minutes: minutes);
+      work = (
+        start: checkedIn == null ? usual.start : _minuteOf(checkedIn, day),
+        minutes: usual.minutes,
+        commute: checkedIn == null ? PlannerPrefs.commute : 0,
+      );
     }
 
     // The workout: today's suggestion, or what the week plans for the day;
     // none when it is done already.
-    ({String title, int minutes})? workout;
+    ({String title, int minutes, int shower})? workout;
     final doneToday = workouts.where((w) => w.start.atMidnight == day).toList();
     final plan = _workoutPlan(context, today);
     if (doneToday.isEmpty) {
@@ -225,6 +236,7 @@ class _DayPlannerPageState extends State<DayPlannerPage> {
                 ? sessionName(context, s.session!.kind)
                 : l.plan_title(intensityName(context, s.intensity), sportLabel(context, s.sport)),
             minutes: ((s.minutes.$1 + s.minutes.$2) / 2).round(),
+            shower: PlannerPrefs.shower,
           );
         }
       } else {
@@ -237,6 +249,7 @@ class _DayPlannerPageState extends State<DayPlannerPage> {
               Intensity.hard => 50,
               _ => 60,
             },
+            shower: PlannerPrefs.shower,
           );
         }
       }
@@ -301,15 +314,7 @@ class _DayPlannerPageState extends State<DayPlannerPage> {
   }
 
   Future<void> _settings() async {
-    final l = context.l10n;
-    final start = PlannerPrefs.workStart;
-    final t = await showTimePicker(
-      context: context,
-      helpText: l.planner_work_start,
-      initialTime: TimeOfDay(hour: start ~/ 60, minute: start % 60),
-    );
-    if (t == null) return;
-    await PlannerPrefs.setWorkStart(t.hour * 60 + t.minute);
+    await AppNavigator.push(const PlannerSettingsPage());
     if (mounted) setState(() {});
   }
 
@@ -483,6 +488,9 @@ class _Row extends StatelessWidget {
       PlanKind.wake => l.planner_wake,
       PlanKind.routine => l.planner_routine,
       PlanKind.work => l.planner_work,
+      PlanKind.commute => l.planner_commute_item,
+      PlanKind.shower => l.planner_shower,
+      PlanKind.travel => l.planner_travel(item.title),
       PlanKind.windDown => l.planner_wind_down,
       PlanKind.bed => l.planner_bed,
       _ => item.title,

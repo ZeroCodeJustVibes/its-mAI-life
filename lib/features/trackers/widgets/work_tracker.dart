@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import 'package:its_mai_life/features/planner/pages/planner_settings_page.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
@@ -416,6 +417,12 @@ class _WorkTrackerPageState extends State<WorkTrackerPage> {
       appBar: AppBar(
         title: Text(habit.name),
         actions: [
+          IconButton(
+            key: const ValueKey('work-settings'),
+            tooltip: l.planner_settings,
+            icon: const Icon(LucideIcons.settings2),
+            onPressed: () => AppNavigator.push(const PlannerSettingsPage()),
+          ),
           IconButton(
             tooltip: l.tracker_habit_details,
             icon: const Icon(LucideIcons.calendarDays),

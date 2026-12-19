@@ -6118,5 +6118,23 @@
         "type": "int"
       }
     }
+  },
+  "planner_settings": "Work & day plan",
+  "planner_work_end": "Work usually ends",
+  "planner_work_end_goal": "Not set: start plus the work tracker's daily goal",
+  "planner_work_end_sub": "Typical end of the working day",
+  "planner_commute": "Way to work",
+  "planner_commute_sub": "One way; planned before and after work",
+  "planner_shower": "After sport",
+  "planner_shower_sub": "Cooling down and a shower after each workout",
+  "planner_settings_help": "The day plan blocks your working hours with the way there and back. A calendar event's reminder (5 min to 3 h before) is planned as the time to get there.",
+  "planner_commute_item": "Way to work",
+  "planner_travel": "On the way: {title}",
+  "@planner_travel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   }
 }
