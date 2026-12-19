@@ -2517,7 +2517,7 @@
   "ta_trends_sub": "Letzte 6 Wochen gegen die 6 davor",
   "ta_no_data": "Noch nicht genug Trainings.",
   "ta_efficiency": "Laufökonomie",
-  "ta_efficiency_sub": "Meter pro Herzschlag beim Laufen: höher heißt fitter",
+  "ta_efficiency_sub": "Meter pro Herzschlag beim Laufen, Anstiege eingerechnet: höher heißt fitter",
   "ta_best_pace": "Schnellster Kilometer",
   "ta_best_pace_sub": "Der schnellste Kilometer der Läufe",
   "ta_climb_rate": "Steigleistung",
@@ -2571,5 +2571,16 @@
   "ill_workout": "Ein hartes Training gestern kann den Puls ebenfalls heben und die HRV senken.",
   "ill_advice": "Mehr schlafen, genug trinken, locker trainieren oder pausieren, bis es sich legt.",
   "ill_disclaimer": "Eine Schätzung aus deinem eigenen Normalbereich der letzten vier Wochen, keine Diagnose.",
-  "plan_why_illness": "Anzeichen, dass du krank wirst: Ruhe hilft jetzt mehr als Training."
+  "plan_why_illness": "Anzeichen, dass du krank wirst: Ruhe hilft jetzt mehr als Training.",
+  "ta_z2_pace": "Pace in Zone 2",
+  "ta_z2_pace_sub": "Wie schnell du mit dem Puls in Zone 2 läufst: schneller heißt größere aerobe Basis",
+  "ta_weekly_load": "Trainingslast pro Woche",
+  "ta_weekly_load_sub": "Die Last, die der Plan zählt, pro Woche",
+  "ta_summary": "Was auffällt",
+  "ta_records": "Bestwerte",
+  "ta_records_sub": "Letzte 12 Wochen",
+  "ta_rec_longest_run": "Längster Lauf",
+  "ta_rec_climb": "Meiste Höhenmeter",
+  "ta_sports": "Was du trainiert hast",
+  "ta_sports_sub": "Einheiten der letzten 4 Wochen"
 }

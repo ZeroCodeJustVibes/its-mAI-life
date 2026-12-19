@@ -5846,7 +5846,7 @@
   "ta_trends_sub": "Last 6 weeks against the 6 before",
   "ta_no_data": "Not enough workouts yet.",
   "ta_efficiency": "Running economy",
-  "ta_efficiency_sub": "Metres per heartbeat on runs: up means fitter",
+  "ta_efficiency_sub": "Metres per heartbeat on runs, climbs counted in: up means fitter",
   "ta_best_pace": "Best kilometre",
   "ta_best_pace_sub": "Fastest kilometre of the runs",
   "ta_climb_rate": "Climb rate",
@@ -6019,5 +6019,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "ta_z2_pace": "Pace in zone 2",
+  "ta_z2_pace_sub": "How fast you run with the heart in zone 2: faster means a bigger aerobic base",
+  "ta_weekly_load": "Weekly training load",
+  "ta_weekly_load_sub": "The load the plan counts, per week",
+  "ta_summary": "What stands out",
+  "ta_records": "Bests",
+  "ta_records_sub": "Last 12 weeks",
+  "ta_rec_longest_run": "Longest run",
+  "ta_rec_climb": "Biggest climb",
+  "ta_sports": "What you trained",
+  "ta_sports_sub": "Sessions in the last 4 weeks"
 }

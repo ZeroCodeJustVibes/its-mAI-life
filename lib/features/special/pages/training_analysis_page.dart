@@ -3,6 +3,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:its_mai_life/features/special/data/sport.dart';
+import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
@@ -26,6 +28,8 @@ String metricName(BuildContext context, Metric m) {
   final l = context.l10n;
   return switch (m) {
     Metric.efficiency => l.ta_efficiency,
+    Metric.z2Pace => l.ta_z2_pace,
+    Metric.weeklyLoad => l.ta_weekly_load,
     Metric.bestPace => l.ta_best_pace,
     Metric.climbRate => l.ta_climb_rate,
     Metric.weeklyMinutes => l.ta_weekly,
@@ -40,6 +44,8 @@ String metricAbout(BuildContext context, Metric m) {
   final l = context.l10n;
   return switch (m) {
     Metric.efficiency => l.ta_efficiency_sub,
+    Metric.z2Pace => l.ta_z2_pace_sub,
+    Metric.weeklyLoad => l.ta_weekly_load_sub,
     Metric.bestPace => l.ta_best_pace_sub,
     Metric.climbRate => l.ta_climb_rate_sub,
     Metric.weeklyMinutes => l.ta_weekly_sub,
@@ -52,7 +58,8 @@ String metricAbout(BuildContext context, Metric m) {
 
 String metricValue(Metric m, double v) => switch (m) {
   Metric.efficiency => '${v.toStringAsFixed(2)} m/beat',
-  Metric.bestPace => formatPace(v),
+  Metric.bestPace || Metric.z2Pace => formatPace(v),
+  Metric.weeklyLoad => '${v.round()}',
   Metric.climbRate => '${v.round()} m/h',
   Metric.weeklyMinutes || Metric.longest => '${v.round()} min',
   Metric.restingHr => '${v.round()} bpm',
@@ -101,7 +108,9 @@ class _TrainingAnalysisPageState extends State<TrainingAnalysisPage> {
       restHr: zoneRestHrFor(profile),
       goals: controller.prefs.goals,
       vo2max: [for (final m in Measurements.of(MeasureType.vo2max)) (m.at, m.value)],
+      load: (w) => workoutLoad(w, WorkoutSeriesStore.of(w.id), hp.maxHr, restHr: restingHrFor(profile)),
     );
+    final locale = Localizations.localeOf(context).toString();
     final shown = [
       for (final t in a.trends.values)
         if (t.recent != null) t,
@@ -116,6 +125,24 @@ class _TrainingAnalysisPageState extends State<TrainingAnalysisPage> {
             child: Text(l.ta_intro, style: TextStyle(fontSize: 12.5, height: 1.4, color: muted)),
           ),
           if (!_loaded) const LinearProgressIndicator(),
+          if (a.highlights.isNotEmpty || (a.mix?.middle ?? 0) > 0.3)
+            TrackerSection(
+              key: const ValueKey('ta-summary'),
+              title: l.ta_summary,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final t in a.highlights)
+                    _Bullet(
+                      color: _verdictColor(t.verdict) ?? muted,
+                      text: t.verdict == 1
+                          ? l.ta_better(metricName(context, t.metric), (t.change!.abs() * 100).round())
+                          : l.ta_worse(metricName(context, t.metric), (t.change!.abs() * 100).round()),
+                    ),
+                  if ((a.mix?.middle ?? 0) > 0.3) _Bullet(color: const Color(0xFFFF9F0A), text: l.ta_mix_grey),
+                ],
+              ),
+            ),
           TrackerSection(
             title: l.zones_title,
             child: HrZonesTable(maxHr: hp.maxHr, restHr: zoneRestHrFor(profile)),
@@ -134,6 +161,51 @@ class _TrainingAnalysisPageState extends State<TrainingAnalysisPage> {
               title: l.ta_mix,
               subtitle: l.ta_mix_sub,
               child: _MixBar(mix: m),
+            ),
+          if (a.records.isNotEmpty)
+            TrackerSection(
+              title: l.ta_records,
+              subtitle: l.ta_records_sub,
+              child: Column(
+                children: [
+                  for (final r in a.records)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        children: [
+                          Icon(_recordIcon(r.kind), size: 18, color: const Color(0xFFFFD60A)),
+                          const SizedBox(width: 10),
+                          Expanded(child: Text(_recordName(context, r.kind))),
+                          Text(
+                            _recordValue(r),
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            DateFormat.MMMd(locale).format(r.at),
+                            style: TextStyle(fontSize: 12, color: muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          if (a.sports.isNotEmpty)
+            TrackerSection(
+              title: l.ta_sports,
+              subtitle: l.ta_sports_sub,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  for (final e in a.sports.entries)
+                    Chip(
+                      avatar: Icon(e.key.icon, size: 16),
+                      label: Text('${sportLabel(context, e.key)} ${e.value}×'),
+                    ),
+                ],
+              ),
             ),
           TrackerSection(
             title: l.ta_trends,
@@ -363,3 +435,53 @@ class _Spark extends CustomPainter {
   @override
   bool shouldRepaint(_Spark old) => old.values != values || old.color != color;
 }
+
+class _Bullet extends StatelessWidget {
+  const _Bullet({required this.color, required this.text});
+
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 6, right: 8),
+          child: Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+        ),
+        Expanded(child: Text(text, style: const TextStyle(fontSize: 13.5))),
+      ],
+    ),
+  );
+}
+
+IconData _recordIcon(RecordKind k) => switch (k) {
+  RecordKind.fastestKm => LucideIcons.zap,
+  RecordKind.longestRun => LucideIcons.route,
+  RecordKind.biggestClimb => LucideIcons.mountain,
+  RecordKind.longestSession => LucideIcons.timer,
+};
+
+String _recordName(BuildContext context, RecordKind k) {
+  final l = context.l10n;
+  return switch (k) {
+    RecordKind.fastestKm => l.ta_best_pace,
+    RecordKind.longestRun => l.ta_rec_longest_run,
+    RecordKind.biggestClimb => l.ta_rec_climb,
+    RecordKind.longestSession => l.ta_longest,
+  };
+}
+
+String _recordValue(TrainingRecord r) => switch (r.kind) {
+  RecordKind.fastestKm => formatPace(r.value),
+  RecordKind.longestRun => '${r.value.toStringAsFixed(1)} km',
+  RecordKind.biggestClimb => '${r.value.round()} m',
+  RecordKind.longestSession => '${r.value.round()} min',
+};

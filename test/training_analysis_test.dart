@@ -56,6 +56,29 @@ void main() {
     expect(a.mix!.hard, closeTo(0.25, 0.02));
   });
 
+  test('pace in zone 2, bests and what stands out', () {
+    // A run at 3 m/s with the heart at 125 (zone 2 of 190, share of the max).
+    final s = WorkoutSeries(
+      hr: [for (var t = 0; t <= 1800; t += 5) Pt(t.toDouble(), 125)],
+      speed: [for (var t = 0; t <= 1800; t += 5) Pt(t.toDouble(), 3)],
+    );
+    expect(zone2Speed(s, 114, 133), closeTo(3, 0.01));
+    expect(zone2Speed(s, 140, 150), isNull);
+    final a = analyzeTraining(
+      workouts: runs(),
+      series: (id) => id == 'r23' ? s : null,
+      today: today,
+      maxHr: 190,
+      load: (w) => w.duration.inMinutes.toDouble(),
+    );
+    expect(a.trends[Metric.z2Pace]!.recent, closeTo(1000 / 3 / 60, 0.01));
+    expect(a.trends[Metric.weeklyLoad]!.recent, isNotNull);
+    expect(a.records.map((r) => r.kind), containsAll([RecordKind.longestRun, RecordKind.biggestClimb]));
+    expect(a.records.firstWhere((r) => r.kind == RecordKind.biggestClimb).value, 400);
+    expect(a.highlights.first.metric, Metric.efficiency);
+    expect(a.sports[Sport.running], greaterThan(0));
+  });
+
   testWidgets('the analysis page shows goals, mix and trends', (tester) async {
     await pumpScreen(tester, const TrainingAnalysisPage());
     await tester.pumpAndSettle();
