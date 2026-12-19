@@ -139,6 +139,8 @@ int goalTarget(TrainingGoal g) => switch (g) {
   TrainingGoal.uphill => 4,
   TrainingGoal.trail => 2,
   TrainingGoal.strength => 6,
+  TrainingGoal.climbing => 6,
+  TrainingGoal.mobility => 6,
   TrainingGoal.health => 8,
 };
 
@@ -320,6 +322,6 @@ List<Metric> metricsFor(TrainingGoal g) => switch (g) {
   TrainingGoal.speed => const [Metric.bestPace, Metric.vo2max],
   TrainingGoal.uphill => const [Metric.climbRate],
   TrainingGoal.trail => const [Metric.longest, Metric.climbRate, Metric.z2Pace],
-  TrainingGoal.strength => const [Metric.weeklyMinutes],
+  TrainingGoal.strength || TrainingGoal.climbing || TrainingGoal.mobility => const [Metric.weeklyMinutes],
   TrainingGoal.health => const [Metric.restingHr, Metric.hrv, Metric.weeklyMinutes],
 };

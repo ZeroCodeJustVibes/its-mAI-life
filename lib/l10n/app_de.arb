@@ -2585,5 +2585,19 @@
   "ta_sports_sub": "Einheiten der letzten 4 Wochen",
   "med_settings": "Medikamente",
   "med_settings_help": "Lege die Medikamente an, die du nimmst, mit Dosis und Häufigkeit pro Tag. Dann trägt ein Tipp auf der Karte eine Einnahme ein; der Stift eine mit anderer Menge oder Uhrzeit.",
-  "med_set_up": "Einrichten"
+  "med_set_up": "Einrichten",
+  "goal_climbing": "Klettern",
+  "goal_climbing_sub": "Bouldern und Klettern: Finger- und Zugkraft, Technik.",
+  "goal_mobility": "Beweglichkeit",
+  "goal_mobility_sub": "Yoga und Dehnen: beweglicher und weniger verletzungsanfällig.",
+  "session_climbing": "Kletter-/Boulder-Einheit",
+  "axis_uphill": "Bergauf",
+  "ta_radar": "Worauf dein Training setzt",
+  "ta_radar_sub": "Zeit der letzten 4 Wochen über sechs Seiten der Fitness.",
+  "ta_radar_sub_goals": "Zeit der letzten 4 Wochen über sechs Seiten der Fitness (gefüllt); die Linie zeigt, was deine Ziele verlangen.",
+  "ta_recs": "Mehr davon",
+  "ta_recs_sub": "Wo dein Training hinter deinen Zielen zurückbleibt",
+  "ta_rec_more": "Mehr {axis}",
+  "ta_rec_detail": "{done} % deiner Zeit, deine Ziele verlangen etwa {wanted} % ({goal}).",
+  "ta_rec_session": "Zum Beispiel: {session}, {from}–{to} min, ein- bis zweimal pro Woche."
 }

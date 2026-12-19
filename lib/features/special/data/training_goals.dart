@@ -24,6 +24,12 @@ enum TrainingGoal {
   /// Stronger: strength training.
   strength,
 
+  /// Climbing and bouldering: finger and pulling strength, technique.
+  climbing,
+
+  /// Supple: yoga, stretching, mobility.
+  mobility,
+
   /// Fit and healthy: a bit of everything, nothing too hard.
   health,
 }
@@ -39,6 +45,7 @@ enum SessionKind {
   strength,
   easyHike,
   mobility,
+  climbing,
 }
 
 /// A session to do: what, which sport, how long, and the run mode to start
@@ -75,6 +82,8 @@ Set<TrainingGoal> goalsServed(Workout w, {int maxHr = 190}) {
     if (onFoot && (climb >= 300 || (km > 0 && climb / km >= 40))) TrainingGoal.uphill,
     if (onFoot && minutes >= 90) TrainingGoal.trail,
     if (w.sport == Sport.strength || w.sport == Sport.climbing || w.sport == Sport.hiit) TrainingGoal.strength,
+    if (w.sport == Sport.climbing) TrainingGoal.climbing,
+    if (w.sport == Sport.yoga) TrainingGoal.mobility,
     if (minutes >= 20) TrainingGoal.health,
   };
 }
@@ -101,6 +110,9 @@ Session? sessionFor(TrainingGoal goal, Intensity intensity, {bool weekend = fals
   (int, int) m(int a, int b) => ((a * scale / 5).round() * 5, (b * scale / 5).round() * 5);
   return switch ((goal, intensity)) {
     (_, Intensity.rest || Intensity.done) => null,
+    (TrainingGoal.climbing, Intensity.easy) => Session(SessionKind.mobility, Sport.yoga, m(20, 30), goal: goal),
+    (TrainingGoal.climbing, _) => Session(SessionKind.climbing, Sport.climbing, m(90, 150), goal: goal),
+    (TrainingGoal.mobility, _) => Session(SessionKind.mobility, Sport.yoga, m(20, 40), goal: goal),
     (TrainingGoal.strength, Intensity.easy) => Session(SessionKind.mobility, Sport.yoga, m(20, 30), goal: goal),
     (TrainingGoal.strength, _) => Session(SessionKind.strength, Sport.strength, m(40, 60), goal: goal),
     (TrainingGoal.uphill, Intensity.easy) => Session(SessionKind.easyHike, Sport.hiking, m(60, 90), goal: goal),

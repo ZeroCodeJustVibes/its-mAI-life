@@ -15,7 +15,9 @@ import 'package:its_mai_life/features/special/data/resting_hr.dart';
 import 'package:its_mai_life/features/special/data/training_analysis.dart';
 import 'package:its_mai_life/features/special/data/workout_series.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
+import 'package:its_mai_life/features/special/data/training_profile.dart';
 import 'package:its_mai_life/features/special/widgets/hr_zones_table.dart';
+import 'package:its_mai_life/features/special/widgets/radar_chart.dart';
 import 'package:its_mai_life/features/special/widgets/training_goal_names.dart';
 import 'package:its_mai_life/features/special/widgets/workout_format.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
@@ -111,6 +113,14 @@ class _TrainingAnalysisPageState extends State<TrainingAnalysisPage> {
       load: (w) => workoutLoad(w, WorkoutSeriesStore.of(w.id), hp.maxHr, restHr: restingHrFor(profile)),
     );
     final locale = Localizations.localeOf(context).toString();
+    final profileOf = trainingProfile(
+      workouts: controller.workouts,
+      today: today,
+      series: WorkoutSeriesStore.of,
+      goals: controller.prefs.goals,
+      maxHr: hp.maxHr,
+      restHr: zoneRestHrFor(profile),
+    );
     final shown = [
       for (final t in a.trends.values)
         if (t.recent != null) t,
@@ -161,6 +171,88 @@ class _TrainingAnalysisPageState extends State<TrainingAnalysisPage> {
               title: l.ta_mix,
               subtitle: l.ta_mix_sub,
               child: _MixBar(mix: m),
+            ),
+          if (profileOf.minutes > 0)
+            TrackerSection(
+              key: const ValueKey('ta-radar'),
+              title: l.ta_radar,
+              subtitle: profileOf.wanted.isEmpty ? l.ta_radar_sub : l.ta_radar_sub_goals,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  RadarChart(
+                    labels: [for (final x in TrainAxis.values) axisName(context, x)],
+                    values: [for (final x in TrainAxis.values) profileOf.done[x] ?? 0],
+                    compare: profileOf.wanted.isEmpty
+                        ? null
+                        : [for (final x in TrainAxis.values) profileOf.wanted[x] ?? 0],
+                    color: const Color(0xFF0A84FF),
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 10,
+                    runSpacing: 2,
+                    children: [
+                      for (final x in TrainAxis.values)
+                        if ((profileOf.done[x] ?? 0) > 0)
+                          Text(
+                            '${axisName(context, x)} ${((profileOf.done[x] ?? 0) * 100).round()} %',
+                            style: TextStyle(fontSize: 12, color: muted),
+                          ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          if (profileOf.recommendations.isNotEmpty)
+            TrackerSection(
+              key: const ValueKey('ta-recs'),
+              title: l.ta_recs,
+              subtitle: l.ta_recs_sub,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final r in profileOf.recommendations)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(goalIcon(r.goal), size: 20, color: const Color(0xFFFF9F0A)),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l.ta_rec_more(axisName(context, r.axis)),
+                                  style: const TextStyle(fontWeight: FontWeight.w800),
+                                ),
+                                Text(
+                                  l.ta_rec_detail(
+                                    ((r.done) * 100).round(),
+                                    ((r.wanted) * 100).round(),
+                                    goalName(context, r.goal),
+                                  ),
+                                  style: TextStyle(fontSize: 12.5, color: muted),
+                                ),
+                                Text(
+                                  l.ta_rec_session(
+                                    sessionName(context, r.session.kind),
+                                    r.session.minutes.$1,
+                                    r.session.minutes.$2,
+                                  ),
+                                  style: const TextStyle(fontSize: 13),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ),
           if (a.records.isNotEmpty)
             TrackerSection(
@@ -485,3 +577,15 @@ String _recordValue(TrainingRecord r) => switch (r.kind) {
   RecordKind.biggestClimb => '${r.value.round()} m',
   RecordKind.longestSession => '${r.value.round()} min',
 };
+
+String axisName(BuildContext context, TrainAxis a) {
+  final l = context.l10n;
+  return switch (a) {
+    TrainAxis.endurance => l.goal_endurance,
+    TrainAxis.speed => l.goal_speed,
+    TrainAxis.strength => l.goal_strength,
+    TrainAxis.climbing => l.goal_climbing,
+    TrainAxis.uphill => l.axis_uphill,
+    TrainAxis.mobility => l.goal_mobility,
+  };
+}

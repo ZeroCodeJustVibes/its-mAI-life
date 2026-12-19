@@ -13,6 +13,8 @@ String goalName(BuildContext context, TrainingGoal g) {
     TrainingGoal.uphill => l.goal_uphill,
     TrainingGoal.trail => l.goal_trail,
     TrainingGoal.strength => l.goal_strength,
+    TrainingGoal.climbing => l.goal_climbing,
+    TrainingGoal.mobility => l.goal_mobility,
     TrainingGoal.health => l.goal_health,
   };
 }
@@ -25,6 +27,8 @@ String goalAbout(BuildContext context, TrainingGoal g) {
     TrainingGoal.uphill => l.goal_uphill_sub,
     TrainingGoal.trail => l.goal_trail_sub,
     TrainingGoal.strength => l.goal_strength_sub,
+    TrainingGoal.climbing => l.goal_climbing_sub,
+    TrainingGoal.mobility => l.goal_mobility_sub,
     TrainingGoal.health => l.goal_health_sub,
   };
 }
@@ -35,6 +39,8 @@ IconData goalIcon(TrainingGoal g) => switch (g) {
   TrainingGoal.uphill => LucideIcons.mountain,
   TrainingGoal.trail => LucideIcons.trees,
   TrainingGoal.strength => LucideIcons.dumbbell,
+  TrainingGoal.climbing => LucideIcons.mountainSnow,
+  TrainingGoal.mobility => LucideIcons.personStanding,
   TrainingGoal.health => LucideIcons.heart,
 };
 
@@ -51,5 +57,6 @@ String sessionName(BuildContext context, SessionKind k) {
     SessionKind.strength => l.session_strength,
     SessionKind.easyHike => l.session_easy_hike,
     SessionKind.mobility => l.session_mobility,
+    SessionKind.climbing => l.session_climbing,
   };
 }

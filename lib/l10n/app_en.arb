@@ -6033,5 +6033,52 @@
   "ta_sports_sub": "Sessions in the last 4 weeks",
   "med_settings": "Medications",
   "med_settings_help": "Set up the medications you take, with dose and how often a day. Each then logs an intake with one tap on the card; the pencil logs one with another count or time.",
-  "med_set_up": "Set up"
+  "med_set_up": "Set up",
+  "goal_climbing": "Climbing",
+  "goal_climbing_sub": "Bouldering and climbing: finger and pulling strength, technique.",
+  "goal_mobility": "Mobility",
+  "goal_mobility_sub": "Yoga and stretching: supple and less prone to injury.",
+  "session_climbing": "Climbing / bouldering session",
+  "axis_uphill": "Uphill",
+  "ta_radar": "What your training puts its weight on",
+  "ta_radar_sub": "Time of the last 4 weeks over six sides of fitness.",
+  "ta_radar_sub_goals": "Time of the last 4 weeks over six sides of fitness (filled); the outline is what your goals ask for.",
+  "ta_recs": "Do more of",
+  "ta_recs_sub": "Where your training falls short of your goals",
+  "ta_rec_more": "More {axis}",
+  "ta_rec_detail": "{done} % of your time, your goals ask for about {wanted} % ({goal}).",
+  "ta_rec_session": "For example: {session}, {from}–{to} min, once or twice a week.",
+  "@ta_rec_more": {
+    "placeholders": {
+      "axis": {
+        "type": "String"
+      }
+    }
+  },
+  "@ta_rec_detail": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "wanted": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "@ta_rec_session": {
+    "placeholders": {
+      "session": {
+        "type": "String"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  }
 }
