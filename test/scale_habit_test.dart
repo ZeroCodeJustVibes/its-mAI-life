@@ -1,7 +1,9 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/habits/data/completion.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
+import 'package:its_mai_life/features/habits/widgets/activity_calendar.dart';
 import 'package:its_mai_life/features/habits/widgets/scale_faces.dart';
 
 import 'support/app_harness.dart';
@@ -17,13 +19,13 @@ Habit _mood({double? level}) {
     quantKind: QuantKind.scale,
     tracking: true,
     completions: {
-      if (level != null)
-        today.dayKey: Completion(date: today.dayKey, count: level),
+      if (level != null) today.dayKey: Completion(date: today.dayKey, count: level),
     },
   );
 }
 
 void main() {
+  useEmptyStore();
   final today = AppClock.today();
 
   test('a scale habit is an amount habit with its own kind', () {
@@ -53,5 +55,19 @@ void main() {
     final back = Habit.fromMap(_mood(level: 2).toMap());
     expect(back.isScale, isTrue);
     expect(back.completions[today.dayKey]?.count, 2);
+  });
+
+  testWidgets('the month shows the day\'s face, brighter the better', (tester) async {
+    await pumpScreen(
+      tester,
+      Scaffold(
+        body: ActivityCalendar(habit: _mood(level: 4), onToggle: (_) {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final face = tester.widget<ScaleFace>(find.byType(ScaleFace));
+    expect(face.level, 4);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
   });
 }

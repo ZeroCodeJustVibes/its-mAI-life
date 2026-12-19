@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import 'package:its_mai_life/features/habits/widgets/scale_faces.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/express/express_button.dart';
 import 'package:its_mai_life/core/express/express_motion.dart';
@@ -277,7 +278,9 @@ class _MonthCell extends StatelessWidget {
     final relapse = state == ExpressDayState.relapse;
     final future = state == ExpressDayState.future;
     final ink = done
-        ? (habit.color.shownIn(context).computeLuminance() > 0.55 ? Colors.black : Colors.white)
+        ? (habit.color.shownIn(context).computeLuminance() > 0.55
+              ? Colors.black
+              : Colors.white)
         : relapse
         ? Colors.white
         : state.mark != null
@@ -298,53 +301,81 @@ class _MonthCell extends StatelessWidget {
               },
         onLongPress: onLongPress == null ? null : () => onLongPress!(date),
         child: ExcludeSemantics(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                '${date.day}',
-                style: ExpressType.rounded.at(
-                  14,
-                  weight: done || relapse || isToday ? 850 : 650,
-                  color: isToday && !done && !relapse
-                      ? context.colors.primary
-                      : ink,
-                  tabular: true,
+          child: DecoratedBox(
+            // A scale: lower days dim the fill, so brightness follows the
+            // level as other values follow their amount.
+            decoration: BoxDecoration(
+              color: habit.isScale && done
+                  ? Colors.black.withValues(
+                      alpha:
+                          0.11 *
+                          (scaleLevels -
+                              scaleLevelOf(
+                                habit.completions[date.dayKey]?.count ?? 0,
+                              )),
+                    )
+                  : null,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  '${date.day}',
+                  style: ExpressType.rounded.at(
+                    14,
+                    weight: done || relapse || isToday ? 850 : 650,
+                    color: isToday && !done && !relapse
+                        ? context.colors.primary
+                        : ink,
+                    tabular: true,
+                  ),
                 ),
-              ),
-              if (state.mark case final mark?)
-                mark.glyph(context, 10),
-              if (habit.kind == HabitKind.quantitative &&
-                  !future &&
-                  (habit.completions[date.dayKey]?.count ?? 0) > 0)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      habit.amountText(habit.completions[date.dayKey]!.count),
-                      maxLines: 1,
-                      style: ExpressType.rounded.at(
-                        9.5,
-                        weight: 750,
-                        color: ink.withValues(alpha: 0.85),
-                        tabular: true,
+                if (state.mark case final mark?) mark.glyph(context, 10),
+                if (habit.isScale &&
+                    !future &&
+                    (habit.completions[date.dayKey]?.count ?? 0) > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: ScaleFace(
+                      level: scaleLevelOf(
+                        habit.completions[date.dayKey]!.count,
+                      ),
+                      size: 14,
+                    ),
+                  )
+                else if (habit.kind == HabitKind.quantitative &&
+                    !future &&
+                    (habit.completions[date.dayKey]?.count ?? 0) > 0)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        habit.amountText(habit.completions[date.dayKey]!.count),
+                        maxLines: 1,
+                        style: ExpressType.rounded.at(
+                          9.5,
+                          weight: 750,
+                          color: ink.withValues(alpha: 0.85),
+                          tabular: true,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              if (showNotes)
-                Padding(
-                  padding: const EdgeInsets.only(top: 3),
-                  child: NoteDots(
-                    types: context.watch<NotesController>().typesFor(
-                      habit.id,
-                      date.dayKey,
+                if (showNotes)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 3),
+                    child: NoteDots(
+                      types: context.watch<NotesController>().typesFor(
+                        habit.id,
+                        date.dayKey,
+                      ),
+                      size: 4,
                     ),
-                    size: 4,
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

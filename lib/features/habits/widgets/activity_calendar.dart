@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:its_mai_life/features/habits/widgets/scale_faces.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:provider/provider.dart';
@@ -200,6 +201,9 @@ class _CalendarCell extends StatelessWidget {
       fillColor = context.tokens.warning;
     } else if (isCurrentMonth && negative && !outOfScope) {
       fillColor = habit.color.shownIn(context).withValues(alpha: 0.24);
+    } else if (isCurrentMonth && habit.isScale && count > 0) {
+      // A scale: brighter the better the day, as other values fill by amount.
+      fillColor = habit.color.shownIn(context).withValues(alpha: 0.18 + 0.82 * scaleLevelOf(count) / scaleLevels);
     } else if (isCurrentMonth && ratioFill && count > 0) {
       final ratio = (count / habit.fillTargetOn(date)).clamp(0.25, 1.0);
       fillColor = Color.lerp(
@@ -275,7 +279,12 @@ class _CalendarCell extends StatelessWidget {
                 ),
                 if (mark != null)
                   mark.glyph(context, 12),
-                if (quantity && isCurrentMonth && count > 0)
+                if (habit.isScale && isCurrentMonth && count > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: ScaleFace(level: scaleLevelOf(count), size: 15),
+                  )
+                else if (quantity && isCurrentMonth && count > 0)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 2),
                     child: FittedBox(
