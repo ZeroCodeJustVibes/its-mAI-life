@@ -6030,5 +6030,8 @@
   "ta_rec_longest_run": "Longest run",
   "ta_rec_climb": "Biggest climb",
   "ta_sports": "What you trained",
-  "ta_sports_sub": "Sessions in the last 4 weeks"
+  "ta_sports_sub": "Sessions in the last 4 weeks",
+  "med_settings": "Medications",
+  "med_settings_help": "Set up the medications you take, with dose and how often a day. Each then logs an intake with one tap on the card; the pencil logs one with another count or time.",
+  "med_set_up": "Set up"
 }

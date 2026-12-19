@@ -273,22 +273,6 @@ class MedicationPage extends StatefulWidget {
 class _MedicationPageState extends State<MedicationPage> {
   TrackerRange _range = TrackerRange.month;
 
-  Future<void> _editMed(Medication? med) async {
-    final list = MedicationList.all();
-    final next = await showDialog<Medication>(
-      context: context,
-      builder: (_) => _MedDialog(initial: med),
-    );
-    if (next == null) return;
-    final i = med == null ? -1 : list.indexWhere((m) => m.name == med.name);
-    if (i >= 0) {
-      list[i] = next;
-    } else {
-      list.add(next);
-    }
-    await MedicationList.save(list);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -323,6 +307,12 @@ class _MedicationPageState extends State<MedicationPage> {
           appBar: AppBar(
             title: Text(habit.name),
             actions: [
+              IconButton(
+                key: const ValueKey('med-settings'),
+                tooltip: l.med_settings,
+                icon: const Icon(LucideIcons.settings2),
+                onPressed: () => AppNavigator.push(const MedicationSettingsPage()),
+              ),
               IconButton(
                 tooltip: l.tracker_habit_details,
                 icon: const Icon(LucideIcons.calendarDays),
@@ -366,37 +356,6 @@ class _MedicationPageState extends State<MedicationPage> {
                   goalLabel: planned > 0 ? '$planned' : '',
                   height: 150,
                 ),
-              ),
-              TrackerSection(
-                title: l.med_list,
-                trailing: IconButton(
-                  key: const ValueKey('med-new'),
-                  icon: const Icon(LucideIcons.plus),
-                  onPressed: () => _editMed(null),
-                ),
-                child: meds.isEmpty
-                    ? Text(l.med_hint, style: TextStyle(fontSize: 13, color: muted))
-                    : Column(
-                        children: [
-                          for (final m in meds)
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: Icon(LucideIcons.pill, color: color),
-                              title: Text(m.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                              subtitle: Text(
-                                [
-                                  if (m.dose.isNotEmpty) m.dose,
-                                  m.perDay > 0 ? l.med_per_day_n(m.perDay) : l.med_as_needed,
-                                ].join(' · '),
-                              ),
-                              onTap: () => _editMed(m),
-                              trailing: IconButton(
-                                icon: const Icon(LucideIcons.trash2, size: 18),
-                                onPressed: () => MedicationList.save([...meds.where((x) => x.name != m.name)]),
-                              ),
-                            ),
-                        ],
-                      ),
               ),
               TrackerSection(
                 title: l.med_history,
@@ -506,6 +465,85 @@ class _MedDialogState extends State<_MedDialog> {
           child: Text(l.save),
         ),
       ],
+    );
+  }
+}
+
+/// Your medications, set up once: each then logs a dose with one tap on
+/// the card, as drinks do.
+class MedicationSettingsPage extends StatelessWidget {
+  const MedicationSettingsPage({super.key});
+
+  Future<void> _edit(BuildContext context, Medication? med) async {
+    final list = MedicationList.all();
+    final next = await showDialog<Medication>(
+      context: context,
+      builder: (_) => _MedDialog(initial: med),
+    );
+    if (next == null) return;
+    final i = med == null ? -1 : list.indexWhere((m) => m.name == med.name);
+    if (i >= 0) {
+      list[i] = next;
+    } else {
+      list.add(next);
+    }
+    await MedicationList.save(list);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    return Scaffold(
+      appBar: AppBar(title: Text(l.med_settings)),
+      floatingActionButton: FloatingActionButton.extended(
+        key: const ValueKey('med-new'),
+        onPressed: () => _edit(context, null),
+        icon: const Icon(LucideIcons.plus),
+        label: Text(l.med_new),
+      ),
+      body: ValueListenableBuilder<int>(
+        valueListenable: Measurements.revision,
+        builder: (context, _, _) {
+          final meds = MedicationList.all();
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(6, 0, 6, 12),
+                child: Text(l.med_settings_help, style: TextStyle(fontSize: 13, color: muted)),
+              ),
+              TrackerSection(
+                title: l.med_list,
+                child: meds.isEmpty
+                    ? Text(l.med_hint, style: TextStyle(fontSize: 13, color: muted))
+                    : Column(
+                        children: [
+                          for (final m in meds)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(LucideIcons.pill),
+                              title: Text(m.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                              subtitle: Text(
+                                [
+                                  if (m.dose.isNotEmpty) m.dose,
+                                  m.perDay > 0 ? l.med_per_day_n(m.perDay) : l.med_as_needed,
+                                ].join(' · '),
+                              ),
+                              onTap: () => _edit(context, m),
+                              trailing: IconButton(
+                                tooltip: l.delete,
+                                icon: const Icon(LucideIcons.trash2, size: 18),
+                                onPressed: () => MedicationList.save([...meds.where((x) => x.name != m.name)]),
+                              ),
+                            ),
+                        ],
+                      ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

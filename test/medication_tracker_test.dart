@@ -51,4 +51,19 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });
+
+  testWidgets('medications are set up in their settings', (tester) async {
+    await pumpScreen(tester, const MedicationSettingsPage());
+    await tester.tap(find.byKey(const ValueKey('med-new')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('med-dialog-name')), 'Ibuprofen');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('med-dialog-save')));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    expect(MedicationList.all().single.name, 'Ibuprofen');
+    expect(find.text('Ibuprofen'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
 }

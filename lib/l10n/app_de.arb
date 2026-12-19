@@ -2582,5 +2582,8 @@
   "ta_rec_longest_run": "Längster Lauf",
   "ta_rec_climb": "Meiste Höhenmeter",
   "ta_sports": "Was du trainiert hast",
-  "ta_sports_sub": "Einheiten der letzten 4 Wochen"
+  "ta_sports_sub": "Einheiten der letzten 4 Wochen",
+  "med_settings": "Medikamente",
+  "med_settings_help": "Lege die Medikamente an, die du nimmst, mit Dosis und Häufigkeit pro Tag. Dann trägt ein Tipp auf der Karte eine Einnahme ein; der Stift eine mit anderer Menge oder Uhrzeit.",
+  "med_set_up": "Einrichten"
 }

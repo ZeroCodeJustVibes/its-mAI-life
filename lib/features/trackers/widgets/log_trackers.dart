@@ -85,6 +85,20 @@ Future<void> _syncSymptomDay(
   );
 }
 
+/// Logs [name] now with one tap, as bad as it was the last time it was
+/// logged (4 of 10 the first time).
+Future<void> quickSymptom(BuildContext context, Habit habit, String name) async {
+  final habits = context.read<HabitsController>();
+  final same = Measurements.of(MeasureType.symptom).where((m) => m.tag == name).toList()
+    ..sort((a, b) => b.at.compareTo(a.at));
+  final now = DateTime.now();
+  await Measurements.save(
+    MeasureType.symptom,
+    Measurement(id: Measurement.newId(), at: now, value: same.isEmpty ? 4 : same.first.value, tag: name),
+  );
+  await _syncSymptomDay(habits, habit, now);
+}
+
 Future<void> logSymptom(
   BuildContext context,
   Habit habit, {
@@ -330,10 +344,31 @@ class SymptomsCard extends StatelessWidget {
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
-                  children: [for (final m in todays) _SymptomChip(m: m)],
+                  children: [
+                    for (final m in todays)
+                      GestureDetector(
+                        onTap: () => logSymptom(context, habit, initial: m),
+                        child: _SymptomChip(m: m),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 8),
               ],
+              // One tap logs a symptom as bad as last time; tap today's chip to change it.
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  for (final n in symptomNames(context, all).take(6))
+                    ActionChip(
+                      key: ValueKey('symptom-quick-$n'),
+                      avatar: Icon(LucideIcons.plus, size: 14, color: habit.color),
+                      label: Text(n),
+                      onPressed: () => quickSymptom(context, habit, n),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 4),
               Row(
                 children: [
                   Expanded(
