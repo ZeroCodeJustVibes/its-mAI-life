@@ -4,6 +4,7 @@ import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/habits/data/completion.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/widgets/activity_calendar.dart';
+import 'package:its_mai_life/features/habits/widgets/habit_heatmap.dart';
 import 'package:its_mai_life/features/habits/widgets/scale_faces.dart';
 
 import 'support/app_harness.dart';
@@ -67,6 +68,10 @@ void main() {
     await tester.pumpAndSettle();
     final face = tester.widget<ScaleFace>(find.byType(ScaleFace));
     expect(face.level, 4);
+    // The day and the year take the face's color, not the habit's.
+    final context = tester.element(find.byType(ActivityCalendar));
+    expect(heatmapCellColor(context, _mood(level: 1), today), scaleColor(1));
+    expect(heatmapCellColor(context, _mood(level: 5), today), scaleColor(5));
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

@@ -202,8 +202,8 @@ class _CalendarCell extends StatelessWidget {
     } else if (isCurrentMonth && negative && !outOfScope) {
       fillColor = habit.color.shownIn(context).withValues(alpha: 0.24);
     } else if (isCurrentMonth && habit.isScale && count > 0) {
-      // A scale: brighter the better the day, as other values fill by amount.
-      fillColor = habit.color.shownIn(context).withValues(alpha: 0.18 + 0.82 * scaleLevelOf(count) / scaleLevels);
+      // A scale: the face's own color, red to green.
+      fillColor = scaleColor(scaleLevelOf(count));
     } else if (isCurrentMonth && ratioFill && count > 0) {
       final ratio = (count / habit.fillTargetOn(date)).clamp(0.25, 1.0);
       fillColor = Color.lerp(
@@ -228,7 +228,12 @@ class _CalendarCell extends StatelessWidget {
     if (mark != null) {
       textColor = mark.ink(context);
     } else if (filledStrong) {
-      textColor = (relapsed ? danger : habit.color.shownIn(context)).computeLuminance() > 0.5
+      final fill = relapsed
+          ? danger
+          : habit.isScale
+          ? scaleColor(scaleLevelOf(count))
+          : habit.color.shownIn(context);
+      textColor = fill.computeLuminance() > 0.5
           ? Colors.black
           : Colors.white;
     } else if (!isCurrentMonth) {

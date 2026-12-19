@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:its_mai_life/features/habits/widgets/scale_faces.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/extensions/color_extensions.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
@@ -56,6 +57,8 @@ Color heatmapCellColor(
     final untouched = date.isAfter(today) || habit.isOffDay(date);
     return untouched ? base.withValues(alpha: 0.4) : base;
   }
+  // A scale: the face's own color, red to green.
+  if (habit.isScale) return scaleColor(scaleLevelOf(count));
   if (habit.capsAmount && !habit.isCompletedOn(date)) return context.tokens.danger;
   final ratio = (count / habit.fillTargetOn(date)).clamp(0.25, 1.0);
   final full = habit.progressOn(date, count).solidColor(habit.color.shownIn(context));

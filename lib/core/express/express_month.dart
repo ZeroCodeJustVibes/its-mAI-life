@@ -277,8 +277,12 @@ class _MonthCell extends StatelessWidget {
     final done = state == ExpressDayState.done;
     final relapse = state == ExpressDayState.relapse;
     final future = state == ExpressDayState.future;
+    // A scale's day takes its face's color, so its ink follows that.
+    final fill = habit.isScale
+        ? scaleColor(scaleLevelOf(habit.completions[date.dayKey]?.count ?? 0))
+        : habit.color.shownIn(context);
     final ink = done
-        ? (habit.color.shownIn(context).computeLuminance() > 0.55
+        ? (fill.computeLuminance() > 0.55
               ? Colors.black
               : Colors.white)
         : relapse
@@ -302,17 +306,11 @@ class _MonthCell extends StatelessWidget {
         onLongPress: onLongPress == null ? null : () => onLongPress!(date),
         child: ExcludeSemantics(
           child: DecoratedBox(
-            // A scale: lower days dim the fill, so brightness follows the
-            // level as other values follow their amount.
+            // A scale: the face's own color over the day, red to green.
             decoration: BoxDecoration(
               color: habit.isScale && done
-                  ? Colors.black.withValues(
-                      alpha:
-                          0.11 *
-                          (scaleLevels -
-                              scaleLevelOf(
-                                habit.completions[date.dayKey]?.count ?? 0,
-                              )),
+                  ? scaleColor(
+                      scaleLevelOf(habit.completions[date.dayKey]?.count ?? 0),
                     )
                   : null,
               borderRadius: BorderRadius.circular(10),
