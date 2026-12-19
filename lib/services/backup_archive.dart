@@ -29,6 +29,8 @@ const backupSettingKeys = {
   'lifeMeasure_vo2max',
   'lifeMeasure_symptom',
   'lifeMeasure_drink',
+  'lifeMeasure_medication',
+  'lifeMedications',
   'lifeScreenDays',
   'weatherOn',
   'weatherPlace',

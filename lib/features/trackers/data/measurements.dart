@@ -68,7 +68,8 @@ enum MeasureType {
   temperature,
   vo2max,
   symptom,
-  drink;
+  drink,
+  medication;
 
   String get key => 'lifeMeasure_$name';
 }

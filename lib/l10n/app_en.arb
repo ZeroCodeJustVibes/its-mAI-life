@@ -5917,5 +5917,51 @@
     }
   },
   "metric_day_course": "Through the day",
-  "metric_day_none": "No readings through this day."
+  "metric_day_none": "No readings through this day.",
+  "rec_medication": "Medication",
+  "rec_medication_sub": "Log your medications with a tap, against what is planned per day",
+  "med_add": "Log an intake",
+  "med_edit": "Edit intake",
+  "med_name": "Medication",
+  "med_dose": "Dose",
+  "med_dose_hint": "e.g. 400 mg, 1 tablet",
+  "med_count": "How many",
+  "med_today_planned": "Today {taken} of {planned} taken",
+  "med_today": "Today {taken} taken",
+  "med_none_today": "Nothing taken yet",
+  "med_hint": "Add your medications with their dose and how often a day; then a tap logs an intake.",
+  "med_days": "Days",
+  "med_intakes": "Intakes",
+  "med_days_on_plan": "Days as planned",
+  "med_per_day": "Intakes per day",
+  "med_list": "Your medications",
+  "med_per_day_n": "{count}× a day",
+  "med_as_needed": "as needed",
+  "med_history": "Intakes",
+  "med_new": "New medication",
+  "med_planned": "Planned a day",
+  "@med_today_planned": {
+    "placeholders": {
+      "taken": {
+        "type": "String"
+      },
+      "planned": {
+        "type": "int"
+      }
+    }
+  },
+  "@med_today": {
+    "placeholders": {
+      "taken": {
+        "type": "String"
+      }
+    }
+  },
+  "@med_per_day_n": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
