@@ -19,6 +19,7 @@ import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/features/planner/data/day_planner.dart';
+import 'package:its_mai_life/features/planner/data/time_perception.dart';
 import 'package:its_mai_life/features/planner/pages/planner_settings_page.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/data/resting_hr.dart';
@@ -42,6 +43,9 @@ Color planColor(PlanKind k) => switch (k) {
   PlanKind.windDown || PlanKind.bed => const Color(0xFFBF5AF2),
   PlanKind.travel || PlanKind.commute => const Color(0xFF8E8E93),
   PlanKind.shower => const Color(0xFF64D2FF),
+  PlanKind.stop => const Color(0xFF5E5CE6),
+  PlanKind.first => const Color(0xFFFFD60A),
+  PlanKind.evening => const Color(0xFFFF6482),
 };
 
 IconData planIcon(PlanKind k) => switch (k) {
@@ -55,6 +59,9 @@ IconData planIcon(PlanKind k) => switch (k) {
   PlanKind.bed => LucideIcons.bedDouble,
   PlanKind.travel || PlanKind.commute => LucideIcons.carFront,
   PlanKind.shower => LucideIcons.showerHead,
+  PlanKind.stop => LucideIcons.refreshCw,
+  PlanKind.first => LucideIcons.sparkles,
+  PlanKind.evening => LucideIcons.penLine,
 };
 
 /// A DAVx5 task's priority (1 highest … 9 lowest, 0 none) on the planner's
@@ -303,6 +310,31 @@ class _DayPlannerPageState extends State<DayPlannerPage> {
     );
   }
 
+  /// The plan's entries with the layer's suggestions in between, in time
+  /// order: (entry, its twist) or (null, a stop, first time or evening).
+  List<(PlanItem?, TimeSuggestion?)> _merged(DayPlan plan, List<TimeSuggestion> ideas) {
+    final twists = {
+      for (final s in ideas)
+        if (s.forItem != null) s.forItem!: s,
+    };
+    final loose = [
+      for (final s in ideas)
+        if (s.forItem == null) s,
+    ]..sort((a, b) => a.at.compareTo(b.at));
+    final out = <(PlanItem?, TimeSuggestion?)>[];
+    var j = 0;
+    for (final item in plan.items) {
+      while (j < loose.length && loose[j].at <= item.start && item.kind != PlanKind.wake) {
+        out.add((null, loose[j++]));
+      }
+      out.add((item, twists[item]));
+    }
+    while (j < loose.length) {
+      out.add((null, loose[j++]));
+    }
+    return out;
+  }
+
   Future<void> _pickWake(int current) async {
     final t = await showTimePicker(
       context: context,
@@ -326,6 +358,19 @@ class _DayPlannerPageState extends State<DayPlannerPage> {
     final plan = _planOf(context, _day);
     final past = _day.isBefore(today);
     final now = DateTime.now().difference(today).inMinutes;
+    // The time-perception layer: worked out for today and the days ahead;
+    // a past day keeps only its evening note.
+    final ideas = past
+        ? [
+            if (TimeLayerStore.enabled && TimeLayerStore.note(_day).isNotEmpty)
+              const TimeSuggestion(
+                slot: 'evening',
+                idea: TimeIdea('e', TwistCategory.senses, '', ''),
+                kind: PlanKind.evening,
+                at: 24 * 60,
+              ),
+          ]
+        : timeSuggestions(_day, plan, now: _day == today ? now : null);
     final tasks = plan.items.where((i) => i.kind == PlanKind.task && !i.done).length;
     return Scaffold(
       appBar: AppBar(
@@ -345,6 +390,7 @@ class _DayPlannerPageState extends State<DayPlannerPage> {
           children: [
             _WeekStrip(day: _day, onPick: (d) => setState(() => _day = d)),
             const SizedBox(height: 8),
+            if (TimeLayerStore.enabled && !_day.isAfter(today)) _TimeFactor(day: _day),
             if (!past)
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
@@ -379,13 +425,27 @@ class _DayPlannerPageState extends State<DayPlannerPage> {
                       )
                     : Column(
                         children: [
-                          for (final item in plan.items)
-                            _Row(
-                              item: item,
-                              now: _day == today && item.start <= now && now < math.max(item.end, item.start + 1),
-                              past: _day == today && item.end < now && item.kind != PlanKind.bed,
-                              onTap: item.kind == PlanKind.wake && !past ? () => _pickWake(item.start) : null,
-                            ),
+                          for (final entry in _merged(plan, ideas))
+                            switch (entry) {
+                              (final PlanItem item, final twist) => Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _Row(
+                                    item: item,
+                                    now: _day == today && item.start <= now && now < math.max(item.end, item.start + 1),
+                                    past: _day == today && item.end < now && item.kind != PlanKind.bed,
+                                    onTap: item.kind == PlanKind.wake && !past ? () => _pickWake(item.start) : null,
+                                  ),
+                                  if (twist != null) _IdeaCard(day: _day, s: twist, onChanged: () => setState(() {})),
+                                ],
+                              ),
+                              (null, final TimeSuggestion s) => _IdeaCard(
+                                day: _day,
+                                s: s,
+                                onChanged: () => setState(() {}),
+                              ),
+                              _ => const SizedBox.shrink(),
+                            },
                         ],
                       ),
               ),
@@ -536,6 +596,180 @@ class _Row extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The day's time factor: how many new moments it holds.
+class _TimeFactor extends StatelessWidget {
+  const _TimeFactor({required this.day});
+
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final n = timeFactor(day);
+    final color = planColor(PlanKind.stop);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+      child: Row(
+        children: [
+          Icon(LucideIcons.hourglass, size: 16, color: color),
+          const SizedBox(width: 6),
+          Text(l.time_factor, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+          const SizedBox(width: 8),
+          for (var i = 0; i < 5; i++)
+            Container(
+              width: 10,
+              height: 10,
+              margin: const EdgeInsets.only(right: 3),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: i < n ? color : color.withValues(alpha: 0.18),
+              ),
+            ),
+          const SizedBox(width: 4),
+          Text('$n', style: TextStyle(fontSize: 13, color: context.tokens.muted)),
+        ],
+      ),
+    );
+  }
+}
+
+/// A suggestion of the time-perception layer, set apart from the plan's
+/// own entries: 🔄 a stop, ⚡ a twist, 🌟 a first time, ✍️ the evening.
+class _IdeaCard extends StatefulWidget {
+  const _IdeaCard({required this.day, required this.s, required this.onChanged});
+
+  final DateTime day;
+  final TimeSuggestion s;
+  final VoidCallback onChanged;
+
+  @override
+  State<_IdeaCard> createState() => _IdeaCardState();
+}
+
+class _IdeaCardState extends State<_IdeaCard> {
+  late final _note = TextEditingController(text: TimeLayerStore.note(widget.day));
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _answer(String? a) async {
+    await TimeLayerStore.setAnswer(widget.day, widget.s.slot, a);
+    widget.onChanged();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    final s = widget.s;
+    final lang = Localizations.localeOf(context).languageCode;
+    final answer = TimeLayerStore.answer(widget.day, s.slot);
+    final today = AppClock.today();
+    final twist = s.forItem != null;
+    // Declined: it folds away; the twist's entry stays as it was.
+    if (answer == 'no' && s.kind != PlanKind.evening) return const SizedBox.shrink();
+    final (emoji, label, color) = switch (s.kind) {
+      PlanKind.stop => ('🔄', l.time_stop, planColor(PlanKind.stop)),
+      PlanKind.first => ('🌟', l.time_first, planColor(PlanKind.first)),
+      PlanKind.evening => ('✍️', l.time_evening, planColor(PlanKind.evening)),
+      _ => ('⚡', l.time_twist, const Color(0xFFFF9F0A)),
+    };
+    final yes = answer == 'yes';
+    return Container(
+      key: ValueKey('idea-${s.slot}'),
+      margin: EdgeInsets.fromLTRB(twist ? 116 : 14, 2, 14, 6),
+      padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: yes ? 0.2 : 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: yes ? 0.8 : 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Text(emoji),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  s.kind == PlanKind.evening ? label : '$label · ${formatMinuteOfDay(context, s.at % 1440)}',
+                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: color),
+                ),
+              ),
+              if (yes) Icon(LucideIcons.check, size: 16, color: color),
+            ],
+          ),
+          if (s.kind == PlanKind.evening) ...[
+            const SizedBox(height: 4),
+            Text(l.time_evening_q, style: const TextStyle(fontSize: 13.5)),
+            if (widget.day == today)
+              TextField(
+                key: const ValueKey('evening-note'),
+                controller: _note,
+                maxLines: 2,
+                minLines: 1,
+                maxLength: 200,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(hintText: l.time_evening_hint, isDense: true),
+                onSubmitted: (v) async {
+                  await TimeLayerStore.setNote(widget.day, v);
+                  widget.onChanged();
+                },
+                onTapOutside: (_) async {
+                  if (_note.text.trim() != TimeLayerStore.note(widget.day)) {
+                    await TimeLayerStore.setNote(widget.day, _note.text);
+                    widget.onChanged();
+                  }
+                  if (context.mounted) FocusScope.of(context).unfocus();
+                },
+              )
+            else if (TimeLayerStore.note(widget.day).isNotEmpty)
+              Text('„${TimeLayerStore.note(widget.day)}“', style: TextStyle(fontSize: 13, color: muted))
+            else
+              Text(l.time_evening_later, style: TextStyle(fontSize: 12, color: muted)),
+          ] else ...[
+            const SizedBox(height: 2),
+            Text(s.idea.text(lang), style: const TextStyle(fontSize: 13.5)),
+            if (widget.day == today || twist || s.kind == PlanKind.first)
+              Align(
+                alignment: Alignment.centerRight,
+                child: Wrap(
+                  spacing: 4,
+                  children: [
+                    if (yes)
+                      TextButton(onPressed: () => _answer(null), child: Text(l.time_undo))
+                    else ...[
+                      TextButton(
+                        key: ValueKey('idea-no-${s.slot}'),
+                        onPressed: () => _answer('no'),
+                        child: Text(twist ? l.time_keep_normal : l.time_skip),
+                      ),
+                      FilledButton.tonal(
+                        key: ValueKey('idea-yes-${s.slot}'),
+                        onPressed: () => _answer('yes'),
+                        child: Text(
+                          twist
+                              ? l.time_take_twist
+                              : s.kind == PlanKind.stop
+                              ? l.time_done
+                              : l.time_take,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+          ],
+        ],
       ),
     );
   }

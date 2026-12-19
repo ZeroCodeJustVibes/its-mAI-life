@@ -6136,5 +6136,22 @@
         "type": "String"
       }
     }
-  }
+  },
+  "time_factor": "Time factor",
+  "time_stop": "Pause",
+  "time_first": "First time",
+  "time_evening": "Evening anchor",
+  "time_twist": "Twist",
+  "time_evening_q": "What felt new or surprising today?",
+  "time_evening_hint": "One sentence is enough",
+  "time_evening_later": "In the evening: one sentence on what felt new.",
+  "time_undo": "Undo",
+  "time_keep_normal": "Keep it normal",
+  "time_skip": "Not now",
+  "time_take_twist": "Take the twist",
+  "time_done": "Done",
+  "time_take": "I'll do it",
+  "time_layer": "Time perception",
+  "time_layer_sub": "Short pauses in long stretches, twists on routines, a first time in free gaps and an evening anchor, so days feel longer now and in memory. No suggestion comes back more than twice in 30 days.",
+  "time_evening_at": "Evening anchor at"
 }

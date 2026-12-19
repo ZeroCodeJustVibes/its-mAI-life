@@ -9,7 +9,22 @@ import 'dart:math' as math;
 import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 
-enum PlanKind { wake, routine, travel, event, commute, work, workout, shower, task, windDown, bed }
+enum PlanKind {
+  wake,
+  routine,
+  travel,
+  event,
+  commute,
+  work,
+  workout,
+  shower,
+  task,
+  windDown,
+  bed,
+  stop,
+  first,
+  evening,
+}
 
 /// One block of the day, in minutes of the day.
 class PlanItem {
@@ -67,6 +82,7 @@ class DayPlan {
     this.allDay = const [],
     this.unplanned = const [],
     this.freeMinutes = 0,
+    this.gaps = const [],
   });
 
   final List<PlanItem> items;
@@ -79,6 +95,9 @@ class DayPlan {
 
   /// Minutes still free after all is planned.
   final int freeMinutes;
+
+  /// The free stretches left, as start and end minutes.
+  final List<(int, int)> gaps;
 }
 
 /// Planned blocks: getting up, working, the workout and the open tasks.
@@ -210,8 +229,9 @@ DayPlan planDay({
     final s = a.start.compareTo(b.start);
     return s != 0 ? s : a.kind.index.compareTo(b.kind.index);
   });
-  final freeLeft = free().fold(0, (a, f) => a + f.$2 - f.$1);
-  return DayPlan(items: items, allDay: allDay, unplanned: unplanned, freeMinutes: freeLeft);
+  final gaps = free();
+  final freeLeft = gaps.fold(0, (a, f) => a + f.$2 - f.$1);
+  return DayPlan(items: items, allDay: allDay, unplanned: unplanned, freeMinutes: freeLeft, gaps: gaps);
 }
 
 /// Settings of the planner: when work starts, and a wake time set for a day.

@@ -2625,5 +2625,22 @@
   "planner_shower_sub": "Abkühlen und Duschen nach jedem Training",
   "planner_settings_help": "Der Tagesplan blockiert deine Arbeitszeit samt Hin- und Rückweg. Die Erinnerung eines Kalendertermins (5 min bis 3 h vorher) wird als Zeit für den Weg dorthin eingeplant.",
   "planner_commute_item": "Arbeitsweg",
-  "planner_travel": "Unterwegs: {title}"
+  "planner_travel": "Unterwegs: {title}",
+  "time_factor": "Zeit-Faktor",
+  "time_stop": "Prospektiv-Stopp",
+  "time_first": "Erstes Mal",
+  "time_evening": "Abend-Anker",
+  "time_twist": "Twist",
+  "time_evening_q": "Was hat sich heute neu oder überraschend angefühlt?",
+  "time_evening_hint": "Ein Satz reicht",
+  "time_evening_later": "Am Abend: ein Satz dazu, was sich neu angefühlt hat.",
+  "time_undo": "Zurück",
+  "time_keep_normal": "Normal lassen",
+  "time_skip": "Jetzt nicht",
+  "time_take_twist": "Twist annehmen",
+  "time_done": "Erledigt",
+  "time_take": "Mach ich",
+  "time_layer": "Zeitwahrnehmung",
+  "time_layer_sub": "Kurze Stopps in langen Blöcken, Twists bei Routinen, ein erstes Mal in freien Lücken und ein Abend-Anker, damit Tage im Moment und im Rückblick länger wirken. Kein Vorschlag kommt öfter als zweimal in 30 Tagen.",
+  "time_evening_at": "Abend-Anker um"
 }

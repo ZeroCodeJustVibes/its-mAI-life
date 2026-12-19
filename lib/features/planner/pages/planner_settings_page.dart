@@ -7,6 +7,7 @@ import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
 import 'package:its_mai_life/core/widgets/life_dialogs.dart' show formatMinuteOfDay;
 import 'package:its_mai_life/features/planner/data/day_planner.dart';
+import 'package:its_mai_life/features/planner/data/time_perception.dart';
 
 class PlannerSettingsPage extends StatefulWidget {
   const PlannerSettingsPage({super.key});
@@ -117,6 +118,37 @@ class _PlannerSettingsPageState extends State<PlannerSettingsPage> {
               title: Text(l.planner_shower),
               subtitle: Text(l.planner_shower_sub),
               trailing: _stepper('shower', PlannerPrefs.shower, 5, 90, PlannerPrefs.setShower),
+            ),
+          ),
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  key: const ValueKey('time-layer'),
+                  secondary: const Icon(LucideIcons.hourglass),
+                  title: Text(l.time_layer),
+                  subtitle: Text(l.time_layer_sub),
+                  value: TimeLayerStore.enabled,
+                  onChanged: (v) async {
+                    await TimeLayerStore.setEnabled(v);
+                    setState(() {});
+                  },
+                ),
+                if (TimeLayerStore.enabled)
+                  ListTile(
+                    leading: const Icon(LucideIcons.penLine),
+                    title: Text(l.time_evening_at),
+                    trailing: Text(
+                      formatMinuteOfDay(context, TimeLayerStore.eveningAt),
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                    onTap: () async {
+                      final v = await _time(TimeLayerStore.eveningAt);
+                      if (v != null) await TimeLayerStore.setEveningAt(v);
+                      setState(() {});
+                    },
+                  ),
+              ],
             ),
           ),
           Padding(
