@@ -1,3 +1,4 @@
+import 'package:its_mai_life/services/health_sync.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
@@ -109,5 +110,20 @@ void main() {
     expect(find.text('1 nap, 0:40 h'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Floors'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('0.5 km'), findsOneWidget);
+  });
+
+  test("a day that lost the strap's HRV gets it back from its readings", () async {
+    final d = AppClock.today().addDays(-2);
+    await StrapSeriesStore.add({
+      d.dayKey: const StrapSeries(hrv: [(minute: 120, value: 40), (minute: 240, value: 50)]),
+    });
+    await HeartDays.save({d.dayKey: const HeartDay(min: 48, avg: 62, max: 140)});
+    expect(await restoreStrapHrv(), 1);
+    expect(HeartDays.on(d)!.hrv, 45);
+    expect(HeartDays.on(d)!.max, 140);
+    // Kept as it is once it has one.
+    expect(await restoreStrapHrv(), 0);
+    // A later write without HRV keeps the stored one.
+    expect(const HeartDay(min: 47).fill(HeartDays.on(d)).hrv, 45);
   });
 }

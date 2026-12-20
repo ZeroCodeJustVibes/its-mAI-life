@@ -8,6 +8,7 @@ import 'package:its_mai_life/core/database/health_db.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/services/health_connect.dart';
+import 'package:its_mai_life/services/health_sync.dart';
 
 /// One reading at [minute] of its day (0..1439).
 typedef DayPoint = ({int minute, double value});
@@ -257,4 +258,32 @@ ActivityDay? activityOn(DateTime day) {
     );
   }
   return activityDays.on(day);
+}
+
+
+/// The strap's mean HRV through [day], from its readings as they came; null
+/// without any.
+double? strapHrvOn(DateTime day) {
+  final v = [
+    for (final p in StrapSeriesStore.on(day)?.hrv ?? const <DayPoint>[])
+      if (p.value > 0) p.value,
+  ];
+  return v.isEmpty ? null : v.reduce((a, b) => a + b) / v.length;
+}
+
+/// Puts the strap's HRV back on the days of the last [days] that lost it:
+/// an older Health Connect sync wrote those days again without it.
+Future<int> restoreStrapHrv({int days = 60}) async {
+  final today = AppClock.today();
+  final out = <String, HeartDay>{};
+  for (var i = 0; i < days; i++) {
+    final day = today.addDays(-i);
+    final kept = HeartDays.on(day);
+    if (kept?.hrv != null) continue;
+    final hrv = strapHrvOn(day);
+    if (hrv == null) continue;
+    out[day.dayKey] = HeartDay(min: kept?.min, avg: kept?.avg, max: kept?.max, resting: kept?.resting, hrv: hrv);
+  }
+  await HeartDays.save(out);
+  return out.length;
 }

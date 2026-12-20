@@ -84,13 +84,16 @@ class HealthSync {
         final bpm = summary?.resting ?? summary?.min;
         if (bpm != null && bpm > 0) values[day] = bpm.toDouble();
         final own = await HrMinutes.summary(day);
+        // What is kept stays where Health Connect has nothing: a strap's
+        // HRV and resting heart rate were lost here on every sync.
+        final kept = HeartDays.on(day);
         if ((summary != null && !summary.isEmpty) || hrv != null) {
           heartDays[day.dayKey] = HeartDay.of(
             summary ?? const HeartSummary(),
             hrv: hrv,
-          ).fill(own);
+          ).fill(own).fill(kept);
         } else if (own != null) {
-          heartDays[day.dayKey] = own;
+          heartDays[day.dayKey] = own.fill(kept);
         }
       }
       await HeartDays.save(heartDays);

@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:its_mai_life/features/wearables/data/strap_series.dart';
 import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
@@ -88,6 +89,8 @@ class WearableSync {
           // Out of reach: the next refresh tries again.
         }
       }
+      // Days that lost the strap's HRV get it back from its readings.
+      await restoreStrapHrv();
     } finally {
       busy.value = false;
     }
