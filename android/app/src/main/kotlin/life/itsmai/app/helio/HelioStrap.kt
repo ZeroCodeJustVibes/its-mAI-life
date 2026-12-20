@@ -164,6 +164,7 @@ object HelioStrap {
             throw HelioException("auth: ${e.message ?: e}")
         }
         this.session = session
+        appContext = context.applicationContext
         afterAuth(g, session)
         val watchers = CoroutineScope(Dispatchers.IO + job)
         watchers.launch { watch(session) }
@@ -171,6 +172,7 @@ object HelioStrap {
         watchers.launch { watchWear(context, session) }
         watchers.launch { watchFound(session) }
         catching { readWear(context, session) }.onFailure { log("wear status: $it") }
+        catching { closeLeftSport(context, session) }.onFailure { log("strap workout left open: $it") }
         status = "connected"
         step = ""
         return session
@@ -887,12 +889,18 @@ object HelioStrap {
         val r = s.request(SportSession.ENDPOINT, start, SHORT_MS) { SportSession.isReplyTo(start, it) }
         if (!SportSession.isOk(r)) throw HelioException("the strap didn't start the workout (${r.toHex()})")
         sportOn = s
+        appContext?.let { openSport(it, sportStart, type) }
         log("strap workout: started, type ${SportSession.deviceSportType(type, caps)}, v${caps.version}")
         scope.launch(sessionJob ?: return) {
             s.messagesFor(SportSession.ENDPOINT).collect { p ->
                 when (val push = SportSession.parsePush(p)) {
                     is SportSession.Push.Data -> push.heartRate?.let(::reading)
-                    is SportSession.Push.StateChanged -> log("strap workout: the strap says ${push.state}")
+                    is SportSession.Push.StateChanged -> {
+                        log("strap workout: the strap says ${push.state}")
+                        if (push.state == SportSession.State.STOP || push.state == SportSession.State.ABANDON) {
+                            appContext?.let(::closedSport)
+                        }
+                    }
                     else -> Unit
                 }
             }
@@ -903,11 +911,46 @@ object HelioStrap {
         val s = sportOn ?: return
         sportOn = null
         sportType = null
-        if (session !== s) return
+        // Out of reach or on another link now: the stop stays due and goes out on the next connection (closeLeftSport).
+        if (session !== s) {
+            log("strap workout: stop due on the next connection")
+            return
+        }
         val elapsed = (System.currentTimeMillis() / 1000 - sportStart).coerceAtLeast(0)
         val stop = SportSession.state(SportSession.State.STOP, sportStart, elapsed, sportCaps)
-        s.request(SportSession.ENDPOINT, stop, SHORT_MS) { SportSession.isReplyTo(stop, it) }
-        log("strap workout: stopped after $elapsed s")
+        val r = s.request(SportSession.ENDPOINT, stop, SHORT_MS) { SportSession.isReplyTo(stop, it) }
+        if (SportSession.isOk(r)) appContext?.let(::closedSport)
+        log("strap workout: stopped after $elapsed s (${r.toHex()})")
+    }
+
+    // A strap workout this app started and never stopped keeps the strap from measuring stress, HRV and blood
+    // oxygen. It is kept here until the strap confirms the stop, so a dropped link or a closed app can't leave it on.
+    private fun sportPrefs(c: Context) = c.applicationContext.getSharedPreferences("helio_sport", Context.MODE_PRIVATE)
+
+    private fun openSport(c: Context, start: Long, type: Int) {
+        sportPrefs(c).edit().putLong("start", start).putInt("type", type).putInt("tries", 0).apply()
+    }
+
+    private fun closedSport(c: Context) = sportPrefs(c).edit().clear().apply()
+
+    /** On a new connection with no workout recording: stops a strap workout left open, as its own session. */
+    private suspend fun closeLeftSport(context: Context, s: ChannelSession) {
+        if (recording) return
+        val p = sportPrefs(context)
+        val start = p.getLong("start", 0L).takeIf { it > 0 } ?: return
+        if (!s.services.has(SportSession.ENDPOINT)) return
+        val tries = p.getInt("tries", 0) + 1
+        p.edit().putInt("tries", tries).apply()
+        val v = s.request(SportSession.ENDPOINT, SportSession.versionRequest, SHORT_MS) { SportSession.isReplyTo(SportSession.versionRequest, it) }
+        val caps = SportSession.parseVersion(v) ?: throw HelioException("sport module not readable (${v.toHex()})")
+        val config = SportSession.config(p.getInt("type", 0), caps)
+        s.request(SportSession.ENDPOINT, config, SHORT_MS) { SportSession.isReplyTo(config, it) }
+        val elapsed = (System.currentTimeMillis() / 1000 - start).coerceAtLeast(0)
+        val stop = SportSession.state(SportSession.State.STOP, start, elapsed, caps)
+        val r = s.request(SportSession.ENDPOINT, stop, SHORT_MS) { SportSession.isReplyTo(stop, it) }
+        val ok = SportSession.isOk(r)
+        log("strap workout left open since ${java.time.Instant.ofEpochSecond(start)}: stop ${if (ok) "done" else "refused (${r.toHex()})"}")
+        if (ok || tries >= SPORT_STOP_TRIES) closedSport(context)
     }
 
     /** What the workout screen shows for the strap, in the heart rate sensor's shape. */
@@ -930,6 +973,7 @@ object HelioStrap {
     private const val LOG_LINES = 400
     private const val IDLE_MS = 90_000L
     private const val SHORT_MS = 5_000L
+    private const val SPORT_STOP_TRIES = 3
     private const val OPEN_MS = 15_000L
     private const val HR_STALE_MS = 15_000L
     private const val MTU_PUSH = 0x02
