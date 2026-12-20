@@ -2677,5 +2677,7 @@
   "planner_bed_goal": "Schlafen gehen",
   "planner_max_tasks_work": "Höchstens Aufgaben an Arbeitstagen",
   "planner_max_tasks_free": "Höchstens Aufgaben an freien Tagen",
-  "planner_max_tasks_free_sub": "Wochenende und freie Tage; der Rest wartet"
+  "planner_max_tasks_free_sub": "Wochenende und freie Tage; der Rest wartet",
+  "helio_reread_nights": "Letzte 3 Nächte neu lesen",
+  "helio_reread_done": "Der nächste Sync liest die letzten 3 Nächte erneut"
 }

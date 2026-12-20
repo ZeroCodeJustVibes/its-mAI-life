@@ -55,6 +55,16 @@ internal class PrefCursors(context: Context, address: String) : SyncCursors {
         e.apply()
     }
 
+    /** Moves the cursors under [keys] back to [to] (never forward), so the next sync reads those days again. */
+    fun rewind(keys: List<String>, to: Long) {
+        val e = prefs.edit()
+        for (k in keys) {
+            val v = prefs.getLong(k, Long.MIN_VALUE)
+            if (v == Long.MIN_VALUE || v > to) e.putLong(k, to)
+        }
+        e.apply()
+    }
+
     fun forget() {
         synchronized(pending) { pending.clear() }
         prefs.edit().clear().apply()
@@ -117,6 +127,11 @@ internal class HelioHistory(
             advertised, session.features, session.services::has, readinessVersion, paiVersion, sleepPlan, statisticsDue(),
         )
         val jobs = ZeppJobs.list(gates)
+        val planned = jobs.mapNotNull { (it as? ZeppJob.Gdsp)?.spec?.type }.toSet()
+        val skipped = NIGHT_TYPES.filter { it !in planned }
+        if (skipped.isNotEmpty()) log("history skipped (gated): $skipped")
+        HistoryTypeSpecs.featureDisagreements(advertised, session.features).takeIf { it.isNotEmpty() }
+            ?.let { log("history advertised but feature bit clear: $it") }
         jobs.forEachIndexed { i, job ->
             progress(jobLabel(job), i.toFloat() / jobs.size)
             val ok = catching {
@@ -203,6 +218,7 @@ internal class HelioHistory(
             cursor = following ?: break@loop
         }
         if (got.isNotEmpty()) dataOut(spec.type, got, next)
+        else if (ok && spec.type in NIGHT_TYPES) log("history ${spec.type}: none since ${java.time.Instant.ofEpochSecond(start).atZone(zone).toLocalDateTime()}")
         if (spec.type == HistoryDataType.DEVICE_STATISTIC && ok) save(spec.type, now, now)
         return ok
     }
@@ -327,6 +343,13 @@ internal class HelioHistory(
 
     companion object {
         fun keyOf(type: HistoryDataType) = "gdsp_${type.code}"
+
+        /** The types the strap records at night: HRV, breathing, SpO2 and the sleep result. */
+        val NIGHT_TYPES = listOf(
+            HistoryDataType.SLEEP_RESULT, HistoryDataType.HRV_RMSSD, HistoryDataType.HRV_SDNN,
+            HistoryDataType.SLEEP_BREATH_RATE, HistoryDataType.SPO2_SINGLE, HistoryDataType.SPO2_OSA,
+            HistoryDataType.SPO2_OSA_EVENT, HistoryDataType.OSA_RESULT,
+        )
 
         private val ZEPP_READS: Map<HistoryDataType, List<HistoryDataType>> = mapOf(
             HistoryDataType.DAILY_MAX_EXERCISE_HR to listOf(HistoryDataType.ACTIVITY),

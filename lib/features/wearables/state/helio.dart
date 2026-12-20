@@ -239,6 +239,9 @@ class Helio {
   /// The history since the last sync; [commit] once it is stored.
   static Future<Map<dynamic, dynamic>?> pull() => _call<Map<dynamic, dynamic>>('sync');
 
+  /// Moves the night types' cursors (HRV, breathing, SpO2, sleep) back three days, so the next sync reads them again.
+  static Future<bool> rereadNights() async => await _call<bool>('rereadNights') ?? false;
+
   static Future<void> commit() => _channel.invokeMethod<Object?>('commit');
 
   static Future<bool> find({bool on = true}) async => await _call<bool>('find', {'on': on}) ?? false;

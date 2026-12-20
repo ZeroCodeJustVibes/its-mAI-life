@@ -38,6 +38,10 @@ object HelioBridge {
                     HelioService.stop(context)
                     run(result) { HelioStrap.disconnect(); true }
                 }
+                "rereadNights" -> {
+                    if (address != null) HelioStrap.rereadNights(context, address)
+                    result.success(address != null)
+                }
                 "disconnect" -> run(result) { HelioStrap.disconnect(); true }
                 "signIn" -> signIn(activity, call, result)
                 "link" -> result.success(HelioLink.settings(context))

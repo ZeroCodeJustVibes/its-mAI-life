@@ -281,6 +281,16 @@ class _HelioPageState extends State<HelioPage> {
         ),
         actions: [
           TextButton(
+            onPressed: () async {
+              final ok = await _run(Helio.rereadNights);
+              if (ok == true && context.mounted) {
+                Navigator.pop(context);
+                _say(this.context.l10n.helio_reread_done);
+              }
+            },
+            child: Text(context.l10n.helio_reread_nights),
+          ),
+          TextButton(
             onPressed: () => Clipboard.setData(ClipboardData(text: text)),
             child: Text(context.l10n.helio_copy),
           ),

@@ -546,6 +546,13 @@ object HelioStrap {
     }
 
     /** The strap was forgotten: its cursors go too, so a new pairing starts fresh. */
+    /** Moves the night types' cursors back [days], so the next sync reads those nights again. */
+    fun rereadNights(context: Context, addr: String, days: Int = 3) {
+        val to = System.currentTimeMillis() / 1000 - days * 86_400L
+        PrefCursors(context.applicationContext, addr).rewind(HelioHistory.NIGHT_TYPES.map(HelioHistory::keyOf), to)
+        log("history: nights rewound to ${java.time.Instant.ofEpochSecond(to)}")
+    }
+
     fun forget(context: Context, addr: String) {
         PrefCursors(context.applicationContext, addr).forget()
     }
