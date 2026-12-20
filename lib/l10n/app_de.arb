@@ -2682,5 +2682,17 @@
   "helio_reread_done": "Der nächste Sync liest die letzten 3 Nächte erneut",
   "helio_more_settings": "Weitere Band-Einstellungen ({count})",
   "helio_setting_key": "Einstellung {key}",
-  "helio_more_settings_sub": "Weitere Schlüssel, die das Band meldet. Ihre Namen sind nicht bekannt; Schalter und Auswahlen lassen sich ändern."
+  "helio_more_settings_sub": "Weitere Schlüssel, die das Band meldet. Ihre Namen sind nicht bekannt; Schalter und Auswahlen lassen sich ändern.",
+  "hl_pull": "Daten holen alle",
+  "hl_pull_sub": "Solange verbunden, werden die Daten des Bands im Hintergrund geholt, auch bei geschlossener App.",
+  "hl_pull_off": "Aus",
+  "hl_pull_min": "{n} Min.",
+  "hl_n_pulled": "Daten {t}",
+  "hl_n_every": "alle {n} Min.",
+  "hl_n_gap_title": "Keine {what} vom Band",
+  "hl_n_gap_stress": "Stresswerte",
+  "hl_n_gap_hrv": "HRV-Werte",
+  "hl_n_gap_spo2": "Sauerstoffwerte",
+  "hl_n_gap_breath": "Atemwerte",
+  "hl_n_gap_text": "Das Band sitzt am Handgelenk, hat aber seit einer Weile keine {what} geliefert, auch nach erneutem Lesen. Prüfe, dass auf dem Band kein Training läuft, dass Stress und Blutsauerstoff unter Messung an sind und dass es eng einen Finger über dem Handgelenkknochen sitzt. Ein Neustart des Bands hilft oft."
 }

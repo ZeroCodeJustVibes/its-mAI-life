@@ -38,6 +38,11 @@ object HelioBridge {
                     HelioService.stop(context)
                     run(result) { HelioStrap.disconnect(); true }
                 }
+                "queued" -> result.success(HelioQueue.list(context))
+                "dropQueued" -> {
+                    HelioQueue.drop(context, call.argument<List<String>>("names").orEmpty())
+                    result.success(true)
+                }
                 "rereadNights" -> {
                     if (address != null) HelioStrap.rereadNights(context, address)
                     result.success(address != null)

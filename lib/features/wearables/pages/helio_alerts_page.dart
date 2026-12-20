@@ -30,6 +30,15 @@ Map<String, String> helioNativeTexts(AppLocalizations l) => {
   'ch_link': l.hl_ch_link,
   'ch_health': l.hl_ch_health,
   'ch_wear': l.hl_ch_wear,
+  // Placeholders the native side fills in.
+  'link_pulled': l.hl_n_pulled('{t}'),
+  'link_every': l.hl_n_every('{n}'),
+  'gap_title': l.hl_n_gap_title('{what}'),
+  'gap_text': l.hl_n_gap_text('{what}'),
+  'gap_stress': l.hl_n_gap_stress,
+  'gap_hrv': l.hl_n_gap_hrv,
+  'gap_spo2': l.hl_n_gap_spo2,
+  'gap_breath': l.hl_n_gap_breath,
 };
 
 class HelioAlertsPage extends StatefulWidget {
@@ -150,6 +159,24 @@ class _HelioAlertsPageState extends State<HelioAlertsPage> with WidgetsBindingOb
                     onChanged: _stay,
                   ),
                 ),
+                if (_b('stay'))
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(LucideIcons.refreshCw),
+                      title: Text(l.hl_pull),
+                      subtitle: Text(l.hl_pull_sub),
+                      isThreeLine: true,
+                      trailing: DropdownButton<int>(
+                        key: const ValueKey('pull-every'),
+                        value: _s.containsKey('pullEvery') ? _i('pullEvery') : 15,
+                        items: [
+                          for (final n in const [1, 5, 10, 15, 60, 0])
+                            DropdownMenuItem(value: n, child: Text(n == 0 ? l.hl_pull_off : l.hl_pull_min(n))),
+                        ],
+                        onChanged: (v) => v == null ? null : _set({'pullEvery': v}),
+                      ),
+                    ),
+                  ),
                 header(l.hl_section_notify),
                 Card(
                   child: Column(

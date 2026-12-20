@@ -1,5 +1,5 @@
 // its mAI life: keeps the Helio Strap connected in the background, so its health alerts and off-wrist state reach
-// the phone and buzzes go out at once. Reconnects when the strap comes back in range, and listens for the phone
+// the phone and buzzes go out at once, and pulls the history every few minutes (see HelioWatch). Reconnects when the strap comes back in range, and listens for the phone
 // ringing (audio mode) as one more sign of a call.
 // SPDX-License-Identifier: GPL-3.0-only
 package life.itsmai.app.helio
@@ -73,6 +73,12 @@ class HelioService : Service() {
                 }
                 refresh()
             }
+            val every = HelioLink.int(applicationContext, "pullEvery") * 60_000L
+            if (every > 0 && HelioStrap.connectedNow && System.currentTimeMillis() - HelioStrap.lastPullAt >= every) {
+                catching { HelioStrap.backgroundPull(applicationContext) }
+                    .onFailure { HelioStrap.log("background pull: $it") }
+                refresh()
+            }
             delay(if (HelioStrap.connectedNow) TICK_MS else wait)
         }
     }
@@ -99,7 +105,15 @@ class HelioService : Service() {
         .setContentTitle(HelioLink.text(this, "link_title"))
         .setContentText(
             if (HelioStrap.connectedNow) {
-                listOfNotNull(HelioLink.text(this, "link_on"), HelioStrap.battery?.let { "$it %" }).joinToString(" · ")
+                val every = HelioLink.int(this, "pullEvery")
+                listOfNotNull(
+                    HelioLink.text(this, "link_on"),
+                    HelioStrap.battery?.let { "$it %" },
+                    HelioStrap.lastPullAt.takeIf { it > 0 }?.let {
+                        HelioLink.text(this, "link_pulled").replace("{t}", android.text.format.DateFormat.getTimeFormat(this).format(java.util.Date(it)))
+                    },
+                    every.takeIf { it > 0 }?.let { HelioLink.text(this, "link_every").replace("{n}", "$it") },
+                ).joinToString(" · ")
             } else {
                 HelioLink.text(this, "link_off")
             },

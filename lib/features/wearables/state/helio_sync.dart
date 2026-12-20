@@ -3,6 +3,7 @@
 // rate, skin temperature, stress, PAI, readiness and the strap's workouts
 // with their heart rate.
 // SPDX-License-Identifier: GPL-3.0-only
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -108,6 +109,7 @@ class HelioSync {
     if (!Helio.paired || busy.value) return null;
     busy.value = true;
     try {
+      await _storeQueued(habits: habits, workouts: workouts);
       final data = await Helio.pull();
       if (data == null) return null;
       final result = await store(data, habits: habits, workouts: workouts);
@@ -116,6 +118,22 @@ class HelioSync {
       return result;
     } finally {
       busy.value = false;
+    }
+  }
+
+  /// Stores what the stay-connected service pulled while the app was closed,
+  /// oldest first; each pull goes from the queue once it is stored.
+  static Future<void> _storeQueued({HabitsController? habits, WorkoutsController? workouts}) async {
+    for (final q in await Helio.queued()) {
+      final Object? data;
+      try {
+        data = jsonDecode(q.json);
+      } on FormatException {
+        await Helio.dropQueued([q.name]);
+        continue;
+      }
+      if (data is Map) await store(data, habits: habits, workouts: workouts);
+      await Helio.dropQueued([q.name]);
     }
   }
 

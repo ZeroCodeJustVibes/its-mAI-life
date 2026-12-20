@@ -531,13 +531,55 @@ object HelioStrap {
                 pendingCursors = cursors
                 setClock(g, s)
                 readBattery(g, s)
-                HelioExport.toMap(haul) + mapOf("battery" to battery)
+                lastPullAt = System.currentTimeMillis()
+                (HelioExport.toMap(haul) + mapOf("battery" to battery)).also { HelioWatch.note(context, it) }
             } finally {
                 status = "connected"
                 step = ""
                 progress = 0f
             }
         }
+
+    @Volatile var lastPullAt = 0L
+        private set
+
+    /**
+     * The stay-connected service's pull: the history goes to [HelioQueue] for the app and the cursors are written at
+     * once. Skipped while the app's own sync waits for its commit. True when it pulled.
+     */
+    suspend fun backgroundPull(context: Context): Boolean {
+        val (addr, key) = HelioLink.creds(context) ?: return false
+        if (pendingCursors != null) return false
+        withStrap(context, addr, key) { s, g ->
+            if (pendingCursors != null) return@withStrap
+            status = "syncing"
+            try {
+                val cursors = PrefCursors(context.applicationContext, addr)
+                val haul = HelioHistory(s, g, cursors, ::log) { what, p -> step = what; progress = p }.run()
+                val data = HelioExport.toMap(haul) + mapOf("battery" to battery)
+                HelioQueue.put(context, data)
+                cursors.commit()
+                HelioWatch.note(context, data)
+                readBattery(g, s)
+                lastPullAt = System.currentTimeMillis()
+                log("background pull: ${haul.records.size} records queued")
+            } finally {
+                status = "connected"
+                step = ""
+                progress = 0f
+            }
+        }
+        catching { HelioWatch.check(context.applicationContext, addr) }
+        return true
+    }
+
+    /** Moves the all-day stress cursor back a day, so the next sync reads it again. */
+    fun rewindStress(context: Context, addr: String) {
+        val to = System.currentTimeMillis() / 1000 - 86_400L
+        PrefCursors(context.applicationContext, addr).rewind(
+            listOf(HelioHistory.keyOf(org.openstrap.protocol.history.HistoryDataType.STRESS_ALL_DAY)), to,
+        )
+    }
 
     /** Flutter stored the last sync: its cursors are written. */
     fun commit() {

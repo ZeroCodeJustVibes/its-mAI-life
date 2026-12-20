@@ -242,6 +242,22 @@ class Helio {
   /// Moves the night types' cursors (HRV, breathing, SpO2, sleep) back three days, so the next sync reads them again.
   static Future<bool> rereadNights() async => await _call<bool>('rereadNights') ?? false;
 
+  /// Pulls the stay-connected service made while the app was closed: name and JSON text, oldest first.
+  static Future<List<({String name, String json})>> queued() async {
+    try {
+      final l = await _channel.invokeMethod<List<dynamic>>('queued') ?? const [];
+      return [
+        for (final m in l)
+          if (m is Map && m['name'] is String && m['json'] is String)
+            (name: m['name'] as String, json: m['json'] as String),
+      ];
+    } on MissingPluginException {
+      return const [];
+    }
+  }
+
+  static Future<void> dropQueued(List<String> names) => _channel.invokeMethod<Object?>('dropQueued', {'names': names});
+
   static Future<void> commit() => _channel.invokeMethod<Object?>('commit');
 
   static Future<bool> find({bool on = true}) async => await _call<bool>('find', {'on': on}) ?? false;

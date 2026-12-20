@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/database/local_store.dart';
@@ -180,5 +183,47 @@ void main() {
     // The heart and sleep trackers get the strap's resting rate and night.
     expect(habits.byId('heart')!.amountOn(day), 52);
     expect(habits.byId('sleep')!.amountOn(day), 8 * 60);
+  });
+
+  testWidgets('pulls the service made while the app was closed are stored, then dropped', (tester) async {
+    final night = AppClock.today().add(const Duration(hours: 2));
+    final sec = night.millisecondsSinceEpoch ~/ 1000;
+    // As the native queue keeps it: JSON, whole numbers without a fraction.
+    final json = jsonEncode({
+      'stress': [
+        [sec, 30, 1],
+      ],
+      'hrv': [
+        [sec, 52],
+      ],
+      'breath': [
+        [sec, 15],
+      ],
+    });
+    final dropped = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('itsmai/helio'), (call) async {
+      switch (call.method) {
+        case 'queued':
+          return [
+            {'name': '1.json', 'json': json},
+          ];
+        case 'dropQueued':
+          dropped.addAll(((call.arguments as Map)['names'] as List).cast<String>());
+          return true;
+        case 'sync':
+          throw PlatformException(code: 'helio', message: 'out of reach');
+      }
+      return null;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('itsmai/helio'), null),
+    );
+    await tester.runAsync(() async {
+      await Helio.pair('AA:BB:CC:DD:EE:FF', '0123456789abcdef0123456789abcdef');
+      await expectLater(HelioSync.sync(), throwsA(isA<PlatformException>()));
+    });
+    expect(dropped, ['1.json']);
+    expect(StrapSeriesStore.on(AppClock.today())!.hrv.single.value, 52);
+    expect(StrapSeriesStore.on(AppClock.today())!.stress.single.value, 30);
   });
 }

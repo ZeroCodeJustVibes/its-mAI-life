@@ -53,7 +53,7 @@ object HelioLink {
         "stay" to false, "notify" to false, "calls" to false, "quiet" to false, "quietCalls" to true,
         "healthAlerts" to true, "wearReminder" to false,
     )
-    private val INTS = mapOf("quietFrom" to 22 * 60, "quietTo" to 7 * 60, "callLength" to 0)
+    private val INTS = mapOf("quietFrom" to 22 * 60, "quietTo" to 7 * 60, "callLength" to 0, "pullEvery" to 15)
     private val STRINGS = mapOf("pattern" to "two", "callStyle" to "steady")
 
     fun bool(c: Context, k: String) = prefs(c).getBoolean(k, BOOLS[k] ?: false)
@@ -123,6 +123,10 @@ object HelioLink {
 
     private val DEFAULT_TEXTS = mapOf(
         "link_title" to "Helio Strap", "link_on" to "Connected", "link_off" to "Looking for the strap",
+        "link_pulled" to "data {t}", "link_every" to "every {n} min",
+        "gap_title" to "No {what} from the strap", "gap_stress" to "stress", "gap_hrv" to "HRV", "gap_spo2" to "blood oxygen",
+        "gap_breath" to "breathing",
+        "gap_text" to "The strap is on your wrist but sent no {what} for a while, also after reading again. Check that no workout is running on the strap, that stress and blood oxygen are on under Measurement, and that it sits snug a finger above the wrist bone. Restarting the strap often helps.",
         "wear_title" to "Helio Strap is off your wrist", "wear_text" to "Put it back on so it keeps measuring.",
         "alert_1" to "Your heart rate is high: {v} bpm", "alert_2" to "Your heart rate is low: {v} bpm",
         "alert_3" to "Your stress is high: {v}", "alert_4" to "Your blood oxygen is low: {v} %",
@@ -139,7 +143,7 @@ object HelioLink {
 
     const val CH_LINK = "helio_link"
     private const val CH_HEALTH = "helio_health"
-    private const val CH_WEAR = "helio_wear"
+    const val CH_WEAR = "helio_wear"
     private const val WEAR_ID = 7101
     private const val ALERT_BASE = 7110
 

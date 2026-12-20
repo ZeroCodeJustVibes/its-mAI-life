@@ -6207,5 +6207,52 @@
       }
     }
   },
-  "helio_more_settings_sub": "Further keys the strap reports. Their names aren't known; switches and choices can be changed."
+  "helio_more_settings_sub": "Further keys the strap reports. Their names aren't known; switches and choices can be changed.",
+  "hl_pull": "Fetch data every",
+  "hl_pull_sub": "While connected, the strap's data is fetched in the background, also with the app closed.",
+  "hl_pull_off": "Off",
+  "hl_pull_min": "{n} min",
+  "@hl_pull_min": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hl_n_pulled": "data {t}",
+  "hl_n_every": "every {n} min",
+  "hl_n_gap_title": "No {what} from the strap",
+  "hl_n_gap_stress": "stress",
+  "hl_n_gap_hrv": "HRV",
+  "hl_n_gap_spo2": "blood oxygen",
+  "hl_n_gap_breath": "breathing",
+  "hl_n_gap_text": "The strap is on your wrist but sent no {what} for a while, also after reading again. Check that no workout is running on the strap, that stress and blood oxygen are on under Measurement, and that it sits snug a finger above the wrist bone. Restarting the strap often helps.",
+  "@hl_n_pulled": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "@hl_n_every": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@hl_n_gap_title": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "@hl_n_gap_text": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  }
 }
