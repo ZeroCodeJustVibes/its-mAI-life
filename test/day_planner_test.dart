@@ -87,4 +87,43 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });
+
+  test('get up: the sleep goal, a time set, or the end of last night', () async {
+    final today = AppClock.today();
+    expect(PlannerPrefs.wakeFor(today.addDays(3), h(7)), (minute: h(7), source: WakeSource.goal));
+    await PlannerPrefs.setWake(today.addDays(3), h(6));
+    expect(PlannerPrefs.wakeFor(today.addDays(3), h(7)).source, WakeSource.set);
+    // Set the evening before, then slept until 7:40: the night counts.
+    final tomorrow = today.addDays(1);
+    await PlannerPrefs.setWake(tomorrow, h(6));
+    final end = tomorrow.add(const Duration(hours: 7, minutes: 40));
+    expect(PlannerPrefs.wakeFor(tomorrow, h(7), sleepEnd: end), (minute: h(7, 40), source: WakeSource.slept));
+    // Corrected after getting up: the correction counts.
+    final night = DateTime.now().subtract(const Duration(minutes: 5));
+    await PlannerPrefs.setWake(night.atMidnight, h(8));
+    expect(PlannerPrefs.wakeFor(night.atMidnight, h(7), sleepEnd: night).source, WakeSource.set);
+  });
+
+  test('most tasks a day; the rest waits', () {
+    final p = planDay(
+      day: day,
+      wake: h(7),
+      bed: h(23),
+      maxTasks: 2,
+      tasks: [for (var i = 0; i < 5; i++) PlanTask(id: '$i', title: 'T$i', minutes: 20)],
+    );
+    expect(p.items.where((i) => i.kind == PlanKind.task).length, 2);
+    expect(p.unplanned.length, 3);
+  });
+
+  test('a day off', () async {
+    final d = AppClock.today().addDays(2);
+    expect(PlannerPrefs.isOffDay(d), isFalse);
+    await PlannerPrefs.setOffDay(d, true);
+    expect(PlannerPrefs.isOffDay(d), isTrue);
+    await PlannerPrefs.setOffDay(d, false);
+    expect(PlannerPrefs.isOffDay(d), isFalse);
+    expect(PlannerPrefs.maxTasksWork, 5);
+    expect(PlannerPrefs.maxTasksFree, 2);
+  });
 }

@@ -33,6 +33,7 @@ import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/special/widgets/training_goal_names.dart';
 import 'package:its_mai_life/features/todos/data/todo.dart';
 import 'package:its_mai_life/features/todos/state/todos_controller.dart';
+import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/features/trackers/data/work_log.dart';
 import 'package:its_mai_life/features/trackers/widgets/recovery_card.dart';
 
@@ -104,11 +105,21 @@ class _DayPlannerPageState extends State<DayPlannerPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(context.read<AgendaController>().refresh());
     });
+    // A wake time, a day off or a setting changed, or last night came in:
+    // the day is worked out again.
+    PlannerPrefs.revision.addListener(_redo);
+    SleepNights.revision.addListener(_redo);
+  }
+
+  void _redo() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
     _tick?.cancel();
+    PlannerPrefs.revision.removeListener(_redo);
+    SleepNights.revision.removeListener(_redo);
     super.dispose();
   }
 
@@ -158,7 +169,12 @@ class _DayPlannerPageState extends State<DayPlannerPage> {
     final todos = context.watch<TodosController>();
     final habits = context.watch<HabitsController>().habits;
     final workouts = context.watch<WorkoutsController>().workouts;
-    final wake = PlannerPrefs.wakeOn(day) ?? profile.wakeMinute;
+    final wakeOf = PlannerPrefs.wakeFor(
+      day,
+      profile.wakeMinute,
+      sleepEnd: day == today ? SleepNights.on(today)?.end : null,
+    );
+    final wake = wakeOf.minute;
     final bed = profile.bedtimeMinute;
     final events = agenda.eventsOn(day);
     final timed = [
@@ -213,7 +229,7 @@ class _DayPlannerPageState extends State<DayPlannerPage> {
 
     // Work: from the check-in when there was one today, else as set.
     ({int start, int minutes, int commute})? work;
-    if (workHabit != null && workHabit.isScheduledOn(day)) {
+    if (workHabit != null && workHabit.isScheduledOn(day) && !PlannerPrefs.isOffDay(day)) {
       final usual = PlannerPrefs.workHours(workHabit.goalOn(day).round());
       final checkedIn = day == today
           ? WorkLog.all()
@@ -292,11 +308,15 @@ class _DayPlannerPageState extends State<DayPlannerPage> {
       work: work,
       workout: workout,
       tasks: tasks,
+      maxTasks: work != null ? PlannerPrefs.maxTasksWork : PlannerPrefs.maxTasksFree,
       now: day == today ? _minuteOf(DateTime.now(), day) : null,
     );
     return DayPlan(
       items: [
-        ...items.items,
+        for (final i in items.items)
+          i.kind == PlanKind.wake
+              ? PlanItem(kind: PlanKind.wake, start: i.start, minutes: 0, title: wakeOf.source.name)
+              : i,
         for (final w in doneToday)
           PlanItem(
             kind: PlanKind.workout,
@@ -311,6 +331,10 @@ class _DayPlannerPageState extends State<DayPlannerPage> {
       freeMinutes: items.freeMinutes,
     );
   }
+
+  /// Whether the work tracker has [day] as a work day.
+  bool _workScheduled(BuildContext context, DateTime day) =>
+      context.read<HabitsController>().habits.any((h) => h.special == 'work' && !h.isArchived && h.isScheduledOn(day));
 
   /// Asks the AI model for the day's first-time idea once, when it is on and
   /// the day has a free hour; the plan shows it as soon as it is there.
@@ -423,6 +447,17 @@ class _DayPlannerPageState extends State<DayPlannerPage> {
           children: [
             _WeekStrip(day: _day, onPick: (d) => setState(() => _day = d)),
             const SizedBox(height: 8),
+            if (!past && _workScheduled(context, _day))
+              SwitchListTile(
+                key: const ValueKey('planner-workday'),
+                dense: true,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                secondary: const Icon(LucideIcons.briefcase, size: 20),
+                title: Text(l.planner_workday),
+                subtitle: Text(PlannerPrefs.isOffDay(_day) ? l.planner_day_off : l.planner_workday_sub),
+                value: !PlannerPrefs.isOffDay(_day),
+                onChanged: (v) => PlannerPrefs.setOffDay(_day, !v),
+              ),
             if (TimeLayerStore.enabled && !_day.isAfter(today)) _TimeFactor(day: _day),
             if (!past)
               Padding(
@@ -578,7 +613,11 @@ class _Row extends StatelessWidget {
     final color = planColor(item.kind);
     String clock(int m) => formatMinuteOfDay(context, m % 1440);
     final title = switch (item.kind) {
-      PlanKind.wake => l.planner_wake,
+      PlanKind.wake => switch (item.title) {
+        'slept' => l.planner_wake_slept,
+        'set' => l.planner_wake_set,
+        _ => l.planner_wake,
+      },
       PlanKind.routine => l.planner_routine,
       PlanKind.work => l.planner_work,
       PlanKind.commute => l.planner_commute_item,

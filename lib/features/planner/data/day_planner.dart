@@ -6,6 +6,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+
 import 'package:its_mai_life/core/database/local_store.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 
@@ -110,6 +112,7 @@ DayPlan planDay({
   ({int start, int minutes, int commute})? work,
   ({String title, int minutes, int shower})? workout,
   List<PlanTask> tasks = const [],
+  int maxTasks = 1 << 20,
   int? now,
   int routine = 30,
   int windDown = 30,
@@ -211,7 +214,13 @@ DayPlan planDay({
       return a.minutes.compareTo(b.minutes);
     });
   final unplanned = <PlanTask>[];
+  var planned = 0;
   for (final t in order) {
+    // Not every free minute is for tasks: past the day's most, they wait.
+    if (planned >= maxTasks) {
+      unplanned.add(t);
+      continue;
+    }
     final minutes = t.minutes.clamp(5, 480);
     final at =
         (t.at != null && t.at! >= from ? place(minutes, lo: t.at!, hi: t.at! + minutes) : null) ?? place(minutes);
@@ -223,6 +232,7 @@ DayPlan planDay({
       PlanItem(kind: PlanKind.task, start: at, minutes: minutes, title: t.title, priority: t.priority, id: t.id),
     );
     take(at, minutes);
+    planned++;
   }
 
   items.sort((a, b) {
@@ -242,6 +252,29 @@ class PlannerPrefs {
 
   static Map<String, dynamic> get _map => LocalStore.settingMap(key);
 
+  /// Bumped on every change, so the plan works the day out again.
+  static final revision = ValueNotifier(0);
+
+  /// Most tasks fitted into a work day, and into a free day (weekend, day off).
+  static int get maxTasksWork => (_map['maxTasksWork'] as num?)?.toInt() ?? 5;
+  static int get maxTasksFree => (_map['maxTasksFree'] as num?)?.toInt() ?? 2;
+  static Future<void> setMaxTasksWork(int n) => _set('maxTasksWork', n);
+  static Future<void> setMaxTasksFree(int n) => _set('maxTasksFree', n);
+
+  /// Days marked as not a work day (a holiday, a day off).
+  static bool isOffDay(DateTime day) => ((_map['off'] as List?) ?? const []).contains(day.dayKey);
+
+  static Future<void> setOffDay(DateTime day, bool off) async {
+    final from = AppClock.today().addDays(-60).epochDay;
+    final list = [
+      for (final k in ((_map['off'] as List?) ?? const []))
+        if (dayKeyEpoch('$k') >= from && k != day.dayKey) '$k',
+      if (off) day.dayKey,
+    ];
+    await LocalStore.writeSetting(key, {..._map, 'off': list});
+    revision.value++;
+  }
+
   /// When work starts, minutes of the day; 9:00 unless set.
   static int get workStart => (_map['workStart'] as num?)?.toInt() ?? 9 * 60;
 
@@ -259,8 +292,10 @@ class PlannerPrefs {
   static Future<void> setCommute(int minutes) => _set('commute', minutes);
   static Future<void> setShower(int minutes) => _set('shower', minutes);
 
-  static Future<void> _set(String k, Object? v) =>
-      LocalStore.writeSetting(key, {..._map, k: ?v}..removeWhere((key, value) => key == k && v == null));
+  static Future<void> _set(String k, Object? v) async {
+    await LocalStore.writeSetting(key, {..._map, k: ?v}..removeWhere((key, value) => key == k && v == null));
+    revision.value++;
+  }
 
   /// Working hours on a work day: the usual end, else start plus [goal].
   static ({int start, int minutes}) workHours(int goal) {
@@ -270,7 +305,17 @@ class PlannerPrefs {
   }
 
   /// The wake time set for [day], if one was.
-  static int? wakeOn(DateTime day) => ((_map['wake'] as Map?)?[day.dayKey] as num?)?.toInt();
+  static int? wakeOn(DateTime day) => switch ((_map['wake'] as Map?)?[day.dayKey]) {
+    final num m => m.toInt(),
+    final Map m => (m['m'] as num?)?.toInt(),
+    _ => null,
+  };
+
+  /// When the wake time of [day] was set; null for one set before this was kept.
+  static DateTime? wakeSetAt(DateTime day) => switch ((_map['wake'] as Map?)?[day.dayKey]) {
+    final Map m when m['at'] is num => DateTime.fromMillisecondsSinceEpoch((m['at'] as num).toInt()),
+    _ => null,
+  };
 
   /// Sets the wake time of [day]; keeps the last two weeks.
   static Future<void> setWake(DateTime day, int minute) async {
@@ -278,8 +323,27 @@ class PlannerPrefs {
     final wake = {
       for (final e in ((_map['wake'] as Map?) ?? const {}).entries)
         if (dayKeyEpoch('${e.key}') >= from) '${e.key}': e.value,
-      day.dayKey: minute,
+      day.dayKey: {'m': minute, 'at': DateTime.now().millisecondsSinceEpoch},
     };
     await LocalStore.writeSetting(key, {..._map, 'wake': wake});
+    revision.value++;
+  }
+
+  /// The wake time of [day] as the plan takes it: on the day itself the end
+  /// of last night once it is in (when you really got up), else a time set
+  /// for the day, else the sleep goal's ([goal]).
+  /// A time set after getting up (a correction) wins over the night's end.
+  static ({int minute, WakeSource source}) wakeFor(DateTime day, int goal, {DateTime? sleepEnd}) {
+    final set = wakeOn(day);
+    final setAt = wakeSetAt(day);
+    final slept = sleepEnd != null && sleepEnd.atMidnight == day.atMidnight;
+    if (set != null && (!slept || (setAt != null && setAt.isAfter(sleepEnd)))) {
+      return (minute: set, source: WakeSource.set);
+    }
+    if (slept) return (minute: sleepEnd.hour * 60 + sleepEnd.minute, source: WakeSource.slept);
+    return (minute: goal, source: WakeSource.goal);
   }
 }
+
+/// Where a day's wake time comes from.
+enum WakeSource { goal, set, slept }

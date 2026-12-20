@@ -6177,5 +6177,16 @@
   "ai_model": "Model",
   "ai_model_sub": "Claude Haiku 5.5 by default: far below 1 USD a month at one request a day",
   "ai_test": "Test",
-  "ai_privacy": "Sent to OpenRouter and the model's provider: the free minutes and start time, weekday or weekend, the town set for the weather, today's weather, your training goals and recent ideas not to repeat. Never your calendar, tasks or health data. The key stays on this device and out of backups."
+  "ai_privacy": "Sent to OpenRouter and the model's provider: the free minutes and start time, weekday or weekend, the town set for the weather, today's weather, your training goals and recent ideas not to repeat. Never your calendar, tasks or health data. The key stays on this device and out of backups.",
+  "planner_wake_slept": "Got up (end of sleep)",
+  "planner_wake_set": "Get up (set for today)",
+  "planner_workday": "Work day",
+  "planner_workday_sub": "Off for a holiday or a day off: no work, no way to work",
+  "planner_day_off": "Day off: no work planned",
+  "planner_wake_goal": "Get up",
+  "planner_wake_goal_sub": "The same as the sleep goal; on the day itself the end of last night counts once it is in",
+  "planner_bed_goal": "Go to bed",
+  "planner_max_tasks_work": "Most tasks on a work day",
+  "planner_max_tasks_free": "Most tasks on a free day",
+  "planner_max_tasks_free_sub": "Weekends and days off; the rest waits"
 }

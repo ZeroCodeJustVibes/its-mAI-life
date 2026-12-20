@@ -2,10 +2,12 @@
 // day planner.
 // SPDX-License-Identifier: GPL-3.0-only
 import 'package:flutter/material.dart';
+import 'package:its_mai_life/features/profile/state/profile_controller.dart';
+import 'package:provider/provider.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
-import 'package:its_mai_life/core/widgets/life_dialogs.dart' show formatMinuteOfDay;
+import 'package:its_mai_life/core/widgets/life_dialogs.dart' show formatMinuteOfDay, pickMinuteOfDay;
 import 'package:its_mai_life/features/planner/data/day_planner.dart';
 import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/features/planner/data/time_perception.dart';
@@ -27,29 +29,30 @@ class _PlannerSettingsPageState extends State<PlannerSettingsPage> {
     return t == null ? null : t.hour * 60 + t.minute;
   }
 
-  Widget _stepper(String key, int value, int step, int max, Future<void> Function(int) set) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      IconButton(
-        key: ValueKey('$key-minus'),
-        icon: const Icon(LucideIcons.minus, size: 18),
-        onPressed: value <= 0 ? null : () async => {await set((value - step).clamp(0, max)), setState(() {})},
-      ),
-      SizedBox(
-        width: 58,
-        child: Text(
-          '$value min',
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
-      ),
-      IconButton(
-        key: ValueKey('$key-plus'),
-        icon: const Icon(LucideIcons.plus, size: 18),
-        onPressed: value >= max ? null : () async => {await set((value + step).clamp(0, max)), setState(() {})},
-      ),
-    ],
-  );
+  Widget _stepper(String key, int value, int step, int max, Future<void> Function(int) set, {String unit = ' min'}) =>
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            key: ValueKey('$key-minus'),
+            icon: const Icon(LucideIcons.minus, size: 18),
+            onPressed: value <= 0 ? null : () async => {await set((value - step).clamp(0, max)), setState(() {})},
+          ),
+          SizedBox(
+            width: 58,
+            child: Text(
+              '$value min',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ),
+          IconButton(
+            key: ValueKey('$key-plus'),
+            icon: const Icon(LucideIcons.plus, size: 18),
+            onPressed: value >= max ? null : () async => {await set((value + step).clamp(0, max)), setState(() {})},
+          ),
+        ],
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +65,78 @@ class _PlannerSettingsPageState extends State<PlannerSettingsPage> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 32),
         children: [
+          // The same times as the sleep goal and the profile: one setting.
+          Builder(
+            builder: (context) {
+              final profiles = context.watch<ProfileController>();
+              final p = profiles.profile;
+              return Card(
+                child: Column(
+                  children: [
+                    ListTile(
+                      key: const ValueKey('planner-wake'),
+                      leading: const Icon(LucideIcons.sunrise),
+                      title: Text(l.planner_wake_goal),
+                      subtitle: Text(l.planner_wake_goal_sub),
+                      trailing: Text(
+                        formatMinuteOfDay(context, p.wakeMinute),
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      onTap: () async {
+                        final v = await pickMinuteOfDay(context, p.wakeMinute);
+                        if (v != null) await profiles.update(p.copyWith(wakeMinute: v));
+                        PlannerPrefs.revision.value++;
+                      },
+                    ),
+                    ListTile(
+                      leading: const Icon(LucideIcons.bedDouble),
+                      title: Text(l.planner_bed_goal),
+                      trailing: Text(
+                        formatMinuteOfDay(context, p.bedtimeMinute),
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      onTap: () async {
+                        final v = await pickMinuteOfDay(context, p.bedtimeMinute);
+                        if (v != null) await profiles.update(p.copyWith(bedtimeMinute: v));
+                        PlannerPrefs.revision.value++;
+                      },
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(LucideIcons.squareCheck),
+                  title: Text(l.planner_max_tasks_work),
+                  trailing: _stepper(
+                    'maxWork',
+                    PlannerPrefs.maxTasksWork,
+                    1,
+                    15,
+                    PlannerPrefs.setMaxTasksWork,
+                    unit: '',
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(LucideIcons.palmtree),
+                  title: Text(l.planner_max_tasks_free),
+                  subtitle: Text(l.planner_max_tasks_free_sub),
+                  trailing: _stepper(
+                    'maxFree',
+                    PlannerPrefs.maxTasksFree,
+                    1,
+                    15,
+                    PlannerPrefs.setMaxTasksFree,
+                    unit: '',
+                  ),
+                ),
+              ],
+            ),
+          ),
           Card(
             child: Column(
               children: [

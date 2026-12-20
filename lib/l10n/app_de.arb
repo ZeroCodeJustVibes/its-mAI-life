@@ -2666,5 +2666,16 @@
   "ai_model": "Modell",
   "ai_model_sub": "Standard Claude Haiku 5.5: bei einer Anfrage pro Tag weit unter 1 USD im Monat",
   "ai_test": "Testen",
-  "ai_privacy": "An OpenRouter und den Modellanbieter gehen: freie Minuten und Startzeit, Werktag oder Wochenende, der Ort fürs Wetter, das heutige Wetter, deine Trainingsziele und letzte Ideen, die sich nicht wiederholen sollen. Nie Kalender, Aufgaben oder Gesundheitsdaten. Der Schlüssel bleibt auf diesem Gerät und nicht im Backup."
+  "ai_privacy": "An OpenRouter und den Modellanbieter gehen: freie Minuten und Startzeit, Werktag oder Wochenende, der Ort fürs Wetter, das heutige Wetter, deine Trainingsziele und letzte Ideen, die sich nicht wiederholen sollen. Nie Kalender, Aufgaben oder Gesundheitsdaten. Der Schlüssel bleibt auf diesem Gerät und nicht im Backup.",
+  "planner_wake_slept": "Aufgestanden (Schlafende)",
+  "planner_wake_set": "Aufstehen (für heute gesetzt)",
+  "planner_workday": "Arbeitstag",
+  "planner_workday_sub": "Für Feiertag oder Urlaub ausschalten: keine Arbeit, kein Arbeitsweg",
+  "planner_day_off": "Freier Tag: keine Arbeit geplant",
+  "planner_wake_goal": "Aufstehen",
+  "planner_wake_goal_sub": "Gleich wie das Schlafziel; am Tag selbst zählt das Ende der letzten Nacht, sobald es da ist",
+  "planner_bed_goal": "Schlafen gehen",
+  "planner_max_tasks_work": "Höchstens Aufgaben an Arbeitstagen",
+  "planner_max_tasks_free": "Höchstens Aufgaben an freien Tagen",
+  "planner_max_tasks_free_sub": "Wochenende und freie Tage; der Rest wartet"
 }
