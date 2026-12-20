@@ -11,6 +11,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:its_mai_life/features/trackers/data/heart_health.dart';
+import 'package:its_mai_life/features/wearables/data/day_figures.dart';
 import 'package:its_mai_life/features/wearables/data/strap_series.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/database/health_db.dart';
@@ -286,7 +287,8 @@ void _open(HealthMetric metric, [DateTime? day]) => AppNavigator.push(MetricPage
 
 String _duration(int minutes) => '${minutes ~/ 60}:${(minutes % 60).toString().padLeft(2, '0')} h';
 
-typedef _Tile = (IconData, String, String, Color, HealthMetric?);
+/// A tile: icon, value, label, color, and what a tap opens (a metric's page or a callback).
+typedef _Tile = (IconData, String, String, Color, Object?);
 
 /// The day at a glance: every value the day has, each opening its page.
 class _Glance extends StatelessWidget {
@@ -300,10 +302,11 @@ class _Glance extends StatelessWidget {
     final heart = HeartDays.on(day);
     final own = statsOfMinutes(HrMinutes.course(day), own: HrMinutes.own(day).length);
     final resting = heart?.resting ?? own?.resting;
-    final hrv = heart?.hrv ?? own?.hrv;
+    final hrv = DayFigures.hrv(day) ?? own?.hrv;
     final night = SleepNights.on(day);
-    final vitals = vitalsNights.on(day);
+    final vitals = DayFigures.vitals(day);
     final strap = strapDays.on(day);
+    final stress = DayFigures.stress(day);
     final steps = stepDays.on(day);
     final activity = activityOn(day);
     final recovery = recoveryOn(context, day);
@@ -311,19 +314,21 @@ class _Glance extends StatelessWidget {
     final vo2 = HeartHealth.latestVo2max(day);
     const calm = Color(0xFF64D2FF);
     const load = Color(0xFFFF9F0A);
+    final heartHabit = _heartHabit(context, 'heart');
+    final sleepHabit = _heartHabit(context, 'sleep');
+    final pulse = (
+      resting: resting,
+      avg: heart?.avg ?? own?.avg,
+      max: heart?.max ?? own?.max ?? strap?.maxHr,
+    );
     final tiles = <_Tile>[
-      (LucideIcons.heartPulse, resting == null ? '–' : '$resting', l.heart_resting, heartColor, HealthMetric.resting),
       (LucideIcons.activity, hrv == null ? '–' : '${hrv.round()} ms', l.heart_hrv, hrvColor, HealthMetric.hrv),
-      if (heart?.avg ?? own?.avg case final a?)
-        (LucideIcons.heart, '$a', HealthMetric.heartAvg.title(context), heartColor, HealthMetric.heartAvg),
-      if (heart?.max ?? own?.max case final m?)
-        (LucideIcons.trendingUp, '$m', HealthMetric.maxHr.title(context), heartColor, HealthMetric.maxHr),
       (
         LucideIcons.moon,
         night == null ? '–' : _duration(night.asleepMinutes),
         l.wear_sleep,
         sleepColor,
-        HealthMetric.sleep,
+        sleepHabit == null ? HealthMetric.sleep : () => AppNavigator.push(SleepTrackerPage(habitId: sleepHabit)),
       ),
       (
         LucideIcons.footprints,
@@ -336,7 +341,7 @@ class _Glance extends StatelessWidget {
         (LucideIcons.batteryCharging, '${recovery.score}', l.recovery_title, recoveryColor(recovery.level), null),
       if (strap?.readiness case final r?)
         (LucideIcons.gauge, '$r', l.helio_readiness, const Color(0xFF30D158), HealthMetric.readiness),
-      if (strap?.stress case final s?) (LucideIcons.zap, '$s', l.helio_stress_avg, load, HealthMetric.stress),
+      if (stress case final s?) (LucideIcons.zap, '$s', l.helio_stress_avg, load, HealthMetric.stress),
       if (strap?.sleepScore case final s?)
         (LucideIcons.bedDouble, '$s', l.helio_sleep_score, sleepColor, HealthMetric.sleepScore),
       if (vitals?.spo2 case final v?) (LucideIcons.droplet, '${v.round()} %', 'SpO₂', calm, HealthMetric.spo2),
@@ -365,7 +370,69 @@ class _Glance extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: _TileGrid(tiles: tiles, day: day),
+        child: Column(
+          children: [
+            _PulseTile(
+              resting: pulse.resting,
+              avg: pulse.avg,
+              max: pulse.max,
+              onTap: () => heartHabit == null
+                  ? _open(HealthMetric.heartAvg, day)
+                  : AppNavigator.push(HeartTrackerPage(habitId: heartHabit)),
+            ),
+            const SizedBox(height: 8),
+            _TileGrid(tiles: tiles, day: day),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Resting, mean and highest heart rate of the day in one tile.
+class _PulseTile extends StatelessWidget {
+  const _PulseTile({required this.resting, required this.avg, required this.max, required this.onTap});
+
+  final int? resting;
+  final int? avg;
+  final int? max;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    Widget value(String label, int? v) => Expanded(
+      child: Column(
+        children: [
+          FittedBox(
+            child: Text(v == null ? '–' : '$v', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+          ),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 11, color: muted),
+          ),
+        ],
+      ),
+    );
+    return GestureDetector(
+      key: const ValueKey('pulse-tile'),
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+        decoration: BoxDecoration(color: heartColor.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(14)),
+        child: Row(
+          children: [
+            const Icon(LucideIcons.heartPulse, size: 20, color: heartColor),
+            const SizedBox(width: 8),
+            value(l.heart_resting, resting),
+            value(HealthMetric.heartAvg.title(context), avg),
+            value(HealthMetric.maxHr.title(context), max),
+          ],
+        ),
       ),
     );
   }
@@ -388,7 +455,11 @@ class _TileGrid extends StatelessWidget {
           for (final (icon, value, label, color, metric) in tiles)
             GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: metric == null ? null : () => _open(metric, day),
+              onTap: switch (metric) {
+                final HealthMetric m => () => _open(m, day),
+                final VoidCallback f => f,
+                _ => null,
+              },
               child: Container(
                 width: w,
                 padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),

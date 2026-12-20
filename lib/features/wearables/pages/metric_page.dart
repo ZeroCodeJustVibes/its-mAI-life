@@ -17,6 +17,7 @@ import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
+import 'package:its_mai_life/features/wearables/data/day_figures.dart';
 import 'package:its_mai_life/features/wearables/data/strap_series.dart';
 import 'package:its_mai_life/features/wearables/data/hr_minutes.dart';
 import 'package:its_mai_life/features/wearables/pages/strap_day_page.dart';
@@ -150,12 +151,20 @@ enum HealthMetric {
   /// Every day's value, by day key.
   Map<String, double> byDay() {
     switch (this) {
-      case resting || hrv || heartAvg:
+      case hrv:
+        return DayFigures.hrvByDay();
+      case stress:
+        return DayFigures.stressByDay();
+      case spo2 || breathing:
+        return {
+          for (final e in DayFigures.vitalsByDay().entries)
+            if (this == spo2 ? e.value.spo2 : e.value.breathing case final v? when v > 0) e.key: v,
+        };
+      case resting || heartAvg:
         return {
           for (final e in HeartDays.all().entries)
             if (switch (this) {
                   resting => e.value.resting?.toDouble(),
-                  hrv => e.value.hrv,
                   _ => e.value.avg?.toDouble(),
                 }
                 case final v? when v > 0)
@@ -179,18 +188,12 @@ enum HealthMetric {
           for (final e in stepDays.all().entries)
             if (e.value > 0) e.key: e.value.toDouble(),
         };
-      case spo2 || breathing:
-        return {
-          for (final e in vitalsNights.all().entries)
-            if (this == spo2 ? e.value.spo2 : e.value.breathing case final v? when v > 0) e.key: v,
-        };
-      case readiness || sleepScore || stress || pai || skin:
+      case readiness || sleepScore || pai || skin:
         return {
           for (final e in strapDays.all().entries)
             if (switch (this) {
                   readiness => e.value.readiness?.toDouble(),
                   sleepScore => e.value.sleepScore?.toDouble(),
-                  stress => e.value.stress?.toDouble(),
                   pai => e.value.pai,
                   _ => e.value.skin,
                 }

@@ -15,6 +15,7 @@ import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/features/wearables/data/hr_minutes.dart';
+import 'package:its_mai_life/features/wearables/data/day_figures.dart';
 import 'package:its_mai_life/features/wearables/data/strap_series.dart';
 import 'package:its_mai_life/features/wearables/state/helio.dart';
 import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
@@ -375,21 +376,10 @@ class HelioSync {
     }
     await StrapSeriesStore.add(series);
 
-    // The day's stress from all its readings kept, not only this sync's:
-    // a sync often brings just the last hours.
-    final stressDays = <String, StrapDay>{};
-    final kept = strapDays.all();
-    for (final day in {
-      for (final r in _rows(data['stress']))
-        if (r.length >= 2) _sec(r[0]).atMidnight,
-    }) {
-      final v = [for (final p in StrapSeriesStore.on(day)?.stress ?? const <DayPoint>[]) p.value];
-      if (v.isEmpty) continue;
-      stressDays[day.dayKey] = (kept[day.dayKey] ?? const StrapDay()).merge(
-        StrapDay(stress: (v.reduce((a, b) => a + b) / v.length).round(), stressMax: v.reduce(math.max).round()),
-      );
-    }
-    await strapDays.save(stressDays);
+    // HRV, blood oxygen, breathing and stress of every day these readings
+    // touch, from all readings kept, not only this sync's: a sync often
+    // brings just the last hours, and a re-read brings old nights.
+    await DayFigures.store(series.keys);
 
     // The heart and sleep trackers, as Health Connect would fill them.
     if (habits != null) {

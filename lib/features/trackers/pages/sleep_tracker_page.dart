@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/database/health_db.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
 import 'package:its_mai_life/core/routing/app_navigator.dart';
@@ -25,6 +26,9 @@ import 'package:its_mai_life/features/trackers/widgets/sleep_rating_sheet.dart';
 import 'package:its_mai_life/features/trackers/data/drinks.dart';
 import 'package:its_mai_life/features/trackers/widgets/log_trackers.dart' show drinkAmountText, drinkLimit;
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
+import 'package:its_mai_life/features/wearables/data/day_figures.dart';
+import 'package:its_mai_life/features/wearables/data/strap_series.dart';
+import 'package:its_mai_life/features/wearables/pages/strap_day_page.dart' show NapsSection;
 import 'package:its_mai_life/services/health_connect.dart';
 
 /// The sleep goals: the habit's daily minutes, else the profile's, and the
@@ -210,7 +214,7 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
     final profile = context.watch<ProfileController>().profile;
     if (habit == null) return const Scaffold();
     return ListenableBuilder(
-      listenable: Listenable.merge([SleepNights.revision, Measurements.revision]),
+      listenable: Listenable.merge([SleepNights.revision, Measurements.revision, HealthDb.revision]),
       builder: (context, _) => _build(context, habit, sleepGoalsOf(habit, profile)),
     );
   }
@@ -493,6 +497,11 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
             selected: selected,
             onSelect: (i) => setState(() => _selected = i == _selected ? null : i),
           ),
+          if ([
+                for (var i = 0; i < _range.days; i++) ...?StrapSeriesStore.on(first.addDays(i))?.naps,
+              ]
+              case final naps when naps.isNotEmpty)
+            NapsSection(naps: naps.reversed.toList(), showDay: true),
           _FactorsSection(nights: nights, goals: goals, color: color),
         ],
       ),
@@ -519,8 +528,8 @@ class _VitalsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final all = vitalsNights.all();
-    final list = [for (var i = 0; i < days; i++) all[first.addDays(i).dayKey]];
+    // The strap's readings through each night first, then what Health Connect gave.
+    final list = [for (var i = 0; i < days; i++) DayFigures.vitals(first.addDays(i))];
     final spo2 = [for (final v in list) v?.spo2];
     final low = [for (final v in list) v?.spo2Min];
     final breathing = [for (final v in list) v?.breathing];
