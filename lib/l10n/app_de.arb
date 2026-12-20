@@ -2679,5 +2679,8 @@
   "planner_max_tasks_free": "Höchstens Aufgaben an freien Tagen",
   "planner_max_tasks_free_sub": "Wochenende und freie Tage; der Rest wartet",
   "helio_reread_nights": "Letzte 3 Nächte neu lesen",
-  "helio_reread_done": "Der nächste Sync liest die letzten 3 Nächte erneut"
+  "helio_reread_done": "Der nächste Sync liest die letzten 3 Nächte erneut",
+  "helio_more_settings": "Weitere Band-Einstellungen ({count})",
+  "helio_setting_key": "Einstellung {key}",
+  "helio_more_settings_sub": "Weitere Schlüssel, die das Band meldet. Ihre Namen sind nicht bekannt; Schalter und Auswahlen lassen sich ändern."
 }

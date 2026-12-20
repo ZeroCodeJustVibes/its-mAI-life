@@ -3,6 +3,7 @@
 // own: the course over two weeks to half a year, average and spread, the
 // trend, the pattern over the week and every day's value.
 // SPDX-License-Identifier: GPL-3.0-only
+import 'package:its_mai_life/core/database/health_db.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -246,7 +247,7 @@ class _MetricPageState extends State<MetricPage> {
     return Scaffold(
       appBar: AppBar(title: Text(metric.title(context))),
       body: ListenableBuilder(
-        listenable: Listenable.merge([Measurements.revision, SleepNights.revision]),
+        listenable: Listenable.merge([Measurements.revision, SleepNights.revision, HealthDb.revision]),
         builder: (context, _) {
           final all = metric.byDay();
           final today = AppClock.today();

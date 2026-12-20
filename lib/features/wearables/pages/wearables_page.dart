@@ -155,6 +155,7 @@ class _WearablesPageState extends State<WearablesPage> {
           HrMinutes.revision,
           Measurements.revision,
           SleepNights.revision,
+          HealthDb.revision,
         ]),
         builder: (context, _) => RefreshIndicator(
           onRefresh: _refresh,

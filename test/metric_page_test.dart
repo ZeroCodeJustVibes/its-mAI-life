@@ -9,6 +9,7 @@ import 'package:its_mai_life/features/today/smart_settings.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
 import 'package:its_mai_life/features/wearables/data/strap_series.dart';
 import 'package:its_mai_life/features/wearables/pages/metric_page.dart';
+import 'package:its_mai_life/features/wearables/state/helio_sync.dart';
 import 'package:its_mai_life/services/backup_archive.dart';
 import 'package:its_mai_life/services/health_sync.dart';
 
@@ -87,6 +88,24 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();
     expect(find.text('No readings through this day.'), findsNothing);
+    expect(find.byType(CourseChart), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets("stress shows today's course from the strap's readings", (tester) async {
+    final today = AppClock.today();
+    await tester.runAsync(() async {
+      await strapDays.save({today.dayKey: const StrapDay(stress: 30)});
+      await StrapSeriesStore.add({
+        today.dayKey: const StrapSeries(
+          stress: [(minute: 60, value: 20), (minute: 61, value: 25), (minute: 62, value: 40)],
+        ),
+      });
+    });
+    await pumpScreen(tester, const MetricPage(metric: HealthMetric.stress));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Through the day'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.byType(CourseChart), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));

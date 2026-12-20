@@ -626,8 +626,47 @@ class _HelioPageState extends State<HelioPage> {
       toggle(HelioSetting.stress, l.helio_stress),
       toggle(HelioSetting.smartSpo2, l.helio_spo2),
       choice(HelioSetting.lowSpo2Alert, l.helio_low_spo2, pct),
+      if (_otherHealth(h) case final rest when rest.isNotEmpty)
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: EdgeInsets.zero,
+          title: Text(l.helio_more_settings(rest.length)),
+          subtitle: Text(l.helio_more_settings_sub, style: const TextStyle(fontSize: 12)),
+          children: [
+            for (final k in rest)
+              switch (h[k]!) {
+                final s when s.type == _typeBool => toggle(k, l.helio_setting_key(_hexKey(k))),
+                final s when s.type == _typeEnum => choice(k, l.helio_setting_key(_hexKey(k)), (v) => '$v'),
+                final s => ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l.helio_setting_key(_hexKey(k))),
+                  trailing: Text(s.value == null ? '—' : '${s.value}'),
+                ),
+              },
+          ],
+        ),
     ];
   }
+
+  static const _typeBool = 0x0B;
+  static const _typeEnum = 0x10;
+
+  static const _knownHealth = {
+    HelioSetting.hrInterval,
+    HelioSetting.activityHr,
+    HelioSetting.highHrAlert,
+    HelioSetting.lowHrAlert,
+    HelioSetting.stress,
+    HelioSetting.smartSpo2,
+    HelioSetting.lowSpo2Alert,
+    HelioSetting.calorieTarget,
+  };
+
+  /// Every health key the strap reports beyond the ones named above.
+  static List<int> _otherHealth(Map<int, ({int? value, List<int>? choices, int type})> h) =>
+      (h.keys.where((k) => !_knownHealth.contains(k)).toList()..sort());
+
+  static String _hexKey(int k) => '$k (0x${k.toRadixString(16).padLeft(2, '0').toUpperCase()})';
 }
 
 /// The strap's own figures for the last day: readiness, sleep score,

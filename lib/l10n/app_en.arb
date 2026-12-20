@@ -6190,5 +6190,22 @@
   "planner_max_tasks_free": "Most tasks on a free day",
   "planner_max_tasks_free_sub": "Weekends and days off; the rest waits",
   "helio_reread_nights": "Re-read last 3 nights",
-  "helio_reread_done": "Next sync reads the last 3 nights again"
+  "helio_reread_done": "Next sync reads the last 3 nights again",
+  "helio_more_settings": "More strap settings ({count})",
+  "@helio_more_settings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "helio_setting_key": "Setting {key}",
+  "@helio_setting_key": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "helio_more_settings_sub": "Further keys the strap reports. Their names aren't known; switches and choices can be changed."
 }
