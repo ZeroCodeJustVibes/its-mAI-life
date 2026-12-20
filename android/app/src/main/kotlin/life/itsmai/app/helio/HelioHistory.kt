@@ -182,12 +182,24 @@ internal class HelioHistory(
         val got = mutableListOf<HistoryRecord>()
         var next: Long? = null
         var ok = true
+        var dayHops = 0
         loop@ while (true) {
             check(gatt.connected.value) { "link dropped" }
             if (haul.fastRecharge) { ok = false; break }
             val chunk = when (val f = client.fetch(spec.code, cursor, zone, previous)) {
                 is GdspFetch.Chunk -> f
-                GdspFetch.Empty -> break@loop
+                GdspFetch.Empty -> {
+                    // The strap answers nothing for a night type when the cursor sits after the day's last record,
+                    // although later nights are stored (seen on firmware 3.27.0.1). Ask again from the next midnight,
+                    // up to today.
+                    val day = java.time.Instant.ofEpochSecond(cursor).atZone(zone).toLocalDate()
+                    val today = java.time.Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
+                    if (spec.type !in NIGHT_TYPES || !day.isBefore(today) || ++dayHops > MAX_DAY_HOPS) break@loop
+                    cursor = day.plusDays(1).atStartOfDay(zone).toEpochSecond()
+                    previous = null
+                    log("history ${spec.type}: empty, again from ${day.plusDays(1)}")
+                    continue@loop
+                }
                 is GdspFetch.Failed -> {
                     log("history ${spec.type}: ${f.reason}")
                     if (f.fastRecharge) haul.fastRecharge = true
@@ -343,6 +355,8 @@ internal class HelioHistory(
 
     companion object {
         fun keyOf(type: HistoryDataType) = "gdsp_${type.code}"
+
+        private const val MAX_DAY_HOPS = 7
 
         /** The types the strap records at night: HRV, breathing, SpO2 and the sleep result. */
         val NIGHT_TYPES = listOf(
