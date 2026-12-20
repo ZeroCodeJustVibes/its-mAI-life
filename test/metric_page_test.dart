@@ -83,12 +83,15 @@ void main() {
     await pumpScreen(tester, const MetricPage(metric: HealthMetric.hrv));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Through the day'), 300, scrollable: find.byType(Scrollable).first);
-    expect(find.text('No readings through this day.'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('day-course-back')));
+    // Today has no readings: the course opens on yesterday, which has.
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();
     expect(find.text('No readings through this day.'), findsNothing);
     expect(find.byType(CourseChart), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('day-course-back')));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    expect(find.text('No readings through this day.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

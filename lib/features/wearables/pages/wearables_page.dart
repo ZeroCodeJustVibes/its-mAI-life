@@ -282,7 +282,7 @@ class _Header extends StatelessWidget {
   }
 }
 
-void _open(HealthMetric metric) => AppNavigator.push(MetricPage(metric: metric));
+void _open(HealthMetric metric, [DateTime? day]) => AppNavigator.push(MetricPage(metric: metric, day: day));
 
 String _duration(int minutes) => '${minutes ~/ 60}:${(minutes % 60).toString().padLeft(2, '0')} h';
 
@@ -365,16 +365,17 @@ class _Glance extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: _TileGrid(tiles: tiles),
+        child: _TileGrid(tiles: tiles, day: day),
       ),
     );
   }
 }
 
 class _TileGrid extends StatelessWidget {
-  const _TileGrid({required this.tiles});
+  const _TileGrid({required this.tiles, required this.day});
 
   final List<_Tile> tiles;
+  final DateTime day;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -387,7 +388,7 @@ class _TileGrid extends StatelessWidget {
           for (final (icon, value, label, color, metric) in tiles)
             GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: metric == null ? null : () => _open(metric),
+              onTap: metric == null ? null : () => _open(metric, day),
               child: Container(
                 width: w,
                 padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),

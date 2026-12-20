@@ -226,9 +226,12 @@ double? _mean(Iterable<double?> values) {
 }
 
 class MetricPage extends StatefulWidget {
-  const MetricPage({super.key, required this.metric});
+  const MetricPage({super.key, required this.metric, this.day});
 
   final HealthMetric metric;
+
+  /// The day whose course shows first; today when null.
+  final DateTime? day;
 
   @override
   State<MetricPage> createState() => _MetricPageState();
@@ -351,7 +354,7 @@ class _MetricPageState extends State<MetricPage> {
                   MetricDayCourse(
                     key: ValueKey('day-course-${selected ?? -1}'),
                     metric: metric,
-                    day: selected != null ? days[selected] : today,
+                    day: selected != null ? days[selected] : (widget.day ?? today),
                   ),
                 _Weekdays(metric: metric, all: all, days: days),
                 _History(metric: metric, all: all, days: days),
@@ -662,8 +665,20 @@ class _MetricDayCourseState extends State<MetricDayCourse> {
     super.dispose();
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool fallBack = true}) async {
     await HrMinutes.load(_day);
+    // A day without readings yet (the strap fills stress in late): show the
+    // last day before it that has some.
+    if (fallBack && _points().length < 2) {
+      for (var i = 1; i <= 7; i++) {
+        final d = widget.day.atMidnight.addDays(-i);
+        await HrMinutes.load(d);
+        if (_pointsOn(d).length >= 2) {
+          _day = d;
+          break;
+        }
+      }
+    }
     if (mounted) setState(() {});
   }
 
@@ -671,16 +686,18 @@ class _MetricDayCourseState extends State<MetricDayCourse> {
     final next = _day.addDays(days);
     if (next.isAfter(AppClock.today())) return;
     setState(() => _day = next);
-    _load();
+    _load(fallBack: false);
   }
 
+  List<(double, double)> _points() => _pointsOn(_day);
+
   /// The day's points as seconds since midnight and value.
-  List<(double, double)> _points() {
-    final s = StrapSeriesStore.on(_day) ?? const StrapSeries();
+  List<(double, double)> _pointsOn(DateTime day) {
+    final s = StrapSeriesStore.on(day) ?? const StrapSeries();
     List<(double, double)> of(List<DayPoint> p) => [for (final x in p) (x.minute * 60.0, x.value)];
     return switch (widget.metric) {
       HealthMetric.resting || HealthMetric.heartAvg || HealthMetric.maxHr => [
-        for (final m in HrMinutes.course(_day)) (m.minute * 60.0, m.avg),
+        for (final m in HrMinutes.course(day)) (m.minute * 60.0, m.avg),
       ],
       HealthMetric.hrv => of(s.hrv),
       HealthMetric.stress => of(s.stress),
@@ -691,7 +708,7 @@ class _MetricDayCourseState extends State<MetricDayCourse> {
       HealthMetric.steps => () {
         var sum = 0.0;
         return [
-          for (final e in (StrapActivity.minutes(_day.dayKey).entries.toList()..sort((a, b) => a.key - b.key)))
+          for (final e in (StrapActivity.minutes(day.dayKey).entries.toList()..sort((a, b) => a.key - b.key)))
             if (e.value[StrapActivity.steps] > 0) (e.key * 60.0, sum += e.value[StrapActivity.steps]),
         ];
       }(),
