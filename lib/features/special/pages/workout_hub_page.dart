@@ -644,6 +644,29 @@ class _LoadCard extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 8),
+          TrackerStats(
+            children: [
+              TrackerStat(value: load.strain.toStringAsFixed(1), label: l.load_strain, color: color),
+              TrackerStat(
+                value: load.fitness == null ? '–' : load.fitness!.fitness.round().toString(),
+                label: l.load_fitness,
+                color: color,
+              ),
+              TrackerStat(
+                value: load.fitness == null ? '–' : load.fitness!.fatigue.round().toString(),
+                label: l.load_fatigue,
+                color: color,
+              ),
+              TrackerStat(
+                value: load.fitness == null
+                    ? '–'
+                    : '${load.fitness!.form >= 0 ? '+' : ''}${load.fitness!.form.round()}',
+                label: l.load_form,
+                color: color,
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
           GoalBarChart(
             values: [for (final v in load.daily) (v ?? 0) > 0 ? v : null],
@@ -655,6 +678,10 @@ class _LoadCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(sub, style: TextStyle(fontSize: 12.5, color: context.tokens.muted)),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(l.load_model_about, style: TextStyle(fontSize: 11.5, color: context.tokens.muted)),
+          ),
           if (load.days < 28)
             Padding(
               padding: const EdgeInsets.only(top: 4),

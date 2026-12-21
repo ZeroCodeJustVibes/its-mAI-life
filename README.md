@@ -11,7 +11,8 @@ just ticked boxes.
 ## Status
 
 Work in progress. The plan, the feature comparison and the design mockups are
-in [`docs/COMPARISON.md`](docs/COMPARISON.md).
+in [`docs/COMPARISON.md`](docs/COMPARISON.md). How every score and figure is
+worked out is in [`docs/calculations.md`](docs/calculations.md).
 
 Android is the main target. The desktop code (Linux, Windows, macOS) is kept so
 it still compiles, but desktop builds are not shipped for now.
@@ -126,8 +127,11 @@ The connector, history sync and Zepp sign-in in
 app, and so are the notification and call buzzes, health alerts, off-wrist
 reminder, firmware updates and the strap's workout session. The readiness
 baseline (`lib/features/trackers/data/readiness.dart`) and Energy
-(`lib/features/trackers/data/energy.dart`) follow unstrap's published
-algorithms (`docs/algorithms/recovery.md`). Thank you for the protocol work!
+(`lib/features/trackers/data/energy.dart`), sleep debt
+(`lib/features/trackers/data/sleep_debt.dart`) and strain, fitness and form,
+sleep regularity and sleep health (`lib/features/trackers/data/body_models.dart`)
+follow unstrap's published algorithms (`docs/algorithms/recovery.md`,
+`docs/algorithms/calculations.md`). Thank you for the protocol work!
 
 ### Third-party assets
 

@@ -2713,5 +2713,21 @@
   "debt_how": "Letzte 14 Nächte, Nickerchen mitgezählt; alte Schuld halbiert sich in einer Woche, eine lange Nacht zahlt höchstens 2 h zurück (wie bei unstrap).",
   "osa_title": "Atemaussetzer",
   "osa_sub": "Ø {mean} Sauerstoffabfälle pro Stunde · {nights} Nächte",
-  "osa_about": "Vom Band: Abfälle des Blutsauerstoffs pro Stunde Schlaf (ODI). Unter 5 ist üblich; anhaltend über 5, zusammen mit Schnarchen oder Tagesmüdigkeit, lohnt sich ein Gespräch mit einer Ärztin oder einem Arzt. Keine Diagnose."
+  "osa_about": "Vom Band: Abfälle des Blutsauerstoffs pro Stunde Schlaf (ODI). Unter 5 ist üblich; anhaltend über 5, zusammen mit Schnarchen oder Tagesmüdigkeit, lohnt sich ein Gespräch mit einer Ärztin oder einem Arzt. Keine Diagnose.",
+  "load_strain": "Strain heute",
+  "load_fitness": "Fitness",
+  "load_fatigue": "Ermüdung",
+  "load_form": "Form",
+  "load_model_about": "Strain 0–21 aus der heutigen Belastung. Fitness ist der 42-Tage-, Ermüdung der 7-Tage-Trend deiner Belastung; Form ist Fitness minus Ermüdung: unter null trägst du Ermüdung mit, über null bist du frisch (wie bei unstrap).",
+  "sleep_health_title": "Schlafgesundheit",
+  "sleep_health_count": "{count} von 3",
+  "sleep_health_duration": "7 bis 9 Stunden Schlaf",
+  "sleep_health_continuity": "Höchstens 30 Min. wach oder 90 % der Nacht geschlafen",
+  "sri_learning": "Regelmäßige Woche: zählt nach 5 Nächten am Stück",
+  "sri_value": "Regelmäßigkeit {sri}: {band}",
+  "sri_irregular": "unregelmäßig",
+  "sri_fair": "mittel",
+  "sri_regular": "regelmäßig",
+  "sri_very_regular": "sehr regelmäßig",
+  "sri_about": "Die Regelmäßigkeit (Sleep Regularity Index) vergleicht jede Minute Schlaf oder Wachsein mit derselben Minute am Folgetag über die letzte Woche: 100 heißt jeden Tag gleich. Ab 72 gilt sie als regelmäßig."
 }

@@ -6330,5 +6330,38 @@
       }
     }
   },
-  "osa_about": "From the strap: drops of blood oxygen per hour asleep (ODI). Under 5 is usual; lasting values over 5, with snoring or daytime sleepiness, are worth a talk with a doctor. Not a diagnosis."
+  "osa_about": "From the strap: drops of blood oxygen per hour asleep (ODI). Under 5 is usual; lasting values over 5, with snoring or daytime sleepiness, are worth a talk with a doctor. Not a diagnosis.",
+  "load_strain": "Strain today",
+  "load_fitness": "Fitness",
+  "load_fatigue": "Fatigue",
+  "load_form": "Form",
+  "load_model_about": "Strain 0–21 from today's load. Fitness is the 42-day, fatigue the 7-day trend of your load; form is fitness minus fatigue: below zero you are carrying fatigue, above zero you are fresh (as unstrap counts them).",
+  "sleep_health_title": "Sleep health",
+  "sleep_health_count": "{count} of 3",
+  "@sleep_health_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sleep_health_duration": "7 to 9 hours asleep",
+  "sleep_health_continuity": "At most 30 min awake, or 90 % of the night asleep",
+  "sri_learning": "Regular week: counts after 5 nights in a row",
+  "sri_value": "Regularity {sri}: {band}",
+  "@sri_value": {
+    "placeholders": {
+      "sri": {
+        "type": "int"
+      },
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "sri_irregular": "irregular",
+  "sri_fair": "fair",
+  "sri_regular": "regular",
+  "sri_very_regular": "very regular",
+  "sri_about": "Regularity (Sleep Regularity Index) compares every minute asleep or awake with the same minute the next day over the last week: 100 is the same every day. From 72 it counts as regular."
 }

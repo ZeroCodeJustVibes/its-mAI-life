@@ -4,6 +4,7 @@
 import 'dart:math' as math;
 
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
+import 'package:its_mai_life/features/trackers/data/body_models.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/special/data/sport.dart';
 import 'package:its_mai_life/features/special/data/training_goals.dart';
@@ -71,7 +72,18 @@ class TrainingLoad {
     required this.chronic,
     required this.daily,
     this.days = 28,
+    this.today = 0,
+    this.fitness,
   });
+
+  /// Today's load so far.
+  final double today;
+
+  /// Fitness, fatigue and form over up to 90 days (unstrap's 42/7-day model).
+  final FitnessFatigue? fitness;
+
+  /// Today's strain, 0–21.
+  double get strain => BodyModels.strain(today);
 
   /// Days a ratio needs: a week to compare plus the week compared.
   static const baselineDays = 14;
@@ -168,11 +180,14 @@ class WorkoutPlan {
     final acute = counted.reversed.take(7).fold(0.0, (a, b) => a + b);
     // The weekly mean of the days there are, at least a week.
     final chronic = counted.fold(0.0, (a, b) => a + b) / math.max(7, days) * 7;
+    final longStart = start == null ? 90 : (today.difference(start).inHours / 24).round().clamp(0, 89) + 1;
     final load = TrainingLoad(
       acute: acute,
       chronic: chronic,
       daily: daily,
       days: days,
+      today: loadOn(today),
+      fitness: BodyModels.fitnessFatigue([for (var i = longStart - 1; i >= 0; i--) loadOn(today.addDays(-i))]),
     );
 
     final weekStart = today.addDays(-((today.weekday - Habit.weekStart) % 7));

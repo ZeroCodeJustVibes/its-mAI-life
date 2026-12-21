@@ -24,6 +24,7 @@ import 'package:its_mai_life/features/trackers/data/sleep_debt.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_rating.dart';
 import 'package:its_mai_life/features/trackers/widgets/sleep_rating_sheet.dart';
+import 'package:its_mai_life/features/trackers/data/body_models.dart';
 import 'package:its_mai_life/features/trackers/data/drinks.dart';
 import 'package:its_mai_life/features/trackers/widgets/log_trackers.dart' show drinkAmountText, drinkLimit;
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
@@ -491,6 +492,7 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
                     ],
                   ),
           ),
+          _HealthSection(age: context.read<ProfileController>().profile.ageOn(today)),
           _DebtSection(
             first: first,
             days: _range.days,
@@ -519,6 +521,63 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
               case final naps when naps.isNotEmpty)
             NapsSection(naps: naps.reversed.toList(), showDay: true),
           _FactorsSection(nights: nights, goals: goals, color: color),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sleep health (unstrap's count of three) with the Sleep Regularity Index.
+class _HealthSection extends StatelessWidget {
+  const _HealthSection({required this.age});
+
+  final int? age;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    final today = AppClock.today();
+    final nights = SleepNights.all();
+    final h = BodyModels.sleepHealth(today, age: age, nights: nights);
+    if (h == null) return const SizedBox.shrink();
+    final sri = BodyModels.regularity(today, nights: nights);
+    Widget row(bool? ok, String text) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Icon(
+            ok == null
+                ? LucideIcons.circleDashed
+                : ok
+                ? LucideIcons.circleCheck
+                : LucideIcons.circleX,
+            size: 16,
+            color: ok == null
+                ? muted
+                : ok
+                ? const Color(0xFF30D158)
+                : const Color(0xFFFF9F0A),
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 13))),
+        ],
+      ),
+    );
+    final band = sri == null
+        ? null
+        : [l.sri_irregular, l.sri_fair, l.sri_regular, l.sri_very_regular][BodyModels.regularityBand(sri)];
+    return TrackerSection(
+      title: l.sleep_health_title,
+      subtitle: l.sleep_health_count(h.count),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          row(h.duration, l.sleep_health_duration),
+          row(h.continuity, l.sleep_health_continuity),
+          row(h.regular, sri == null ? l.sri_learning : l.sri_value(sri.round(), band!)),
+          const SizedBox(height: 4),
+          Text(l.sri_about, style: TextStyle(fontSize: 11, color: muted, height: 1.3)),
         ],
       ),
     );
