@@ -6363,5 +6363,7 @@
   "sri_fair": "fair",
   "sri_regular": "regular",
   "sri_very_regular": "very regular",
-  "sri_about": "Regularity (Sleep Regularity Index) compares every minute asleep or awake with the same minute the next day over the last week: 100 is the same every day. From 72 it counts as regular."
+  "sri_about": "Regularity (Sleep Regularity Index) compares every minute asleep or awake with the same minute the next day over the last week: 100 is the same every day. From 72 it counts as regular.",
+  "wear_src_app": "app",
+  "wear_src_strap": "strap"
 }

@@ -25,6 +25,7 @@ import 'package:its_mai_life/features/trackers/data/energy.dart';
 import 'package:its_mai_life/features/trackers/data/heart_health.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/recovery.dart';
+import 'package:its_mai_life/features/trackers/data/sleep_debt.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/features/trackers/pages/heart_tracker_page.dart';
 import 'package:its_mai_life/features/trackers/pages/sleep_tracker_page.dart';
@@ -314,10 +315,30 @@ class _Glance extends StatelessWidget {
     final steps = stepDays.on(day);
     final activity = activityOn(day);
     final recovery = recoveryOn(context, day);
-    final weight = Measurements.latest(MeasureType.weight);
     final vo2 = HeartHealth.vo2maxOn(day, context.watch<ProfileController>().profile).value;
     const calm = Color(0xFF64D2FF);
     const load = Color(0xFFFF9F0A);
+    final profile = context.watch<ProfileController>().profile;
+    final sleepHabitObj = context
+        .read<HabitsController>()
+        .habits
+        .where((h) => h.special == 'sleep' && !h.isArchived)
+        .firstOrNull;
+    // The strap's sleep score, else the app's own: (score, from the strap).
+    final (int, bool)? sleepQuality = strap?.sleepScore != null
+        ? (strap!.sleepScore!, true)
+        : night == null
+        ? null
+        : (
+            SleepQuality.of(
+              night,
+              sleepHabitObj == null
+                  ? SleepGoals(minutes: profile.sleepGoalMinutes, bedMinute: 23 * 60, wakeMinute: 7 * 60)
+                  : sleepGoalsOf(sleepHabitObj, profile),
+            ).score,
+            false,
+          );
+    final debt = SleepDebt.on(day, profile.sleepGoalMinutes)?.minutes;
     final heartHabit = _heartHabit(context, 'heart');
     final sleepHabit = _heartHabit(context, 'sleep');
     final pulse = (
@@ -328,30 +349,6 @@ class _Glance extends StatelessWidget {
     String or(Object? v, String Function(Object v) f) => v == null ? '–' : f(v);
     // Always the same tiles in the same places; a value the day lacks shows a dash.
     final tiles = <_Tile>[
-      (LucideIcons.activity, or(hrv, (v) => '${(v as double).round()} ms'), l.heart_hrv, hrvColor, HealthMetric.hrv),
-      (
-        LucideIcons.moon,
-        or(night, (n) => _duration((n as SleepNight).asleepMinutes)),
-        l.wear_sleep,
-        sleepColor,
-        sleepHabit == null ? HealthMetric.sleep : () => AppNavigator.push(SleepTrackerPage(habitId: sleepHabit)),
-      ),
-      (
-        LucideIcons.footprints,
-        or(steps, (v) => NumberFormat.decimalPattern().format(v)),
-        l.wear_steps,
-        stepsColor,
-        HealthMetric.steps,
-      ),
-      (LucideIcons.zap, or(stress, (s) => '$s'), l.helio_stress_avg, load, HealthMetric.stress),
-      (
-        LucideIcons.bedDouble,
-        or(strap?.sleepScore, (s) => '$s'),
-        l.helio_sleep_score,
-        sleepColor,
-        HealthMetric.sleepScore,
-      ),
-      (LucideIcons.droplet, or(vitals?.spo2, (v) => '${(v as double).round()} %'), 'SpO₂', calm, HealthMetric.spo2),
       (
         LucideIcons.wind,
         or(vitals?.breathing, (v) => (v as double).toStringAsFixed(1)),
@@ -359,6 +356,7 @@ class _Glance extends StatelessWidget {
         calm,
         HealthMetric.breathing,
       ),
+      (LucideIcons.droplet, or(vitals?.spo2, (v) => '${(v as double).round()} %'), 'SpO₂', calm, HealthMetric.spo2),
       (
         LucideIcons.thermometer,
         or(strap?.skin, (t) => '${(t as double).toStringAsFixed(1)} °C'),
@@ -367,11 +365,11 @@ class _Glance extends StatelessWidget {
         HealthMetric.skin,
       ),
       (
-        LucideIcons.flame,
-        or(strap?.pai, (p) => '${(p as double).round()} · ${strap?.paiTotal?.round() ?? '–'}'),
-        'PAI',
-        heartColor,
-        HealthMetric.pai,
+        LucideIcons.footprints,
+        or(steps, (v) => NumberFormat.decimalPattern().format(v)),
+        l.wear_steps,
+        stepsColor,
+        HealthMetric.steps,
       ),
       (
         LucideIcons.route,
@@ -382,26 +380,20 @@ class _Glance extends StatelessWidget {
       ),
       (LucideIcons.flame, or(activity?.kcal, (k) => '${(k as double).round()} kcal'), l.wear_energy, load, null),
       (
-        LucideIcons.trendingUp,
-        or(activity?.floors, (f) => '${(f as double).round()}'),
-        l.wear_floors,
-        stepsColor,
-        null,
-      ),
-      (
-        LucideIcons.scale,
-        or(weight, (w) => '${(w as Measurement).value.toStringAsFixed(1)} kg'),
-        l.wear_weight,
-        const Color(0xFF0A84FF),
-        HealthMetric.weight,
-      ),
-      (
         LucideIcons.gauge,
         or(vo2, (v) => (v as double).toStringAsFixed(1)),
         'VO₂max',
         const Color(0xFF0A84FF),
         HealthMetric.vo2max,
       ),
+      (
+        LucideIcons.flame,
+        or(strap?.pai, (p) => '${(p as double).round()} · ${strap?.paiTotal?.round() ?? '–'}'),
+        'PAI',
+        heartColor,
+        HealthMetric.pai,
+      ),
+      (LucideIcons.zap, or(stress, (s) => '$s'), l.helio_stress_avg, load, HealthMetric.stress),
     ];
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -409,13 +401,41 @@ class _Glance extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         child: Column(
           children: [
-            _PulseTile(
-              resting: pulse.resting,
-              avg: pulse.avg,
-              max: pulse.max,
+            _WideTile(
+              key: const ValueKey('pulse-tile'),
+              icon: LucideIcons.heartPulse,
+              color: heartColor,
+              parts: [
+                (or(pulse.resting, (v) => '$v'), l.heart_resting, null),
+                (or(pulse.avg, (v) => '$v'), HealthMetric.heartAvg.title(context), null),
+                (or(pulse.max, (v) => '$v'), HealthMetric.maxHr.title(context), null),
+                (or(hrv, (v) => '${(v as double).round()} ms'), l.heart_hrv, null),
+              ],
               onTap: () => heartHabit == null
                   ? _open(HealthMetric.heartAvg, day)
                   : AppNavigator.push(HeartTrackerPage(habitId: heartHabit)),
+            ),
+            const SizedBox(height: 8),
+            _WideTile(
+              key: const ValueKey('sleep-tile'),
+              icon: LucideIcons.moon,
+              color: sleepColor,
+              parts: [
+                (or(night, (n) => _duration((n as SleepNight).asleepMinutes)), l.wear_sleep, null),
+                (
+                  or(sleepQuality?.$1, (v) => '$v'),
+                  l.helio_sleep_score,
+                  sleepQuality == null ? null : (sleepQuality.$2 ? l.wear_src_strap : l.wear_src_app),
+                ),
+                (
+                  or(debt, (d) => (d as double) <= SleepDebt.free ? '0:00 h' : _duration(d.round())),
+                  l.debt_title,
+                  l.wear_src_app,
+                ),
+              ],
+              onTap: sleepHabit == null
+                  ? () => _open(HealthMetric.sleep, day)
+                  : () => AppNavigator.push(SleepTrackerPage(habitId: sleepHabit)),
             ),
             const SizedBox(height: 8),
             _ScoresTile(day: day, recovery: recovery, readiness: strap?.readiness),
@@ -428,48 +448,58 @@ class _Glance extends StatelessWidget {
   }
 }
 
-/// Resting, mean and highest heart rate of the day in one tile.
-class _PulseTile extends StatelessWidget {
-  const _PulseTile({required this.resting, required this.avg, required this.max, required this.onTap});
+/// Several values of one kind in one wide tile: value, label and, where it
+/// helps, where it comes from.
+class _WideTile extends StatelessWidget {
+  const _WideTile({
+    super.key,
+    required this.icon,
+    required this.color,
+    required this.parts,
+    required this.onTap,
+  });
 
-  final int? resting;
-  final int? avg;
-  final int? max;
-  final VoidCallback onTap;
+  final IconData icon;
+  final Color color;
+  final List<(String, String, String?)> parts;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
     final muted = context.tokens.muted;
-    Widget value(String label, int? v) => Expanded(
-      child: Column(
-        children: [
-          FittedBox(
-            child: Text(v == null ? '–' : '$v', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-          ),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 11, color: muted),
-          ),
-        ],
-      ),
-    );
     return GestureDetector(
-      key: const ValueKey('pulse-tile'),
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-        decoration: BoxDecoration(color: heartColor.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(14)),
         child: Row(
           children: [
-            const Icon(LucideIcons.heartPulse, size: 20, color: heartColor),
+            Icon(icon, size: 20, color: color),
             const SizedBox(width: 8),
-            value(l.heart_resting, resting),
-            value(HealthMetric.heartAvg.title(context), avg),
-            value(HealthMetric.maxHr.title(context), max),
+            for (final (value, label, source) in parts)
+              Expanded(
+                child: Column(
+                  children: [
+                    FittedBox(
+                      child: Text(value, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                    ),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11, color: muted),
+                    ),
+                    if (source != null)
+                      Text(
+                        source,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 10, color: muted),
+                      ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),

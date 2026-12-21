@@ -2729,5 +2729,7 @@
   "sri_fair": "mittel",
   "sri_regular": "regelmäßig",
   "sri_very_regular": "sehr regelmäßig",
-  "sri_about": "Die Regelmäßigkeit (Sleep Regularity Index) vergleicht jede Minute Schlaf oder Wachsein mit derselben Minute am Folgetag über die letzte Woche: 100 heißt jeden Tag gleich. Ab 72 gilt sie als regelmäßig."
+  "sri_about": "Die Regelmäßigkeit (Sleep Regularity Index) vergleicht jede Minute Schlaf oder Wachsein mit derselben Minute am Folgetag über die letzte Woche: 100 heißt jeden Tag gleich. Ab 72 gilt sie als regelmäßig.",
+  "wear_src_app": "App",
+  "wear_src_strap": "Band"
 }
