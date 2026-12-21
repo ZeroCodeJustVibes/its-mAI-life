@@ -405,14 +405,12 @@ class _Glance extends StatelessWidget {
               icon: LucideIcons.heartPulse,
               color: heartColor,
               parts: [
-                (or(pulse.resting, (v) => '$v'), l.heart_resting, null),
-                (or(pulse.avg, (v) => '$v'), HealthMetric.heartAvg.title(context), null),
-                (or(pulse.max, (v) => '$v'), HealthMetric.maxHr.title(context), null),
-                (or(hrv, (v) => '${(v as double).round()} ms'), l.heart_hrv, null),
+                (or(pulse.resting, (v) => '$v'), l.heart_resting, null, null),
+                (or(pulse.avg, (v) => '$v'), HealthMetric.heartAvg.title(context), null, null),
+                (or(pulse.max, (v) => '$v'), HealthMetric.maxHr.title(context), null, null),
+                (or(hrv, (v) => '${(v as double).round()} ms'), l.heart_hrv, null, () => _open(HealthMetric.hrv, day)),
               ],
-              onTap: () => heartHabit == null
-                  ? _open(HealthMetric.heartAvg, day)
-                  : AppNavigator.push(HeartTrackerPage(habitId: heartHabit)),
+              onTap: () => AppNavigator.push(HeartTrackerPage(habitId: heartHabit)),
             ),
             const SizedBox(height: 8),
             _WideTile(
@@ -420,16 +418,18 @@ class _Glance extends StatelessWidget {
               icon: LucideIcons.moon,
               color: sleepColor,
               parts: [
-                (or(night, (n) => _duration((n as SleepNight).asleepMinutes)), l.wear_sleep, null),
+                (or(night, (n) => _duration((n as SleepNight).asleepMinutes)), l.wear_sleep, null, null),
                 (
                   or(sleepQuality?.$1, (v) => '$v'),
                   l.helio_sleep_score,
                   sleepQuality == null ? null : (sleepQuality.$2 ? l.wear_src_strap : l.wear_src_app),
+                  null,
                 ),
                 (
                   or(debt, (d) => (d as double) <= SleepDebt.free ? '0:00 h' : _duration(d.round())),
                   l.debt_title,
                   l.wear_src_app,
+                  null,
                 ),
               ],
               onTap: sleepHabit == null
@@ -460,7 +460,10 @@ class _WideTile extends StatelessWidget {
 
   final IconData icon;
   final Color color;
-  final List<(String, String, String?)> parts;
+
+  /// Value, label, where it comes from, and what a tap on it opens (else
+  /// the tile's [onTap]).
+  final List<(String, String, String?, VoidCallback?)> parts;
   final VoidCallback? onTap;
 
   @override
@@ -476,27 +479,31 @@ class _WideTile extends StatelessWidget {
           children: [
             Icon(icon, size: 20, color: color),
             const SizedBox(width: 8),
-            for (final (value, label, source) in parts)
+            for (final (value, label, source, tap) in parts)
               Expanded(
-                child: Column(
-                  children: [
-                    FittedBox(
-                      child: Text(value, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                    ),
-                    Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11, color: muted),
-                    ),
-                    if (source != null)
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: tap ?? onTap,
+                  child: Column(
+                    children: [
+                      FittedBox(
+                        child: Text(value, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                      ),
                       Text(
-                        source,
+                        label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 10, color: muted),
+                        style: TextStyle(fontSize: 11, color: muted),
                       ),
-                  ],
+                      if (source != null)
+                        Text(
+                          source,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 10, color: muted),
+                        ),
+                    ],
+                  ),
                 ),
               ),
           ],
@@ -699,8 +706,7 @@ class _HeartDay extends StatelessWidget {
       subtitle: avg == null ? null : l.wear_hr_range('$avg', '${min ?? '–'}', '${max ?? '–'}'),
       trailing: IconButton(
         tooltip: l.wear_open_tracker,
-        onPressed: () =>
-            habit == null ? _open(HealthMetric.heartAvg) : AppNavigator.push(HeartTrackerPage(habitId: habit)),
+        onPressed: () => AppNavigator.push(HeartTrackerPage(habitId: habit)),
         icon: const Icon(LucideIcons.chevronRight),
       ),
       child: Column(

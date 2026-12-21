@@ -6,6 +6,7 @@ import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
 import 'package:its_mai_life/features/habits/pages/home_page.dart';
 import 'package:its_mai_life/features/today/smart_settings.dart';
+import 'package:its_mai_life/features/trackers/pages/heart_tracker_page.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
 import 'package:its_mai_life/features/wearables/data/strap_series.dart';
 import 'package:its_mai_life/features/wearables/pages/metric_page.dart';
@@ -32,17 +33,17 @@ void main() {
     expect(HealthMetric.resting.format(52), '52 bpm');
   });
 
-  testWidgets('resting heart rate over time', (tester) async {
+  testWidgets('HRV over time, on its own page', (tester) async {
     final today = AppClock.today();
     await tester.runAsync(() async {
       await HeartDays.save({
-        for (var i = 0; i < 20; i++) today.addDays(-i).dayKey: HeartDay(resting: 50 + i % 5),
+        for (var i = 0; i < 20; i++) today.addDays(-i).dayKey: HeartDay(hrv: 50.0 + i % 5),
       });
     });
-    await pumpScreen(tester, const MetricPage(metric: HealthMetric.resting));
+    await pumpScreen(tester, const MetricPage(metric: HealthMetric.hrv));
     await tester.pump();
-    expect(find.text('Resting heart rate'), findsWidgets);
-    expect(find.text('50 bpm'), findsWidgets);
+    expect(find.byType(HeartTrackerPage), findsNothing);
+    expect(find.text('50 ms'), findsWidgets);
     expect(find.text('Average'), findsOneWidget);
     expect(find.text('20'), findsOneWidget); // days measured
     await tester.scrollUntilVisible(find.text('What it means'), 300, scrollable: find.byType(Scrollable).first);
@@ -110,6 +111,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Through the day'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.byType(CourseChart), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('heart rate opens the one heart page, also without a heart tracker', (tester) async {
+    await pumpScreen(tester, const MetricPage(metric: HealthMetric.resting));
+    await tester.pumpAndSettle();
+    expect(find.byType(HeartTrackerPage), findsOneWidget);
+    expect(find.text('Heart rate'), findsWidgets);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

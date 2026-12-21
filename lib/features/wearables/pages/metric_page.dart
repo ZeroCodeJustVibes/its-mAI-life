@@ -279,7 +279,7 @@ class _MetricPageState extends State<MetricPage> {
           .habits
           .where((h) => h.special == 'heart' && !h.isArchived)
           .firstOrNull;
-      if (habit != null) return HeartTrackerPage(habitId: habit.id);
+      return HeartTrackerPage(habitId: habit?.id);
     }
     final l = context.l10n;
     final metric = widget.metric;

@@ -23,9 +23,10 @@ import 'package:its_mai_life/features/wearables/state/helio_sync.dart';
 import 'package:its_mai_life/services/health_sync.dart';
 
 class HeartTrackerPage extends StatefulWidget {
-  const HeartTrackerPage({super.key, required this.habitId});
+  const HeartTrackerPage({super.key, this.habitId});
 
-  final String habitId;
+  /// The heart rate tracker habit, when there is one; the page works without.
+  final String? habitId;
 
   @override
   State<HeartTrackerPage> createState() => _HeartTrackerPageState();
@@ -63,9 +64,8 @@ class _HeartTrackerPageState extends State<HeartTrackerPage> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final habit = context.watch<HabitsController>().byId(widget.habitId);
-    if (habit == null) return const Scaffold();
-    final color = habit.color;
+    final habit = widget.habitId == null ? null : context.watch<HabitsController>().byId(widget.habitId!);
+    final color = habit?.color ?? const Color(0xFFFF375F);
     final today = AppClock.today();
     final first = today.addDays(-(_range.days - 1));
     final stored = HeartDays.all();
@@ -75,7 +75,7 @@ class _HeartTrackerPageState extends State<HeartTrackerPage> {
     final resting = [
       for (var i = 0; i < _range.days; i++)
         days[i]?.resting?.toDouble() ??
-            switch (habit.amountOn(first.addDays(i))) {
+            switch (habit?.amountOn(first.addDays(i))) {
               final v? when v > 0 => v,
               _ => null,
             },
@@ -118,7 +118,7 @@ class _HeartTrackerPageState extends State<HeartTrackerPage> {
     final vo2Last = vo2All.isEmpty ? null : vo2All.last;
     return Scaffold(
       appBar: AppBar(
-        title: Text(habit.name),
+        title: Text(habit?.name ?? l.heart_page_title),
         actions: [
           IconButton(
             tooltip: l.steps_card_sync,
@@ -130,11 +130,12 @@ class _HeartTrackerPageState extends State<HeartTrackerPage> {
                   )
                 : const Icon(LucideIcons.refreshCw),
           ),
-          IconButton(
-            tooltip: l.tracker_habit_details,
-            icon: const Icon(LucideIcons.calendarDays),
-            onPressed: () => AppNavigator.push(HabitDetailsPage(habitId: habit.id)),
-          ),
+          if (habit != null)
+            IconButton(
+              tooltip: l.tracker_habit_details,
+              icon: const Icon(LucideIcons.calendarDays),
+              onPressed: () => AppNavigator.push(HabitDetailsPage(habitId: habit.id)),
+            ),
         ],
       ),
       body: ListView(
