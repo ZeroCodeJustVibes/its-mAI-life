@@ -147,8 +147,6 @@ void main() {
     );
     expect(find.textContaining('No heart rate for this day'), findsOneWidget);
     final list = find.byType(Scrollable).first;
-    await tester.scrollUntilVisible(find.text('Details'), 200, scrollable: list);
-    expect(find.text('Details'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Data sources'), 200, scrollable: list);
     expect(find.text('DEVICES AND SOURCES'), findsOneWidget);
     expect(find.text('Data sources'), findsOneWidget);

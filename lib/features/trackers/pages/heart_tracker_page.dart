@@ -16,6 +16,10 @@ import 'package:its_mai_life/features/habits/pages/habit_details_page.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
+import 'package:its_mai_life/core/database/health_db.dart';
+import 'package:its_mai_life/features/wearables/data/day_figures.dart';
+import 'package:its_mai_life/features/wearables/pages/metric_page.dart';
+import 'package:its_mai_life/features/wearables/state/helio_sync.dart';
 import 'package:its_mai_life/services/health_sync.dart';
 
 class HeartTrackerPage extends StatefulWidget {
@@ -36,6 +40,22 @@ class _HeartTrackerPageState extends State<HeartTrackerPage> {
     setState(() => _syncing = true);
     await HealthSync.sync(context.read<HabitsController>(), days: 30);
     if (mounted) setState(() => _syncing = false);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    HealthDb.revision.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    HealthDb.revision.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
   }
 
   void _select(int i) => setState(() => _selected = i == _selected ? null : i);
@@ -60,7 +80,13 @@ class _HeartTrackerPageState extends State<HeartTrackerPage> {
               _ => null,
             },
     ];
-    final hrv = [for (final d in days) d?.hrv];
+    // HRV from the one place every card reads it (the strap's night first).
+    final hrvByDay = DayFigures.hrvByDay();
+    final hrv = [for (var i = 0; i < _range.days; i++) hrvByDay[first.addDays(i).dayKey]];
+    final strapMax = strapDays.all();
+    final maxes = [
+      for (var i = 0; i < _range.days; i++) (days[i]?.max ?? strapMax[first.addDays(i).dayKey]?.maxHr)?.toDouble(),
+    ];
     double? mean(Iterable<double?> v) {
       final p = [for (final x in v) ?x];
       return p.isEmpty ? null : p.reduce((a, b) => a + b) / p.length;
@@ -72,9 +98,7 @@ class _HeartTrackerPageState extends State<HeartTrackerPage> {
     final highs = [for (final d in days) ?d?.max];
     // HRV of the last week against the range, rising means better recovery.
     final hrvWeek = mean(hrv.skip(math.max(0, hrv.length - 7)));
-    final selected = _selected != null && _selected! < days.length
-        ? _selected
-        : null;
+    final selected = _selected != null && _selected! < days.length ? _selected : null;
     final locale = Localizations.localeOf(context).toString();
     String fmt(double? v) => v == null ? '–' : '${v.round()}';
     final focus = selected == null ? null : days[selected];
@@ -109,8 +133,7 @@ class _HeartTrackerPageState extends State<HeartTrackerPage> {
           IconButton(
             tooltip: l.tracker_habit_details,
             icon: const Icon(LucideIcons.calendarDays),
-            onPressed: () =>
-                AppNavigator.push(HabitDetailsPage(habitId: habit.id)),
+            onPressed: () => AppNavigator.push(HabitDetailsPage(habitId: habit.id)),
           ),
         ],
       ),
@@ -175,11 +198,27 @@ class _HeartTrackerPageState extends State<HeartTrackerPage> {
                   )
                 : _Empty(text: l.heart_card_hint),
           ),
+          MetricDayCourse(
+            key: ValueKey('heart-day-${selected ?? -1}'),
+            metric: HealthMetric.heartAvg,
+            day: selected != null ? first.addDays(selected) : today,
+          ),
+          TrackerSection(
+            title: HealthMetric.maxHr.title(context),
+            child: maxes.every((v) => v == null)
+                ? _Empty(text: l.heart_card_hint)
+                : LineSeriesChart(
+                    values: maxes,
+                    firstDay: first,
+                    color: Color.lerp(color, const Color(0xFFFF9F0A), 0.5)!,
+                    selected: selected,
+                    onSelect: _select,
+                    height: 130,
+                  ),
+          ),
           TrackerSection(
             title: l.heart_resting_chart,
-            subtitle: restingAvg == null
-                ? null
-                : l.heart_avg_in_range(restingAvg.round()),
+            subtitle: restingAvg == null ? null : l.heart_avg_in_range(restingAvg.round()),
             child: resting.every((v) => v == null)
                 ? _Empty(text: l.heart_card_hint)
                 : LineSeriesChart(
@@ -223,9 +262,7 @@ class _HeartTrackerPageState extends State<HeartTrackerPage> {
           if (vo2.any((v) => v != null))
             TrackerSection(
               title: l.vo2_title,
-              subtitle: vo2Last == null
-                  ? null
-                  : l.vo2_sub(vo2Last.value.toStringAsFixed(1)),
+              subtitle: vo2Last == null ? null : l.vo2_sub(vo2Last.value.toStringAsFixed(1)),
               child: LineSeriesChart(
                 values: vo2,
                 firstDay: first,

@@ -19,6 +19,7 @@ import 'package:its_mai_life/features/special/pages/workout_hub_page.dart';
 import 'package:its_mai_life/features/trackers/data/heart_health.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
+import 'package:its_mai_life/features/trackers/pages/heart_tracker_page.dart';
 import 'package:its_mai_life/features/trackers/pages/sleep_tracker_page.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
 import 'package:its_mai_life/features/wearables/data/day_figures.dart';
@@ -265,6 +266,20 @@ class _MetricPageState extends State<MetricPage> {
           .where((h) => h.special == 'sleep' && !h.isArchived)
           .firstOrNull;
       if (habit != null) return SleepTrackerPage(habitId: habit.id);
+    }
+    // The heart rate has one page too: the heart tracker, with range,
+    // highest and resting heart rate and the day's course. HRV keeps its own.
+    if (const {
+      HealthMetric.resting,
+      HealthMetric.heartAvg,
+      HealthMetric.maxHr,
+    }.contains(widget.metric)) {
+      final habit = context
+          .watch<HabitsController>()
+          .habits
+          .where((h) => h.special == 'heart' && !h.isArchived)
+          .firstOrNull;
+      if (habit != null) return HeartTrackerPage(habitId: habit.id);
     }
     final l = context.l10n;
     final metric = widget.metric;
