@@ -54,4 +54,29 @@ void main() {
     expect(h.vo2max.measured, isNull);
     expect(h.vo2max.level, HealthLevel.excellent);
   });
+
+  test('VO2max counts from the max and resting heart rate set by hand, week by week', () async {
+    final today = AppClock.today();
+    await HeartDays.save({for (var i = 0; i < 30; i++) today.addDays(-i).dayKey: HeartDay(resting: i < 14 ? 50 : 60)});
+    final hand = UserProfile(
+      birthDate: DateTime(today.year - 40),
+      sex: ProfileSex.male,
+      maxHeartRate: 190,
+      restingHeartRate: 50,
+      hrManual: true,
+    );
+    final v = HeartHealth.vo2maxOn(today, hand);
+    expect(v.estimate, closeTo(15.3 * 190 / 50, 0.01));
+    expect((v.maxHr, v.restHr), (190, 50));
+    // Without a resting rate set by hand, each week's own 14 days count.
+    final auto = UserProfile(
+      birthDate: DateTime(today.year - 40),
+      sex: ProfileSex.male,
+      maxHeartRate: 190,
+      hrManual: true,
+    );
+    final history = HeartHealth.vo2maxHistory(auto, weeks: 3);
+    expect(history[today.dayKey], closeTo(15.3 * 190 / 50, 0.01));
+    expect(history[today.addDays(-14).dayKey], closeTo(15.3 * 190 / 60, 0.01));
+  });
 }

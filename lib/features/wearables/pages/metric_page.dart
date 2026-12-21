@@ -3,27 +3,31 @@
 // own: the course over two weeks to half a year, average and spread, the
 // trend, the pattern over the week and every day's value.
 // SPDX-License-Identifier: GPL-3.0-only
-import 'package:its_mai_life/core/database/health_db.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' hide TextDirection;
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:provider/provider.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
+import 'package:its_mai_life/core/database/health_db.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
+import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/features/profile/data/user_profile.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
+import 'package:its_mai_life/features/special/pages/workout_hub_page.dart';
+import 'package:its_mai_life/features/trackers/data/heart_health.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
 import 'package:its_mai_life/features/wearables/data/day_figures.dart';
-import 'package:its_mai_life/features/wearables/data/strap_series.dart';
 import 'package:its_mai_life/features/wearables/data/hr_minutes.dart';
+import 'package:its_mai_life/features/wearables/data/strap_series.dart';
 import 'package:its_mai_life/features/wearables/pages/strap_day_page.dart';
 import 'package:its_mai_life/features/wearables/state/helio_sync.dart';
 import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
 import 'package:its_mai_life/services/health_sync.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
 /// The health values that have a page of their own.
 enum HealthMetric {
@@ -148,8 +152,9 @@ enum HealthMetric {
     return unit && this.unit.isNotEmpty ? '$text ${this.unit}' : text;
   }
 
-  /// Every day's value, by day key.
-  Map<String, double> byDay() {
+  /// Every day's value, by day key. VO2max with a [profile] is the app's
+  /// own estimate week by week; the device's readings without one.
+  Map<String, double> byDay([UserProfile? profile]) {
     switch (this) {
       case hrv:
         return DayFigures.hrvByDay();
@@ -200,6 +205,10 @@ enum HealthMetric {
                 case final v? when v > 0)
               e.key: v,
         };
+      case vo2max when profile != null:
+        final history = HeartHealth.vo2maxHistory(profile);
+        if (history.isNotEmpty) return history;
+        return vo2max.byDay();
       case vo2max || weight:
         // The day's last reading.
         final list = [...Measurements.of(this == vo2max ? MeasureType.vo2max : MeasureType.weight)]
@@ -209,10 +218,10 @@ enum HealthMetric {
   }
 
   /// The latest day with a value: (day key, value).
-  (String, double)? latest() {
+  (String, double)? latest([UserProfile? profile]) {
     String? best;
     double? value;
-    for (final e in byDay().entries) {
+    for (final e in byDay(profile).entries) {
       if (best == null || dayKeyEpoch(e.key) > dayKeyEpoch(best)) {
         best = e.key;
         value = e.value;
@@ -255,7 +264,7 @@ class _MetricPageState extends State<MetricPage> {
       body: ListenableBuilder(
         listenable: Listenable.merge([Measurements.revision, SleepNights.revision, HealthDb.revision]),
         builder: (context, _) {
-          final all = metric.byDay();
+          final all = metric.byDay(context.read<ProfileController>().profile);
           final today = AppClock.today();
           final first = today.addDays(-(_range.days - 1));
           final days = [for (var i = 0; i < _range.days; i++) first.addDays(i)];
@@ -266,7 +275,7 @@ class _MetricPageState extends State<MetricPage> {
           final rolling = [
             for (var i = 0; i < values.length; i++) _mean(values.sublist(math.max(0, i - 6), i + 1)),
           ];
-          final latest = metric.latest();
+          final latest = metric.latest(context.read<ProfileController>().profile);
           final selected = _selected != null && _selected! < values.length ? _selected : null;
           final profile = context.watch<ProfileController>().profile;
           final bars =
@@ -358,6 +367,15 @@ class _MetricPageState extends State<MetricPage> {
                     key: ValueKey('day-course-${selected ?? -1}'),
                     metric: metric,
                     day: selected != null ? days[selected] : (widget.day ?? today),
+                  ),
+                if (metric == HealthMetric.vo2max)
+                  TrackerSection(
+                    title: l.vo2_train_title,
+                    trailing: TextButton(
+                      onPressed: () => AppNavigator.push(const WorkoutHubPage()),
+                      child: Text(l.vo2_train_open),
+                    ),
+                    child: Text(l.vo2_train_text, style: TextStyle(fontSize: 13, color: muted, height: 1.35)),
                   ),
                 _Weekdays(metric: metric, all: all, days: days),
                 _History(metric: metric, all: all, days: days),

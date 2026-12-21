@@ -125,6 +125,11 @@ object RunCoach {
         val now = SystemClock.elapsedRealtime()
         // The heart lags: no "pick up" before it had time to rise.
         val lowGrace = if (phase.kind == WORK) 60 else 180
+        // Hysteresis: once out, it counts as back only a few beats inside the bound, toward the zone's centre, so
+        // a rate sitting on the edge doesn't buzz "back in" and "out" by turns.
+        val margin = hysteresis(phase.low, phase.high)
+        if (out == 1 && phase.guard and 2 != 0 && bpm <= phase.high && bpm > phase.high - margin) return
+        if (out == -1 && phase.guard and 1 != 0 && bpm >= phase.low && bpm < phase.low + margin) return
         val state = when {
             phase.guard and 2 != 0 && bpm > phase.high -> 1
             phase.guard and 1 != 0 && bpm < phase.low && into >= lowGrace -> -1
@@ -150,6 +155,9 @@ object RunCoach {
         alerted = true
         lastAlert = now
     }
+
+    /** Beats inside a bound that count as back in: a quarter of the zone, 2 to 6. */
+    fun hysteresis(low: Int, high: Int): Int = ((high - low) / 4).coerceIn(2, 6)
 
     fun heartRate(): Int {
         if (HrSensor.connected && SystemClock.elapsedRealtime() - HrSensor.lastBeatAt < 5000 && HrSensor.hr > 0) return HrSensor.hr

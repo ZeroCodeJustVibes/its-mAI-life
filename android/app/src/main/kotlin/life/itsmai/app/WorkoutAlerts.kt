@@ -35,7 +35,9 @@ object WorkoutAlerts {
         var alerted = false
 
         /// Whether to vibrate now, with [out] whether the value is out of bounds.
-        fun check(out: Boolean, now: Long, context: Context): Boolean {
+        fun check(out: Boolean, now: Long, context: Context, edge: Boolean = false): Boolean {
+            // Back within the bound but still on its edge: not "back in" yet (hysteresis).
+            if (!out && edge && alerted) return false
             if (!out) {
                 if (alerted) RunCoach.vibrate(context, RunCoach.BACK_IN)
                 since = 0
@@ -129,9 +131,9 @@ object WorkoutAlerts {
 
         val bpm = RunCoach.heartRate()
         if (bpm > 0) {
-            if (hrAbove > 0 && high.check(bpm > hrAbove, now, context)) RunCoach.vibrate(context, RunCoach.EASE_OFF)
+            if (hrAbove > 0 && high.check(bpm > hrAbove, now, context, edge = bpm > hrAbove - EDGE)) RunCoach.vibrate(context, RunCoach.EASE_OFF)
             // The heart takes a few minutes to come up.
-            if (hrBelow > 0 && low.check(bpm < hrBelow && active >= 180, now, context)) RunCoach.vibrate(context, RunCoach.PICK_UP)
+            if (hrBelow > 0 && low.check(bpm < hrBelow && active >= 180, now, context, edge = bpm < hrBelow + EDGE)) RunCoach.vibrate(context, RunCoach.PICK_UP)
         }
 
         recent.addLast(now to meters)
@@ -150,4 +152,7 @@ object WorkoutAlerts {
             }
         }
     }
+
+    /** Beats inside a heart rate bound that still count as on its edge after an alert. */
+    private const val EDGE = 4
 }

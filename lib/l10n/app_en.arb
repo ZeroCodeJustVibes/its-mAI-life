@@ -6254,5 +6254,27 @@
         "type": "String"
       }
     }
-  }
+  },
+  "hh_vo2_calc": "Calculated from max HR {max} and resting HR {rest}",
+  "@hh_vo2_calc": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      },
+      "rest": {
+        "type": "int"
+      }
+    }
+  },
+  "hh_vo2_device": "Strap: {value}",
+  "@hh_vo2_device": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "vo2_train_title": "Raise your VO₂max",
+  "vo2_train_text": "Once a week: VO₂max intervals, 4–6 × 3–5 min hard (zone 5, from 90 % of max HR) with as long easy in between. Two to three easy zone 2 runs build the base. Your resting HR falling and the estimate rising over weeks show it works.",
+  "vo2_train_open": "Open training"
 }

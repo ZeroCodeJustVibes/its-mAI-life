@@ -2694,5 +2694,10 @@
   "hl_n_gap_hrv": "HRV-Werte",
   "hl_n_gap_spo2": "Sauerstoffwerte",
   "hl_n_gap_breath": "Atemwerte",
-  "hl_n_gap_text": "Das Band sitzt am Handgelenk, hat aber seit einer Weile keine {what} geliefert, auch nach erneutem Lesen. Prüfe, dass auf dem Band kein Training läuft, dass Stress und Blutsauerstoff unter Messung an sind und dass es eng einen Finger über dem Handgelenkknochen sitzt. Ein Neustart des Bands hilft oft."
+  "hl_n_gap_text": "Das Band sitzt am Handgelenk, hat aber seit einer Weile keine {what} geliefert, auch nach erneutem Lesen. Prüfe, dass auf dem Band kein Training läuft, dass Stress und Blutsauerstoff unter Messung an sind und dass es eng einen Finger über dem Handgelenkknochen sitzt. Ein Neustart des Bands hilft oft.",
+  "hh_vo2_calc": "Berechnet aus Max-Puls {max} und Ruhepuls {rest}",
+  "hh_vo2_device": "Band: {value}",
+  "vo2_train_title": "VO₂max steigern",
+  "vo2_train_text": "Einmal pro Woche VO₂max-Intervalle: 4–6 × 3–5 Min hart (Zone 5, ab 90 % des Max-Pulses), dazwischen gleich lang locker. Zwei bis drei lockere Zone-2-Läufe bauen die Grundlage. Sinkt dein Ruhepuls und steigt die Schätzung über Wochen, wirkt es.",
+  "vo2_train_open": "Training öffnen"
 }

@@ -111,9 +111,12 @@ class HeartHealthCard extends StatelessWidget {
           title: 'VO₂max',
           value: v.toStringAsFixed(1),
           note: [
-            if (h.vo2max.measured != null) l.hh_vo2_measured else l.hh_vo2_estimated,
-            if (h.vo2max.measured != null && h.vo2max.estimate != null)
-              l.hh_vo2_estimate(h.vo2max.estimate!.toStringAsFixed(1)),
+            if (h.vo2max.estimate != null && h.vo2max.maxHr != null && h.vo2max.restHr != null)
+              l.hh_vo2_calc(h.vo2max.maxHr!, h.vo2max.restHr!)
+            else
+              l.hh_vo2_measured,
+            if (h.vo2max.estimate != null && h.vo2max.measured != null)
+              l.hh_vo2_device(h.vo2max.measured!.toStringAsFixed(1)),
             if (h.vo2max.fitnessAge case final a?) l.hh_fitness_age(a),
           ].join(' · '),
           level: switch (h.vo2max.level) {
