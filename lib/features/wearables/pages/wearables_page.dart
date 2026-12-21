@@ -8,11 +8,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' hide TextDirection;
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:provider/provider.dart';
-import 'package:its_mai_life/features/trackers/data/heart_health.dart';
-import 'package:its_mai_life/features/wearables/data/day_figures.dart';
-import 'package:its_mai_life/features/wearables/data/strap_series.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/database/health_db.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
@@ -20,27 +15,36 @@ import 'package:its_mai_life/core/i18n/l10n.dart';
 import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
+import 'package:its_mai_life/features/special/data/resting_hr.dart';
+import 'package:its_mai_life/features/special/data/workout.dart';
 import 'package:its_mai_life/features/special/state/hr_sensor.dart';
 import 'package:its_mai_life/features/special/state/workout_recorder.dart';
 import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/special/widgets/sensor_widgets.dart';
+import 'package:its_mai_life/features/trackers/data/energy.dart';
+import 'package:its_mai_life/features/trackers/data/heart_health.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
+import 'package:its_mai_life/features/trackers/data/recovery.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/features/trackers/pages/heart_tracker_page.dart';
 import 'package:its_mai_life/features/trackers/pages/sleep_tracker_page.dart';
 import 'package:its_mai_life/features/trackers/widgets/recovery_card.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
+import 'package:its_mai_life/features/wearables/data/day_figures.dart';
 import 'package:its_mai_life/features/wearables/data/hr_minutes.dart';
+import 'package:its_mai_life/features/wearables/data/strap_series.dart';
 import 'package:its_mai_life/features/wearables/pages/metric_page.dart';
 import 'package:its_mai_life/features/wearables/pages/strap_day_page.dart';
 import 'package:its_mai_life/features/wearables/state/band_sync.dart';
 import 'package:its_mai_life/features/wearables/state/helio_sync.dart';
 import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
-import 'package:its_mai_life/features/wearables/widgets/illness_card.dart';
 import 'package:its_mai_life/features/wearables/widgets/data_sources.dart';
 import 'package:its_mai_life/features/wearables/widgets/energy_card.dart';
 import 'package:its_mai_life/features/wearables/widgets/heart_health_card.dart';
+import 'package:its_mai_life/features/wearables/widgets/illness_card.dart';
 import 'package:its_mai_life/services/health_sync.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
 const heartColor = Color(0xFFFF375F);
 const sleepColor = Color(0xFF5E5CE6);
@@ -311,7 +315,7 @@ class _Glance extends StatelessWidget {
     final activity = activityOn(day);
     final recovery = recoveryOn(context, day);
     final weight = Measurements.latest(MeasureType.weight);
-    final vo2 = HeartHealth.latestVo2max(day);
+    final vo2 = HeartHealth.vo2maxOn(day, context.watch<ProfileController>().profile).value;
     const calm = Color(0xFF64D2FF);
     const load = Color(0xFFFF9F0A);
     final heartHabit = _heartHabit(context, 'heart');
@@ -321,50 +325,83 @@ class _Glance extends StatelessWidget {
       avg: heart?.avg ?? own?.avg,
       max: heart?.max ?? own?.max ?? strap?.maxHr,
     );
+    String or(Object? v, String Function(Object v) f) => v == null ? '–' : f(v);
+    // Always the same tiles in the same places; a value the day lacks shows a dash.
     final tiles = <_Tile>[
-      (LucideIcons.activity, hrv == null ? '–' : '${hrv.round()} ms', l.heart_hrv, hrvColor, HealthMetric.hrv),
+      (LucideIcons.activity, or(hrv, (v) => '${(v as double).round()} ms'), l.heart_hrv, hrvColor, HealthMetric.hrv),
       (
         LucideIcons.moon,
-        night == null ? '–' : _duration(night.asleepMinutes),
+        or(night, (n) => _duration((n as SleepNight).asleepMinutes)),
         l.wear_sleep,
         sleepColor,
         sleepHabit == null ? HealthMetric.sleep : () => AppNavigator.push(SleepTrackerPage(habitId: sleepHabit)),
       ),
       (
         LucideIcons.footprints,
-        steps == null ? '–' : NumberFormat.decimalPattern().format(steps),
+        or(steps, (v) => NumberFormat.decimalPattern().format(v)),
         l.wear_steps,
         stepsColor,
         HealthMetric.steps,
       ),
-      if (recovery != null)
-        (LucideIcons.batteryCharging, '${recovery.score}', l.recovery_title, recoveryColor(recovery.level), null),
-      if (strap?.readiness case final r?)
-        (LucideIcons.gauge, '$r', l.helio_readiness, const Color(0xFF30D158), HealthMetric.readiness),
-      if (stress case final s?) (LucideIcons.zap, '$s', l.helio_stress_avg, load, HealthMetric.stress),
-      if (strap?.sleepScore case final s?)
-        (LucideIcons.bedDouble, '$s', l.helio_sleep_score, sleepColor, HealthMetric.sleepScore),
-      if (vitals?.spo2 case final v?) (LucideIcons.droplet, '${v.round()} %', 'SpO₂', calm, HealthMetric.spo2),
-      if (vitals?.breathing case final v?)
-        (LucideIcons.wind, v.toStringAsFixed(1), l.wear_breathing, calm, HealthMetric.breathing),
-      if (strap?.skin case final t?)
-        (LucideIcons.thermometer, '${t.toStringAsFixed(1)} °C', l.helio_skin, calm, HealthMetric.skin),
-      if (strap?.pai case final p?)
-        (LucideIcons.flame, '${p.round()} · ${strap?.paiTotal?.round() ?? '–'}', 'PAI', heartColor, HealthMetric.pai),
-      if (activity?.meters case final m?)
-        (LucideIcons.route, '${(m / 1000).toStringAsFixed(1)} km', l.wear_distance, stepsColor, null),
-      if (activity?.kcal case final k?) (LucideIcons.flame, '${k.round()} kcal', l.wear_energy, load, null),
-      if (activity?.floors case final f?) (LucideIcons.trendingUp, '${f.round()}', l.wear_floors, stepsColor, null),
-      if (weight != null)
-        (
-          LucideIcons.scale,
-          '${weight.value.toStringAsFixed(1)} kg',
-          l.wear_weight,
-          const Color(0xFF0A84FF),
-          HealthMetric.weight,
-        ),
-      if (vo2 != null)
-        (LucideIcons.gauge, vo2.value.toStringAsFixed(1), 'VO₂max', const Color(0xFF0A84FF), HealthMetric.vo2max),
+      (LucideIcons.zap, or(stress, (s) => '$s'), l.helio_stress_avg, load, HealthMetric.stress),
+      (
+        LucideIcons.bedDouble,
+        or(strap?.sleepScore, (s) => '$s'),
+        l.helio_sleep_score,
+        sleepColor,
+        HealthMetric.sleepScore,
+      ),
+      (LucideIcons.droplet, or(vitals?.spo2, (v) => '${(v as double).round()} %'), 'SpO₂', calm, HealthMetric.spo2),
+      (
+        LucideIcons.wind,
+        or(vitals?.breathing, (v) => (v as double).toStringAsFixed(1)),
+        l.wear_breathing,
+        calm,
+        HealthMetric.breathing,
+      ),
+      (
+        LucideIcons.thermometer,
+        or(strap?.skin, (t) => '${(t as double).toStringAsFixed(1)} °C'),
+        l.helio_skin,
+        calm,
+        HealthMetric.skin,
+      ),
+      (
+        LucideIcons.flame,
+        or(strap?.pai, (p) => '${(p as double).round()} · ${strap?.paiTotal?.round() ?? '–'}'),
+        'PAI',
+        heartColor,
+        HealthMetric.pai,
+      ),
+      (
+        LucideIcons.route,
+        or(activity?.meters, (m) => '${((m as double) / 1000).toStringAsFixed(1)} km'),
+        l.wear_distance,
+        stepsColor,
+        null,
+      ),
+      (LucideIcons.flame, or(activity?.kcal, (k) => '${(k as double).round()} kcal'), l.wear_energy, load, null),
+      (
+        LucideIcons.trendingUp,
+        or(activity?.floors, (f) => '${(f as double).round()}'),
+        l.wear_floors,
+        stepsColor,
+        null,
+      ),
+      (
+        LucideIcons.scale,
+        or(weight, (w) => '${(w as Measurement).value.toStringAsFixed(1)} kg'),
+        l.wear_weight,
+        const Color(0xFF0A84FF),
+        HealthMetric.weight,
+      ),
+      (
+        LucideIcons.gauge,
+        or(vo2, (v) => (v as double).toStringAsFixed(1)),
+        'VO₂max',
+        const Color(0xFF0A84FF),
+        HealthMetric.vo2max,
+      ),
     ];
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -380,6 +417,8 @@ class _Glance extends StatelessWidget {
                   ? _open(HealthMetric.heartAvg, day)
                   : AppNavigator.push(HeartTrackerPage(habitId: heartHabit)),
             ),
+            const SizedBox(height: 8),
+            _ScoresTile(day: day, recovery: recovery, readiness: strap?.readiness),
             const SizedBox(height: 8),
             _TileGrid(tiles: tiles, day: day),
           ],
@@ -434,6 +473,123 @@ class _PulseTile extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Recovery, the strap's readiness and energy in one tile, each saying
+/// where it comes from: worked out here or read from the strap, for the
+/// morning or for now.
+class _ScoresTile extends StatefulWidget {
+  const _ScoresTile({required this.day, required this.recovery, required this.readiness});
+
+  final DateTime day;
+  final Recovery? recovery;
+  final int? readiness;
+
+  @override
+  State<_ScoresTile> createState() => _ScoresTileState();
+}
+
+class _ScoresTileState extends State<_ScoresTile> {
+  Future<EnergyDay?>? _energy;
+  DateTime? _for;
+  int _revision = -1;
+
+  Future<EnergyDay?> _load() {
+    final profile = context.read<ProfileController>().profile;
+    List<Workout> workouts;
+    try {
+      workouts = context.read<WorkoutsController>().workouts;
+    } on ProviderNotFoundException {
+      workouts = const [];
+    }
+    return energyOf(
+      widget.day,
+      maxHr: maxHrFor(profile, workouts, widget.day),
+      needMinutes: profile.sleepGoalMinutes,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_for != widget.day || _revision != HrMinutes.revision.value) {
+      _for = widget.day;
+      _revision = HrMinutes.revision.value;
+      _energy = _load();
+    }
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    final today = widget.day == AppClock.today();
+    final r = widget.recovery;
+    final tracker = context
+        .watch<HabitsController>()
+        .habits
+        .where((h) => h.special == 'recovery' && !h.isArchived)
+        .firstOrNull;
+    Widget part(String value, String label, String source, Color color, VoidCallback? onTap) => Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Column(
+          children: [
+            FittedBox(
+              child: Text(
+                value,
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: value == '–' ? null : color),
+              ),
+            ),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11)),
+            Text(
+              source,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 10, color: muted),
+            ),
+          ],
+        ),
+      ),
+    );
+    return FutureBuilder<EnergyDay?>(
+      future: _energy,
+      builder: (context, snap) {
+        final energy = snap.data?.now;
+        return Container(
+          key: const ValueKey('scores-tile'),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+          decoration: BoxDecoration(
+            color: const Color(0xFF30D158).withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            children: [
+              const Icon(LucideIcons.batteryCharging, size: 20, color: Color(0xFF30D158)),
+              const SizedBox(width: 8),
+              part(
+                r == null ? '–' : '${r.score}',
+                l.recovery_title,
+                l.wear_src_app_morning,
+                r == null ? muted : recoveryColor(r.level),
+                tracker == null ? null : () => AppNavigator.push(RecoveryPage(habitId: tracker.id)),
+              ),
+              part(
+                widget.readiness == null ? '–' : '${widget.readiness}',
+                l.helio_readiness,
+                l.wear_src_strap_morning,
+                const Color(0xFF30D158),
+                () => _open(HealthMetric.readiness, widget.day),
+              ),
+              part(
+                energy == null ? '–' : '${energy.round()}',
+                l.energy_title,
+                today ? l.wear_src_app_now : l.wear_src_app_end,
+                energyColor,
+                null,
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

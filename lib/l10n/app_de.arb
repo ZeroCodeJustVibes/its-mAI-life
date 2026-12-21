@@ -2699,5 +2699,9 @@
   "hh_vo2_device": "Band: {value}",
   "vo2_train_title": "VO₂max steigern",
   "vo2_train_text": "Einmal pro Woche VO₂max-Intervalle: 4–6 × 3–5 Min hart (Zone 5, ab 90 % des Max-Pulses), dazwischen gleich lang locker. Zwei bis drei lockere Zone-2-Läufe bauen die Grundlage. Sinkt dein Ruhepuls und steigt die Schätzung über Wochen, wirkt es.",
-  "vo2_train_open": "Training öffnen"
+  "vo2_train_open": "Training öffnen",
+  "wear_src_app_morning": "App · morgens",
+  "wear_src_strap_morning": "Band · morgens",
+  "wear_src_app_now": "App · jetzt",
+  "wear_src_app_end": "App · Tagesende"
 }

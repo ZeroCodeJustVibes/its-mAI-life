@@ -123,10 +123,25 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pump();
+    // The day's tiles keep their places, a missing value as a dash.
+    expect(find.byKey(const ValueKey('pulse-tile')), findsOneWidget);
+    expect(find.byKey(const ValueKey('scores-tile')), findsOneWidget);
+    expect(find.text('SpO₂'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Heart rate through the day'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Heart rate through the day'), findsOneWidget);
     expect(find.textContaining('300 minutes measured'), findsOneWidget);
+    await tester.scrollUntilVisible(find.byTooltip('Previous day'), -200, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.byTooltip('Previous day'));
     await tester.pump();
+    await tester.scrollUntilVisible(
+      find.textContaining('No heart rate for this day'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.textContaining('No heart rate for this day'), findsOneWidget);
     final list = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(find.text('Details'), 200, scrollable: list);
