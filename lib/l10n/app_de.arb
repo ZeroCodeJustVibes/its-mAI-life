@@ -2703,5 +2703,15 @@
   "wear_src_app_morning": "App · morgens",
   "wear_src_strap_morning": "Band · morgens",
   "wear_src_app_now": "App · jetzt",
-  "wear_src_app_end": "App · Tagesende"
+  "wear_src_app_end": "App · Tagesende",
+  "debt_title": "Schlafschuld",
+  "debt_learning": "Wird ab 7 der letzten 14 Nächte berechnet.",
+  "debt_clear": "Ausgeglichen",
+  "debt_owed": "{time} offen",
+  "debt_clear_tip": "Nichts offen. Bleib bei etwa {need} pro Nacht.",
+  "debt_tip": "Heute Nacht etwa {time} (im Bett bis {bed}). Mit {extra} Min. mehr pro Nacht ist sie in {nights} Nächten abgebaut.",
+  "debt_how": "Letzte 14 Nächte, Nickerchen mitgezählt; alte Schuld halbiert sich in einer Woche, eine lange Nacht zahlt höchstens 2 h zurück (wie bei unstrap).",
+  "osa_title": "Atemaussetzer",
+  "osa_sub": "Ø {mean} Sauerstoffabfälle pro Stunde · {nights} Nächte",
+  "osa_about": "Vom Band: Abfälle des Blutsauerstoffs pro Stunde Schlaf (ODI). Unter 5 ist üblich; anhaltend über 5, zusammen mit Schnarchen oder Tagesmüdigkeit, lohnt sich ein Gespräch mit einer Ärztin oder einem Arzt. Keine Diagnose."
 }

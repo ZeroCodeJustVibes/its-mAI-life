@@ -12,12 +12,14 @@ import 'package:its_mai_life/core/database/health_db.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
 import 'package:its_mai_life/core/routing/app_navigator.dart';
+import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/profile/data/user_profile.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/pages/workout_hub_page.dart';
 import 'package:its_mai_life/features/trackers/data/heart_health.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
+import 'package:its_mai_life/features/trackers/pages/sleep_tracker_page.dart';
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
 import 'package:its_mai_life/features/wearables/data/day_figures.dart';
 import 'package:its_mai_life/features/wearables/data/hr_minutes.dart';
@@ -255,6 +257,15 @@ class _MetricPageState extends State<MetricPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Sleep has one page: the sleep tracker, with stages, rating, naps and debt.
+    if (widget.metric == HealthMetric.sleep) {
+      final habit = context
+          .watch<HabitsController>()
+          .habits
+          .where((h) => h.special == 'sleep' && !h.isArchived)
+          .firstOrNull;
+      if (habit != null) return SleepTrackerPage(habitId: habit.id);
+    }
     final l = context.l10n;
     final metric = widget.metric;
     final color = metric.color;

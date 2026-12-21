@@ -6280,5 +6280,55 @@
   "wear_src_app_morning": "app · morning",
   "wear_src_strap_morning": "strap · morning",
   "wear_src_app_now": "app · now",
-  "wear_src_app_end": "app · day end"
+  "wear_src_app_end": "app · day end",
+  "debt_title": "Sleep debt",
+  "debt_learning": "Counts from 7 of the last 14 nights.",
+  "debt_clear": "Paid off",
+  "debt_owed": "{time} owed",
+  "@debt_owed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_clear_tip": "Nothing owed. Keep to about {need} a night.",
+  "@debt_clear_tip": {
+    "placeholders": {
+      "need": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_tip": "Tonight about {time} (in bed by {bed}). With {extra} min more each night it is paid off in {nights} nights.",
+  "@debt_tip": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "bed": {
+        "type": "String"
+      },
+      "extra": {
+        "type": "int"
+      },
+      "nights": {
+        "type": "int"
+      }
+    }
+  },
+  "debt_how": "Last 14 nights, naps included; old debt halves in a week, a long night pays back at most 2 h (as unstrap counts it).",
+  "osa_title": "Breathing disturbances",
+  "osa_sub": "Ø {mean} oxygen drops per hour · {nights} nights",
+  "@osa_sub": {
+    "placeholders": {
+      "mean": {
+        "type": "String"
+      },
+      "nights": {
+        "type": "int"
+      }
+    }
+  },
+  "osa_about": "From the strap: drops of blood oxygen per hour asleep (ODI). Under 5 is usual; lasting values over 5, with snoring or daytime sleepiness, are worth a talk with a doctor. Not a diagnosis."
 }

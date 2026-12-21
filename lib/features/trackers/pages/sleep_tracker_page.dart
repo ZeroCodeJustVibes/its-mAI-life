@@ -20,6 +20,7 @@ import 'package:its_mai_life/features/profile/data/user_profile.dart';
 import 'package:its_mai_life/features/profile/state/profile_controller.dart';
 import 'package:its_mai_life/features/special/pages/sleep_settings_page.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
+import 'package:its_mai_life/features/trackers/data/sleep_debt.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_rating.dart';
 import 'package:its_mai_life/features/trackers/widgets/sleep_rating_sheet.dart';
@@ -490,7 +491,22 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
                     ],
                   ),
           ),
+          _DebtSection(
+            first: first,
+            days: _range.days,
+            goals: goals,
+            color: color,
+            selected: selected,
+            onSelect: (i) => setState(() => _selected = i == _selected ? null : i),
+          ),
           _VitalsSection(
+            first: first,
+            days: _range.days,
+            color: color,
+            selected: selected,
+            onSelect: (i) => setState(() => _selected = i == _selected ? null : i),
+          ),
+          _DisturbancesSection(
             first: first,
             days: _range.days,
             color: color,
@@ -503,6 +519,121 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
               case final naps when naps.isNotEmpty)
             NapsSection(naps: naps.reversed.toList(), showDay: true),
           _FactorsSection(nights: nights, goals: goals, color: color),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sleep debt over the last 14 nights, what to sleep tonight and how long
+/// paying it back takes, with its course.
+class _DebtSection extends StatelessWidget {
+  const _DebtSection({
+    required this.first,
+    required this.days,
+    required this.goals,
+    required this.color,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final DateTime first;
+  final int days;
+  final SleepGoals goals;
+  final Color color;
+  final int? selected;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    final today = AppClock.today();
+    final debt = SleepDebt.on(today, goals.minutes);
+    String hm(num m) => formatDuration(Duration(minutes: m.round()));
+    if (debt == null) {
+      return TrackerSection(
+        title: l.debt_title,
+        child: Text(l.debt_learning, style: TextStyle(fontSize: 13, color: muted)),
+      );
+    }
+    final course = SleepDebt.course(first, days, goals.minutes);
+    final clear = debt.minutes <= SleepDebt.free;
+    // Bedtime for tonight's sleep before the usual wake time, plus a quarter
+    // hour to fall asleep.
+    final bed = (goals.wakeMinute - debt.tonight - 15) % 1440;
+    return TrackerSection(
+      title: l.debt_title,
+      subtitle: clear ? l.debt_clear : l.debt_owed(hm(debt.minutes)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            clear
+                ? l.debt_clear_tip(hm(goals.minutes))
+                : l.debt_tip(hm(debt.tonight), formatMinuteOfDay(context, bed), debt.extra, debt.nightsToClear),
+            style: const TextStyle(fontSize: 13, height: 1.35),
+          ),
+          const SizedBox(height: 8),
+          LineSeriesChart(
+            values: [for (final v in course) v == null ? null : v / 60],
+            firstDay: first,
+            color: const Color(0xFFFF9F0A),
+            selected: selected,
+            onSelect: onSelect,
+            guides: [(value: SleepDebt.free / 60, label: '1 h', color: muted)],
+            height: 120,
+          ),
+          const SizedBox(height: 4),
+          Text(l.debt_how, style: TextStyle(fontSize: 11, color: muted, height: 1.3)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Breathing disturbances per night from the strap: blood oxygen drops per
+/// hour of sleep (ODI), over the weeks and months picked.
+class _DisturbancesSection extends StatelessWidget {
+  const _DisturbancesSection({
+    required this.first,
+    required this.days,
+    required this.color,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final DateTime first;
+  final int days;
+  final Color color;
+  final int? selected;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    final values = [for (var i = 0; i < days; i++) StrapSeriesStore.on(first.addDays(i))?.disturbances?.perHour];
+    if (values.every((v) => v == null)) return const SizedBox.shrink();
+    final known = values.whereType<double>().toList();
+    final mean = known.reduce((a, b) => a + b) / known.length;
+    return TrackerSection(
+      title: l.osa_title,
+      subtitle: l.osa_sub(mean.toStringAsFixed(1), known.length),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LineSeriesChart(
+            values: values,
+            firstDay: first,
+            color: const Color(0xFF64D2FF),
+            selected: selected,
+            onSelect: onSelect,
+            guides: [(value: 5, label: '5/h', color: const Color(0xFFFF9500))],
+            height: 120,
+          ),
+          const SizedBox(height: 4),
+          Text(l.osa_about, style: TextStyle(fontSize: 11, color: muted, height: 1.3)),
         ],
       ),
     );

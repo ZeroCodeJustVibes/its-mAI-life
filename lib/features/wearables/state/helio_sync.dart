@@ -381,8 +381,10 @@ class HelioSync {
       if (r.length < 3) continue;
       // The valid time reads as seconds; a night is between half an hour and 16 hours.
       final hours = r[2] / 3600;
+      // The night's figure goes with the day you woke up, as every night figure.
+      final at = _sec(r[0]);
       add(
-        _nightOf(_sec(r[0])),
+        (at.hour >= 12 ? at.addDays(1) : at).atMidnight.dayKey,
         StrapSeries(
           disturbances: (
             events: r[1].toInt(),
