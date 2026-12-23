@@ -384,7 +384,7 @@ class _MetricPageState extends State<MetricPage> {
                 if (metric == HealthMetric.sleep) _SleepDetails(days: days),
                 if (metric == HealthMetric.sleep)
                   if ([
-                        for (final d in days) ...?StrapSeriesStore.on(d)?.naps,
+                        for (final d in days) ...StrapSeriesStore.napsOn(d),
                       ]
                       case final naps when naps.isNotEmpty)
                     NapsSection(naps: naps.reversed.toList(), showDay: true),

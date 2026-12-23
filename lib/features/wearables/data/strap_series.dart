@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:its_mai_life/core/database/health_db.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
+import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/features/wearables/data/day_figures.dart';
 import 'package:its_mai_life/services/health_connect.dart';
 import 'package:its_mai_life/services/health_sync.dart';
@@ -166,6 +167,23 @@ class StrapSeriesStore {
   static Map<String, StrapSeries> all() => {
     for (final e in HealthDb.days(key).entries) e.key: StrapSeries.fromMap(e.value),
   };
+
+  /// Whether [n] overlaps a main sleep: the night ending on its day or the
+  /// next. The strap sometimes lists a stretch of the night as a nap too.
+  static bool inMainSleep(Nap n, {Map<String, SleepNight>? nights}) {
+    final day = n.start.atMidnight;
+    for (final d in [day, day.addDays(1)]) {
+      final night = nights != null ? nights[d.dayKey] : SleepNights.on(d);
+      if (night != null && n.start.isBefore(night.end) && n.end.isAfter(night.start)) return true;
+    }
+    return false;
+  }
+
+  /// The real naps of [day]: those outside the main sleep.
+  static List<Nap> napsOn(DateTime day, {Map<String, SleepNight>? nights}) => [
+    for (final n in on(day)?.naps ?? const <Nap>[])
+      if (!inMainSleep(n, nights: nights)) n,
+  ];
 
   /// Adds [days] to what is kept.
   static Future<void> add(Map<String, StrapSeries> days) async {

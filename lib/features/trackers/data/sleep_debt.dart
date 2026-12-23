@@ -33,16 +33,17 @@ abstract final class SleepDebt {
   /// Up to an hour owed counts as none (unstrap's free band).
   static const free = Readiness.debtFree;
 
-  /// The strap's naps of [day], minutes.
-  static int napMinutes(DateTime day) =>
-      (StrapSeriesStore.on(day)?.naps ?? const []).fold(0, (a, n) => a + n.length.inMinutes);
+  /// The strap's naps of [day] outside the main sleep, minutes (a stretch of
+  /// the night the strap also lists as a nap would count twice).
+  static int napMinutes(DateTime day, {Map<String, SleepNight>? nights}) =>
+      StrapSeriesStore.napsOn(day, nights: nights).fold(0, (a, n) => a + n.length.inMinutes);
 
   /// Asleep on [day] (the night ending that morning and the day's naps), or
   /// null without a night.
   static int? asleepOn(DateTime day, Map<String, SleepNight> nights) {
     final n = nights[day.dayKey];
     if (n == null) return null;
-    return n.asleepMinutes + napMinutes(day);
+    return n.asleepMinutes + napMinutes(day, nights: nights);
   }
 
   /// The debt on the morning of [day] against [need] minutes, null with

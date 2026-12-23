@@ -516,7 +516,7 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
             onSelect: (i) => setState(() => _selected = i == _selected ? null : i),
           ),
           if ([
-                for (var i = 0; i < _range.days; i++) ...?StrapSeriesStore.on(first.addDays(i))?.naps,
+                for (var i = 0; i < _range.days; i++) ...StrapSeriesStore.napsOn(first.addDays(i)),
               ]
               case final naps when naps.isNotEmpty)
             NapsSection(naps: naps.reversed.toList(), showDay: true),

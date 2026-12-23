@@ -47,4 +47,18 @@ void main() {
     expect(d.extra, 0);
     expect(d.nightsToClear, 0);
   });
+
+  test('a nap inside the night is not a nap and does not count twice', () async {
+    final today = AppClock.today();
+    final nights = {for (var i = 0; i < 7; i++) today.addDays(-i).dayKey: night(today.addDays(-i), 360)};
+    final before = SleepDebt.on(today, 480, nights: nights)!.minutes;
+    // 03:00 to 04:00 today lies in the night ending 07:00.
+    await StrapSeriesStore.add({
+      today.dayKey: StrapSeries(
+        naps: [Nap(today.add(const Duration(hours: 3)), today.add(const Duration(hours: 4)), const [])],
+      ),
+    });
+    expect(StrapSeriesStore.napsOn(today, nights: nights), isEmpty);
+    expect(SleepDebt.on(today, 480, nights: nights)!.minutes, before);
+  });
 }

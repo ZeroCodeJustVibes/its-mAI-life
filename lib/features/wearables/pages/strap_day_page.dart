@@ -209,7 +209,7 @@ class _StrapDayPageState extends State<StrapDayPage> {
                   ],
                 ),
               ),
-            if (s.naps.isNotEmpty) NapsSection(naps: s.naps),
+            if (StrapSeriesStore.napsOn(_day) case final naps when naps.isNotEmpty) NapsSection(naps: naps),
             if (activity != null && !activity.isEmpty)
               TrackerSection(
                 title: l.strap_day_activity,

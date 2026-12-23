@@ -249,6 +249,8 @@ class HelioSync {
         if (n.length >= 2 && n[1] > n[0]) {
           final start = _ms(n[0]);
           final end = _ms(n[1]);
+          // A stretch of the main sleep the strap also lists as a nap.
+          if (sessions.any((m) => start.isBefore(m.end) && end.isAfter(m.start))) continue;
           add(
             start.atMidnight.dayKey,
             StrapSeries(
