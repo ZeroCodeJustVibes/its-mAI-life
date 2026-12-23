@@ -6366,5 +6366,51 @@
   "sri_about": "Regularity (Sleep Regularity Index) compares every minute asleep or awake with the same minute the next day over the last week: 100 is the same every day. From 72 it counts as regular.",
   "wear_src_app": "app",
   "wear_src_strap": "strap",
-  "heart_page_title": "Heart rate"
+  "heart_page_title": "Heart rate",
+  "rec_meals": "Meals",
+  "rec_meals_sub": "What you ate, roughly, and exactly when: how late, and when the carbs were",
+  "meal_add": "Log a meal",
+  "meal_edit": "Change meal",
+  "meal_add_short": "Meal",
+  "meal_no_foods": "No foods yet: add them below or in the settings.",
+  "meal_new_food": "New food",
+  "meal_carbs_new": "Mostly carbohydrates",
+  "meal_when": "When",
+  "meal_note": "Note (optional)",
+  "meal_none_today": "No meal yet",
+  "meal_today": "{count} meals · last at {time}",
+  "@meal_today": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "meal_carbs_at": "carbs at {time}",
+  "@meal_carbs_at": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "meal_hint": "Set up your dishes and ingredients in the settings (the gear on the page).",
+  "meal_settings": "Dishes and ingredients",
+  "meal_per_day": "Meals a day",
+  "meal_avg_last": "Last meal, Ø",
+  "meal_carb_share": "With carbs",
+  "meal_last_chart": "Last meal of the day",
+  "meal_last_chart_sub": "Time of the last meal; the second line is the last one with carbohydrates",
+  "meal_history": "Every meal",
+  "meal_food_new": "New food",
+  "meal_food_name": "Name",
+  "meal_food_carbs": "Mostly carbohydrates",
+  "meal_food_dish": "A whole dish",
+  "meal_food_dish_sub": "Logged with one tap on the card",
+  "meal_settings_help": "Dishes log with one tap on the card. Ingredients build a meal of several (pasta, vegetables, meat). Mark what is mostly carbohydrates, so the app knows when you had them. Amounts aren't tracked.",
+  "meal_dishes": "Dishes",
+  "meal_ingredients": "Ingredients"
 }

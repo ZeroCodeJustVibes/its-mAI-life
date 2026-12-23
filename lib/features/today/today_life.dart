@@ -23,6 +23,7 @@ import 'package:its_mai_life/features/today/day_cards.dart';
 import 'package:its_mai_life/features/today/smart_settings.dart';
 import 'package:its_mai_life/features/trackers/widgets/blood_pressure_card.dart';
 import 'package:its_mai_life/features/trackers/widgets/log_trackers.dart';
+import 'package:its_mai_life/features/trackers/widgets/meal_tracker.dart';
 import 'package:its_mai_life/features/trackers/widgets/medication_tracker.dart';
 import 'package:its_mai_life/features/trackers/widgets/measure_tracker.dart';
 import 'package:its_mai_life/features/trackers/widgets/recovery_card.dart';
@@ -47,6 +48,7 @@ bool hasSmartCard(Habit h) =>
               'temp',
               'symptoms',
               'medication',
+              'meals',
               'caffeine',
               'alcohol',
               'work',
@@ -68,8 +70,7 @@ class TodayLife extends StatelessWidget {
       for (final h in habits)
         if (hasSmartCard(h)) h,
     ];
-    final suggest =
-        habits.length < 4 && !LocalStore.setting(_dismissKey, false);
+    final suggest = habits.length < 4 && !LocalStore.setting(_dismissKey, false);
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Column(
@@ -112,6 +113,7 @@ IconData smartIcon(Habit h) => switch (h.special) {
   'temp' => LucideIcons.thermometer,
   'symptoms' => LucideIcons.stethoscope,
   'medication' => LucideIcons.pill,
+  'meals' => LucideIcons.utensils,
   'caffeine' => LucideIcons.coffee,
   'alcohol' => LucideIcons.wine,
   'work' => LucideIcons.briefcase,
@@ -127,11 +129,10 @@ Widget smartCard(Habit h) => switch (h.special) {
   'checkin' => CheckinCard(key: ValueKey('c-${h.id}'), habit: h),
   'screen' => ScreenTimeCard(key: ValueKey('st-${h.id}'), habit: h),
   'bp' => BloodPressureCard(key: ValueKey('bp-${h.id}'), habit: h),
-  'weight' ||
-  'glucose' ||
-  'temp' => MeasureCard(key: ValueKey('m-${h.id}'), habit: h),
+  'weight' || 'glucose' || 'temp' => MeasureCard(key: ValueKey('m-${h.id}'), habit: h),
   'symptoms' => SymptomsCard(key: ValueKey('sy-${h.id}'), habit: h),
   'medication' => MedicationCard(key: ValueKey('med-${h.id}'), habit: h),
+  'meals' => MealCard(key: ValueKey('meal-${h.id}'), habit: h),
   'caffeine' || 'alcohol' => DrinkTrackerCard(key: ValueKey('dr-${h.id}'), habit: h),
   'work' => WorkCard(key: ValueKey('wk-${h.id}'), habit: h),
   'recovery' => RecoveryCard(key: ValueKey('rc-${h.id}'), habit: h),
@@ -227,13 +228,11 @@ class SmartViewsPage extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 32),
         children: [
           if (habits.isNotEmpty) ...[
-            if (both)
-              _SmartHeader(l.smart_habits_section, LucideIcons.circleCheck),
+            if (both) _SmartHeader(l.smart_habits_section, LucideIcons.circleCheck),
             for (final h in habits) smartCard(h),
           ],
           if (trackers.isNotEmpty) ...[
-            if (both)
-              _SmartHeader(l.smart_trackers_section, LucideIcons.chartLine),
+            if (both) _SmartHeader(l.smart_trackers_section, LucideIcons.chartLine),
             for (final h in trackers) smartCard(h),
           ],
         ],

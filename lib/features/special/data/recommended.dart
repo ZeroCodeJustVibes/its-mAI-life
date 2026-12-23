@@ -60,6 +60,7 @@ class RecommendedHabit {
       'temp' => l.rec_temp,
       'symptoms' => l.rec_symptoms,
       'medication' => l.rec_medication,
+      'meals' => l.rec_meals,
       'caffeine' => l.rec_caffeine,
       'alcohol' => l.rec_alcohol,
       'work' => l.rec_work,
@@ -93,6 +94,7 @@ class RecommendedHabit {
       'temp' => l.rec_temp_sub,
       'symptoms' => l.rec_symptoms_sub,
       'medication' => l.rec_medication_sub,
+      'meals' => l.rec_meals_sub,
       'caffeine' => l.rec_caffeine_sub,
       'alcohol' => l.rec_alcohol_sub,
       'work' => l.rec_work_sub,
@@ -261,6 +263,13 @@ class RecommendedHabit {
       color: 0xFF5AC8FA,
       areas: {FocusArea.health},
       special: 'medication',
+    ),
+    RecommendedHabit(
+      key: 'meals',
+      icon: 'utensils',
+      color: 0xFFFF9F0A,
+      areas: {FocusArea.health},
+      special: 'meals',
     ),
     RecommendedHabit(
       key: 'glucose',
@@ -464,6 +473,12 @@ class RecommendedHabit {
         tracking: true,
       ),
       'medication' => make(
+        kind: HabitKind.quantitative,
+        unit: '×',
+        target: 0,
+        tracking: true,
+      ),
+      'meals' => make(
         kind: HabitKind.quantitative,
         unit: '×',
         target: 0,

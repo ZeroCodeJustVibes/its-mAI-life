@@ -69,7 +69,8 @@ enum MeasureType {
   vo2max,
   symptom,
   drink,
-  medication;
+  medication,
+  meal;
 
   String get key => 'lifeMeasure_$name';
 }
