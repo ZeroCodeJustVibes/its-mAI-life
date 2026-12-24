@@ -6517,5 +6517,86 @@
         "type": "String"
       }
     }
+  },
+  "stats_span_week": "7 days",
+  "stats_span_month": "30 days",
+  "stats_span_quarter": "90 days",
+  "stats_vs_before": "Compared with the same span before",
+  "stats_days_measured": "{n} of {days} days",
+  "@stats_days_measured": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "stats_body": "Body",
+  "stats_training": "Training",
+  "stats_analysis": "Analysis",
+  "stats_workouts": "Workouts",
+  "stats_active_days": "on {n} days",
+  "@stats_active_days": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stats_training_time": "Training time",
+  "stats_per_active_day": "{time} per active day",
+  "@stats_per_active_day": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "stats_active_days_label": "Active days",
+  "stats_of_days": "of {days}",
+  "@stats_of_days": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "stats_trackers": "Smart trackers",
+  "stats_mean": "mean",
+  "stats_per_day": "per day",
+  "stats_days_logged": "{n} days logged",
+  "@stats_days_logged": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stats_habits": "Your habits",
+  "stats_year_done": "{n} done this year",
+  "@stats_year_done": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stats_streak": "Streak {n}",
+  "@stats_streak": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stats_habits_note": "Kept on the days due; the bars are the last {n} days.",
+  "@stats_habits_note": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   }
 }

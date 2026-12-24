@@ -1,38 +1,50 @@
+// its mAI life: the statistics tab as an overview of what the app tracks:
+// the monthly recaps, then for the last 7, 30 or 90 days against the same
+// span before: the body (sleep, resting heart rate, HRV, steps, stress), the
+// training, each smart tracker, and your own habits. Every row opens its page.
+// SPDX-License-Identifier: GPL-3.0-only
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:its_mai_life/features/motivation/pages/motivation_page.dart';
 import 'package:its_mai_life/app/theme/app_tokens.dart';
 import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/extensions/inset_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
 import 'package:its_mai_life/core/routing/app_navigator.dart';
-import 'package:its_mai_life/core/widgets/stat_columns.dart';
 import 'package:its_mai_life/core/widgets/app_empty_state.dart';
-import 'package:its_mai_life/features/focus/data/focus_session.dart';
-import 'package:its_mai_life/features/focus/pages/focus_stats_page.dart';
-import 'package:its_mai_life/features/focus/state/focus_controller.dart';
 import 'package:its_mai_life/features/habits/data/habit.dart';
-import 'package:its_mai_life/features/habits/pages/quant_stats_page.dart';
+import 'package:its_mai_life/features/habits/pages/habit_details_page.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
-import 'package:its_mai_life/features/habits/widgets/saved_money.dart';
-import 'package:its_mai_life/features/settings/state/settings_controller.dart';
+import 'package:its_mai_life/features/motivation/pages/motivation_page.dart';
+import 'package:its_mai_life/features/special/data/sport.dart';
+import 'package:its_mai_life/features/special/data/workout.dart';
+import 'package:its_mai_life/features/special/pages/training_analysis_page.dart';
+import 'package:its_mai_life/features/special/pages/workouts_page.dart';
+import 'package:its_mai_life/features/special/state/workouts_controller.dart';
 import 'package:its_mai_life/features/statistics/data/habit_stats.dart';
 import 'package:its_mai_life/features/statistics/widgets/monthly_recaps.dart';
-import 'package:its_mai_life/features/statistics/pages/express_statistics_page.dart';
-import 'package:its_mai_life/features/statistics/pages/minimal_statistics_page.dart';
-import 'package:its_mai_life/features/statistics/widgets/consistency_period.dart';
-import 'package:its_mai_life/features/statistics/widgets/stat_charts.dart';
-import 'package:its_mai_life/features/statistics/widgets/statistics_filters.dart';
-import 'package:its_mai_life/features/statistics/widgets/stat_donut.dart';
-import 'package:its_mai_life/features/statistics/widgets/stat_gauge.dart';
-import 'package:its_mai_life/features/statistics/widgets/period_totals.dart';
-import 'package:its_mai_life/features/statistics/widgets/stat_kit.dart';
-import 'package:its_mai_life/features/statistics/widgets/stat_line_charts.dart';
-import 'package:its_mai_life/features/statistics/widgets/year_heatmap.dart';
-import 'package:its_mai_life/core/widgets/glass.dart';
-import 'package:its_mai_life/core/extensions/color_extensions.dart';
+import 'package:its_mai_life/features/today/today_life.dart';
+import 'package:its_mai_life/features/trackers/data/measurements.dart';
+import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
+import 'package:its_mai_life/features/trackers/widgets/measure_tracker.dart' show SparkPainter;
+import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
+import 'package:its_mai_life/features/wearables/data/day_figures.dart';
+import 'package:its_mai_life/features/wearables/pages/metric_page.dart';
+import 'package:its_mai_life/features/wearables/state/wearable_sync.dart' show stepDays;
+import 'package:its_mai_life/services/health_sync.dart';
+
+/// Smart trackers shown with the body or training, not again on their own.
+const _coveredSpecials = {'sleep', 'heart', 'steps', 'workout'};
+
+/// The days of a span, oldest first.
+List<DateTime> spanDays(DateTime last, int days) => [for (var i = days - 1; i >= 0; i--) last.addDays(-i)];
+
+double? _mean(Iterable<double?> v) {
+  final l = v.whereType<double>().toList();
+  return l.isEmpty ? null : l.reduce((a, b) => a + b) / l.length;
+}
 
 class StatisticsPage extends StatefulWidget {
   const StatisticsPage({super.key});
@@ -42,31 +54,26 @@ class StatisticsPage extends StatefulWidget {
 }
 
 class _StatisticsPageState extends State<StatisticsPage> {
-  int _year = AppClock.now().year;
-  String? _habitId;
-  final _scrolled = ValueNotifier(false);
+  int _days = 30;
 
-  @override
-  void dispose() {
-    _scrolled.dispose();
-    super.dispose();
-  }
-
-  ({List<Habit> habits, String? id, int year})? _statsKey;
+  ({List<Habit> habits, int year})? _statsKey;
   HabitStats _stats = HabitStats.empty;
 
+  /// The year's counts of your own habits (kept for the habits section).
   @visibleForTesting
   HabitStats get debugStats => _stats;
 
-  HabitStats _statsFor(List<Habit> scoped, List<Habit> all) {
+  HabitStats _statsFor(List<Habit> all) {
     if (!TickerMode.valuesOf(context).enabled) return _stats;
-    final key = (habits: all, id: _habitId, year: _year);
+    final year = AppClock.now().year;
+    final key = (habits: all, year: year);
     if (_statsKey != key) {
       _statsKey = key;
-      if (HabitStats.isLight(scoped)) {
-        _stats = HabitStats.compute(scoped, _year);
+      final counted = HabitStats.counted(all);
+      if (HabitStats.isLight(counted)) {
+        _stats = HabitStats.compute(counted, year);
       } else {
-        HabitStats.inBackground(scoped, _year).then((stats) {
+        HabitStats.inBackground(counted, year).then((stats) {
           if (mounted && _statsKey == key) setState(() => _stats = stats);
         });
       }
@@ -76,669 +83,521 @@ class _StatisticsPageState extends State<StatisticsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final settings = context.watch<SettingsController>();
-    if (settings.isExpressStyle) return const ExpressStatisticsPage();
-    if (settings.isMinimalStyle) return const MinimalStatisticsPage();
-
+    final l = context.l10n;
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(context.l10n.statistics),
-      ),
-      body: Stack(
-        children: [
-          NotificationListener<ScrollUpdateNotification>(
-        onNotification: (note) {
-          if (note.depth == 0 && note.metrics.axis == Axis.vertical) {
-            _scrolled.value = note.metrics.pixels > 2;
-          }
-          return false;
-        },
-        child: Consumer<HabitsController>(
-        builder: (context, controller, _) {
-          final all = controller.habits;
-          if (all.isEmpty) {
-            return AppEmptyState(
-              icon: LucideIcons.chartColumn,
-              title: context.l10n.no_data_yet,
-              message: context.l10n.stats_empty,
+      appBar: AppBar(title: Text(l.statistics)),
+      body: ListenableBuilder(
+        listenable: Listenable.merge([Measurements.revision, SleepNights.revision]),
+        builder: (context, _) => Consumer<HabitsController>(
+          builder: (context, controller, _) {
+            final all = controller.habits;
+            if (all.isEmpty) {
+              return AppEmptyState(
+                icon: LucideIcons.chartColumn,
+                title: l.no_data_yet,
+                message: l.stats_empty,
+              );
+            }
+            final stats = _statsFor(all);
+            final active = [
+              for (final h in all)
+                if (!h.isArchived) h,
+            ];
+            final trackers = [
+              for (final h in active)
+                if (h.special.isNotEmpty && !_coveredSpecials.contains(h.special) && hasSmartCard(h)) h,
+            ];
+            final own = [
+              for (final h in active)
+                if (h.special.isEmpty) h,
+            ];
+            final today = AppClock.today();
+            return ListView(
+              padding: context.pagePadding(16, 8 + MediaQuery.paddingOf(context).top, 16, 104),
+              children: [
+                const MotivationBanner(),
+                MonthlyRecaps(habits: all),
+                const SizedBox(height: 16),
+                Center(
+                  child: SegmentedButton<int>(
+                    key: const ValueKey('stats-span'),
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment(value: 7, label: Text(l.stats_span_week)),
+                      ButtonSegment(value: 30, label: Text(l.stats_span_month)),
+                      ButtonSegment(value: 90, label: Text(l.stats_span_quarter)),
+                    ],
+                    selected: {_days},
+                    onSelectionChanged: (v) => setState(() => _days = v.first),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Center(
+                  child: Text(l.stats_vs_before, style: TextStyle(fontSize: 12, color: context.tokens.muted)),
+                ),
+                const SizedBox(height: 8),
+                _BodySection(today: today, days: _days),
+                _TrainingSection(today: today, days: _days),
+                if (trackers.isNotEmpty) _TrackersSection(trackers: trackers, today: today, days: _days),
+                if (own.isNotEmpty) _HabitsSection(habits: own, today: today, days: _days, yearTotal: stats.total),
+              ],
             );
-          }
-
-          if (_habitId != null && controller.byId(_habitId!) == null) {
-            _habitId = null;
-          }
-          final scoped = _habitId == null
-              ? HabitStats.counted(all)
-              : [controller.byId(_habitId!)!];
-          final accent =
-              _habitId == null ? context.colors.primary : scoped.first.color;
-          final stats = _statsFor(scoped, all);
-          final currentYear = AppClock.now().year;
-
-          return ListView(
-            padding: context.pagePadding(
-              16,
-              8 + MediaQuery.paddingOf(context).top,
-              16,
-              104,
-            ),
-            children: spanned(context, [
-              const MotivationBanner(),
-              MonthlyRecaps(habits: all),
-              const SizedBox(height: 16),
-              HabitFilter(
-                habits: all,
-                selected: _habitId,
-                onSelected: (id) => setState(() => _habitId = id),
-              ),
-              const SizedBox(height: 16),
-              YearNavigator(
-                year: _year,
-                canGoForward: _year < currentYear,
-                onChanged: (delta) => setState(() => _year += delta),
-              ),
-              const SizedBox(height: 16),
-              StatReveal(
-                child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: YearHeatmap(
-                    year: _year,
-                    dailyCounts: stats.dailyCounts,
-                    maxCount: scoped.length,
-                    color: accent,
-                    habit: _habitId == null ? null : scoped.first,
-                  ),
-                ),
-                ),
-              ),
-              const SpanEnd(),
-              const SizedBox(height: 16),
-              StatReveal(
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: MiniStat(
-                          icon: LucideIcons.hash,
-                          color: accent,
-                          value: '${stats.total}',
-                          label: context.l10n.completions,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: MiniStat(
-                          icon: LucideIcons.trophy,
-                          color: context.tokens.success,
-                          value: '${stats.bestStreak}',
-                          label: context.l10n.best_streak,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              StatReveal(
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: MiniStat(
-                          icon: LucideIcons.flame,
-                          color: context.tokens.warning,
-                          value: '${stats.currentStreak}',
-                          label: context.l10n.current_streak,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: MiniStat(
-                          icon: LucideIcons.percent,
-                          color: context.tokens.info,
-                          value: '${stats.monthRate}%',
-                          label: context.l10n.completion_rate,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              StatReveal(
-                child: StatCard(
-                  title: context.l10n.times_completed,
-                  icon: LucideIcons.circleCheckBig,
-                  color: accent,
-                  child: PeriodTotals(
-                    stats: stats,
-                    year: _year,
-                    color: accent,
-                  ),
-                ),
-              ),
-              if (scoped.length == 1 && showsMoney(scoped.first)) ...[
-                const SizedBox(height: 12),
-                StatReveal(child: SavedMoneyStats(habit: scoped.first)),
-              ],
-              if (scoped.length == 1 &&
-                  scoped.first.kind == HabitKind.quantitative) ...[
-                const SizedBox(height: 12),
-                StatReveal(child: QuantStatsRow(habit: scoped.first)),
-              ],
-              if (context.watch<SettingsController>().focusEnabled &&
-                  context.select<FocusController, int>((f) => f.sessionCount) >
-                      0) ...[
-                const SizedBox(height: 12),
-                StatReveal(
-                  child: _FocusStats(habitId: _habitId, accent: accent),
-                ),
-              ],
-              const SizedBox(height: 16),
-              StatReveal(
-                child: _PerfectStreakCard(
-                  streak: stats.perfectStreak,
-                  best: stats.bestPerfectStreak,
-                  color: accent,
-                ),
-              ),
-              const SizedBox(height: 24),
-              _TrendCard(stats: stats, color: accent),
-              const SizedBox(height: 16),
-              StatReveal(
-                child: StatCard(
-                  title: context.l10n.completions_per_month,
-                  icon: LucideIcons.chartSpline,
-                  color: accent,
-                  child: stats.total > 0
-                      ? MonthlyLine(
-                          key: ValueKey('monthly-$_year-$_habitId'),
-                          values: stats.monthly,
-                          color: accent,
-                          year: _year,
-                        )
-                      : _ChartPlaceholder(text: context.l10n.not_enough_data),
-                ),
-              ),
-              const SizedBox(height: 16),
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: StatCard(
-                        title: context.l10n.completion_rate_short,
-                        icon: LucideIcons.target,
-                        color: accent,
-                        child: Center(
-                          child: _ConsistencyCard(stats: stats, color: accent),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: StatCard(
-                        title: context.l10n.when_best,
-                        icon: LucideIcons.calendarDays,
-                        color: accent,
-                        child: WeekdayBars(
-                          values: stats.weekday,
-                          color: accent,
-                          height: 150,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              StatReveal(
-                child: StatCard(
-                  title: context.l10n.completion_time,
-                  icon: LucideIcons.clock,
-                  color: accent,
-                  child: stats.hourSamples >= 5
-                      ? HourArea(values: stats.hours, color: accent)
-                      : _ChartPlaceholder(text: context.l10n.not_enough_data),
-                ),
-              ),
-
-              if (_habitId == null && all.length > 1) ...[
-                const SizedBox(height: 16),
-                StatReveal(
-                  child: StatCard(
-                    title: context.l10n.by_habit,
-                    icon: LucideIcons.chartPie,
-                    color: accent,
-                    child: HabitDonut(entries: _ranking(context, all, stats)),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                StatReveal(
-                  child: _RankingCard(
-                    accent: accent,
-                    entries: _ranking(context, all, stats, limit: all.length),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 16),
-              StatReveal(
-                child: _SecondaryStats(stats: stats, accent: accent),
-              ),
-            ]),
-          );
-        },
+          },
         ),
-      ),
-          HeaderBlur(
-            scrolled: _scrolled,
-            height: MediaQuery.paddingOf(context).top + kToolbarHeight * 2 + 40,
-          ),
-        ],
       ),
     );
   }
 }
 
-List<({String name, Color color, int count})> _ranking(
-  BuildContext context,
-  List<Habit> habits,
-  HabitStats stats, {
-  int limit = 5,
-}) {
-  final ranked = [
-    for (final habit in habits)
-      (
-        name: habit.name,
-        color: habit.color.shownIn(context),
-        count: stats.perHabit[habit.id] ?? 0,
-      ),
-  ]..sort((a, b) => b.count.compareTo(a.count));
-  return ranked.take(limit).where((e) => e.count > 0).toList();
-}
-
-class _RankingCard extends StatefulWidget {
-  const _RankingCard({required this.entries, required this.accent});
-
-  final List<({String name, Color color, int count})> entries;
-  final Color accent;
-
-  @override
-  State<_RankingCard> createState() => _RankingCardState();
-}
-
-class _RankingCardState extends State<_RankingCard> {
-  static const _collapsed = 5;
-
-  bool _expanded = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final entries = widget.entries;
-    final shown = _expanded ? entries : entries.take(_collapsed).toList();
-
-    return StatCard(
-      title: context.l10n.ranking,
-      icon: LucideIcons.listOrdered,
-      color: widget.accent,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AnimatedSize(
-            duration: const Duration(milliseconds: 320),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: HabitRanking(
-              key: ValueKey(shown.length),
-              entries: shown,
-            ),
-          ),
-          if (entries.length > _collapsed)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: () => setState(() => _expanded = !_expanded),
-                style: TextButton.styleFrom(
-                  foregroundColor: widget.accent,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  visualDensity: VisualDensity.compact,
-                ),
-                child: Text(
-                  _expanded ? context.l10n.see_less : context.l10n.see_more,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TrendCard extends StatelessWidget {
-  const _TrendCard({required this.stats, required this.color});
-
-  final HabitStats stats;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final start = AppClock.today().subtract(
-          const Duration(days: HabitStats.window - 1),
-        );
-    return StatCard(
-      title: context.l10n.streak_evolution,
-      icon: LucideIcons.trendingUp,
-      color: color,
-      child: TrendChart(
-        key: const ValueKey('streak'),
-        values: stats.streakSeries,
-        color: color,
-        startDate: start,
-      ),
-    );
-  }
-}
-
-class _SecondaryStats extends StatelessWidget {
-  const _SecondaryStats({required this.stats, required this.accent});
-
-  final HabitStats stats;
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    final months = DateFormat.MMMM(
-      Localizations.localeOf(context).toString(),
-    );
-    final bestMonth = stats.total == 0
-        ? '—'
-        : months.format(DateTime(2024, stats.bestMonth + 1));
-
-    Widget cell(Widget child) => Expanded(child: child);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          context.l10n.overview.toUpperCase(),
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.1,
-            color: context.tokens.muted,
-          ),
-        ),
-        const SizedBox(height: 12),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              cell(
-                MiniStat(
-                  value: '${stats.activeDays}',
-                  label: context.l10n.active_days,
-                  icon: LucideIcons.calendarCheck,
-                  color: accent,
-                ),
-              ),
-              const SizedBox(width: 12),
-              cell(
-                MiniStat(
-                  value: '${stats.perfectDays}',
-                  label: context.l10n.perfect_days,
-                  icon: LucideIcons.sparkles,
-                  color: context.tokens.success,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              cell(
-                MiniStat(
-                  value: stats.perWeek.toStringAsFixed(1),
-                  label: context.l10n.per_week,
-                  icon: LucideIcons.repeat2,
-                  color: context.tokens.info,
-                ),
-              ),
-              const SizedBox(width: 12),
-              cell(
-                MiniStat(
-                  value: bestMonth,
-                  label: context.l10n.best_month,
-                  icon: LucideIcons.calendarRange,
-                  color: context.tokens.warning,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _PerfectStreakCard extends StatelessWidget {
-  const _PerfectStreakCard({
-    required this.streak,
-    required this.best,
+/// One row: icon, name, the span's value, the change against the span before
+/// (green when better, where better is known), and a small line of the days.
+class StatRow extends StatelessWidget {
+  const StatRow({
+    super.key,
+    required this.icon,
     required this.color,
+    required this.label,
+    required this.value,
+    this.detail,
+    this.change,
+    this.higherIsBetter,
+    this.values,
+    this.onTap,
   });
 
-  final int streak;
-  final int best;
+  final IconData icon;
   final Color color;
+  final String label;
+  final String value;
+  final String? detail;
+
+  /// Relative change against the span before, e.g. 0.12 for +12 %.
+  final double? change;
+  final bool? higherIsBetter;
+  final List<double?>? values;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final text = context.watch<SettingsController>().quoteSource == 3
-        ? context.l10n.count_days(streak)
-        : streak > 0
-            ? context.l10n.streak_on('$streak')
-            : context.l10n.streak_off;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 15),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [color.withValues(alpha: 0.22), color.withValues(alpha: 0.06)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  context.l10n.perfect_streak.toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.1,
-                    color: context.tokens.muted,
-                  ),
+    final muted = context.tokens.muted;
+    final c = change;
+    final better = c == null || higherIsBetter == null || c.abs() < 0.02 ? null : (c > 0) == higherIsBetter!;
+    final changeColor = better == null
+        ? muted
+        : better
+        ? context.tokens.success
+        : context.tokens.warning;
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: color),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 5,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5)),
+                  if (detail != null)
+                    Text(
+                      detail!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11.5, color: muted),
+                    ),
+                ],
+              ),
+            ),
+            if (values != null && values!.whereType<double>().length >= 2)
+              SizedBox(
+                width: 56,
+                height: 22,
+                child: CustomPaint(
+                  painter: SparkPainter(values: values!, color: color),
                 ),
               ),
-              if (best > streak) ...[
-                const SizedBox(width: 10),
-                Flexible(
-                  child: Text(
-                    '${context.l10n.best_streak}  $best',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      color: context.tokens.muted,
+            const SizedBox(width: 10),
+            SizedBox(
+              width: 92,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(value, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                  if (c != null)
+                    Text(
+                      '${c >= 0 ? '▲' : '▼'} ${(c.abs() * 100).round()} %',
+                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: changeColor),
                     ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: context.colors.onSurface,
+                ],
+              ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+double? _change(double? now, double? before) =>
+    now == null || before == null || before.abs() < 1e-9 ? null : (now - before) / before.abs();
+
+/// Sleep, resting heart rate, HRV, steps and stress.
+class _BodySection extends StatelessWidget {
+  const _BodySection({required this.today, required this.days});
+
+  final DateTime today;
+  final int days;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final now = spanDays(today, days);
+    final before = spanDays(today.addDays(-days), days);
+    final sleep = SleepNights.all();
+    final heart = HeartDays.all();
+    final hrv = DayFigures.hrvByDay();
+    final steps = stepDays.all();
+    final stress = DayFigures.stressByDay();
+    final rows = <Widget>[];
+    void add({
+      required HealthMetric metric,
+      required IconData icon,
+      required double? Function(DateTime d) pick,
+      required String Function(double v) show,
+      required bool higherIsBetter,
+    }) {
+      final values = [for (final d in now) pick(d)];
+      final avg = _mean(values);
+      if (avg == null) return;
+      final prev = _mean([for (final d in before) pick(d)]);
+      rows.add(
+        StatRow(
+          icon: icon,
+          color: metric.color,
+          label: metric.title(context),
+          value: show(avg),
+          detail: l.stats_days_measured(values.whereType<double>().length, days),
+          change: _change(avg, prev),
+          higherIsBetter: higherIsBetter,
+          values: values,
+          onTap: () => AppNavigator.push(MetricPage(metric: metric)),
+        ),
+      );
+    }
+
+    add(
+      metric: HealthMetric.sleep,
+      icon: LucideIcons.moon,
+      pick: (d) => switch (sleep[d.dayKey]?.asleepMinutes) {
+        final m? when m > 0 => m / 60,
+        _ => null,
+      },
+      show: (v) => HealthMetric.sleep.format(v),
+      higherIsBetter: true,
+    );
+    add(
+      metric: HealthMetric.resting,
+      icon: LucideIcons.heartPulse,
+      pick: (d) => heart[d.dayKey]?.resting?.toDouble(),
+      show: (v) => HealthMetric.resting.format(v),
+      higherIsBetter: false,
+    );
+    add(
+      metric: HealthMetric.hrv,
+      icon: LucideIcons.activity,
+      pick: (d) => hrv[d.dayKey],
+      show: (v) => HealthMetric.hrv.format(v),
+      higherIsBetter: true,
+    );
+    add(
+      metric: HealthMetric.steps,
+      icon: LucideIcons.footprints,
+      pick: (d) => switch (steps[d.dayKey]) {
+        final s? when s > 0 => s.toDouble(),
+        _ => null,
+      },
+      show: (v) => HealthMetric.steps.format(v),
+      higherIsBetter: true,
+    );
+    add(
+      metric: HealthMetric.stress,
+      icon: LucideIcons.zap,
+      pick: (d) => stress[d.dayKey],
+      show: (v) => HealthMetric.stress.format(v),
+      higherIsBetter: false,
+    );
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return TrackerSection(
+      title: l.stats_body,
+      child: Column(children: rows),
+    );
+  }
+}
+
+/// Workouts: how many, how long, on how many days, and the sports.
+class _TrainingSection extends StatelessWidget {
+  const _TrainingSection({required this.today, required this.days});
+
+  final DateTime today;
+  final int days;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    List<Workout> all;
+    try {
+      all = context.watch<WorkoutsController>().workouts;
+    } on ProviderNotFoundException {
+      all = const [];
+    }
+    final from = today.addDays(-(days - 1));
+    final fromBefore = from.addDays(-days);
+    final now = [
+      for (final w in all)
+        if (!w.start.atMidnight.isBefore(from)) w,
+    ];
+    final before = [
+      for (final w in all)
+        if (!w.start.atMidnight.isBefore(fromBefore) && w.start.atMidnight.isBefore(from)) w,
+    ];
+    if (now.isEmpty && before.isEmpty) return const SizedBox.shrink();
+    double minutes(List<Workout> l) => l.fold(0.0, (a, w) => a + w.duration.inMinutes);
+    final perDay = [
+      for (final d in spanDays(today, days))
+        now.where((w) => w.start.atMidnight == d).fold(0.0, (a, w) => a + w.duration.inMinutes),
+    ];
+    final activeDays = perDay.where((m) => m > 0).length;
+    final activeBefore = {for (final w in before) w.start.atMidnight}.length;
+    final sports = <Sport, int>{};
+    for (final w in now) {
+      sports[w.sport] = (sports[w.sport] ?? 0) + 1;
+    }
+    final top = sports.entries.toList()..sort((a, b) => b.value - a.value);
+    String hm(double m) => '${m ~/ 60}:${(m % 60).round().toString().padLeft(2, '0')} h';
+    const color = Color(0xFFFF9F0A);
+    return TrackerSection(
+      title: l.stats_training,
+      trailing: TextButton(
+        onPressed: () => AppNavigator.push(const TrainingAnalysisPage()),
+        child: Text(l.stats_analysis),
+      ),
+      child: Column(
+        children: [
+          StatRow(
+            icon: LucideIcons.dumbbell,
+            color: color,
+            label: l.stats_workouts,
+            value: '${now.length}',
+            detail: l.stats_active_days(activeDays),
+            change: _change(now.length.toDouble(), before.length.toDouble()),
+            higherIsBetter: true,
+            values: [for (final m in perDay) m > 0 ? m : null],
+            onTap: () => AppNavigator.push(const WorkoutsPage()),
           ),
+          StatRow(
+            icon: LucideIcons.timer,
+            color: color,
+            label: l.stats_training_time,
+            value: hm(minutes(now)),
+            detail: activeDays == 0 ? null : l.stats_per_active_day(hm(minutes(now) / activeDays)),
+            change: _change(minutes(now), minutes(before)),
+            higherIsBetter: true,
+            onTap: () => AppNavigator.push(const WorkoutsPage()),
+          ),
+          StatRow(
+            icon: LucideIcons.calendarCheck,
+            color: color,
+            label: l.stats_active_days_label,
+            value: '$activeDays',
+            detail: l.stats_of_days(days),
+            change: _change(activeDays.toDouble(), activeBefore.toDouble()),
+            higherIsBetter: true,
+          ),
+          if (top.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final e in top.take(6))
+                    Chip(
+                      visualDensity: VisualDensity.compact,
+                      label: Text('${sportLabel(context, e.key)} ${e.value}×'),
+                    ),
+                ],
+              ),
+            ),
         ],
       ),
     );
   }
 }
 
-class _ConsistencyCard extends StatelessWidget {
-  const _ConsistencyCard({required this.stats, required this.color});
+/// Each smart tracker: its mean per day (or per logged day for scales) and
+/// how many days it has.
+class _TrackersSection extends StatelessWidget {
+  const _TrackersSection({required this.trackers, required this.today, required this.days});
 
-  final HabitStats stats;
-  final Color color;
+  final List<Habit> trackers;
+  final DateTime today;
+  final int days;
 
   @override
   Widget build(BuildContext context) {
-    final period = consistencyPeriodOf(context);
-    final value = stats.consistencyOver(period);
-    return ConsistencyGauge(
-      percent: value.now,
-      color: color,
-      caption: consistencyChange(context, value) ?? '',
-      size: 130,
-      footer: Semantics(
-        button: true,
-        child: InkWell(
-          onTap: () => pickConsistencyPeriod(context),
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(10, 5, 6, 5),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      consistencyCaption(context, period),
-                      style: statLabel(context).copyWith(color: color),
-                    ),
+    final l = context.l10n;
+    final now = spanDays(today, days);
+    final before = spanDays(today.addDays(-days), days);
+    String number(double v) => v >= 100 || v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
+    return TrackerSection(
+      title: l.stats_trackers,
+      child: Column(
+        children: [
+          for (final h in trackers)
+            () {
+              final values = [
+                for (final d in now)
+                  if (h.amountOn(d) case final v? when v > 0) v else null,
+              ];
+              final logged = values.whereType<double>().length;
+              final scale = h.quantKind == QuantKind.scale;
+              double? avg(List<double?> v) => scale
+                  ? _mean(v)
+                  : (v.whereType<double>().isEmpty
+                        ? null
+                        : v.whereType<double>().fold(0.0, (a, b) => a + b) / v.length);
+              final value = avg(values);
+              final prev = avg([
+                for (final d in before)
+                  if (h.amountOn(d) case final v? when v > 0) v else null,
+              ]);
+              final unit = h.unitLabel.trim();
+              return StatRow(
+                key: ValueKey('stats-tracker-${h.id}'),
+                icon: smartIcon(h),
+                color: h.color,
+                label: h.name,
+                value: value == null ? '–' : '${number(value)}${unit.isEmpty ? '' : ' $unit'}',
+                detail: [
+                  scale ? l.stats_mean : l.stats_per_day,
+                  l.stats_days_logged(logged),
+                ].join(' · '),
+                change: _change(value, prev),
+                values: values,
+                onTap: () => AppNavigator.push(TrackerHostPage(habitId: h.id)),
+              );
+            }(),
+        ],
+      ),
+    );
+  }
+}
+
+/// A smart tracker's card on a page of its own: the card opens its page.
+class TrackerHostPage extends StatelessWidget {
+  const TrackerHostPage({super.key, required this.habitId});
+
+  final String habitId;
+
+  @override
+  Widget build(BuildContext context) {
+    final habit = context.watch<HabitsController>().byId(habitId);
+    if (habit == null) return const Scaffold();
+    return Scaffold(
+      appBar: AppBar(title: Text(habit.name)),
+      body: ListView(padding: const EdgeInsets.all(12), children: [smartCard(habit)]),
+    );
+  }
+}
+
+/// Your own habits: how often kept in the span, the streak, the last two
+/// weeks as dots.
+class _HabitsSection extends StatelessWidget {
+  const _HabitsSection({required this.habits, required this.today, required this.days, required this.yearTotal});
+
+  final List<Habit> habits;
+  final DateTime today;
+  final int days;
+  final int yearTotal;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    double? rate(Habit h, List<DateTime> span) {
+      final expected = span.where((d) => !d.isBefore(h.startedAt) && h.isExpectedOn(d)).toList();
+      if (expected.isEmpty) return null;
+      return expected.where(h.isSatisfiedOn).length / expected.length;
+    }
+
+    final now = spanDays(today, days);
+    final before = spanDays(today.addDays(-days), days);
+    final recent = spanDays(today, 14);
+    return TrackerSection(
+      title: l.stats_habits,
+      subtitle: l.stats_year_done(yearTotal),
+      child: Column(
+        children: [
+          for (final h in habits)
+            () {
+              final r = rate(h, now);
+              return KeyedSubtree(
+                key: ValueKey('stats-habit-${h.id}'),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      StatRow(
+                        icon: LucideIcons.circleCheck,
+                        color: h.color,
+                        label: h.name,
+                        value: r == null ? '–' : '${(r * 100).round()} %',
+                        detail: l.stats_streak(h.currentStreak),
+                        change: _change(r, rate(h, before)),
+                        higherIsBetter: true,
+                        onTap: () => AppNavigator.push(HabitDetailsPage(habitId: h.id)),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 32),
+                        child: Row(
+                          children: [
+                            for (final d in recent)
+                              Expanded(
+                                child: Container(
+                                  height: 8,
+                                  margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(3),
+                                    color: h.isSatisfiedOn(d)
+                                        ? h.color
+                                        : h.isExpectedOn(d) && !d.isBefore(h.startedAt)
+                                        ? muted.withValues(alpha: 0.25)
+                                        : Colors.transparent,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 2),
-                Icon(LucideIcons.chevronDown, size: 14, color: color),
-              ],
+              );
+            }(),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              l.stats_habits_note(math.min(14, days)),
+              style: TextStyle(fontSize: 11.5, color: muted),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ChartPlaceholder extends StatelessWidget {
-  const _ChartPlaceholder({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 120),
-      child: AppEmptyState(
-        icon: LucideIcons.sparkles,
-        title: text,
-        compact: true,
-      ),
-    );
-  }
-}
-
-class _FocusStats extends StatelessWidget {
-  const _FocusStats({required this.habitId, required this.accent});
-
-  final String? habitId;
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    context.select<FocusController, int>((f) => f.revision);
-    final focus = context.read<FocusController>();
-    final seconds = habitId == null
-        ? focus.totalSeconds
-        : focus.secondsForHabit(habitId!);
-    final sessions = habitId == null
-        ? focus.sessionCount
-        : focus.sessions.where((s) => s.habitId == habitId).length;
-
-    return Semantics(
-      button: true,
-      child: GestureDetector(
-        onTap: () => AppNavigator.push(FocusStatsPage(habitId: habitId)),
-        child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: MiniStat(
-                icon: LucideIcons.timer,
-                color: accent,
-                value: formatHoursShort(seconds),
-                label: context.l10n.focus_total,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: MiniStat(
-                icon: LucideIcons.circlePlay,
-                color: context.tokens.info,
-                value: '$sessions',
-                label: context.l10n.focus_sessions,
-              ),
-            ),
-            if (context.watch<SettingsController>().focusDailyGoal > 0) ...[
-              const SizedBox(width: 12),
-              Expanded(
-                child: MiniStat(
-                  icon: LucideIcons.target,
-                  color: context.tokens.success,
-                  value: context.l10n.focus_goal_today(
-                    formatHoursShort(focus.secondsForDay(AppClock.now())),
-                    formatHoursShort(
-                      context.watch<SettingsController>().focusDailyGoal * 60,
-                    ),
-                  ),
-                  label: context.l10n.focus_daily_goal,
-                ),
-              ),
-            ],
-          ],
-        ),
-        ),
+        ],
       ),
     );
   }
