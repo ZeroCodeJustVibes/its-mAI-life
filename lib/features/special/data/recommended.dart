@@ -61,6 +61,7 @@ class RecommendedHabit {
       'symptoms' => l.rec_symptoms,
       'medication' => l.rec_medication,
       'meals' => l.rec_meals,
+      'rhythm' => l.rec_rhythm,
       'caffeine' => l.rec_caffeine,
       'alcohol' => l.rec_alcohol,
       'work' => l.rec_work,
@@ -95,6 +96,7 @@ class RecommendedHabit {
       'symptoms' => l.rec_symptoms_sub,
       'medication' => l.rec_medication_sub,
       'meals' => l.rec_meals_sub,
+      'rhythm' => l.rec_rhythm_sub,
       'caffeine' => l.rec_caffeine_sub,
       'alcohol' => l.rec_alcohol_sub,
       'work' => l.rec_work_sub,
@@ -270,6 +272,13 @@ class RecommendedHabit {
       color: 0xFFFF9F0A,
       areas: {FocusArea.health},
       special: 'meals',
+    ),
+    RecommendedHabit(
+      key: 'rhythm',
+      icon: 'sunrise',
+      color: 0xFFFFB340,
+      areas: {FocusArea.sleep},
+      special: 'rhythm',
     ),
     RecommendedHabit(
       key: 'glucose',
@@ -482,6 +491,12 @@ class RecommendedHabit {
         kind: HabitKind.quantitative,
         unit: '×',
         target: 0,
+        tracking: true,
+      ),
+      'rhythm' => make(
+        kind: HabitKind.quantitative,
+        unit: '✓',
+        target: 1,
         tracking: true,
       ),
       // Limits: stay under what you set.

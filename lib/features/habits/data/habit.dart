@@ -616,6 +616,7 @@ class Habit {
     'symptoms',
     'medication',
     'meals',
+    'rhythm',
     'caffeine',
     'alcohol',
     'recovery',

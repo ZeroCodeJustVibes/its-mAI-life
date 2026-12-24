@@ -6412,5 +6412,110 @@
   "meal_food_dish_sub": "Logged with one tap on the card",
   "meal_settings_help": "Dishes log with one tap on the card. Ingredients build a meal of several (pasta, vegetables, meat). Mark what is mostly carbohydrates, so the app knows when you had them. Amounts aren't tracked.",
   "meal_dishes": "Dishes",
-  "meal_ingredients": "Ingredients"
+  "meal_ingredients": "Ingredients",
+  "rec_rhythm": "Sleep rhythm",
+  "rec_rhythm_sub": "Move toward the chronotype you want, a quarter of an hour at a time",
+  "chrono_very_early": "very early",
+  "chrono_early": "early",
+  "chrono_intermediate": "intermediate",
+  "chrono_late": "late",
+  "chrono_very_late": "very late",
+  "chrono_title": "Chronotype",
+  "chrono_learning": "Needs 3 work nights and 2 free nights in the last four weeks.",
+  "chrono_type": "{type} · mid-sleep {time}",
+  "@chrono_type": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chrono_mid_work": "Mid-sleep on work days ({n})",
+  "@chrono_mid_work": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chrono_mid_free": "Mid-sleep on free days ({n})",
+  "@chrono_mid_free": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chrono_sleep_work_free": "Sleep work / free days",
+  "chrono_jetlag": "Social jetlag",
+  "chrono_jetlag_high": "Over an hour between work and free days: like a short flight every weekend. A steadier rhythm (and more sleep on work days) makes it smaller.",
+  "chrono_jetlag_ok": "Work and free days are close: your rhythm is steady.",
+  "chrono_about": "As the Munich ChronoType Questionnaire counts it: the middle of your sleep on free days, corrected for sleep caught up then (MSFsc). Free days are weekends and days off in the planner. Last four weeks.",
+  "rhythm_title": "Sleep rhythm",
+  "rhythm_no_goal": "Set a goal",
+  "rhythm_no_nights": "Waiting for nights",
+  "rhythm_reached": "At your goal: up at {time}",
+  "@rhythm_reached": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rhythm_toward": "Toward {time} · about {days} days",
+  "@rhythm_toward": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "rhythm_hint": "Pick the chronotype or wake time you want; the plan starts from how you wake now.",
+  "rhythm_wake": "Get up",
+  "rhythm_bed": "In bed",
+  "rhythm_held": "{n} of {days} mornings kept",
+  "@rhythm_held": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "rhythm_help": "Your body clock moves best slowly. The plan moves your wake time a step at a time, once you kept the current one for a few mornings (within 20 min); bedtime follows from your sleep need. Morning light, regular meals and no late caffeine help.",
+  "rhythm_goal": "Goal",
+  "rhythm_goal_sub": "Up at {wake}, in bed by {bed}",
+  "@rhythm_goal_sub": {
+    "placeholders": {
+      "wake": {
+        "type": "String"
+      },
+      "bed": {
+        "type": "String"
+      }
+    }
+  },
+  "rhythm_own_time": "Own time",
+  "rhythm_pace": "Pace",
+  "rhythm_step": "Step",
+  "rhythm_hold": "Mornings to keep a step",
+  "rhythm_follow": "Sleep goals follow",
+  "rhythm_follow_sub": "Wake and bed goals of your profile (sleep page, day planner) move with each step",
+  "rhythm_wakes": "Wake times, 30 days",
+  "rhythm_step_now": "Current step: {time}",
+  "@rhythm_step_now": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -25,6 +25,7 @@ import 'package:its_mai_life/features/trackers/data/sleep_nights.dart';
 import 'package:its_mai_life/features/trackers/data/sleep_rating.dart';
 import 'package:its_mai_life/features/trackers/widgets/sleep_rating_sheet.dart';
 import 'package:its_mai_life/features/trackers/data/body_models.dart';
+import 'package:its_mai_life/features/trackers/data/chronotype.dart';
 import 'package:its_mai_life/features/trackers/data/drinks.dart';
 import 'package:its_mai_life/features/trackers/widgets/log_trackers.dart' show drinkAmountText, drinkLimit;
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
@@ -493,6 +494,7 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
                   ),
           ),
           _HealthSection(age: context.read<ProfileController>().profile.ageOn(today)),
+          const ChronotypeSection(),
           _DebtSection(
             first: first,
             days: _range.days,
@@ -521,6 +523,69 @@ class _SleepTrackerPageState extends State<SleepTrackerPage> {
               case final naps when naps.isNotEmpty)
             NapsSection(naps: naps.reversed.toList(), showDay: true),
           _FactorsSection(nights: nights, goals: goals, color: color),
+        ],
+      ),
+    );
+  }
+}
+
+/// The chronotype name in the app's language.
+String chronotypeName(BuildContext context, Chronotype c) {
+  final l = context.l10n;
+  return switch (c) {
+    Chronotype.veryEarly => l.chrono_very_early,
+    Chronotype.early => l.chrono_early,
+    Chronotype.intermediate => l.chrono_intermediate,
+    Chronotype.late => l.chrono_late,
+    Chronotype.veryLate => l.chrono_very_late,
+  };
+}
+
+/// A time of day from hours after midnight (−1 is 23:00).
+String clockOfHours(BuildContext context, double h) => formatMinuteOfDay(context, ((h * 60).round()) % 1440);
+
+/// The chronotype from the last four weeks of nights (MCTQ).
+class ChronotypeSection extends StatelessWidget {
+  const ChronotypeSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = context.tokens.muted;
+    final c = Chronotypes.analyse(AppClock.today());
+    String hm(double h) => formatDuration(Duration(minutes: (h * 60).round()));
+    if (c == null) {
+      return TrackerSection(
+        title: l.chrono_title,
+        child: Text(l.chrono_learning, style: TextStyle(fontSize: 13, color: muted)),
+      );
+    }
+    Widget row(String label, String value) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: const TextStyle(fontSize: 13))),
+          Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+        ],
+      ),
+    );
+    return TrackerSection(
+      title: l.chrono_title,
+      subtitle: l.chrono_type(chronotypeName(context, c.type), clockOfHours(context, c.msfsc)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          row(l.chrono_mid_work(c.workNights), clockOfHours(context, c.msw)),
+          row(l.chrono_mid_free(c.freeNights), clockOfHours(context, c.msf)),
+          row(l.chrono_sleep_work_free, '${hm(c.sleepWork)} / ${hm(c.sleepFree)}'),
+          row(l.chrono_jetlag, hm(c.socialJetlag)),
+          const SizedBox(height: 6),
+          Text(
+            c.socialJetlag >= 1 ? l.chrono_jetlag_high : l.chrono_jetlag_ok,
+            style: const TextStyle(fontSize: 13, height: 1.35),
+          ),
+          const SizedBox(height: 4),
+          Text(l.chrono_about, style: TextStyle(fontSize: 11, color: muted, height: 1.3)),
         ],
       ),
     );

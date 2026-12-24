@@ -89,6 +89,21 @@ The app adds a plan on top:
 
 **Sleep health (unstrap, 0–3):** one point each for 7–9 h asleep (7–8.5 h from 65), at most 30 min awake or 90 % of the night asleep, and SRI ≥ 72.
 
+**Chronotype** (Munich ChronoType Questionnaire, Roenneberg 2003/2012, from the nights kept instead of asked):
+
+* Over the last four weeks, the middle of sleep on work days (MSW) and on free days (MSF). Free days are weekends and days marked off in the day planner. It needs 3 work and 2 free nights.
+* Sleep caught up on free days pushes MSF later, so it is corrected: if free-day sleep (SDf) is longer than work-day sleep (SDw), MSFsc = MSF − (SDf − SDweek) ÷ 2, with SDweek = (5 × SDw + 2 × SDf) ÷ 7.
+* Types by MSFsc: before 2:30 very early, to 3:30 early, to 4:30 intermediate, to 5:30 late, after that very late.
+* Social jetlag = |MSF − MSW|. Over an hour is shown as worth narrowing.
+
+**Sleep rhythm tracker:**
+
+* The goal is a chronotype (its wake time puts the middle of your sleep need at the type's centre, e.g. early with 8 h: up at 7:00) or a wake time of your own.
+* The plan starts at your median wake time of the last week, rounded to a quarter hour.
+* It moves a step (10, 15 or 30 min) toward the goal once you kept the current step (woke within 20 min) for the set number of mornings (3 by default).
+* Bedtime = wake time − sleep need − 15 min to fall asleep.
+* With "sleep goals follow" on, the profile's wake and bed goals move with each step, so the sleep page and the day planner use them.
+
 **Breathing disturbances:** the strap's oxygen drops per hour asleep (ODI), per night, over the range picked. Under 5 is usual.
 
 ## 5. Training load, strain, fitness and form
