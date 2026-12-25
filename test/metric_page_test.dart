@@ -123,4 +123,25 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });
+
+  testWidgets('active energy and distance have pages, summed through the day', (tester) async {
+    final today = AppClock.today();
+    await tester.runAsync(
+      () => StrapActivity.add({
+        today.dayKey: {
+          600: [120, 50000, 0, 100],
+          601: [80, 30000, 0, 80],
+        },
+      }),
+    );
+    expect(HealthMetric.kcal.byDay()[today.dayKey], 200);
+    expect(HealthMetric.distance.byDay()[today.dayKey], closeTo(0.8, 0.001));
+    await pumpScreen(tester, const MetricPage(metric: HealthMetric.kcal));
+    await tester.pumpAndSettle();
+    expect(find.text('200 kcal'), findsWidgets);
+    await tester.scrollUntilVisible(find.byType(CourseChart), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.byType(CourseChart), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
 }

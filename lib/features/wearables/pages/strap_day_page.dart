@@ -134,12 +134,7 @@ class _StrapDayPageState extends State<StrapDayPage> {
                 subtitle: range(s.stress.map((p) => p.value)),
                 zero: true,
                 // Zepp's bands: relaxed, normal, medium, high.
-                bands: const [
-                  (0, 39, Color(0x1A64D2FF)),
-                  (40, 59, Color(0x1A30D158)),
-                  (60, 79, Color(0x1AFF9F0A)),
-                  (80, 100, Color(0x1AFF375F)),
-                ],
+                bands: stressBands,
               ),
             if (s.oxygen.isNotEmpty)
               chart(
@@ -280,6 +275,14 @@ class _StrapDayPageState extends State<StrapDayPage> {
 }
 
 /// The naps of a day or a stretch of days, each with its stages.
+/// Zepp's stress bands: relaxed, normal, medium, high.
+const List<(double, double, Color)> stressBands = [
+  (0, 39, Color(0x1A64D2FF)),
+  (40, 59, Color(0x1A30D158)),
+  (60, 79, Color(0x1AFF9F0A)),
+  (80, 100, Color(0x1AFF375F)),
+];
+
 class NapsSection extends StatelessWidget {
   const NapsSection({super.key, required this.naps, this.showDay = false});
 

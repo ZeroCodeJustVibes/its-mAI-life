@@ -375,9 +375,15 @@ class _Glance extends StatelessWidget {
         or(activity?.meters, (m) => '${((m as double) / 1000).toStringAsFixed(1)} km'),
         l.wear_distance,
         stepsColor,
-        null,
+        HealthMetric.distance,
       ),
-      (LucideIcons.flame, or(activity?.kcal, (k) => '${(k as double).round()} kcal'), l.wear_energy, load, null),
+      (
+        LucideIcons.flame,
+        or(activity?.kcal, (k) => '${(k as double).round()} kcal'),
+        l.wear_energy,
+        load,
+        HealthMetric.kcal,
+      ),
       (
         LucideIcons.gauge,
         or(vo2, (v) => (v as double).toStringAsFixed(1)),

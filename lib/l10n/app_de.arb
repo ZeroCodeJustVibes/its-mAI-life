@@ -2820,5 +2820,7 @@
   "stats_habits": "Deine Gewohnheiten",
   "stats_year_done": "{n} erledigt dieses Jahr",
   "stats_streak": "Serie {n}",
-  "stats_habits_note": "Gehalten an den fälligen Tagen; die Balken sind die letzten {n} Tage."
+  "stats_habits_note": "Gehalten an den fälligen Tagen; die Balken sind die letzten {n} Tage.",
+  "metric_about_kcal": "Kalorien, die du durch Bewegung über den Grundumsatz hinaus verbrennst, vom Band minutengenau (oder aus Health Connect). Der Tagesverlauf zählt sie auf.",
+  "metric_about_distance": "Zu Fuß zurückgelegte Strecke, vom Band minutengenau (oder aus Health Connect). Der Tagesverlauf zählt sie auf."
 }

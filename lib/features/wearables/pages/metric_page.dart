@@ -48,11 +48,13 @@ enum HealthMetric {
   pai,
   skin,
   vo2max,
-  weight;
+  weight,
+  kcal,
+  distance;
 
   /// Whether readings through a day can be shown for it.
   bool get hasDayCourse => switch (this) {
-    resting || heartAvg || maxHr || hrv || steps || spo2 || breathing || stress || skin => true,
+    resting || heartAvg || maxHr || hrv || steps || spo2 || breathing || stress || skin || kcal || distance => true,
     _ => false,
   };
 
@@ -67,9 +69,9 @@ enum HealthMetric {
     resting || heartAvg || maxHr || pai => const Color(0xFFFF375F),
     hrv => const Color(0xFF7E57C2),
     sleep || sleepScore => const Color(0xFF5E5CE6),
-    steps || readiness => const Color(0xFF30D158),
+    steps || readiness || distance => const Color(0xFF30D158),
     spo2 || breathing || skin => const Color(0xFF64D2FF),
-    stress => const Color(0xFFFF9F0A),
+    stress || kcal => const Color(0xFFFF9F0A),
     vo2max || weight => const Color(0xFF0A84FF),
   };
 
@@ -89,6 +91,8 @@ enum HealthMetric {
     skin => LucideIcons.thermometer,
     vo2max => LucideIcons.gauge,
     weight => LucideIcons.scale,
+    kcal => LucideIcons.flame,
+    distance => LucideIcons.route,
   };
 
   String title(BuildContext context) {
@@ -109,6 +113,8 @@ enum HealthMetric {
       skin => l.helio_skin,
       vo2max => 'VO₂max',
       weight => l.wear_weight,
+      kcal => l.wear_energy,
+      distance => l.wear_distance,
     };
   }
 
@@ -130,6 +136,8 @@ enum HealthMetric {
       skin => l.metric_about_skin,
       vo2max => l.metric_about_vo2max,
       weight => l.metric_about_weight,
+      kcal => l.metric_about_kcal,
+      distance => l.metric_about_distance,
     };
   }
 
@@ -141,6 +149,8 @@ enum HealthMetric {
     breathing => '/min',
     skin => '°C',
     weight => 'kg',
+    kcal => 'kcal',
+    distance => 'km',
     _ => '',
   };
 
@@ -149,7 +159,7 @@ enum HealthMetric {
     final text = switch (this) {
       sleep => '${v.floor()}:${((v - v.floor()) * 60).round().clamp(0, 59).toString().padLeft(2, '0')}',
       steps => NumberFormat.decimalPattern().format(v.round()),
-      breathing || skin || vo2max || weight => v.toStringAsFixed(1),
+      breathing || skin || vo2max || weight || distance => v.toStringAsFixed(1),
       _ => '${v.round()}',
     };
     return unit && this.unit.isNotEmpty ? '$text ${this.unit}' : text;
@@ -159,6 +169,17 @@ enum HealthMetric {
   /// own estimate week by week; the device's readings without one.
   Map<String, double> byDay([UserProfile? profile]) {
     switch (this) {
+      case kcal:
+        // The strap's per minute sums, else the day totals (Health Connect).
+        return {
+          for (final k in {...HealthDb.days(StrapActivity.key).keys, ...activityDays.all().keys})
+            if (activityOn(parseDayKey(k))?.kcal case final v? when v > 0) k: v,
+        };
+      case distance:
+        return {
+          for (final k in {...HealthDb.days(StrapActivity.key).keys, ...activityDays.all().keys})
+            if (activityOn(parseDayKey(k))?.meters case final v? when v > 0) k: v / 1000,
+        };
       case hrv:
         return DayFigures.hrvByDay();
       case stress:
@@ -751,6 +772,22 @@ class _MetricDayCourseState extends State<MetricDayCourse> {
       HealthMetric.spo2 => [for (final p in s.oxygen) (p.minute * 60.0, p.value)],
       HealthMetric.breathing => of(s.breath),
       HealthMetric.skin => of(s.skin),
+      // Distance so far through the day, km.
+      HealthMetric.distance => () {
+        var sum = 0.0;
+        return [
+          for (final e in (StrapActivity.minutes(day.dayKey).entries.toList()..sort((a, b) => a.key - b.key)))
+            if (e.value[StrapActivity.cm] > 0) (e.key * 60.0, sum += e.value[StrapActivity.cm] / 100000),
+        ];
+      }(),
+      // Active energy so far through the day.
+      HealthMetric.kcal => () {
+        var sum = 0.0;
+        return [
+          for (final e in (StrapActivity.minutes(day.dayKey).entries.toList()..sort((a, b) => a.key - b.key)))
+            if (e.value[StrapActivity.kcal] > 0) (e.key * 60.0, sum += e.value[StrapActivity.kcal]),
+        ];
+      }(),
       // Steps so far through the day.
       HealthMetric.steps => () {
         var sum = 0.0;
@@ -811,6 +848,9 @@ class _MetricDayCourseState extends State<MetricDayCourse> {
                   metric == HealthMetric.steps ? NumberFormat.decimalPattern().format(v.round()) : metric.format(v),
               timeLabel: _clock,
               gap: 3600,
+              // Stress with the strap's bands behind it, as on the day in detail.
+              bands: metric == HealthMetric.stress ? stressBands : const [],
+              zero: metric == HealthMetric.stress,
             ),
     );
   }

@@ -6598,5 +6598,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "metric_about_kcal": "Calories burnt through movement on top of the resting burn, from the strap minute by minute (or Health Connect). The course through the day adds them up.",
+  "metric_about_distance": "Distance covered on foot, from the strap minute by minute (or Health Connect). The course through the day adds it up."
 }
