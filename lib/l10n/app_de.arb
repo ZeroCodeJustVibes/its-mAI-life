@@ -2868,5 +2868,13 @@
   "rest_none": "Keine in den letzten 14 Tagen.",
   "rest_about": "Regel: 10 Minuten oder länger keine Schritte, und 5 Minuten am Stück der Puls bei deiner Sitz-Baseline plus dem eingestellten Wert oder die HRV 20 % oder mehr darunter; danach 20 Minuten Ruhe. Die Baseline ist der Median deiner stillen, wachen Minuten der letzten 14 Tage. Kaffee, ein warmer Raum oder ein lebhaftes Gespräch heben ihn auch: ein Hinweis, keine Diagnose.",
   "rest_n_title": "Ein Moment Unruhe",
-  "rest_n_text": "Im Sitzen liegt dein Puls bei {bpm} (sonst sitzend {base}). Dreimal langsam ausatmen, Füße auf den Boden, Schultern sinken lassen; oder kurz eine Minute aufstehen."
+  "rest_n_text": "Im Sitzen liegt dein Puls bei {bpm} (sonst sitzend {base}). Dreimal langsam ausatmen, Füße auf den Boden, Schultern sinken lassen; oder kurz eine Minute aufstehen.",
+  "rest_ev_no_data": "Keine Werte in diesem Zeitraum.",
+  "rest_ev_hr": "bpm im Moment",
+  "rest_ev_over": "über Sitzwert",
+  "rest_ev_still": "Min. still",
+  "rest_ev_stress": "Stress Ø",
+  "rest_ev_window": "{from} bis {to}; die Linie markiert {at}",
+  "rest_ev_hr_sub": "Sitz-Baseline {base}, zählt ab {from}",
+  "rest_ev_base": "sitzend"
 }

@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:its_mai_life/features/experimental/data/rest_stress.dart';
+import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/features/experimental/pages/experimental_page.dart';
+import 'package:its_mai_life/features/experimental/pages/rest_event_page.dart';
+import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
+import 'package:its_mai_life/features/wearables/data/strap_series.dart';
 
 import 'support/app_harness.dart';
 
@@ -62,6 +66,36 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();
     expect(RestStressPrefs.on, isTrue);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a moment opens with every reading around it on one time line', (tester) async {
+    final day = DateTime(2026, 12, 20);
+    final at = day.add(const Duration(hours: 15, minutes: 20));
+    await tester.runAsync(
+      () => StrapSeriesStore.add({
+        day.dayKey: const StrapSeries(
+          stress: [(minute: 905, value: 40), (minute: 915, value: 62), (minute: 925, value: 70)],
+          breath: [(minute: 910, value: 14), (minute: 920, value: 17)],
+        ),
+      }),
+    );
+    final w = EventWindow(at.subtract(const Duration(minutes: 22)), at.add(const Duration(minutes: 30)))..fill();
+    expect(w.stress.length, 3);
+    expect(w.breath.first.$1, 12 * 60);
+    expect(EventWindow.mean(w.stress), closeTo(57.3, 0.1));
+    await pumpScreen(
+      tester,
+      RestEventPage(
+        event: (at: at, hr: 74, hrv: null, stillMinutes: 12, byHr: true),
+        baseline: (hr: 63.0, hrv: null, minutes: 300),
+      ),
+    );
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    expect(find.text('+11'), findsOneWidget);
+    expect(find.byType(CourseChart), findsWidgets);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

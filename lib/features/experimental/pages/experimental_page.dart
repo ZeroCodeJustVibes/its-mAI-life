@@ -11,6 +11,7 @@ import 'package:its_mai_life/core/extensions/date_extensions.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
 import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/features/experimental/data/rest_stress.dart';
+import 'package:its_mai_life/features/experimental/pages/rest_event_page.dart';
 import 'package:its_mai_life/features/trackers/widgets/blood_pressure_card.dart' show formatTime;
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
 
@@ -214,6 +215,8 @@ class _RestStressPageState extends State<RestStressPage> {
                             dense: true,
                             contentPadding: EdgeInsets.zero,
                             leading: const Icon(LucideIcons.armchair, size: 18),
+                            trailing: const Icon(LucideIcons.chevronRight, size: 16),
+                            onTap: () => AppNavigator.push(RestEventPage(event: e, baseline: b)),
                             title: Text('${DateFormat.MMMEd(locale).format(e.at)} · ${formatTime(context, e.at)}'),
                             subtitle: Text(
                               [
