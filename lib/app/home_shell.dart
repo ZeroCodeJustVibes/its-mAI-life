@@ -44,6 +44,7 @@ import 'package:its_mai_life/features/special/pages/workout_hub_page.dart';
 import 'package:its_mai_life/features/wearables/pages/wearables_page.dart';
 import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
 import 'package:its_mai_life/features/todos/state/todos_controller.dart';
+import 'package:its_mai_life/features/sync/data/influx_sync.dart';
 import 'package:its_mai_life/services/auto_sync.dart';
 import 'package:its_mai_life/services/health_steps.dart';
 import 'package:its_mai_life/services/health_sync.dart';
@@ -162,6 +163,7 @@ class _HomeShellState extends State<HomeShell>
     unawaited(ScreenTimeSync.sync(habits));
     unawaited(context.read<WorkoutsController>().importFromHealth(habits));
     unawaited(context.read<AgendaController>().refresh(habits: habits));
+    InfluxSync.restart(habits: habits);
     final settings = context.read<SettingsController>();
     AutoSync.start(
       enabled: () => settings.syncsFolder,
@@ -332,6 +334,7 @@ class _HomeShellState extends State<HomeShell>
     if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
       _leftAt ??= DateTime.now();
       unawaited(AutoSync.pause());
+      InfluxSync.pause();
     }
     if (state == AppLifecycleState.resumed) {
       final left = _leftAt;
@@ -343,6 +346,7 @@ class _HomeShellState extends State<HomeShell>
       final habits = context.read<HabitsController>();
       final workouts = context.read<WorkoutsController>();
       final agenda = context.read<AgendaController>();
+      InfluxSync.restart(habits: habits);
       if (Platform.isIOS) _applyWidgetActions(habits);
       habits.refresh().then((_) {
         _announceChances();

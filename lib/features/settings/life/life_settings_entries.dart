@@ -11,6 +11,7 @@ import 'package:its_mai_life/features/profile/pages/health_page.dart';
 import 'package:its_mai_life/features/profile/pages/profile_page.dart';
 import 'package:its_mai_life/features/special/pages/workouts_page.dart';
 import 'package:its_mai_life/features/special/widgets/recommended_sheet.dart';
+import 'package:its_mai_life/features/sync/pages/influx_page.dart';
 import 'package:its_mai_life/features/sync/pages/webdav_page.dart';
 import 'package:its_mai_life/features/today/smart_settings.dart';
 import 'package:its_mai_life/features/weather/weather_widgets.dart';
@@ -98,6 +99,12 @@ List<LifeSettingsEntry> lifeSettingsEntries(BuildContext context) {
       title: l.webdav_title,
       subtitle: l.webdav_sub,
       page: () => const WebDavPage(),
+    ),
+    (
+      icon: LucideIcons.database,
+      title: l.influx_title,
+      subtitle: l.influx_sub,
+      page: () => const InfluxPage(),
     ),
   ];
 }

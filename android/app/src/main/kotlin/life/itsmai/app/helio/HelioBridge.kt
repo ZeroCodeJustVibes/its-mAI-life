@@ -39,6 +39,10 @@ object HelioBridge {
                     run(result) { HelioStrap.disconnect(); true }
                 }
                 "queued" -> result.success(HelioQueue.list(context))
+                "influx" -> {
+                    HelioInflux.configure(context, call.arguments as? Map<*, *> ?: emptyMap<String, Any>())
+                    result.success(true)
+                }
                 "dropQueued" -> {
                     HelioQueue.drop(context, call.argument<List<String>>("names").orEmpty())
                     result.success(true)

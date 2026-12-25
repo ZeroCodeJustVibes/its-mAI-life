@@ -561,6 +561,7 @@ object HelioStrap {
                 val data = HelioExport.toMap(haul) + mapOf("battery" to battery)
                 HelioQueue.put(context, data)
                 cursors.commit()
+                catching { HelioInflux.push(context.applicationContext, data) }.onFailure { log("influx: $it") }
                 HelioWatch.note(context, data)
                 readBattery(g, s)
                 lastPullAt = System.currentTimeMillis()

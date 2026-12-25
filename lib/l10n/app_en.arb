@@ -6600,5 +6600,41 @@
     }
   },
   "metric_about_kcal": "Calories burnt through movement on top of the resting burn, from the strap minute by minute (or Health Connect). The course through the day adds them up.",
-  "metric_about_distance": "Distance covered on foot, from the strap minute by minute (or Health Connect). The course through the day adds it up."
+  "metric_about_distance": "Distance covered on foot, from the strap minute by minute (or Health Connect). The course through the day adds it up.",
+  "influx_title": "InfluxDB",
+  "influx_sub": "Everything into your own InfluxDB, continuously",
+  "influx_help": "Writes everything the app keeps into your InfluxDB (2.x, or 3.x through its v2 API): habits per day, every tracker entry, sleep, heart, vitals, the strap's readings by the minute, activity and workouts. While the app runs, changes go out after half a minute and every 5 minutes; with the app closed, the strap service writes its readings itself.",
+  "influx_url": "URL (https)",
+  "influx_org": "Organisation (optional on 3.x)",
+  "influx_bucket": "Bucket (database)",
+  "influx_token": "API token",
+  "influx_token_local": "The token stays on this phone: not in backups, not in the WebDAV sync.",
+  "influx_on": "Sync continuously",
+  "influx_on_sub": "Sends new and changed data on its own",
+  "influx_test": "Test",
+  "influx_now": "Send now",
+  "influx_all": "Send everything",
+  "influx_ok": "Done: InfluxDB took it.",
+  "influx_https_only": "Needs an https URL, a bucket and a token (plain http is blocked on Android; put TLS in front, e.g. a reverse proxy).",
+  "influx_failed": "Didn't work: {error}",
+  "@influx_failed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "influx_never": "Nothing sent yet.",
+  "influx_last": "Last sent {time} · {n} points",
+  "@influx_last": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "influx_schema": "Measurements: habit (tags habit, special, kind; value, done, due), m_<type> for every tracker entry (tag; value, note), heart_day, strap_day, vitals_night, sleep, steps_day, activity_day, workout, and by the minute heart_rate, strap (stress, hrv, spo2, breathing, skin), activity (steps, kcal, meters, floors). A day sent again overwrites itself."
 }

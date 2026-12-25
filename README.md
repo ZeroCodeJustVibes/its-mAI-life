@@ -64,6 +64,8 @@ Your health data stays on the phone. The app has no server, no analytics and no 
 - **Weather** (off until you turn it on): your rounded location goes to Open-Meteo.
 - **Workout maps**: opening a workout with GPS loads map tiles for that area from OpenStreetMap.
 - **WebDAV sync** (off until you set it up): your backup goes to the server you entered.
+- **InfluxDB sync** (off until you set it up): your habits, tracker entries, health data and the strap's readings by the minute go, continuously, to the InfluxDB you entered (https only; the token stays on the phone). With the app closed, the strap's background service writes its readings there too.
+- **AI ideas for the day plan** (off until you enter an OpenRouter key): short, anonymous prompts go to OpenRouter.
 - Links you tap (GitHub, Ko-fi, guides) open in your browser.
 
 ## Install and updates
