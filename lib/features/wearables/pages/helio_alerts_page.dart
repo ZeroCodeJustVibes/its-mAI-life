@@ -39,6 +39,8 @@ Map<String, String> helioNativeTexts(AppLocalizations l) => {
   'gap_hrv': l.hl_n_gap_hrv,
   'gap_spo2': l.hl_n_gap_spo2,
   'gap_breath': l.hl_n_gap_breath,
+  'rest_title': l.rest_n_title,
+  'rest_text': l.rest_n_text('{bpm}', '{base}'),
 };
 
 class HelioAlertsPage extends StatefulWidget {

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:its_mai_life/core/i18n/l10n.dart';
 import 'package:its_mai_life/features/agenda/pages/agenda_page.dart';
+import 'package:its_mai_life/features/experimental/pages/experimental_page.dart';
 import 'package:its_mai_life/features/motivation/pages/motivation_page.dart';
 import 'package:its_mai_life/features/planner/pages/planner_settings_page.dart';
 import 'package:its_mai_life/features/planner/pages/time_perception_settings_page.dart';
@@ -105,6 +106,12 @@ List<LifeSettingsEntry> lifeSettingsEntries(BuildContext context) {
       title: l.influx_title,
       subtitle: l.influx_sub,
       page: () => const InfluxPage(),
+    ),
+    (
+      icon: LucideIcons.flaskConical,
+      title: l.exp_title,
+      subtitle: l.exp_sub,
+      page: () => const ExperimentalPage(),
     ),
   ];
 }

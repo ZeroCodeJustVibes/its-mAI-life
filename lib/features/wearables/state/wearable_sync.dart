@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:its_mai_life/features/experimental/data/rest_stress.dart';
 import 'package:its_mai_life/features/wearables/data/day_figures.dart';
 import 'package:its_mai_life/features/wearables/data/strap_series.dart';
 import 'package:its_mai_life/core/database/local_store.dart';
@@ -92,6 +93,7 @@ class WearableSync {
       }
       // Days that lost the strap's HRV get it back from its readings.
       await DayFigures.migrate();
+      await RestStress.refreshDaily();
       await restoreStrapHrv();
     } finally {
       busy.value = false;

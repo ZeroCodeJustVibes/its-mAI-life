@@ -552,6 +552,7 @@ object HelioStrap {
     suspend fun backgroundPull(context: Context): Boolean {
         val (addr, key) = HelioLink.creds(context) ?: return false
         if (pendingCursors != null) return false
+        var pulled: Map<String, Any?>? = null
         withStrap(context, addr, key) { s, g ->
             if (pendingCursors != null) return@withStrap
             status = "syncing"
@@ -560,6 +561,7 @@ object HelioStrap {
                 val haul = HelioHistory(s, g, cursors, ::log) { what, p -> step = what; progress = p }.run()
                 val data = HelioExport.toMap(haul) + mapOf("battery" to battery)
                 HelioQueue.put(context, data)
+                pulled = data
                 cursors.commit()
                 catching { HelioInflux.push(context.applicationContext, data) }.onFailure { log("influx: $it") }
                 HelioWatch.note(context, data)
@@ -573,6 +575,10 @@ object HelioStrap {
             }
         }
         catching { HelioWatch.check(context.applicationContext, addr) }
+        pulled?.let { data ->
+            val buzzNow = catching { HelioRestStress.check(context.applicationContext, data) }.getOrDefault(false)
+            if (buzzNow) catching { buzz(context.applicationContext, HelioRestStress.PATTERN) }.onFailure { log("rest stress buzz: $it") }
+        }
         return true
     }
 

@@ -126,6 +126,8 @@ object HelioLink {
         "link_pulled" to "data {t}", "link_every" to "every {n} min",
         "gap_title" to "No {what} from the strap", "gap_stress" to "stress", "gap_hrv" to "HRV", "gap_spo2" to "blood oxygen",
         "gap_breath" to "breathing",
+        "rest_title" to "A moment of restlessness",
+        "rest_text" to "Sitting still, your heart is at {bpm} (sitting usually {base}). Three slow breaths out, feet on the floor, shoulders down; or stand up for a minute.",
         "gap_text" to "The strap is on your wrist but sent no {what} for a while, also after reading again. Check that no workout is running on the strap, that stress and blood oxygen are on under Measurement, and that it sits snug a finger above the wrist bone. Restarting the strap often helps.",
         "wear_title" to "Helio Strap is off your wrist", "wear_text" to "Put it back on so it keeps measuring.",
         "alert_1" to "Your heart rate is high: {v} bpm", "alert_2" to "Your heart rate is low: {v} bpm",

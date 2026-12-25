@@ -141,3 +141,14 @@ Last night's resting heart rate, HRV, skin temperature, breathing rate and blood
   * HRV, blood oxygen and breathing, when the newest is over 26 hours old from 10:00.
 
   It first reads the last nights and stress again. If they are still missing an hour later, a notification (at most every 12 hours) says what to check: a workout left running on the strap, the measurement switches, the fit, a restart.
+
+## 10. Experimental: restless while sitting
+
+Off until turned on (Settings, Experimental). Latent rest stress: sitting still while the body runs as if under load.
+
+* **Still:** no steps for 10 minutes or more in a row, awake (outside the night), heart rate measured.
+* **Baseline:** the median heart rate and HRV of such still minutes over the last 14 days. It needs 2 hours of still minutes, and is worked out anew once a day.
+* **Event:** within a still stretch of at least 10 minutes, the heart rate is at baseline + 8, 9 (default) or 10 bpm, or the HRV is 20 % or more under its baseline, for 5 minutes without a break.
+* **Cooldown:** 20 minutes after each event.
+* **Live:** the strap service runs the same rule after every background pull. An event from the last 15 minutes gets a soft double tap on the strap and a silent notification with one small thing to do. The page shows the baseline and the last 14 days' events, by day and by hour.
+

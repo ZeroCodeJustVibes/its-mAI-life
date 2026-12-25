@@ -6636,5 +6636,73 @@
       }
     }
   },
-  "influx_schema": "Measurements: habit (tags habit, special, kind; value, done, due), m_<type> for every tracker entry (tag; value, note), heart_day, strap_day, vitals_night, sleep, steps_day, activity_day, workout, and by the minute heart_rate, strap (stress, hrv, spo2, breathing, skin), activity (steps, kcal, meters, floors). A day sent again overwrites itself."
+  "influx_schema": "Measurements: habit (tags habit, special, kind; value, done, due), m_<type> for every tracker entry (tag; value, note), heart_day, strap_day, vitals_night, sleep, steps_day, activity_day, workout, and by the minute heart_rate, strap (stress, hrv, spo2, breathing, skin), activity (steps, kcal, meters, floors). A day sent again overwrites itself.",
+  "exp_title": "Experimental",
+  "exp_sub": "Features being tried, off until you turn them on",
+  "exp_help": "These are being tried out. They may change, misjudge or go away again. Each one stays off until you turn it on.",
+  "exp_on": "On",
+  "rest_title": "Restless while sitting",
+  "rest_sub": "Notices when your heart races while you sit still",
+  "rest_help": "Latent rest stress: you sit still (a long coffee chat, a meeting), but your body runs as if under load: the heart above your usual sitting rate, or HRV clearly down. The strap notices it as it happens and catches it quietly: a soft double tap on the wrist and a silent note with one small thing to do.",
+  "rest_on": "Watch for it",
+  "rest_on_sub": "The strap service checks every background pull (best with pulls every 5 minutes)",
+  "rest_hr_delta": "Heart rate over your sitting rate",
+  "rest_buzz": "Soft tap on the strap",
+  "rest_notify": "Silent notification",
+  "rest_baseline": "Your sitting baseline",
+  "rest_baseline_sub": "Median of {n} still minutes, last 14 days",
+  "@rest_baseline_sub": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rest_learning": "Needs two hours of still, awake minutes with heart rate in the last 14 days.",
+  "rest_base_hr": "Heart rate sitting",
+  "rest_base_hrv": "HRV sitting",
+  "rest_trigger": "Counts from",
+  "rest_events": "Moments, 14 days",
+  "rest_events_sub": "{n} moments",
+  "@rest_events_sub": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rest_hours": "By hour of the day",
+  "rest_event_hr": "{hr} bpm (+{delta})",
+  "@rest_event_hr": {
+    "placeholders": {
+      "hr": {
+        "type": "int"
+      },
+      "delta": {
+        "type": "int"
+      }
+    }
+  },
+  "rest_event_still": "still {n} min",
+  "@rest_event_still": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rest_none": "None in the last 14 days.",
+  "rest_about": "Rule: no steps for 10 minutes or more, and for 5 minutes in a row the heart rate at your sitting baseline plus the bpm set, or HRV 20 % or more under it; then 20 minutes quiet. The baseline is the median of your still, awake minutes of the last 14 days. Caffeine, a warm room or a lively talk raise it too: it is a hint, not a diagnosis.",
+  "rest_n_title": "A moment of restlessness",
+  "rest_n_text": "Sitting still, your heart is at {bpm} (sitting usually {base}). Three slow breaths out, feet on the floor, shoulders down; or stand up for a minute.",
+  "@rest_n_text": {
+    "placeholders": {
+      "bpm": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      }
+    }
+  }
 }
