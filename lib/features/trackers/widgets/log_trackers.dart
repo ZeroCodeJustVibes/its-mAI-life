@@ -21,6 +21,8 @@ import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/symptom_list.dart';
 import 'package:its_mai_life/features/trackers/widgets/blood_pressure_card.dart' show formatTime;
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
+import 'package:its_mai_life/features/trackers/widgets/tracker_day.dart';
+import 'package:its_mai_life/features/trackers/widgets/day_time.dart';
 
 // ---------------------------------------------------------------- symptoms
 
@@ -69,7 +71,7 @@ Color severityColor(double v) => Color.lerp(
   (v / 10).clamp(0.0, 1.0),
 )!;
 
-Future<void> _syncSymptomDay(
+Future<void> syncSymptomDay(
   HabitsController habits,
   Habit habit,
   DateTime at,
@@ -96,34 +98,36 @@ Future<void> quickSymptom(BuildContext context, Habit habit, String name) async 
     MeasureType.symptom,
     Measurement(id: Measurement.newId(), at: now, value: same.isEmpty ? 4 : same.first.value, tag: name),
   );
-  await _syncSymptomDay(habits, habit, now);
+  await syncSymptomDay(habits, habit, now);
 }
 
 Future<void> logSymptom(
   BuildContext context,
   Habit habit, {
   Measurement? initial,
+  DateTime? day,
 }) async {
   final habits = context.read<HabitsController>();
   final m = await showModalBottomSheet<Measurement>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => _SymptomSheet(color: habit.color, initial: initial),
+    builder: (_) => _SymptomSheet(color: habit.color, initial: initial, day: day),
   );
   if (m == null) return;
   await Measurements.save(MeasureType.symptom, m);
-  await _syncSymptomDay(habits, habit, m.at);
+  await syncSymptomDay(habits, habit, m.at);
   if (initial != null && initial.at.atMidnight != m.at.atMidnight) {
-    await _syncSymptomDay(habits, habit, initial.at);
+    await syncSymptomDay(habits, habit, initial.at);
   }
 }
 
 class _SymptomSheet extends StatefulWidget {
-  const _SymptomSheet({required this.color, this.initial});
+  const _SymptomSheet({required this.color, this.initial, this.day});
 
   final Color color;
   final Measurement? initial;
+  final DateTime? day;
 
   @override
   State<_SymptomSheet> createState() => _SymptomSheetState();
@@ -133,7 +137,7 @@ class _SymptomSheetState extends State<_SymptomSheet> {
   late final _name = TextEditingController(text: widget.initial?.tag ?? '');
   late final _note = TextEditingController(text: widget.initial?.note ?? '');
   late double _severity = widget.initial?.value ?? 4;
-  late DateTime _at = widget.initial?.at ?? DateTime.now();
+  late DateTime _at = widget.initial?.at ?? atOnDay(widget.day);
 
   @override
   void dispose() {
@@ -143,14 +147,8 @@ class _SymptomSheetState extends State<_SymptomSheet> {
   }
 
   Future<void> _pickTime() async {
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(_at),
-    );
-    if (time == null) return;
-    setState(
-      () => _at = DateTime(_at.year, _at.month, _at.day, time.hour, time.minute),
-    );
+    final at = await pickDayTime(context, _at);
+    if (at != null) setState(() => _at = at);
   }
 
   @override
@@ -243,7 +241,7 @@ class _SymptomSheetState extends State<_SymptomSheet> {
             leading: const Icon(LucideIcons.clock),
             title: Text(l.symptom_when),
             trailing: Text(
-              formatTime(context, _at),
+              whenText(context, _at),
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             onTap: _pickTime,
@@ -445,6 +443,12 @@ class _SymptomsPageState extends State<SymptomsPage> {
                 onPressed: () => AppNavigator.push(const SymptomSettingsPage()),
               ),
               IconButton(
+                key: const ValueKey('log-late'),
+                tooltip: l.log_late,
+                icon: const Icon(LucideIcons.calendarPlus),
+                onPressed: () => logLate(context, habit),
+              ),
+              IconButton(
                 tooltip: l.tracker_habit_details,
                 icon: const Icon(LucideIcons.calendarDays),
                 onPressed: () => AppNavigator.push(HabitDetailsPage(habitId: habit.id)),
@@ -589,7 +593,7 @@ class _SymptomsPageState extends State<SymptomsPage> {
                               MeasureType.symptom,
                               m.id,
                             );
-                            await _syncSymptomDay(habits, habit, m.at);
+                            await syncSymptomDay(habits, habit, m.at);
                           },
                         ),
                     ],
@@ -893,10 +897,13 @@ Future<double?> askDrinkAmount(BuildContext context, {required bool caffeine, re
 }
 
 class _DrinkButtons extends StatelessWidget {
-  const _DrinkButtons({required this.color, required this.drinks});
+  const _DrinkButtons({required this.color, required this.drinks, this.onLate});
 
   final Color color;
   final List<DrinkChoice> drinks;
+
+  /// Logs for an earlier day.
+  final VoidCallback? onLate;
 
   @override
   Widget build(BuildContext context) => Wrap(
@@ -920,6 +927,13 @@ class _DrinkButtons extends StatelessWidget {
             label: Text(drinkLabel(context, d)),
             onPressed: () => addDrink(context, d),
           ),
+        ),
+      if (onLate != null)
+        ActionChip(
+          key: const ValueKey('drink-late'),
+          avatar: const Icon(LucideIcons.calendarPlus, size: 16),
+          label: Text(context.l10n.log_late_short),
+          onPressed: onLate,
         ),
     ],
   );
@@ -999,6 +1013,7 @@ class DrinkTrackerCard extends StatelessWidget {
                     for (final x in DrinkSettings.card())
                       if (x.caffeine == caffeine) x,
                   ],
+                  onLate: () => logLate(context, habit),
                 ),
               ),
             ],
@@ -1088,6 +1103,12 @@ class _DrinkTrackerPageState extends State<DrinkTrackerPage> {
                 tooltip: l.drink_settings,
                 icon: const Icon(LucideIcons.settings2),
                 onPressed: () => AppNavigator.push(DrinkSettingsPage(caffeine: caffeine)),
+              ),
+              IconButton(
+                key: const ValueKey('log-late'),
+                tooltip: l.log_late,
+                icon: const Icon(LucideIcons.calendarPlus),
+                onPressed: () => logLate(context, habit),
               ),
               IconButton(
                 tooltip: l.tracker_habit_details,

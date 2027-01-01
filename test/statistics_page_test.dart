@@ -60,7 +60,8 @@ void main() {
     await tester.tap(find.text('7 days'));
     await tester.pumpAndSettle();
     final page = tester.state<State<StatisticsPage>>(find.byType(StatisticsPage)) as dynamic;
-    expect(page.debugStats.total, 9);
+    // Done this year: the 9 days that fall in it.
+    expect(page.debugStats.total, lastDays(9).where((d) => d.year == today.year).length);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

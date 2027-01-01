@@ -2876,5 +2876,9 @@
   "rest_ev_stress": "Stress Ø",
   "rest_ev_window": "{from} bis {to}; die Linie markiert {at}",
   "rest_ev_hr_sub": "Sitz-Baseline {base}, zählt ab {from}",
-  "rest_ev_base": "sitzend"
+  "rest_ev_base": "sitzend",
+  "day_entries_none": "An diesem Tag noch nichts eingetragen.",
+  "day_entries_add": "Hinzufügen",
+  "log_late": "Für einen früheren Tag nachtragen",
+  "log_late_short": "Nachtragen"
 }

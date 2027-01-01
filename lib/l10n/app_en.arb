@@ -6735,5 +6735,9 @@
       }
     }
   },
-  "rest_ev_base": "sitting"
+  "rest_ev_base": "sitting",
+  "day_entries_none": "Nothing logged this day yet.",
+  "day_entries_add": "Add",
+  "log_late": "Log for an earlier day",
+  "log_late_short": "Earlier day"
 }

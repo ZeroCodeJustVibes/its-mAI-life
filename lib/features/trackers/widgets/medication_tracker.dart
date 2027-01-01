@@ -17,6 +17,8 @@ import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/data/medications.dart';
 import 'package:its_mai_life/features/trackers/widgets/blood_pressure_card.dart' show formatTime;
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
+import 'package:its_mai_life/features/trackers/widgets/tracker_day.dart';
+import 'package:its_mai_life/features/trackers/widgets/day_time.dart';
 
 /// The tracker's day count: how many intakes the day has.
 Future<void> syncMedicationDay(HabitsController habits, Habit habit, DateTime at) async {
@@ -36,13 +38,13 @@ Future<void> takeMedication(BuildContext context, Habit habit, Medication med) a
 }
 
 /// Logs or edits an intake with a sheet: which, how much, when, a note.
-Future<void> logMedication(BuildContext context, Habit habit, {Measurement? initial}) async {
+Future<void> logMedication(BuildContext context, Habit habit, {Measurement? initial, DateTime? day}) async {
   final habits = context.read<HabitsController>();
   final m = await showModalBottomSheet<Measurement>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => _IntakeSheet(color: habit.color, initial: initial),
+    builder: (_) => _IntakeSheet(color: habit.color, initial: initial, day: day),
   );
   if (m == null) return;
   await Measurements.save(MeasureType.medication, m);
@@ -53,10 +55,11 @@ Future<void> logMedication(BuildContext context, Habit habit, {Measurement? init
 }
 
 class _IntakeSheet extends StatefulWidget {
-  const _IntakeSheet({required this.color, this.initial});
+  const _IntakeSheet({required this.color, this.initial, this.day});
 
   final Color color;
   final Measurement? initial;
+  final DateTime? day;
 
   @override
   State<_IntakeSheet> createState() => _IntakeSheetState();
@@ -66,7 +69,7 @@ class _IntakeSheetState extends State<_IntakeSheet> {
   late final _name = TextEditingController(text: widget.initial?.tag ?? '');
   late final _dose = TextEditingController(text: widget.initial?.note ?? '');
   late double _count = widget.initial?.value ?? 1;
-  late DateTime _at = widget.initial?.at ?? DateTime.now();
+  late DateTime _at = widget.initial?.at ?? atOnDay(widget.day);
 
   @override
   void dispose() {
@@ -142,10 +145,10 @@ class _IntakeSheetState extends State<_IntakeSheet> {
             contentPadding: EdgeInsets.zero,
             leading: const Icon(LucideIcons.clock),
             title: Text(l.symptom_when),
-            trailing: Text(formatTime(context, _at), style: const TextStyle(fontWeight: FontWeight.w700)),
+            trailing: Text(whenText(context, _at), style: const TextStyle(fontWeight: FontWeight.w700)),
             onTap: () async {
-              final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_at));
-              if (t != null) setState(() => _at = DateTime(_at.year, _at.month, _at.day, t.hour, t.minute));
+              final at = await pickDayTime(context, _at);
+              if (at != null) setState(() => _at = at);
             },
           ),
           const SizedBox(height: 8),
@@ -312,6 +315,12 @@ class _MedicationPageState extends State<MedicationPage> {
                 tooltip: l.med_settings,
                 icon: const Icon(LucideIcons.settings2),
                 onPressed: () => AppNavigator.push(const MedicationSettingsPage()),
+              ),
+              IconButton(
+                key: const ValueKey('log-late'),
+                tooltip: l.log_late,
+                icon: const Icon(LucideIcons.calendarPlus),
+                onPressed: () => logLate(context, habit),
               ),
               IconButton(
                 tooltip: l.tracker_habit_details,

@@ -58,7 +58,11 @@ void main() {
     final page = tester.state<State<StatisticsPage>>(
       find.byType(StatisticsPage),
     ) as dynamic;
-    expect(page.debugStats.total, 5, reason: 'cuenta al abrirla');
+    expect(
+      page.debugStats.total,
+      lastDays(5).where((d) => d.year == AppClock.today().year).length,
+      reason: 'cuenta al abrirla',
+    );
   });
 
   testWidgets('the to-do tab stays hidden while the setting is off',

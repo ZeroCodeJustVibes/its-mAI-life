@@ -31,6 +31,7 @@ import 'package:its_mai_life/features/habits/pages/habit_form_page.dart';
 import 'package:its_mai_life/features/habits/pages/journey_page.dart';
 import 'package:its_mai_life/features/habits/pages/quant_stats_page.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
+import 'package:its_mai_life/features/trackers/widgets/tracker_day.dart';
 import 'package:its_mai_life/features/habits/state/notes_controller.dart';
 import 'package:its_mai_life/features/habits/widgets/binary_week_chart.dart';
 import 'package:its_mai_life/features/special/widgets/smart_actions.dart';
@@ -113,6 +114,8 @@ class _HabitDetailsPageState extends State<HabitDetailsPage> {
         }
 
         Future<void> editAmount(DateTime date) async {
+          // A tracker made of entries: the day's entries, not a bare number.
+          if (isEntryTracker(habit)) return showTrackerDay(context, habit, date);
           if (habit.isScale) return logScale(context, habit, date: date);
           final allowed =
               await confirmUnscheduledDay(context, habit: habit, date: date);
@@ -149,6 +152,10 @@ class _HabitDetailsPageState extends State<HabitDetailsPage> {
         }
 
         void toggle(DateTime date) {
+          if (isEntryTracker(habit)) {
+            unawaited(showTrackerDay(context, habit, date));
+            return;
+          }
           final prefs = context.read<SettingsController>();
           if (prefs.pastFirst && date.atMidnight.isBefore(AppClock.today())) {
             showDayActionsSheet(

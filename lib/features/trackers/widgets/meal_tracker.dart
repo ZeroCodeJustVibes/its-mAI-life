@@ -19,6 +19,8 @@ import 'package:its_mai_life/features/trackers/data/meals.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/widgets/blood_pressure_card.dart' show formatTime;
 import 'package:its_mai_life/features/trackers/widgets/tracker_charts.dart';
+import 'package:its_mai_life/features/trackers/widgets/tracker_day.dart';
+import 'package:its_mai_life/features/trackers/widgets/day_time.dart';
 
 const _carbColor = Color(0xFFFFCC00);
 
@@ -38,13 +40,13 @@ Future<void> eatNow(BuildContext context, Habit habit, Food food) async {
 
 /// Logs a meal, or changes or removes [initial], with a sheet: its foods,
 /// when (day and time), a note.
-Future<void> logMeal(BuildContext context, Habit habit, {Measurement? initial}) async {
+Future<void> logMeal(BuildContext context, Habit habit, {Measurement? initial, DateTime? day}) async {
   final habits = context.read<HabitsController>();
   final result = await showModalBottomSheet<Object>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => _MealSheet(color: habit.color, initial: initial),
+    builder: (_) => _MealSheet(color: habit.color, initial: initial, day: day),
   );
   if (result == null) return;
   if (result == _delete && initial != null) {
@@ -63,10 +65,11 @@ Future<void> logMeal(BuildContext context, Habit habit, {Measurement? initial}) 
 const _delete = 'delete';
 
 class _MealSheet extends StatefulWidget {
-  const _MealSheet({required this.color, this.initial});
+  const _MealSheet({required this.color, this.initial, this.day});
 
   final Color color;
   final Measurement? initial;
+  final DateTime? day;
 
   @override
   State<_MealSheet> createState() => _MealSheetState();
@@ -74,7 +77,7 @@ class _MealSheet extends StatefulWidget {
 
 class _MealSheetState extends State<_MealSheet> {
   late final Set<String> _picked = {...?(widget.initial == null ? null : mealFoods(widget.initial!))};
-  late DateTime _at = widget.initial?.at ?? DateTime.now();
+  late DateTime _at = widget.initial?.at ?? atOnDay(widget.day);
   late final _note = TextEditingController(text: widget.initial?.note ?? '');
   final _new = TextEditingController();
   bool _newCarbs = false;
@@ -363,6 +366,12 @@ class _MealPageState extends State<MealPage> {
                 tooltip: l.meal_settings,
                 icon: const Icon(LucideIcons.settings2),
                 onPressed: () => AppNavigator.push(const MealSettingsPage()),
+              ),
+              IconButton(
+                key: const ValueKey('log-late'),
+                tooltip: l.log_late,
+                icon: const Icon(LucideIcons.calendarPlus),
+                onPressed: () => logLate(context, habit),
               ),
               IconButton(
                 tooltip: l.tracker_habit_details,

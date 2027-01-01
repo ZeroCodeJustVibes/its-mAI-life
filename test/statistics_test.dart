@@ -63,11 +63,13 @@ void main() {
         completions: {relapse.dayKey: Completion(date: relapse.dayKey)},
       );
 
-      final stats = HabitStats.compute([habit], year);
+      // The year of the clean day (on 1 January it is last year).
+      final y = clean.year;
+      final stats = HabitStats.compute([habit], y);
 
       expect(stats.dailyCounts.containsKey(relapse.dayKey), isFalse);
       expect(stats.dailyCounts[clean.dayKey], 1);
-      expect(stats.total, _expectedCleanDays(habit, year));
+      expect(stats.total, _expectedCleanDays(habit, y));
     });
 
     test('days before createdAt are not counted', () {

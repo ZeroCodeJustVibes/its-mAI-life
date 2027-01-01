@@ -45,6 +45,7 @@ import 'package:its_mai_life/features/wearables/pages/wearables_page.dart';
 import 'package:its_mai_life/features/wearables/state/wearable_sync.dart';
 import 'package:its_mai_life/features/todos/state/todos_controller.dart';
 import 'package:its_mai_life/features/sync/data/influx_sync.dart';
+import 'package:its_mai_life/features/trackers/widgets/tracker_day.dart';
 import 'package:its_mai_life/services/auto_sync.dart';
 import 'package:its_mai_life/services/health_steps.dart';
 import 'package:its_mai_life/services/health_sync.dart';
@@ -164,6 +165,7 @@ class _HomeShellState extends State<HomeShell>
     unawaited(context.read<WorkoutsController>().importFromHealth(habits));
     unawaited(context.read<AgendaController>().refresh(habits: habits));
     InfluxSync.restart(habits: habits);
+    unawaited(adoptCalendarDrinks(habits));
     final settings = context.read<SettingsController>();
     AutoSync.start(
       enabled: () => settings.syncsFolder,
