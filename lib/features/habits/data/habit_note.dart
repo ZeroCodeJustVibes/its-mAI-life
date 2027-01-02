@@ -15,6 +15,11 @@ class HabitNote {
     required this.createdAt,
   });
 
+  /// The [habitId] of a general note for the day, tied to no habit.
+  static const dayHabitId = '_day';
+
+  bool get isGeneral => habitId == dayHabitId;
+
   final String id;
   final String habitId;
   final String date;

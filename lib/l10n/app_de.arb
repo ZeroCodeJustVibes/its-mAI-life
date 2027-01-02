@@ -2905,5 +2905,8 @@
   "allergy_history": "Alle Reaktionen",
   "allergy_settings": "Auslöser und Symptome",
   "allergy_allergens": "Auslöser",
-  "allergy_settings_help": "Daraus wählst du beim Eintragen. Neue kannst du auch direkt beim Eintragen anlegen."
+  "allergy_settings_help": "Daraus wählst du beim Eintragen. Neue kannst du auch direkt beim Eintragen anlegen.",
+  "notes_general": "Allgemein",
+  "notes_add_general": "Notiz zum Tag",
+  "notes_other_day": "Anderer Tag"
 }

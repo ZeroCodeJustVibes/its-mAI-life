@@ -13,6 +13,7 @@ import 'package:its_mai_life/core/routing/app_navigator.dart';
 import 'package:its_mai_life/core/widgets/app_empty_state.dart';
 import 'package:its_mai_life/core/widgets/app_text_field.dart';
 import 'package:its_mai_life/features/habits/data/habit_note.dart';
+import 'package:its_mai_life/features/habits/pages/note_editor_page.dart';
 import 'package:its_mai_life/features/habits/pages/notes_page.dart';
 import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/habits/state/notes_controller.dart';
@@ -40,6 +41,46 @@ class _AllNotesPageState extends State<AllNotesPage> {
     super.dispose();
   }
 
+  /// A general note for a day: today, or another day picked.
+  Future<void> _addGeneral(BuildContext context) async {
+    final l = context.l10n;
+    final today = AppClock.today();
+    final which = await showModalBottomSheet<DateTime>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              key: const ValueKey('notes-general-today'),
+              leading: const Icon(LucideIcons.calendarCheck),
+              title: Text(l.today),
+              onTap: () => Navigator.pop(sheet, today),
+            ),
+            ListTile(
+              leading: const Icon(LucideIcons.calendarSearch),
+              title: Text(l.notes_other_day),
+              onTap: () async {
+                final d = await showDatePicker(
+                  context: sheet,
+                  initialDate: today,
+                  firstDate: DateTime(2000),
+                  lastDate: today.addDays(365),
+                );
+                if (sheet.mounted) Navigator.pop(sheet, d?.atMidnight);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+    if (which == null || !context.mounted) return;
+    await AppNavigator.push(
+      NoteEditorPage(habitId: HabitNote.dayHabitId, dayKey: which.dayKey, accent: context.colors.primary),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final habits = context.watch<HabitsController>();
@@ -59,14 +100,15 @@ class _AllNotesPageState extends State<AllNotesPage> {
             for (final note in all)
               if (note.text.toLowerCase().contains(query) ||
                   (habits.byId(note.habitId)?.name.toLowerCase().contains(query) ??
-                      false))
+                      false) ||
+                  (note.isGeneral && context.l10n.notes_general.toLowerCase().contains(query)))
                 note,
           ];
 
     final items = <Object>[];
     var day = '';
     for (final note in entries) {
-      if (habits.byId(note.habitId) == null) continue;
+      if (!note.isGeneral && habits.byId(note.habitId) == null) continue;
       if (note.date != day) {
         day = note.date;
         items.add(parseDayKey(note.date));
@@ -79,6 +121,12 @@ class _AllNotesPageState extends State<AllNotesPage> {
     final minimal = style.isMinimalStyle;
 
     return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        key: const ValueKey('notes-add-general'),
+        onPressed: () => _addGeneral(context),
+        icon: const Icon(LucideIcons.notebookPen),
+        label: Text(context.l10n.notes_add_general),
+      ),
       appBar: AppBar(
         toolbarHeight: express ? 60 : (minimal ? 52 : null),
         leadingWidth: express ? 68 : null,
@@ -134,6 +182,20 @@ class _AllNotesPageState extends State<AllNotesPage> {
                   onChanged: (value) => setState(() => _query = value),
                 ),
               ),
+            if (notes.hasAny(HabitNote.dayHabitId) && tagged.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilterChip(
+                    key: const ValueKey('notes-general-filter'),
+                    avatar: const Icon(LucideIcons.notebookPen, size: 16),
+                    label: Text(context.l10n.notes_general),
+                    selected: _habitId == HabitNote.dayHabitId,
+                    onSelected: (on) => setState(() => _habitId = on ? HabitNote.dayHabitId : null),
+                  ),
+                ),
+              ),
             if (tagged.length > 1)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
@@ -164,22 +226,25 @@ class _AllNotesPageState extends State<AllNotesPage> {
                           return _DayLabel(date: item, first: index == 0);
                         }
                         final note = item as HabitNote;
-                        final habit = habits.byId(note.habitId)!;
+                        final habit = habits.byId(note.habitId);
+                        // A general note for the day has no habit.
+                        final accent = habit?.color.shownIn(context) ?? context.colors.primary;
+                        final name = habit?.name ?? context.l10n.notes_general;
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 8),
                           child: GestureDetector(
                             onTap: () => AppNavigator.push(
                               NotesPage(
-                                habitId: habit.id,
+                                habitId: note.habitId,
                                 date: parseDayKey(note.date),
-                                accent: habit.color.shownIn(context),
+                                accent: accent,
                               ),
                             ),
                             child: NoteCard(
                               note: note,
                               date: parseDayKey(note.date),
-                              accent: habit.color.shownIn(context),
-                              habitName: _habitId == null ? habit.name : '',
+                              accent: accent,
+                              habitName: _habitId == null ? name : '',
                             ),
                           ),
                         );

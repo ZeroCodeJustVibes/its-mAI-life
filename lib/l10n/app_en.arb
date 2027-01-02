@@ -6778,5 +6778,8 @@
   "allergy_history": "Every reaction",
   "allergy_settings": "Allergens and symptoms",
   "allergy_allergens": "Allergens",
-  "allergy_settings_help": "What you pick from when logging. A new one can also be added right in the log sheet."
+  "allergy_settings_help": "What you pick from when logging. A new one can also be added right in the log sheet.",
+  "notes_general": "General",
+  "notes_add_general": "Note for the day",
+  "notes_other_day": "Another day"
 }
