@@ -32,6 +32,8 @@ const backupSettingKeys = {
   'lifeMeasure_medication',
   'lifeMedications',
   'lifeMeasure_meal',
+  'lifeMeasure_allergy',
+  'lifeAllergy',
   'lifeFoods',
   'lifeRhythm',
   'lifePlanner',

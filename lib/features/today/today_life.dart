@@ -21,6 +21,7 @@ import 'package:its_mai_life/features/special/widgets/quick_cards.dart';
 import 'package:its_mai_life/features/special/widgets/tasks_card.dart';
 import 'package:its_mai_life/features/today/day_cards.dart';
 import 'package:its_mai_life/features/today/smart_settings.dart';
+import 'package:its_mai_life/features/trackers/widgets/allergy_tracker.dart';
 import 'package:its_mai_life/features/trackers/widgets/blood_pressure_card.dart';
 import 'package:its_mai_life/features/trackers/widgets/log_trackers.dart';
 import 'package:its_mai_life/features/trackers/widgets/meal_tracker.dart';
@@ -51,6 +52,7 @@ bool hasSmartCard(Habit h) =>
               'medication',
               'meals',
               'rhythm',
+              'allergy',
               'caffeine',
               'alcohol',
               'work',
@@ -117,6 +119,7 @@ IconData smartIcon(Habit h) => switch (h.special) {
   'medication' => LucideIcons.pill,
   'meals' => LucideIcons.utensils,
   'rhythm' => LucideIcons.sunrise,
+  'allergy' => LucideIcons.flower,
   'caffeine' => LucideIcons.coffee,
   'alcohol' => LucideIcons.wine,
   'work' => LucideIcons.briefcase,
@@ -137,6 +140,7 @@ Widget smartCard(Habit h) => switch (h.special) {
   'medication' => MedicationCard(key: ValueKey('med-${h.id}'), habit: h),
   'meals' => MealCard(key: ValueKey('meal-${h.id}'), habit: h),
   'rhythm' => RhythmCard(key: ValueKey('rh-${h.id}'), habit: h),
+  'allergy' => AllergyCard(key: ValueKey('al-${h.id}'), habit: h),
   'caffeine' || 'alcohol' => DrinkTrackerCard(key: ValueKey('dr-${h.id}'), habit: h),
   'work' => WorkCard(key: ValueKey('wk-${h.id}'), habit: h),
   'recovery' => RecoveryCard(key: ValueKey('rc-${h.id}'), habit: h),

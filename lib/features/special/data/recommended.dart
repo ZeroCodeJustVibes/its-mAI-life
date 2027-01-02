@@ -62,6 +62,7 @@ class RecommendedHabit {
       'medication' => l.rec_medication,
       'meals' => l.rec_meals,
       'rhythm' => l.rec_rhythm,
+      'allergy' => l.rec_allergy,
       'caffeine' => l.rec_caffeine,
       'alcohol' => l.rec_alcohol,
       'work' => l.rec_work,
@@ -97,6 +98,7 @@ class RecommendedHabit {
       'medication' => l.rec_medication_sub,
       'meals' => l.rec_meals_sub,
       'rhythm' => l.rec_rhythm_sub,
+      'allergy' => l.rec_allergy_sub,
       'caffeine' => l.rec_caffeine_sub,
       'alcohol' => l.rec_alcohol_sub,
       'work' => l.rec_work_sub,
@@ -272,6 +274,13 @@ class RecommendedHabit {
       color: 0xFFFF9F0A,
       areas: {FocusArea.health},
       special: 'meals',
+    ),
+    RecommendedHabit(
+      key: 'allergy',
+      icon: 'flower',
+      color: 0xFF34C759,
+      areas: {FocusArea.health},
+      special: 'allergy',
     ),
     RecommendedHabit(
       key: 'rhythm',
@@ -490,6 +499,12 @@ class RecommendedHabit {
       'meals' => make(
         kind: HabitKind.quantitative,
         unit: '×',
+        target: 0,
+        tracking: true,
+      ),
+      'allergy' => make(
+        kind: HabitKind.quantitative,
+        unit: '/10',
         target: 0,
         tracking: true,
       ),

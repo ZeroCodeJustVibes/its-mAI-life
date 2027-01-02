@@ -16,13 +16,14 @@ import 'package:its_mai_life/features/habits/state/habits_controller.dart';
 import 'package:its_mai_life/features/trackers/data/drinks.dart';
 import 'package:its_mai_life/features/trackers/data/measurements.dart';
 import 'package:its_mai_life/features/trackers/widgets/blood_pressure_card.dart' show formatTime;
+import 'package:its_mai_life/features/trackers/widgets/allergy_tracker.dart';
 import 'package:its_mai_life/features/trackers/widgets/day_time.dart';
 import 'package:its_mai_life/features/trackers/widgets/log_trackers.dart';
 import 'package:its_mai_life/features/trackers/widgets/meal_tracker.dart';
 import 'package:its_mai_life/features/trackers/widgets/medication_tracker.dart';
 
 /// Smart trackers whose days are made of entries.
-const entryTrackers = {'caffeine', 'alcohol', 'medication', 'symptoms', 'meals'};
+const entryTrackers = {'caffeine', 'alcohol', 'medication', 'symptoms', 'meals', 'allergy'};
 
 bool isEntryTracker(Habit h) => entryTrackers.contains(h.special);
 
@@ -30,6 +31,7 @@ MeasureType _typeOf(Habit h) => switch (h.special) {
   'caffeine' || 'alcohol' => MeasureType.drink,
   'medication' => MeasureType.medication,
   'symptoms' => MeasureType.symptom,
+  'allergy' => MeasureType.allergy,
   _ => MeasureType.meal,
 };
 
@@ -68,12 +70,14 @@ class _TrackerDaySheet extends StatelessWidget {
       '${formatTime(context, m.at)} ${drinkLabelOfTag(context, m.tag)} · ${drinkAmountText(context, trackerIsCaffeine(h), m.value)}',
     'medication' => intakeText(context, m),
     'meals' => mealText(context, m),
+    'allergy' => reactionText(context, m),
     _ => '${formatTime(context, m.at)} ${m.tag} · ${m.value.round()}/10',
   };
 
   Future<void> _edit(BuildContext context, Habit h, Measurement m) => switch (h.special) {
     'medication' => logMedication(context, h, initial: m),
     'meals' => logMeal(context, h, initial: m),
+    'allergy' => logReaction(context, h, initial: m),
     'symptoms' => logSymptom(context, h, initial: m),
     _ => _drinkAt(context, h, drink: DrinkSettings.byTag(m.tag), initial: m),
   };
@@ -81,6 +85,7 @@ class _TrackerDaySheet extends StatelessWidget {
   Future<void> _add(BuildContext context, Habit h) => switch (h.special) {
     'medication' => logMedication(context, h, day: day),
     'meals' => logMeal(context, h, day: day),
+    'allergy' => logReaction(context, h, day: day),
     'symptoms' => logSymptom(context, h, day: day),
     _ => Future.value(),
   };
@@ -112,6 +117,8 @@ class _TrackerDaySheet extends StatelessWidget {
         await syncMedicationDay(habits, h, day);
       case 'meals':
         await syncMealDay(habits, h, day);
+      case 'allergy':
+        await syncAllergyDay(habits, h, day);
       default:
         await syncSymptomDay(habits, h, day);
     }

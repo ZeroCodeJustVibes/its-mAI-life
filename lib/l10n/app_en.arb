@@ -6739,5 +6739,44 @@
   "day_entries_none": "Nothing logged this day yet.",
   "day_entries_add": "Add",
   "log_late": "Log for an earlier day",
-  "log_late_short": "Earlier day"
+  "log_late_short": "Earlier day",
+  "rec_allergy": "Allergies",
+  "rec_allergy_sub": "What set it off and what it did: allergen and symptom together, how bad",
+  "allergy_add": "Log a reaction",
+  "allergy_edit": "Change reaction",
+  "allergy_allergen": "What set it off",
+  "allergy_symptoms": "Symptoms (one or more)",
+  "allergy_symptom": "Symptom",
+  "allergy_new_allergen": "New allergen",
+  "allergy_new_symptom": "New symptom",
+  "allergy_severity": "How bad",
+  "allergy_none_today": "No reaction yet",
+  "allergy_today": "{n} reactions today",
+  "@allergy_today": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "allergy_hint": "Pick what set it off and what it did; after that, a tap logs the same again.",
+  "allergy_week": "Reactions on {n} of the last 7 days",
+  "@allergy_week": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "allergy_days": "Days with reactions",
+  "allergy_reactions": "Reactions",
+  "allergy_mean": "Severity Ø",
+  "allergy_worst_chart": "Worst reaction per day",
+  "allergy_by_allergen": "By allergen",
+  "allergy_by_symptom": "By symptom",
+  "allergy_by_combo": "Allergen and symptom",
+  "allergy_history": "Every reaction",
+  "allergy_settings": "Allergens and symptoms",
+  "allergy_allergens": "Allergens",
+  "allergy_settings_help": "What you pick from when logging. A new one can also be added right in the log sheet."
 }
